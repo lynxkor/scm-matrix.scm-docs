@@ -652,9 +652,8 @@
           <select class="sel sm" id="t-to"></select></div>
         <div class="titem"><div class="tlabel">运输方式</div>
           <select class="sel sm" id="t-tmode"><option>公路</option><option>快递</option><option>铁路</option><option>水运</option><option>航空</option></select></div>
-        <div class="titem"><div class="tlabel">是否加急</div>
-          <label class="radio" style="line-height:28px"><input type="radio" name="t-urgent" value="是">是</label>
-          <label class="radio" style="line-height:28px"><input type="radio" name="t-urgent" value="否" checked>否</label></div>
+        <div class="titem"><div class="tlabel">紧急度</div>
+          <select class="sel sm" id="t-urgency"><option>低</option><option selected>中</option><option>高</option><option>紧急</option></select></div>
         <div class="titem" style="justify-content:flex-end"><button class="btn primary sm" onclick="runTest()">▶ 执行测试</button></div>
       </div>
       <div class="hint" style="margin-top:8px">区域条件按"地址→所属区域"反查：AD-80001/AD-80002/AD-80007→华东一区（AR-30001）；AD-80003→华东港口区（AR-30002）；AD-80004→华南配送区（AR-30003）；AD-80006→华中枢纽区（AR-30005）</div>
@@ -711,6 +710,7 @@ function toggleAll(src, tbodySel){ $$(tbodySel + ' .row-check').forEach(c => c.c
 const SCENES = ['零部件','备件','整车','KD','零星领料'];
 const TYPES  = ['ASN','TWD拉动单','调拨单'];
 const MODES  = ['公路','快递','铁路','水运','航空'];
+const URGENCY = ['低','中','高','紧急'];
 const CUSTOMERS = { 'C-10001':'上海联创贸易有限公司', 'C-10002':'苏州恒远进出口有限公司',
                     'C-10003':'北京中科华立科技有限公司', 'C-10004':'广州启润实业有限公司' };
 const CARRIERS = {
@@ -752,7 +752,7 @@ let rules = [
     remark:'苏州园区收货点加急件走快递', creator:'赵策略', updater:'赵策略',
     createTime:'2026-11-05 10:12:33', updateTime:'2026-11-05 10:12:33',
     conds:[ { no:10, field:'目的地址', op:'等于', value:'AD-80002' },
-            { no:20, field:'是否加急', op:'等于', value:'是' },
+            { no:20, field:'紧急度', op:'等于', value:'高' },
             { no:30, field:'运输方式', op:'等于', value:'快递' } ],
     results:[ { no:10, carr:'CY-10001', pct:'' } ] },
   { id:'CR-60003', name:'华南配送区轮询承运', pri:30, scenes:['全部'], types:['全部'],
@@ -784,7 +784,7 @@ let rules = [
     remark:'双11大促临时加急规则，已过期', creator:'赵策略', updater:'赵策略',
     createTime:'2026-11-10 08:30:00', updateTime:'2026-11-10 08:30:00',
     conds:[ { no:10, field:'起始区域', op:'等于', value:'AR-30001' },
-            { no:20, field:'是否加急', op:'等于', value:'是' } ],
+            { no:20, field:'紧急度', op:'等于', value:'高' } ],
     results:[ { no:10, carr:'CY-10001', pct:'' } ] }
 ];
 let rrCounter = 0;   /* 轮询全局计数器（R-OM22 演示） */
@@ -933,7 +933,7 @@ function disableConfirm(){
 
 /* ================= 匹配引擎（R-OM18~R-OM22） ================= */
 const FIELD_NAMES = { '起始区域':'起始区域', '目的区域':'目的区域', '起始地址':'起始地址',
-                      '目的地址':'目的地址', '运输方式':'运输方式', '客户':'客户', '是否加急':'是否加急' };
+                      '目的地址':'目的地址', '运输方式':'运输方式', '客户':'客户', '紧急度':'紧急度' };
 function orderElem(ord, field){
   switch (field) {
     case '起始区域': return regionOf(ord.from);
@@ -942,7 +942,7 @@ function orderElem(ord, field){
     case '目的地址': return ord.to;
     case '运输方式': return ord.tmode;
     case '客户': return ord.cust;
-    case '是否加急': return ord.urgent ? '是' : '否';
+    case '紧急度': return ord.urgency || '中';
   }
   return '';
 }
@@ -1014,7 +1014,7 @@ function fillTestOptions(){
 function runTest(){
   const ord = { scene: $('#t-scene').value, type: $('#t-type').value, cust: $('#t-cust').value,
     from: $('#t-from').value, to: $('#t-to').value, tmode: $('#t-tmode').value,
-    urgent: getRadio('t-urgent') === '是' };
+    urgency: $('#t-urgency').value };
   const { rule, trace } = matchRule(ord);
   $('#t-trace').innerHTML = trace.map(t => {
     const ic = t.st === 'hit' ? 'hit' : t.st === 'skip' ? 'skip' : 'miss';
@@ -1101,7 +1101,7 @@ function valueOptions(field){
     return Object.keys(ADDRESSES).map(k => ({ v:k, t:`${k} ${ADDRESSES[k].name}` }));
   if (field === '运输方式') return MODES.map(m => ({ v:m, t:m }));
   if (field === '客户') return Object.keys(CUSTOMERS).map(k => ({ v:k, t:`${k} ${CUSTOMERS[k]}` }));
-  if (field === '是否加急') return [{ v:'是', t:'是' }, { v:'否', t:'否' }];
+  if (field === '紧急度') return URGENCY.map(m => ({ v:m, t:m }));
   return [];
 }
 const OPS = ['等于','不等于','属于','为空','不为空'];

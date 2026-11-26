@@ -116,7 +116,7 @@
     <div class="brand-mark">OT</div>
     <div>
       <div class="brand-t">基础资料 MDM · 原型演示</div>
-      <div class="brand-s">11 个高保真交互原型 · 单文件离线可运行</div>
+      <div class="brand-s">13 个高保真交互原型 · 单文件离线可运行</div>
     </div>
   </div>
   <div class="divider"></div>
@@ -161,7 +161,7 @@ const PROTOS = [
     file:'PRD-MD-001-客户主数据-原型.html', desc:'客户档案、客户地址、授权租户；增删改查/启用停用/分仓同步/导入导出' },
   { id:'PRD-MD-002', name:'承运商主数据', version:'V1.1', rules:'R-MD18~26', group:'贸易伙伴',
     file:'PRD-MD-002-承运商主数据-原型.html', desc:'承运商档案、结算信息、快递接口配置、授权租户、合同附件' },
-  { id:'PRD-MD-004', name:'供应商主数据', version:'V1.1', rules:'R-MD36~41、75', group:'贸易伙伴',
+  { id:'PRD-MD-004', name:'供应商主数据', version:'V1.2', rules:'R-MD36~41、75', group:'贸易伙伴',
     file:'PRD-MD-004-供应商主数据-原型.html', desc:'供应商档案、地址列表（引用地址主数据）、联系方式、授权租户' },
   { id:'PRD-MD-005', name:'司机主数据', version:'V1.0', rules:'R-MD42~47', group:'贸易伙伴',
     file:'PRD-MD-005-司机主数据-原型.html', desc:'司机档案、证件信息、所属承运商' },
@@ -171,16 +171,20 @@ const PROTOS = [
     file:'PRD-MD-007-地址主数据-原型.html', desc:'地址、联系信息、电子围栏与经纬度自动定位、提货指引、授权租户' },
   { id:'PRD-MD-010', name:'区域主数据', version:'V1.0', rules:'R-MD76~81', group:'贸易伙伴',
     file:'PRD-MD-010-区域主数据-原型.html', desc:'区域定义、优先级、地址划分与适用租户；一个地址在一个租户下仅属一个区域' },
-  { id:'PRD-MD-003', name:'物料主数据', version:'V1.0', rules:'R-MD27~35', group:'商品主数据',
+  { id:'PRD-MD-003', name:'物料主数据', version:'V1.1', rules:'R-MD27~35', group:'商品主数据',
     file:'PRD-MD-003-物料主数据-原型.html', desc:'物料档案、规格净重、包装、SN管理、危险品标识、授权租户' },
   { id:'PRD-MD-009', name:'物料供应商地址映射', version:'V1.0', rules:'R-MD71~74', group:'商品主数据',
     file:'PRD-MD-009-物料供应商地址映射-原型.html', desc:'物料 + 供应商 唯一映射一个取货地址，用于采购带出' },
   { id:'PRD-MD-008', name:'月台主数据', version:'V1.0', rules:'R-MD66~70', group:'仓储资源',
     file:'PRD-MD-008-月台主数据-原型.html', desc:'月台档案、所属地址、可预约时间段明细（星期/时段/容量）' },
-  { id:'PRD-MD-011', name:'路线主数据', version:'V1.0', rules:'R-MD82~88', group:'运输主数据',
-    file:'PRD-MD-011-路线主数据-原型.html', desc:'路线定义（分段/循环取货）、起讫地引用地址主数据、运输时效（默认小时）与优先级' }
+  { id:'PRD-MD-011', name:'路线主数据', version:'V1.1', rules:'R-MD82~89', group:'运输主数据',
+    file:'PRD-MD-011-路线主数据-原型.html', desc:'路线定义（分段/循环取货）、环线途经地多地址配置、起讫地引用地址主数据、运输时效（默认小时）与优先级' },
+  { id:'PRD-MD-012', name:'包装物料关系', version:'V1.1', rules:'R-MD90~95', group:'商品主数据',
+    file:'PRD-MD-012-包装物料关系-原型.html', desc:'工厂 + 物料的包装器具与托盘规格：装箱数量、包装长宽高与净重、单托收容箱数、托盘长宽高' },
+  { id:'PRD-MD-013', name:'工厂主数据', version:'V1.0', rules:'R-MD96~99', group:'资源主数据',
+    file:'PRD-MD-013-工厂主数据-原型.html', desc:'工厂编码与地址信息；地址引用地址主数据，工厂编码唯一、保存后不可修改' }
 ];
-const GROUPS = ['贸易伙伴', '商品主数据', '仓储资源', '运输主数据'];
+const GROUPS = ['贸易伙伴', '商品主数据', '仓储资源', '运输主数据', '资源主数据'];
 
 /* ================= 状态 ================= */
 let current = -1;

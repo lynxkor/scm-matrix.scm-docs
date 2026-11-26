@@ -205,6 +205,22 @@
   .rv-arrow { color: var(--brand); font-size: 14px; letter-spacing: 1px; white-space: nowrap; }
   .rv-type-tag { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
   .rv-loop { font-size: 11.5px; color: var(--blue); white-space: nowrap; }
+  .rv-loop-box { flex: 1 1 100%; border: 1px dashed var(--brand-edge); border-radius: var(--radius);
+                 padding: 12px 16px; background: #F6FBF6; margin-top: 4px; }
+  .rv-chain { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .rv-hop { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--brand-edge);
+            border-radius: var(--radius-pill); padding: 4px 12px; max-width: 100%; }
+  .rv-hop-t { font-size: 11px; color: var(--muted); }
+  .rv-hop-n { font-size: 12.5px; color: var(--ink); }
+  .rv-hop-arrow { color: var(--brand); font-size: 12px; }
+  .rv-return { color: var(--brand-dark); font-weight: 600; }
+  /* 环线途经地子表 */
+  #sec-node .sub-tb-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+  #sec-node .sub-tb-bar .hint { margin: 0 0 0 auto; }
+  .ord-btn { border: 1px solid var(--line); background: #fff; border-radius: var(--radius-sm); width: 24px; height: 22px;
+             font-size: 12px; line-height: 1; color: var(--sub); padding: 0; }
+  .ord-btn:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); }
+  .ord-btn:disabled { opacity: .35; cursor: not-allowed; }
 
   /* ===== 弹窗 ===== */
   .mask { position: fixed; inset: 0; background: rgba(10, 14, 10, .4); display: flex; align-items: flex-start;
@@ -252,7 +268,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-MD-011 路线主数据 · 高保真交互原型</div>
-    <div class="pb-sub">基础资料 MDM · 运输主数据-路线 · V1.0（草稿） · 实现 P1/P2/P3/P9 + D1~D4，按钮 B01~B17 与规则 R-MD82~R-MD88 以模拟数据实现，可点击体验</div>
+    <div class="pb-sub">基础资料 MDM · 运输主数据-路线 · V1.1（草稿） · 实现 P1/P2/P3/P9 + D1~D4，按钮 B01~B22 与规则 R-MD82~R-MD89 以模拟数据实现，可点击体验</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 路线列表</button>
@@ -402,9 +418,9 @@
             <div class="fgrid">
               <div class="fitem"><div class="flabel"><span class="req">*</span>路线类型</div>
                 <div class="fctrl">
-                  <label class="radio"><input type="radio" name="f-type" value="分段" checked onchange="markDirty()">分段</label>
-                  <label class="radio"><input type="radio" name="f-type" value="循环取货" onchange="markDirty()">循环取货</label>
-                  <div class="hint">分段：点到点直达运输段，起讫地不可相同；循环取货：多点取货后返回，起讫地可为同一地址（R-MD85）</div></div></div>
+                  <label class="radio"><input type="radio" name="f-type" value="分段" checked onchange="onTypeChange()">分段</label>
+                  <label class="radio"><input type="radio" name="f-type" value="循环取货" onchange="onTypeChange()">循环取货</label>
+                  <div class="hint">分段：点到点直达运输段，起讫地不可相同；循环取货：起始地 → 多途经地 → 返回起始地的环线，需配置环线途经地（R-MD85/R-MD89）</div></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>运输时效</div>
                 <div class="fctrl">
                   <div class="time-row">
@@ -421,6 +437,27 @@
                   <select class="sel" id="f-dest" onchange="onDest(this.value)"></select>
                   <div class="hint" id="f-dest-info"></div></div></div>
             </div>
+            </div>
+          </div>
+
+          <!-- 分区3 环线途经地（仅循环取货） -->
+          <div class="sec hidden" id="sec-node">
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>环线途经地<span class="cnt" id="sec-node-cnt">0 个</span></div>
+            <div class="sec-b">
+            <div class="sub-tb-bar">
+              <button class="btn sm primary" onclick="nodeAdd()">＋ 新增行</button>
+              <button class="btn sm" onclick="nodeDel()">删除行</button>
+              <button class="btn sm" onclick="linkNodes()">关 联</button>
+              <span class="hint">环线取货点，按顺序构成 起始地 → 途经地… → 返回起始地；至少 2 个（R-MD89）</span>
+            </div>
+            <table>
+              <thead><tr>
+                <th class="c-check"><input type="checkbox" onchange="toggleAll(this,'#node-tbody')"></th>
+                <th style="width:60px">顺序</th><th style="width:300px">地址编码 *</th><th>地址名称</th>
+                <th>地区</th><th style="width:100px">地址状态</th><th style="width:170px">关联时间</th><th style="width:80px">排序</th>
+              </tr></thead>
+              <tbody id="node-tbody"></tbody>
+            </table>
             </div>
           </div>
 
@@ -455,7 +492,7 @@
               <div class="dcard-b"><div class="detail-grid" id="p3-base"></div></div>
             </div>
             <div class="dcard">
-              <div class="dcard-t">起讫地明细（引用地址主数据 PRD-MD-007）</div>
+              <div class="dcard-t">起讫地与环线节点明细（引用地址主数据 PRD-MD-007）</div>
               <div class="dcard-b" style="padding:0"><table class="stripe" id="p3-odtable"></table></div>
             </div>
           </div>
@@ -503,12 +540,12 @@
               <!-- P2 / P3 -->
               <rect x="720" y="36" width="370" height="78" rx="10" fill="#FAF6EA" stroke="#E0C98F"/>
               <text x="740" y="64" font-size="14" font-weight="800" fill="#0A0E0A">P2 新增/编辑路线（弹窗表单）</text>
-              <text x="740" y="88" font-size="11" fill="#3B3E3B">纵向折叠区：基本信息 / 路线定义（类型·起讫地·时效）</text>
+              <text x="740" y="88" font-size="11" fill="#3B3E3B">纵向折叠区：基本信息 / 路线定义 / 环线途经地（仅循环取货）</text>
               <text x="1070" y="64" font-size="11" fill="#9D9F9D" text-anchor="end">← 新增 B01 / 行内编辑 B02</text>
 
               <rect x="720" y="132" width="370" height="62" rx="10" fill="#E9FAEB" stroke="#009100"/>
               <text x="740" y="157" font-size="14" font-weight="800" fill="#007400">P3 路线详情（只读页）</text>
-              <text x="740" y="178" font-size="11" fill="#3B3E3B">路线定义可视化 + 基本信息 + 起讫地明细</text>
+              <text x="740" y="178" font-size="11" fill="#3B3E3B">路线可视化（环线含途经地链路）+ 基本信息 + 起讫地/环线节点明细</text>
 
               <!-- D1~D4 -->
               <g font-size="13">
@@ -544,16 +581,18 @@
               <rect x="30" y="490" width="1060" height="150" rx="8" fill="#F8F8F8" stroke="#E6E6E5"/>
               <line x1="50" y1="515" x2="88" y2="515" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4"/>
               <text x="96" y="519" font-size="11.5" fill="#3B3E3B">虚线箭头 = 单击按钮后打开目标弹窗/页面（本原型中均可实际点击体验）</text>
-              <text x="50" y="542" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗：P1【启用 B07】；P2【保存 B09 / 取消 B10】；P3【编辑 B11 / 返回 B12】</text>
+              <text x="50" y="542" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗：P1【启用 B07】；P2【保存 B09 / 取消 B10 / 环线途经地 新增行·删除行·上移·下移·关联 B18~B22】；P3【编辑 B11 / 返回 B12】</text>
               <text x="50" y="561" font-size="11.5" fill="#3B3E3B">弹窗内【确认 B13/B14】【下载模板 B15】【上传附件 B16】【导出 B17】；P1 列表每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】（图中蓝色）</text>
               <text x="50" y="580" font-size="11.5" fill="#3B3E3B">编辑 B02 与详情 B04 仅行内提供、工具栏不设；路线编码域内唯一、保存后不可修改（R-MD82）；优先级 1~999、数值越小越高（R-MD83）</text>
-              <text x="50" y="599" font-size="11.5" fill="#3B3E3B">运输时效大于 0、最多两位小数，时效单位默认小时（R-MD84）；分段路线起讫地不可相同，循环取货可为同一地址（R-MD85）</text>
-              <text x="50" y="618" font-size="11.5" fill="#3B3E3B">起讫地引用启用状态的地址主数据、停用地址引用关系保留（R-MD86）；已被下游引用的路线仅可停用、不可删除（R-MD88）</text>
+              <text x="50" y="599" font-size="11.5" fill="#3B3E3B">运输时效大于 0、最多两位小数，时效单位默认小时（R-MD84）；分段路线起讫地不可相同（R-MD85）</text>
+              <text x="50" y="618" font-size="11.5" fill="#3B3E3B">循环取货为环线：目的地锁定为起始地，环线途经地至少 2 个、有序不可重复且不与起始地相同（R-MD85/R-MD89）；起讫地与途经地引用启用地址（R-MD86）；被下游引用的路线仅可停用（R-MD88）</text>
             </svg>
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用、导入、导出，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2（基本信息 / 路线定义 两分区，点击标题栏可折叠），保存校验：路线编码唯一（R-MD82）、优先级 1~999（R-MD83）、运输时效大于 0 且最多两位小数（R-MD84）、分段起讫地不可相同（R-MD85）、起讫地须为启用地址（R-MD86）。规则演示数据：RT-40001/RT-40002/RT-40003 已被下游业务引用（删除触发 R-MD88 拦截）；RT-40004 的目的地 AD-80008 已停用，引用关系保留并在列表/详情以停用标识展示（R-MD86）；RT-40003/RT-40007 为循环取货路线、起讫地为同一地址（R-MD85）；新建或编辑时选择"分段"且起始地与目的地相同会被拦截；RT-40006 为停用路线且时效单位为"天"，可体验单位枚举。
+          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用、导入、导出，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2（基本信息 / 路线定义 / 环线途经地 三分区，点击标题栏可折叠），保存校验：路线编码唯一（R-MD82）、优先级 1~999（R-MD83）、运输时效大于 0 且最多两位小数（R-MD84）、分段起讫地不可相同（R-MD85）、起讫地与途经地须为启用地址（R-MD86）、环线途经地校验（R-MD89）。<br>
+          <b>环线体验：</b>编辑 RT-40003（循环取货）可见「环线途经地」分区：目的地已锁定为起始地 AD-80001，途经地按顺序为 AD-80002、AD-80007，可用 ↑↓ 调整取货顺序并点【关联】；删除途经地使数量不足 2 个、或把途经地改成起始地 AD-80001、或选重复地址，保存/关联时均被拦截（R-MD89）；把类型切到"分段"则分区收起、目的地恢复可选（R-MD85）。P3 详情以"起始地 → 途经地 1..n → 返回起始地"链路展示环线。<br>
+          <b>其他规则演示：</b>RT-40001/RT-40002/RT-40003 已被下游业务引用（删除触发 R-MD88 拦截）；RT-40004 的目的地 AD-80008 已停用，引用关系保留并在列表/详情以停用标识展示（R-MD86）；RT-40006 为停用路线且时效单位为"天"，可体验单位枚举。
         </div>
       </section>
 
@@ -615,7 +654,7 @@
       <div id="d3-result" class="result-box hidden">
         导入完成：成功 <b style="color:var(--brand)">6</b> 行，失败 <b style="color:var(--red)">2</b> 行。
         <a href="javascript:;" onclick="toast('错误明细文件下载中…','info')">下载错误明细</a>
-        <div class="hint">路线编码/名称/类型/起讫地/运输时效必输；编码唯一（R-MD82）；优先级 1~999（R-MD83）；时效大于 0（R-MD84）；分段起讫地不可相同（R-MD85）；起讫地须为启用地址（R-MD86）；失败行输出错误数据并注明原因</div>
+        <div class="hint">路线编码/名称/类型/起讫地/运输时效必输；编码唯一（R-MD82）；优先级 1~999（R-MD83）；时效大于 0（R-MD84）；分段起讫地不可相同、循环取货目的地须等于起始地（R-MD85）；起讫地与途经地须为启用地址（R-MD86）；循环取货的途经地以分号分隔填写、至少 2 个（R-MD89）；失败行输出错误数据并注明原因</div>
       </div>
     </div>
     <div class="modal-f">
@@ -676,6 +715,7 @@ function openModal(id){ $('#'+id).classList.remove('hidden'); }
 function closeModal(id){ $('#'+id).classList.add('hidden'); }
 function getRadio(name){ const r = document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : null; }
 function setRadio(name, v){ $$(`input[name="${name}"]`).forEach(r => r.checked = r.value === v); }
+function toggleAll(src, tbodySel){ $$(tbodySel + ' .row-check').forEach(c => c.checked = src.checked); }
 
 /* ================= 模拟数据：地址主数据（引用 PRD-MD-007） ================= */
 const ADDRESSES = {
@@ -692,13 +732,15 @@ const ADDRESSES = {
 /* ================= 模拟数据：路线 ================= */
 /* referenced = 已被下游业务（配载计划/分段、调度方案、运单、计价规则）引用，删除触发 R-MD88 拦截 */
 let routes = [
-  { id:'RT-40001', name:'青浦-苏州园区干线',   type:'分段',     origin:'AD-80001', dest:'AD-80002', hours:4,    unit:'小时', priority:10, enabled:true,  referenced:true,  updateTime:'2026-11-18 14:22:31' },
-  { id:'RT-40002', name:'青浦-北仑港干线',     type:'分段',     origin:'AD-80001', dest:'AD-80003', hours:6,    unit:'小时', priority:20, enabled:true,  referenced:true,  updateTime:'2026-11-16 09:05:12' },
-  { id:'RT-40003', name:'青浦周边循环取货线',  type:'循环取货', origin:'AD-80001', dest:'AD-80001', hours:12,   unit:'小时', priority:30, enabled:true,  referenced:true,  updateTime:'2026-11-10 16:44:03' },
-  { id:'RT-40004', name:'黄埔-南山配送段',     type:'分段',     origin:'AD-80004', dest:'AD-80008', hours:3,    unit:'小时', priority:40, enabled:true,  referenced:false, updateTime:'2026-11-12 10:18:26' },
-  { id:'RT-40005', name:'东西湖-合肥干线',     type:'分段',     origin:'AD-80006', dest:'AD-80007', hours:8,    unit:'小时', priority:50, enabled:true,  referenced:false, updateTime:'2026-11-17 15:02:57' },
-  { id:'RT-40006', name:'黄埔-双流长途线',     type:'分段',     origin:'AD-80004', dest:'AD-80005', hours:1.5,  unit:'天',   priority:60, enabled:false, referenced:false, updateTime:'2026-11-05 13:40:19' },
-  { id:'RT-40007', name:'黄埔周边循环取货线',  type:'循环取货', origin:'AD-80004', dest:'AD-80004', hours:10,   unit:'小时', priority:70, enabled:true,  referenced:false, updateTime:'2026-11-20 11:26:44' }
+  { id:'RT-40001', name:'青浦-苏州园区干线',   type:'分段',     origin:'AD-80001', dest:'AD-80002', hours:4,    unit:'小时', priority:10, enabled:true,  referenced:true,  nodes:[], updateTime:'2026-11-18 14:22:31' },
+  { id:'RT-40002', name:'青浦-北仑港干线',     type:'分段',     origin:'AD-80001', dest:'AD-80003', hours:6,    unit:'小时', priority:20, enabled:true,  referenced:true,  nodes:[], updateTime:'2026-11-16 09:05:12' },
+  { id:'RT-40003', name:'青浦周边循环取货线',  type:'循环取货', origin:'AD-80001', dest:'AD-80001', hours:12,   unit:'小时', priority:30, enabled:true,  referenced:true,  updateTime:'2026-11-10 16:44:03',
+    nodes:[ { code:'AD-80002', linkedAt:'2026-06-11 10:20:00' }, { code:'AD-80007', linkedAt:'2026-06-11 10:22:00' } ] },
+  { id:'RT-40004', name:'黄埔-南山配送段',     type:'分段',     origin:'AD-80004', dest:'AD-80008', hours:3,    unit:'小时', priority:40, enabled:true,  referenced:false, nodes:[], updateTime:'2026-11-12 10:18:26' },
+  { id:'RT-40005', name:'东西湖-合肥干线',     type:'分段',     origin:'AD-80006', dest:'AD-80007', hours:8,    unit:'小时', priority:50, enabled:true,  referenced:false, nodes:[], updateTime:'2026-11-17 15:02:57' },
+  { id:'RT-40006', name:'黄埔-双流长途线',     type:'分段',     origin:'AD-80004', dest:'AD-80005', hours:1.5,  unit:'天',   priority:60, enabled:false, referenced:false, nodes:[], updateTime:'2026-11-05 13:40:19' },
+  { id:'RT-40007', name:'华中枢纽循环取货线',  type:'循环取货', origin:'AD-80006', dest:'AD-80006', hours:10,   unit:'小时', priority:70, enabled:true,  referenced:false, updateTime:'2026-11-20 11:26:44',
+    nodes:[ { code:'AD-80003', linkedAt:'2026-09-26 09:10:00' }, { code:'AD-80007', linkedAt:'2026-09-26 09:12:00' } ] }
 ];
 
 /* ================= 创建时间（模拟：按更新时间回溯） ================= */
@@ -742,6 +784,13 @@ function addrCell(code){
   return `<span class="mono">${esc(code)}</span> ${esc(info.name)}` +
     (info.enabled ? '' : ' <span class="status gray">停用</span>');
 }
+/* 循环取货的目的地列附带"⟲ N 途经地"标识，直观表明是环线（R-MD89） */
+function destCell(c){
+  const base = addrCell(c.dest);
+  return c.type === '循环取货'
+    ? base + ` <span class="status yellow">⟲ ${(c.nodes || []).length} 途经地</span>`
+    : base;
+}
 
 /* ================= P1 列表 ================= */
 function getFiltered(){
@@ -776,7 +825,7 @@ function renderList(){
       <td>${esc(c.name)}</td>
       <td>${typeBadge(c.type)}</td>
       <td>${addrCell(c.origin)}</td>
-      <td>${addrCell(c.dest)}</td>
+      <td>${destCell(c)}</td>
       <td class="mono">${esc(c.hours)} ${esc(c.unit)}</td>
       <td class="mono">${esc(c.priority)}</td>
       <td>${c.enabled ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
@@ -896,10 +945,123 @@ function addrInfoHint(code, role){
 }
 function updateODInfo(){
   $('#f-origin-info').innerHTML = addrInfoHint(draft.origin, '起始地');
-  $('#f-dest-info').innerHTML = addrInfoHint(draft.dest, '目的地');
+  const loop = getRadio('f-type') === '循环取货';
+  $('#f-dest-info').innerHTML = loop
+    ? (draft.origin
+        ? `循环取货为环线，目的地固定为起始地（只读带出，R-MD85）· ${addrInfoHint(draft.origin, '返回地')}`
+        : '循环取货为环线，请先选择起始地，目的地自动带出（R-MD85）')
+    : addrInfoHint(draft.dest, '目的地');
 }
-function onOrigin(v){ draft.origin = v; formDirty = true; updateODInfo(); }
+function isLoop(){ return getRadio('f-type') === '循环取货'; }
+/* —— 路线类型切换：循环取货锁定目的地并展开环线途经地（R-MD85） —— */
+function onTypeChange(){
+  formDirty = true;
+  if (isLoop()) {
+    draft.dest = draft.origin || '';
+    $('#f-dest').disabled = true;
+  } else {
+    draft.dest = '';
+    $('#f-dest').disabled = false;
+  }
+  $('#f-dest').innerHTML = addrOptions(draft.dest);
+  syncTypeUI();
+}
+function syncTypeUI(){
+  const loop = isLoop();
+  if (loop && draft.origin && draft.dest !== draft.origin) {   /* 环线：目的地恒等于起始地（R-MD85） */
+    draft.dest = draft.origin;
+    $('#f-dest').innerHTML = addrOptions(draft.dest);
+  }
+  $('#f-dest').disabled = loop;
+  $('#sec-node').classList.toggle('hidden', !loop);
+  renderNodes();
+  updateODInfo();
+}
+function onOrigin(v){
+  draft.origin = v; formDirty = true;
+  if (isLoop()) {                 /* 环线：目的地随起始地同步（R-MD85） */
+    draft.dest = v;
+    $('#f-dest').innerHTML = addrOptions(v);
+  }
+  updateODInfo();
+}
 function onDest(v){ draft.dest = v; formDirty = true; updateODInfo(); }
+
+/* ================= P2 表单：环线途经地子表（R-MD89） ================= */
+function nodeOpts(selected){
+  let opts = '<option value="">请选择途经地</option>' + Object.keys(ADDRESSES)
+    .filter(k => ADDRESSES[k].enabled)
+    .map(k => `<option value="${k}" ${k === selected ? 'selected' : ''}>${k} ${esc(ADDRESSES[k].name)}</option>`).join('');
+  if (selected && ADDRESSES[selected] && !ADDRESSES[selected].enabled) {
+    opts = `<option value="${selected}" selected>${selected} ${esc(ADDRESSES[selected].name)}（停用）</option>` + opts;
+  }
+  return opts;
+}
+function renderNodes(){
+  const tb = $('#node-tbody'); if (!tb) return;
+  const nodes = draft.nodes || [];
+  const cnt = $('#sec-node-cnt'); if (cnt) cnt.textContent = nodes.length + ' 个';
+  tb.innerHTML = nodes.map((n, i) => {
+    const info = ADDRESSES[n.code];
+    return `<tr>
+      <td class="c-check"><input type="checkbox" class="row-check"></td>
+      <td class="mono">${i + 1}</td>
+      <td><select class="sel" onchange="onNodeCode(${i}, this.value)">${nodeOpts(n.code)}</select></td>
+      <td>${info ? esc(info.name) : '<span class="muted">未匹配</span>'}</td>
+      <td>${info ? esc(info.region) : '—'}</td>
+      <td>${info ? (info.enabled ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') : '—'}</td>
+      <td class="muted mono">${n.linkedAt ? esc(n.linkedAt) : '待关联'}</td>
+      <td style="white-space:nowrap">
+        <button class="ord-btn" title="上移" onclick="moveNode(${i},-1)" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button class="ord-btn" title="下移" onclick="moveNode(${i},1)" ${i === nodes.length - 1 ? 'disabled' : ''}>↓</button>
+      </td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="8" class="empty">尚未配置途经地：点击【新增行】选择取货地址后点击【关联】；循环取货需至少 2 个途经地构成环线（R-MD89）</td></tr>`;
+}
+function onNodeCode(i, v){
+  draft.nodes[i].code = v;
+  draft.nodes[i].linkedAt = '';
+  formDirty = true; renderNodes();
+}
+function nodeAdd(){
+  if (!draft.nodes) draft.nodes = [];
+  draft.nodes.push({ code:'', linkedAt:'' });
+  formDirty = true; renderNodes();
+}
+function nodeDel(){
+  const idx = $$('#node-tbody .row-check').map((c, i) => c.checked ? i : -1).filter(i => i >= 0);
+  if (!idx.length) { toast('请先勾选要删除的途经地行', 'error'); return; }
+  idx.sort((a, b) => b - a).forEach(i => draft.nodes.splice(i, 1));
+  formDirty = true; renderNodes();
+}
+function moveNode(i, dir){
+  const nodes = draft.nodes, j = i + dir;
+  if (j < 0 || j >= nodes.length) return;
+  [nodes[i], nodes[j]] = [nodes[j], nodes[i]];
+  formDirty = true; renderNodes();
+  toast(`已将途经地调整为第 ${j + 1} 位，顺序号自动重排（R-MD89）`, 'info');
+}
+function validateNodes(){
+  const nodes = draft.nodes || [], codes = nodes.map(n => (n.code || '').trim());
+  if (codes.length < 2) return '循环取货需至少配置 2 个途经地构成环线（R-MD89）';
+  if (codes.some(v => !v)) return '途经地不能为空，请选择或删除该行';
+  const bad = codes.filter(v => (!ADDRESSES[v] || !ADDRESSES[v].enabled)
+    && !(draft.origNodeCodes || []).includes(v));
+  if (bad.length) return `途经地 ${bad.join('、')} 不存在或未启用，不可选择（R-MD86）`;
+  if (new Set(codes).size !== codes.length) return '该地址已在途经地列表中，不可重复（R-MD89）';
+  if (draft.origin && codes.includes(draft.origin)) return '途经地不可与起始地相同（R-MD89）';
+  return null;
+}
+function linkNodes(){
+  if (!isLoop()) { toast('仅路线类型=循环取货时可配置环线途经地', 'error'); return; }
+  if (!draft.origin) { toast('请先选择起始地，再配置环线途经地', 'error'); return; }
+  if (!(draft.nodes || []).length) { toast('请先【新增行】选择途经地', 'error'); return; }
+  const err = validateNodes();
+  if (err) { toast(err, 'error'); return; }
+  draft.nodes.forEach(n => { if (!n.linkedAt) n.linkedAt = now(); });
+  formDirty = true; renderNodes();
+  toast(`关联成功，环线共 ${draft.nodes.length} 个途经地：起始地 → 途经地… → 返回起始地`, 'success');
+}
 
 /* ================= P2 表单 ================= */
 function markDirty(){ formDirty = true; }
@@ -908,8 +1070,10 @@ function openForm(mode, id){
   const src = mode === 'edit' ? routes.find(c => c.id === id) : null;
   draft = src ? JSON.parse(JSON.stringify(src))
               : { id:'', name:'', priority:100, enabled:true, type:'分段',
-                  origin:'', dest:'', hours:'', unit:'小时', referenced:false };
+                  origin:'', dest:'', hours:'', unit:'小时', referenced:false, nodes:[] };
+  if (!draft.nodes) draft.nodes = [];
   draft.origOrigin = draft.origin; draft.origDest = draft.dest;
+  draft.origNodeCodes = draft.nodes.map(n => n.code);
   $('#p2-title').textContent = mode === 'edit' ? `编辑路线 · ${draft.id}` : '新增路线';
   $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
   $('#f-id').disabled = mode === 'edit';
@@ -926,7 +1090,7 @@ function fillForm(){
   $('#f-origin').innerHTML = addrOptions(draft.origin);
   $('#f-dest').innerHTML = addrOptions(draft.dest);
   $('#f-hours').value = draft.hours; $('#f-unit').value = draft.unit;
-  updateODInfo();
+  syncTypeUI();
 }
 function saveForm(){
   const id = $('#f-id').value.trim(), name = $('#f-name').value.trim();
@@ -946,12 +1110,21 @@ function saveForm(){
     && v !== draft.origOrigin && v !== draft.origDest);
   if (badOD.length) { ensureSec(1); toast(`地址 ${badOD.join('、')} 不存在或未启用，不可选择（R-MD86）`, 'error'); return; }
   if (type === '分段' && o === d) { ensureSec(1); toast('分段路线的起始地与目的地不可为同一地址（R-MD85）', 'error'); return; }
+  if (type === '循环取货' && o !== d) { ensureSec(1); toast('循环取货为环线，目的地固定为起始地（R-MD85）', 'error'); return; }
   if (!hours || !/^\d+(\.\d{1,2})?$/.test(hours) || Number(hours) <= 0) {
     ensureSec(1); $('#f-hours').focus(); toast('运输时效须为大于 0 的数值，最多两位小数（R-MD84）', 'error'); return; }
+  /* —— 环线途经地（R-MD89）—— */
+  let nodes = [];
+  if (type === '循环取货') {
+    const nodeErr = validateNodes();
+    if (nodeErr) { ensureSec(2); toast(nodeErr, 'error'); return; }
+    nodes = (draft.nodes || []).map(n => ({ code: n.code, linkedAt: n.linkedAt || now() }));
+  }
   draft.id = id; draft.name = name; draft.priority = Number(pr);
   draft.enabled = getRadio('f-enabled') === '是';
   draft.type = type; draft.origin = o; draft.dest = d;
   draft.hours = Number(hours); draft.unit = unit;
+  draft.nodes = nodes;
   draft.updateTime = now(); if (!draft.createdAt) draft.createdAt = now();
   if (editingId) { const i = routes.findIndex(c => c.id === editingId); draft.referenced = routes[i].referenced; routes[i] = draft; }
   else { draft.referenced = false; routes.push(draft); }
@@ -976,20 +1149,42 @@ function rvNode(role, code){
   </div>`;
 }
 function routeViz(c){
-  const loop = c.type === '循环取货';
-  const same = c.origin === c.dest;
+  if (c.type !== '循环取货') {
+    return `<div class="route-viz">
+      ${rvNode('起始地', c.origin)}
+      <div class="rv-mid">
+        <span class="rv-time">运输时效 ${esc(c.hours)} ${esc(c.unit)}</span>
+        <span class="rv-arrow">──────────────▶</span>
+        <span class="rv-type-tag">分段 · 点到点直达</span>
+      </div>
+      ${rvNode('目的地', c.dest)}
+    </div>`;
+  }
+  /* 循环取货：起始地 → 途经地有序链路 → 返回起始地（R-MD89） */
+  const nodes = c.nodes || [];
+  const chain = nodes.map((n, i) => {
+    const info = ADDRESSES[n.code];
+    return `<span class="rv-hop">
+      <span class="rv-hop-t">途经地 ${i + 1}</span>
+      <span class="mono rv-code">${esc(n.code)}</span>
+      <span class="rv-hop-n">${info ? esc(info.name) : '—'}</span>
+      ${info && !info.enabled ? '<span class="status gray">停用</span>' : ''}
+    </span>`;
+  }).join('<span class="rv-hop-arrow">▶</span>');
   return `<div class="route-viz">
     ${rvNode('起始地', c.origin)}
     <div class="rv-mid">
-      <span class="rv-time">运输时效 ${esc(c.hours)} ${esc(c.unit)}</span>
-      <span class="rv-arrow">${loop ? '╭──────────────▶' : '──────────────▶'}</span>
-      <span class="rv-type-tag">${loop ? '循环取货 · 多点取货' : '分段 · 点到点直达'}</span>
-      ${loop ? '<span class="rv-loop">⟲ 取货完成后返回起点</span>' : ''}
+      <span class="rv-time">环线时效 ${esc(c.hours)} ${esc(c.unit)}</span>
+      <span class="rv-loop">⟲ 环线 · 取货后返回起始地</span>
+      <span class="rv-type-tag">共 ${nodes.length} 个途经地</span>
     </div>
-    ${rvNode('目的地', c.dest)}
-  </div>` + (loop && same
-    ? '<div class="hint" style="margin-top:8px">起讫地为同一地址：循环取货路线自起点出发、多点取货后返回（R-MD85）</div>'
-    : '');
+    ${rvNode('返回地', c.dest)}
+    <div class="rv-loop-box">
+      <span class="rv-role">途经地顺序（取货顺序，顺序即先后）</span>
+      <div class="rv-chain">${chain || '<span class="muted">未配置途经地</span>'}</div>
+      <div class="hint" style="margin-top:8px">环线路径：起始地 ${esc(c.origin)} → ${nodes.length ? nodes.map(n => esc(n.code)).join(' → ') + ' → ' : ''}<span class="rv-return">返回起始地 ${esc(c.origin)}</span>（R-MD89）</div>
+    </div>
+  </div>`;
 }
 function openDetail(id){
   currentDetailId = id;
@@ -1002,11 +1197,15 @@ function openDetail(id){
     `<span class="status yellow">优先级 ${esc(c.priority)}</span>` +
     (c.referenced ? ' <span class="status yellow">已被下游业务引用</span>' : '');
   $('#p3-route').innerHTML = routeViz(c);
+  const nodeCount = (c.nodes || []).length;
   $('#p3-def').innerHTML = [
     ['路线类型', typeBadge(c.type)],
     ['运输时效', `<span class="mono">${esc(c.hours)} ${esc(c.unit)}</span>`],
     ['时效单位', esc(c.unit)],
-    ['起讫地', `<span class="mono">${esc(c.origin)} → ${esc(c.dest)}</span>`]
+    ['起讫地', `<span class="mono">${esc(c.origin)} → ${esc(c.dest)}</span>`],
+    ['环线途经地', c.type === '循环取货'
+      ? `<span class="mono">${nodeCount} 个</span> <span class="status yellow">⟲ 环线</span>`
+      : '<span class="muted">不适用（分段路线）</span>']
   ].map(([k, v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
   $('#p3-base').innerHTML = [
     ['路线编码', `<span class="mono">${esc(c.id)}</span>`], ['路线名称', esc(c.name)],
@@ -1017,8 +1216,15 @@ function openDetail(id){
     return `<tr><td>${role}</td><td class="mono">${esc(code)}</td><td>${info ? esc(info.name) : '—'}</td>
       <td>${info ? esc(info.region) : '—'}</td>
       <td>${info ? (info.enabled ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') : '—'}</td></tr>`; };
-  $('#p3-odtable').innerHTML = `<thead><tr><th style="width:90px">角色</th><th style="width:140px">地址编码</th><th>地址名称</th><th>地区</th><th style="width:100px">地址状态</th></tr></thead><tbody>` +
-    odRow('起始地', c.origin) + odRow('目的地', c.dest) + `</tbody>`;
+  let odRows = odRow('起始地', c.origin);
+  if (c.type === '循环取货') {
+    (c.nodes || []).forEach((n, i) => { odRows += odRow(`途经地 ${i + 1}`, n.code); });
+    odRows += odRow('目的地（返回）', c.dest);
+  } else {
+    odRows += odRow('目的地', c.dest);
+  }
+  $('#p3-odtable').innerHTML = `<thead><tr><th style="width:110px">角色</th><th style="width:140px">地址编码</th><th>地址名称</th><th>地区</th><th style="width:100px">地址状态</th></tr></thead><tbody>` +
+    odRows + `</tbody>`;
   switchScreen('p3');
 }
 function p3Edit(){ if (currentDetailId) openForm('edit', currentDetailId); }
