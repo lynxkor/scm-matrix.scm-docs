@@ -6,6 +6,7 @@
 
 # Office / Visio 打开文件时产生的临时锁文件
 ~$*
+~WRL*.tmp
 
 # 第三方 skill 压缩包（体积大、可重新获取）
 /100.skills/
