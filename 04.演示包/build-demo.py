@@ -1,0 +1,848 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+构建「OTWB 业务中台 · 原型演示包」
+
+用法（任意目录均可）：
+    python 04.演示包/build-demo.py
+
+产物：
+    04.演示包/OTWB原型演示/index.html     统一演示入口（单文件，零外部依赖）
+    04.演示包/OTWB原型演示/prototypes/    全部原型 HTML（平铺）
+    04.演示包/OTWB原型演示/docs/          对应 PRD Markdown
+    04.演示包/OTWB原型演示/README.txt     演示说明
+    04.演示包/OTWB原型演示.zip            同内容压缩包（含顶层文件夹）
+
+新增原型后：在本文件 CATALOG 中追加一条元数据即可；未收录的原型会被自动发现并兜底打包。
+"""
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import sys
+import zipfile
+from datetime import date
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+SRC_PRD = ROOT / "03.PRD管理"
+OUT_NAME = "OTWB原型演示"
+OUT = HERE / OUT_NAME
+ZIP = HERE / f"{OUT_NAME}.zip"
+PKG_VERSION = "V1.0"
+BUILD_DATE = date.today().isoformat()
+
+# ======================= 模块定义（展示顺序） =======================
+MODULES = [
+    {
+        "code": "MDM", "short": "基础", "name": "基础资料 MDM", "en": "Master Data Management",
+        "accent": "#009100", "weak": "#E9FAEB",
+        "desc": "客户、供应商、承运商、地址、物料、路线等 13 类主数据统一管理，一处维护、全服务共用",
+    },
+    {
+        "code": "OMS", "short": "订单", "name": "订单管理 OMS", "en": "Order Management",
+        "accent": "#2261DD", "weak": "#E9EEF9",
+        "desc": "订单中心与策略管理：全渠道统一接单、承运商自动匹配、订单流程编排",
+    },
+    {
+        "code": "TMS", "short": "运输", "name": "运输管理 TMS", "en": "Transportation Management",
+        "accent": "#B7791F", "weak": "#FAF3E6",
+        "desc": "运力实时监控与运输计划执行：从 OMS 合单计划到配载发运",
+    },
+]
+
+# ======================= 原型清单（展示顺序 + 演示文案） =======================
+CATALOG = [
+    # ---- 基础资料 MDM ----
+    {"id": "PRD-MD-001", "module": "MDM", "group": "贸易伙伴", "name": "客户主数据",
+     "rules": "R-MD02~05、16~17",
+     "desc": "客户档案、客户地址、授权租户；增删改查 / 启用停用 / 分仓同步 / 导入导出"},
+    {"id": "PRD-MD-002", "module": "MDM", "group": "贸易伙伴", "name": "承运商主数据",
+     "rules": "R-MD18~26",
+     "desc": "承运商档案、结算信息、快递接口配置、授权租户、合同附件"},
+    {"id": "PRD-MD-004", "module": "MDM", "group": "贸易伙伴", "name": "供应商主数据",
+     "rules": "R-MD36~41、75",
+     "desc": "供应商档案、地址列表（引用地址主数据）、联系方式、授权租户"},
+    {"id": "PRD-MD-005", "module": "MDM", "group": "贸易伙伴", "name": "司机主数据",
+     "rules": "R-MD42~47",
+     "desc": "司机档案、证件信息、所属承运商"},
+    {"id": "PRD-MD-006", "module": "MDM", "group": "贸易伙伴", "name": "车辆主数据",
+     "rules": "R-MD48~56",
+     "desc": "车辆档案、VIN / 车牌、核定载质量、司机列表与主驾"},
+    {"id": "PRD-MD-007", "module": "MDM", "group": "贸易伙伴", "name": "地址主数据",
+     "rules": "R-MD57~65",
+     "desc": "地址、联系信息、电子围栏与经纬度自动定位、提货指引、授权租户"},
+    {"id": "PRD-MD-010", "module": "MDM", "group": "贸易伙伴", "name": "区域主数据",
+     "rules": "R-MD76~81",
+     "desc": "区域定义、优先级、地址划分与适用租户；一个地址在一个租户下仅属一个区域"},
+    {"id": "PRD-MD-003", "module": "MDM", "group": "商品主数据", "name": "物料主数据",
+     "rules": "R-MD27~35",
+     "desc": "物料档案、规格净重、包装、SN 管理、危险品标识、授权租户"},
+    {"id": "PRD-MD-009", "module": "MDM", "group": "商品主数据", "name": "物料供应商地址映射",
+     "rules": "R-MD71~74",
+     "desc": "物料 + 供应商唯一映射一个取货地址，用于采购带出"},
+    {"id": "PRD-MD-012", "module": "MDM", "group": "商品主数据", "name": "包装物料关系",
+     "rules": "R-MD90~95",
+     "desc": "工厂 + 物料的包装器具与托盘规格：装箱数量、包装长宽高与净重、单托收容箱数、托盘长宽高"},
+    {"id": "PRD-MD-008", "module": "MDM", "group": "仓储资源", "name": "月台主数据",
+     "rules": "R-MD66~70",
+     "desc": "月台档案、所属地址、可预约时间段明细（星期 / 时段 / 容量）"},
+    {"id": "PRD-MD-011", "module": "MDM", "group": "运输主数据", "name": "路线主数据",
+     "rules": "R-MD82~89",
+     "desc": "路线定义（分段 / 循环取货）、环线途经地多地址配置、起讫地、运输时效与优先级"},
+    {"id": "PRD-MD-013", "module": "MDM", "group": "资源主数据", "name": "工厂主数据",
+     "rules": "R-MD96~99",
+     "desc": "工厂编码与地址信息；地址引用地址主数据，工厂编码唯一、保存后不可修改"},
+
+    # ---- 订单管理 OMS ----
+    {"id": "PRD-OM-001", "module": "OMS", "group": "订单中心", "name": "订单管理",
+     "desc": "全渠道接单：主子表订单、多场景 / 多类型、审核发布、承运商匹配、发布失败重推、导入导出"},
+    {"id": "PRD-OM-002", "module": "OMS", "group": "策略管理", "name": "承运商分配规则",
+     "desc": "规则优先级与首个命中；区域 / 地址 / 运输方式 / 客户 / 紧急度条件式匹配；唯一指定 / 轮询 / 按比例分配"},
+    {"id": "PRD-OM-003", "module": "OMS", "group": "策略管理", "name": "订单流程配置",
+     "desc": "按订单场景 / 类型 / 运输方式配置节点链路；固定起点、可跳过不可逆序；默认流程与快照"},
+
+    # ---- 运输管理 TMS ----
+    {"id": "PRD-TM-001", "module": "TMS", "group": "运力管理", "name": "运力池管理",
+     "desc": "按车辆 + 司机展开的实时运力监控；五态状态机；当前运单追溯；标记 / 解除维修"},
+    {"id": "PRD-TM-002", "module": "TMS", "group": "运输管理", "name": "运输计划",
+     "desc": "OMS 合单生成计划；承运商指派 / 变更、时间窗维护、部分配载、配载明细、导出"},
+]
+
+# ======================= 工具函数 =======================
+
+def read_text(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def parse_md_meta(md_path: Path | None) -> dict:
+    """从 PRD Markdown 中提取版本号与标题名。"""
+    meta = {"version": "V1.0", "name": ""}
+    if not md_path or not md_path.exists():
+        return meta
+    text = read_text(md_path)
+    m = re.search(r"^\|\s*版本\s*\|\s*(V[\d.]+)", text, re.M)
+    if m:
+        meta["version"] = m.group(1)
+    m = re.search(r"^#\s+PRD-[A-Z]+-\d+\s+(.+?)\s*$", text, re.M)
+    if m:
+        meta["name"] = m.group(1).strip()
+    return meta
+
+
+def detect_module(path: Path) -> str:
+    s = str(path)
+    if "03-运输管理TMS" in s:
+        return "TMS"
+    if "02-订单管理OMS" in s:
+        return "OMS"
+    return "MDM"
+
+
+def collect_sources() -> tuple[dict[str, Path], dict[str, Path]]:
+    htmls: dict[str, Path] = {}
+    docs: dict[str, Path] = {}
+    for p in SRC_PRD.rglob("*-原型.html"):
+        m = re.match(r"^(PRD-[A-Z]+-\d+)", p.name)
+        if m:
+            if m.group(1) in htmls:
+                sys.exit(f"[错误] 原型编号重复：{m.group(1)}\n  {htmls[m.group(1)]}\n  {p}")
+            htmls[m.group(1)] = p
+    for p in SRC_PRD.rglob("PRD-*.md"):
+        m = re.match(r"^(PRD-[A-Z]+-\d+)", p.name)
+        if m and m.group(1) not in docs:
+            docs[m.group(1)] = p
+    return htmls, docs
+
+
+def build_entries(htmls: dict[str, Path], docs: dict[str, Path]) -> list[dict]:
+    entries: list[dict] = []
+    seen: set[str] = set()
+    for item in CATALOG:
+        pid = item["id"]
+        html = htmls.get(pid)
+        if not html:
+            print(f"[警告] 清单中的原型不存在，已跳过：{pid}")
+            continue
+        md = docs.get(pid)
+        md_meta = parse_md_meta(md)
+        name = item.get("name") or md_meta["name"] or re.sub(
+            r"^PRD-[A-Z]+-\d+-|-原型\.html$", "", html.name)
+        entry = {
+            "id": pid,
+            "name": name,
+            "module": item["module"],
+            "group": item["group"],
+            "desc": item.get("desc", ""),
+            "rules": item.get("rules", ""),
+            "version": md_meta["version"],
+            "file": html.name,
+            "doc": md.name if md else "",
+            "_src_html": html,
+            "_src_md": md,
+        }
+        entries.append(entry)
+        seen.add(pid)
+
+    # 兜底：未收录进 CATALOG 的原型也一并打包，避免遗漏
+    for pid, html in sorted(htmls.items()):
+        if pid in seen:
+            continue
+        md = docs.get(pid)
+        md_meta = parse_md_meta(md)
+        name = md_meta["name"] or re.sub(r"^PRD-[A-Z]+-\d+-|-原型\.html$", "", html.name)
+        entries.append({
+            "id": pid,
+            "name": name,
+            "module": detect_module(html),
+            "group": "未分组",
+            "desc": "（待补充说明）",
+            "rules": "",
+            "version": md_meta["version"],
+            "file": html.name,
+            "doc": md.name if md else "",
+            "_src_html": html,
+            "_src_md": md,
+        })
+        print(f"[提示] 自动收录未登记原型：{pid} {name}")
+    return entries
+
+
+def copy_assets(entries: list[dict]) -> None:
+    proto_dir = OUT / "prototypes"
+    doc_dir = OUT / "docs"
+    proto_dir.mkdir(parents=True, exist_ok=True)
+    doc_dir.mkdir(parents=True, exist_ok=True)
+    for e in entries:
+        shutil.copy2(e["_src_html"], proto_dir / e["file"])
+        if e["_src_md"]:
+            shutil.copy2(e["_src_md"], doc_dir / e["doc"])
+
+
+def write_readme(entries: list[dict]) -> None:
+    by_mod: dict[str, list[dict]] = {}
+    for e in entries:
+        by_mod.setdefault(e["module"], []).append(e)
+
+    lines = [
+        "OTWB 业务中台 · 原型演示包 " + PKG_VERSION,
+        "构建日期：" + BUILD_DATE,
+        "",
+        "一、这是什么",
+        f"- 共 {len(entries)} 个高保真交互原型，覆盖基础资料 MDM、订单管理 OMS、运输管理 TMS 三大模块",
+        "- 每个原型均为单文件 HTML（CSS / JS 全部内联），零外部依赖，可完全离线演示",
+        "- 附带统一演示入口 index.html 与对应 PRD 文档（docs/，Markdown 原文）",
+        "",
+        "二、如何演示",
+        "1. 解压整个文件夹（请保留目录结构，不要只拷贝 index.html）",
+        "2. 使用 Chrome 或 Edge 双击打开 index.html",
+        "3. 总览页点击原型卡片，或从左侧导航切换，右侧内嵌预览",
+        "4. 投影演示时点击右上角【⛶ 全屏】；需要独立窗口时点【新窗口打开】",
+        "",
+        "三、快捷操作",
+        "← / →      切换上一个 / 下一个原型",
+        "☰ 导航     收起 / 展开左侧导航",
+        "⛶ 全屏     整页全屏，适合投影",
+        "文档       打开该原型对应的 PRD Markdown",
+        "搜索框     按编号 / 名称 / 说明 / 分组搜索",
+        "",
+        "四、演示建议路线",
+        "基础资料：客户 → 供应商 → 承运商 → 车辆 / 司机 → 地址 / 区域 → 物料 → 路线",
+        "订单：订单管理（接单）→ 承运商分配规则 → 订单流程配置",
+        "运输：运力池管理（看运力）→ 运输计划（合单计划 / 配载）",
+        "",
+        "五、注意事项",
+        "- 原型为静态 Mock 数据，不依赖后台服务，所有操作不产生真实业务数据",
+        "- 部分浏览器会限制本地文件的 iframe 内嵌；若右侧空白，请使用【新窗口打开】",
+        "- docs/ 内为 PRD Markdown 原文，浏览器以纯文本展示，便于对照字段与规则",
+        "- 重新构建：在仓库根目录运行  python 04.演示包/build-demo.py",
+        "",
+        "六、原型清单",
+    ]
+    for m in MODULES:
+        items = by_mod.get(m["code"], [])
+        lines.append("")
+        lines.append(f"{m['name']}（{len(items)} 个）")
+        for e in items:
+            doc = "，含 PRD 文档" if e["doc"] else ""
+            lines.append(f"  - {e['id']}  {e['name']}  {e['version']}{doc}")
+    lines.append("")
+    (OUT / "README.txt").write_text("\r\n".join(lines), encoding="utf-8")
+
+
+def write_zip() -> None:
+    if ZIP.exists():
+        ZIP.unlink()
+    with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED) as zf:
+        for f in sorted(OUT.rglob("*")):
+            if f.is_file():
+                zf.write(f, arcname=f"{OUT_NAME}/{f.relative_to(OUT).as_posix()}")
+
+
+# ======================= 演示入口模板 =======================
+INDEX_TEMPLATE = r"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OTWB 业务中台 · 原型演示</title>
+<style>
+  :root {
+    --bg: #F5F6F5; --panel: #FFFFFF;
+    --ink: #0A0E0A; --sub: #3B3E3B; --muted: #9D9F9D;
+    --line: #E6E6E5; --line-soft: #F6F6F5;
+    --brand: #009100; --brand-hover: #00A800; --brand-dark: #007400;
+    --brand-weak: #E9FAEB; --brand-edge: #B7E0B9;
+    --blue: #2261DD; --blue-weak: #E9EEF9;
+    --yellow-weak: #FAF6EA;
+    --shadow-sm: 0 1px 2px rgba(10, 14, 10, .06);
+    --shadow-md: 0 8px 22px rgba(10, 14, 10, .10);
+    --radius: 8px; --radius-sm: 4px; --radius-pill: 999px;
+    --t-fast: .15s ease;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { color: var(--sub); background: var(--bg); line-height: 1.5; overflow: hidden;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+         font-size: 14px; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: .42; }
+
+  /* ===== 顶栏 ===== */
+  .topbar { height: 60px; flex-shrink: 0; background: var(--panel); border-bottom: 1px solid var(--line);
+            display: flex; align-items: center; gap: 14px; padding: 0 16px; position: relative; z-index: 10; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; border: 0; background: none; padding: 0; text-align: left; }
+  .brand-mark { width: 34px; height: 34px; border-radius: var(--radius); display: grid; place-items: center;
+                color: #fff; font-weight: 700; font-size: 13px; letter-spacing: .5px;
+                background: linear-gradient(135deg, var(--brand), #00B512); flex-shrink: 0; box-shadow: var(--shadow-sm); }
+  .brand-t { display: block; font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.2; white-space: nowrap; }
+  .brand-s { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .divider { width: 1px; height: 26px; background: var(--line); flex-shrink: 0; }
+  .current { min-width: 0; flex: 1; }
+  .current-t { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.3;
+               white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .current-m { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .actions { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .btn { height: 30px; padding: 0 11px; border: 1px solid var(--line); border-radius: 6px;
+         color: var(--sub); background: #fff; display: inline-flex; align-items: center; gap: 5px;
+         font-size: 12.5px; line-height: 1; transition: all var(--t-fast); white-space: nowrap; }
+  .btn:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); }
+  .btn.primary { color: #fff; border-color: var(--brand); background: var(--brand); }
+  .btn.primary:hover:not(:disabled) { background: var(--brand-hover); border-color: var(--brand-hover); color: #fff; }
+  .btn.icon { padding: 0; width: 30px; justify-content: center; font-size: 16px; }
+  .stepper { display: inline-flex; }
+  .stepper .btn:first-child { border-radius: 6px 0 0 6px; }
+  .stepper .btn:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+
+  /* ===== 主体布局 ===== */
+  .layout { height: calc(100vh - 60px); display: grid; grid-template-columns: 276px minmax(0, 1fr);
+            transition: grid-template-columns .2s ease; }
+  .layout.nav-hidden { grid-template-columns: 0 minmax(0, 1fr); }
+  .layout.nav-hidden .sidebar { opacity: 0; pointer-events: none; }
+
+  /* ===== 左侧导航 ===== */
+  .sidebar { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column;
+             min-width: 0; overflow: hidden; opacity: 1; transition: opacity .15s ease; }
+  .side-top { padding: 12px 12px 0; flex-shrink: 0; }
+  .mods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--line-soft);
+          border: 1px solid var(--line); border-radius: 8px; padding: 4px; margin-bottom: 8px; }
+  .mod { height: 26px; border: 0; background: none; border-radius: 5px; font-size: 11.5px; color: var(--sub);
+         display: inline-flex; align-items: center; justify-content: center; gap: 3px; padding: 0 2px; }
+  .mod b { font-size: 10px; color: var(--muted); font-weight: 600; }
+  .mod:hover { color: var(--brand-dark); }
+  .mod.active { background: #fff; color: var(--ink); font-weight: 600; box-shadow: var(--shadow-sm); }
+  .mod.active b { color: var(--brand-dark); }
+  .side-search input { width: 100%; height: 32px; padding: 0 12px; border: 1px solid var(--line);
+                       border-radius: 6px; font-size: 13px; color: var(--ink); background: #fff;
+                       outline: none; transition: border-color var(--t-fast); }
+  .side-search input:focus { border-color: var(--brand); }
+  .side-search input::placeholder { color: var(--muted); }
+  .nav { flex: 1; overflow-y: auto; padding: 0 8px 12px; }
+  .nav-group { margin-top: 12px; }
+  .nav-group-t { padding: 0 8px 4px; font-size: 12px; color: var(--muted); font-weight: 700;
+                 display: flex; align-items: center; justify-content: space-between; }
+  .nav-group-t span { font-weight: 400; }
+  .nav-sub { padding: 6px 8px 3px; font-size: 10.5px; color: var(--muted); letter-spacing: .3px; }
+  .nav-item { width: 100%; text-align: left; background: none; border: 0; border-radius: 6px;
+              padding: 8px 10px; display: block; transition: background var(--t-fast); margin-bottom: 2px; }
+  .nav-item:hover { background: var(--line-soft); }
+  .nav-item.active { background: var(--brand-weak); }
+  .nav-row1 { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .nav-name { font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap;
+              overflow: hidden; text-overflow: ellipsis; }
+  .nav-item.active .nav-name { color: var(--brand-dark); }
+  .nav-id { font-size: 10.5px; font-family: "SF Mono", Consolas, monospace; color: var(--muted); margin-left: auto; white-space: nowrap; }
+  .nav-desc { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.45;
+              display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ver { display: inline-flex; align-items: center; height: 17px; padding: 0 6px; border-radius: var(--radius-pill);
+         font-size: 10.5px; font-weight: 600; color: var(--brand-dark); background: var(--brand-weak);
+         border: 1px solid var(--brand-edge); flex-shrink: 0; }
+  .side-foot { padding: 10px 12px 12px; border-top: 1px solid var(--line-soft); font-size: 11.5px; color: var(--muted); line-height: 1.6; flex-shrink: 0; }
+  .side-foot b { color: var(--sub); font-weight: 600; }
+
+  /* ===== 预览区 ===== */
+  .viewer { min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
+  .hint { flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 7px 12px;
+          background: var(--yellow-weak); border-bottom: 1px solid #EFE3BF; color: #8C6D12; font-size: 12px; }
+  .hint a { color: var(--blue); text-decoration: none; }
+  .hint a:hover { text-decoration: underline; }
+  .hint .close { margin-left: auto; border: 0; background: none; color: #8C6D12; font-size: 15px; line-height: 1; }
+  .hint .kbd { font-family: "SF Mono", Consolas, monospace; background: #fff; border: 1px solid #E5D6AE;
+               border-radius: 3px; padding: 0 4px; font-size: 10.5px; }
+  #frameWrap { flex: 1; min-height: 0; background: var(--bg); position: relative; overflow: auto; }
+  #frameWrap.viewing { overflow: hidden; background: #fff; }
+  #frameWrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+
+  /* ===== 总览页 ===== */
+  .overview { max-width: 1200px; margin: 0 auto; padding: 24px 28px 60px; }
+  .hero { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 14px;
+          padding: 26px 30px 24px; background: linear-gradient(120deg, #fff 0%, #F2FAF3 52%, #EDF3FC 100%); }
+  .hero::after { content: ""; position: absolute; right: -50px; top: -70px; width: 240px; height: 240px;
+                 border-radius: 50%; background: radial-gradient(circle, rgba(0,145,0,.12), transparent 68%); }
+  .hero-eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: 1.5px; color: var(--brand-dark); }
+  .hero h1 { font-size: 24px; line-height: 1.32; color: var(--ink); font-weight: 700; margin: 8px 0 6px; }
+  .hero-sub { font-size: 13px; color: var(--sub); max-width: 800px; }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .stat { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-pill);
+          padding: 5px 12px; font-size: 12px; color: var(--sub); }
+  .stat b { color: var(--ink); font-weight: 700; margin-right: 3px; }
+  .mod-sec { margin-top: 28px; }
+  .mod-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .mod-badge { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center;
+               color: #fff; font-weight: 700; font-size: 12px; letter-spacing: .5px; flex-shrink: 0; }
+  .mod-info { min-width: 0; }
+  .mod-title { font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+  .mod-en { font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 5px; }
+  .mod-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .mod-count { margin-left: auto; flex-shrink: 0; font-size: 12px; color: var(--muted); background: #fff;
+               border: 1px solid var(--line); padding: 2px 10px; border-radius: var(--radius-pill); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 12px; }
+  .tile { text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 10px;
+          padding: 13px 14px 12px; display: flex; flex-direction: column; gap: 6px;
+          transition: border-color var(--t-fast), box-shadow var(--t-fast), transform var(--t-fast); }
+  .tile:hover { border-color: var(--c); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .tile-top { display: flex; align-items: center; gap: 8px; }
+  .tile-id { font-family: "SF Mono", Consolas, monospace; font-size: 10.5px; color: var(--muted); }
+  .tile-top .ver { margin-left: auto; }
+  .tile-name { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .tile-desc { font-size: 12px; color: var(--muted); line-height: 1.55; min-height: 37px;
+               display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tile-foot { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+  .tile-group { font-size: 10.5px; color: var(--muted); background: var(--line-soft); border-radius: 4px; padding: 1px 6px; }
+  .tile-go { margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--c); }
+  .overview-tip { margin-top: 30px; padding: 14px 18px; background: #fff; border: 1px dashed var(--line);
+                  border-radius: 10px; font-size: 12.5px; color: var(--muted); line-height: 1.8; }
+  .overview-tip b { color: var(--sub); }
+  .overview-tip .kbd { font-family: "SF Mono", Consolas, monospace; background: var(--line-soft);
+                       border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; font-size: 11px; color: var(--sub); }
+
+  /* ===== 空状态 ===== */
+  .empty { display: grid; place-items: center; text-align: center; padding: 48px 24px; }
+  .empty h3 { font-size: 14px; color: var(--sub); margin-bottom: 4px; }
+  .empty p { font-size: 12.5px; color: var(--muted); }
+
+  /* ===== 窄屏 ===== */
+  @media (max-width: 1180px) {
+    .brand-s { display: none; }
+    .btn { padding: 0 8px; }
+  }
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 230px minmax(0, 1fr); }
+    .current { display: none; }
+    .divider { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="brand" id="brandBtn" title="返回总览">
+    <span class="brand-mark">OT</span>
+    <span>
+      <span class="brand-t">OTWB 业务中台 · 原型演示</span>
+      <span class="brand-s" id="brandSub">统一演示入口</span>
+    </span>
+  </button>
+  <div class="divider"></div>
+  <div class="current">
+    <div class="current-t" id="currentTitle">原型总览</div>
+    <div class="current-m" id="currentMeta"></div>
+  </div>
+  <div class="actions">
+    <button class="btn" id="btnHome" title="返回原型总览">⌂ 总览</button>
+    <div class="stepper">
+      <button class="btn icon" id="btnPrev" title="上一个原型（←）" disabled>‹</button>
+      <button class="btn icon" id="btnNext" title="下一个原型（→）" disabled>›</button>
+    </div>
+    <button class="btn" id="btnToggle" title="显示 / 隐藏左侧导航">☰ 导航</button>
+    <button class="btn" id="btnFull" title="全屏演示">⛶ 全屏</button>
+    <button class="btn" id="btnRefresh" title="重新加载当前原型" disabled>⟳ 刷新</button>
+    <button class="btn" id="btnDoc" title="打开对应 PRD 文档（Markdown）" disabled>文档</button>
+    <button class="btn primary" id="btnNew" title="在新标签页打开当前原型" disabled>新窗口打开</button>
+  </div>
+</div>
+
+<div class="layout" id="layout">
+  <aside class="sidebar">
+    <div class="side-top">
+      <div class="mods" id="mods"></div>
+      <div class="side-search">
+        <input type="text" id="search" placeholder="搜索编号 / 名称 / 说明…" autocomplete="off">
+      </div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot" id="sideFoot"></div>
+  </aside>
+
+  <section class="viewer">
+    <div class="hint" id="hint" hidden>
+      <span>正在内嵌预览，部分浏览器可能限制本地文件内嵌；如右侧空白请点【新窗口打开】。</span>
+      <a href="javascript:;" id="hintOpen">新窗口打开</a>
+      <span><span class="kbd">←</span> <span class="kbd">→</span> 切换原型</span>
+      <button class="close" id="hintClose" title="关闭提示">✕</button>
+    </div>
+    <div id="frameWrap">
+      <div class="overview" id="overview"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ================= 数据（由 build-demo.py 生成） ================= */
+const DATA = /*__DATA__*/;
+
+const PROTOS = DATA.protos;
+const MODULES = DATA.modules;
+const MOD = Object.fromEntries(MODULES.map(m => [m.code, m]));
+
+const $ = id => document.getElementById(id);
+let current = -1;
+let moduleFilter = 'all';
+let keyword = '';
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+
+function match(p, kw) {
+  if (!kw) return true;
+  return (p.id + ' ' + p.name + ' ' + p.desc + ' ' + p.group).toLowerCase().includes(kw);
+}
+
+function groupsOf(list) {
+  const out = [];
+  list.forEach(p => { if (!out.includes(p.group)) out.push(p.group); });
+  return out;
+}
+
+/* ================= 模块切换 ================= */
+function renderTabs() {
+  const wrap = $('mods');
+  const tabs = [{ code: 'all', short: '全部' }].concat(MODULES);
+  wrap.innerHTML = tabs.map(m => {
+    const count = m.code === 'all' ? PROTOS.length : PROTOS.filter(p => p.module === m.code).length;
+    return `<button class="mod ${moduleFilter === m.code ? 'active' : ''}" data-mod="${esc(m.code)}">${esc(m.short)}<b>${count}</b></button>`;
+  }).join('');
+  wrap.querySelectorAll('.mod').forEach(btn => btn.addEventListener('click', () => {
+    moduleFilter = btn.dataset.mod;
+    renderTabs();
+    renderNav();
+    renderOverview();
+  }));
+}
+
+/* ================= 左侧导航 ================= */
+function renderNav() {
+  const nav = $('nav');
+  const kw = keyword.trim().toLowerCase();
+  const mods = moduleFilter === 'all' ? MODULES : MODULES.filter(m => m.code === moduleFilter);
+  let html = '';
+  let total = 0;
+
+  mods.forEach(m => {
+    const list = PROTOS.map((p, i) => ({ p, i }))
+      .filter(x => x.p.module === m.code && match(x.p, kw));
+    if (!list.length) return;
+    total += list.length;
+    html += `<div class="nav-group"><div class="nav-group-t">${esc(m.name)}<span>${list.length}</span></div>`;
+    groupsOf(list.map(x => x.p)).forEach(g => {
+      const items = list.filter(x => x.p.group === g);
+      html += `<div class="nav-sub">${esc(g)}</div>`;
+      html += items.map(({ p, i }) => `
+        <button class="nav-item ${i === current ? 'active' : ''}" data-idx="${i}" title="${esc(p.id)} ${esc(p.name)}">
+          <div class="nav-row1">
+            <span class="nav-name">${esc(p.name)}</span>
+            <span class="ver">${esc(p.version)}</span>
+            <span class="nav-id">${esc(p.id.replace(/^PRD-/, ''))}</span>
+          </div>
+          <div class="nav-desc">${esc(p.desc)}</div>
+        </button>`).join('');
+    });
+    html += '</div>';
+  });
+
+  if (!total) {
+    html = `<div class="empty"><div><h3>未找到匹配的原型</h3><p>请调整搜索关键词或模块筛选</p></div></div>`;
+  }
+  nav.innerHTML = html;
+  nav.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => load(+btn.dataset.idx)));
+  const active = nav.querySelector('.nav-item.active');
+  if (active) active.scrollIntoView({ block: 'nearest' });
+}
+
+/* ================= 总览页 ================= */
+function renderOverview() {
+  const ov = $('overview');
+  if (current >= 0) return; /* 正在看原型时不重建总览 */
+  const kw = keyword.trim().toLowerCase();
+  const mods = moduleFilter === 'all' ? MODULES : MODULES.filter(m => m.code === moduleFilter);
+  let html = `
+    <div class="hero">
+      <div class="hero-eyebrow">OTWB 业务中台 · 产品原型</div>
+      <h1>一体化物流业务中台 · 高保真原型演示</h1>
+      <p class="hero-sub">覆盖基础资料、订单、运输三大服务；${PROTOS.length} 个交互原型全部为单文件 HTML，CSS / JS 内联、零外部依赖，可完全离线演示。</p>
+      <div class="hero-stats">
+        <span class="stat"><b>${MODULES.length}</b>个业务模块</span>
+        <span class="stat"><b>${PROTOS.length}</b>个高保真原型</span>
+        <span class="stat"><b>100%</b>离线可运行</span>
+        <span class="stat"><b>${esc(DATA.package.version)}</b>演示包 · ${esc(DATA.package.built)} 构建</span>
+      </div>
+    </div>`;
+
+  let shown = 0;
+  mods.forEach(m => {
+    const list = PROTOS.map((p, i) => ({ p, i }))
+      .filter(x => x.p.module === m.code && match(x.p, kw));
+    if (!list.length) return;
+    shown += list.length;
+    html += `
+      <section class="mod-sec">
+        <div class="mod-head">
+          <span class="mod-badge" style="background:${esc(m.accent)}">${esc(m.code)}</span>
+          <div class="mod-info">
+            <div class="mod-title">${esc(m.name)}<span class="mod-en">${esc(m.en)}</span></div>
+            <div class="mod-desc">${esc(m.desc)}</div>
+          </div>
+          <span class="mod-count">${list.length} 个原型</span>
+        </div>
+        <div class="tiles">
+          ${list.map(({ p, i }) => `
+            <button class="tile" data-idx="${i}" style="--c:${esc(m.accent)}">
+              <div class="tile-top"><span class="tile-id">${esc(p.id)}</span><span class="ver">${esc(p.version)}</span></div>
+              <div class="tile-name">${esc(p.name)}</div>
+              <div class="tile-desc">${esc(p.desc)}</div>
+              <div class="tile-foot"><span class="tile-group">${esc(p.group)}</span><span class="tile-go">打开原型 →</span></div>
+            </button>`).join('')}
+        </div>
+      </section>`;
+  });
+
+  if (!shown) {
+    html = `<div class="empty" style="padding-top:120px"><div><h3>未找到匹配的原型</h3><p>请调整搜索关键词或模块筛选</p></div></div>`;
+  } else if (!kw && moduleFilter === 'all') {
+    html += `
+      <div class="overview-tip">
+        <b>演示提示：</b>点击任意卡片进入原型；左侧可切换模块与搜索。投影演示建议使用 <span class="kbd">⛶ 全屏</span>，
+        并用 <span class="kbd">←</span> <span class="kbd">→</span> 按顺序切换原型。原型均为静态 Mock 数据，无需后台服务。
+      </div>`;
+  }
+  ov.innerHTML = html;
+  ov.querySelectorAll('.tile').forEach(t => t.addEventListener('click', () => load(+t.dataset.idx)));
+}
+
+/* ================= 打开 / 返回 ================= */
+function setProtoButtons(on) {
+  ['btnPrev', 'btnNext', 'btnRefresh', 'btnDoc', 'btnNew'].forEach(id => { $(id).disabled = !on; });
+  if (on) {
+    $('btnDoc').disabled = !PROTOS[current].doc;
+  }
+}
+
+function load(idx, pushHash) {
+  const p = PROTOS[idx];
+  if (!p) return;
+  current = idx;
+
+  const ov = $('overview');
+  ov.hidden = true;
+  ov.innerHTML = '';
+  const wrap = $('frameWrap');
+  wrap.classList.add('viewing');
+  wrap.querySelectorAll('iframe').forEach(f => f.remove());
+
+  const f = document.createElement('iframe');
+  f.src = 'prototypes/' + p.file;
+  f.title = p.id + ' ' + p.name;
+  f.setAttribute('allowfullscreen', 'true');
+  wrap.appendChild(f);
+
+  $('currentTitle').textContent = p.name;
+  $('currentMeta').textContent = [p.id, p.version, p.rules || p.group].filter(Boolean).join(' · ');
+  document.title = p.name + ' · OTWB 原型演示';
+  $('hint').hidden = false;
+  setProtoButtons(true);
+  renderNav();
+
+  if (pushHash !== false) {
+    try { history.replaceState(null, '', '#' + p.id); } catch (e) {}
+  }
+}
+
+function showHome(pushHash) {
+  current = -1;
+  const wrap = $('frameWrap');
+  wrap.classList.remove('viewing');
+  wrap.querySelectorAll('iframe').forEach(f => f.remove());
+  const ov = $('overview');
+  ov.hidden = false;
+  renderOverview();
+
+  $('currentTitle').textContent = '原型总览';
+  $('currentMeta').textContent = MODULES.length + ' 个模块 · ' + PROTOS.length + ' 个原型';
+  document.title = 'OTWB 业务中台 · 原型演示';
+  $('hint').hidden = true;
+  setProtoButtons(false);
+  renderNav();
+
+  if (pushHash !== false) {
+    try { history.replaceState(null, '', '#home'); } catch (e) {}
+  }
+}
+
+/* ================= 顶部操作 ================= */
+$('brandBtn').addEventListener('click', () => showHome());
+$('btnHome').addEventListener('click', () => showHome());
+$('btnPrev').addEventListener('click', () => {
+  if (current < 0) return;
+  load((current - 1 + PROTOS.length) % PROTOS.length);
+});
+$('btnNext').addEventListener('click', () => {
+  if (current < 0) return;
+  load((current + 1) % PROTOS.length);
+});
+$('btnRefresh').addEventListener('click', () => { if (current >= 0) load(current, false); });
+$('btnDoc').addEventListener('click', () => {
+  const p = PROTOS[current];
+  if (p && p.doc) window.open('docs/' + p.doc, '_blank');
+});
+$('btnNew').addEventListener('click', () => {
+  const p = PROTOS[current];
+  if (p) window.open('prototypes/' + p.file, '_blank');
+});
+$('hintOpen').addEventListener('click', () => {
+  const p = PROTOS[current];
+  if (p) window.open('prototypes/' + p.file, '_blank');
+});
+$('hintClose').addEventListener('click', () => { $('hint').hidden = true; });
+$('btnToggle').addEventListener('click', () => {
+  $('layout').classList.toggle('nav-hidden');
+});
+$('btnFull').addEventListener('click', () => {
+  try {
+    if (!document.fullscreenElement) {
+      if (document.documentElement.requestFullscreen) {
+        const p = document.documentElement.requestFullscreen();
+        if (p && p.catch) p.catch(function(){});
+      }
+    } else if (document.exitFullscreen) {
+      const p = document.exitFullscreen();
+      if (p && p.catch) p.catch(function(){});
+    }
+  } catch (e) {}
+});
+document.addEventListener('fullscreenchange', () => {
+  $('btnFull').textContent = document.fullscreenElement ? '⛶ 退出全屏' : '⛶ 全屏';
+});
+$('search').addEventListener('input', function () {
+  keyword = this.value;
+  renderNav();
+  renderOverview();
+});
+
+/* 键盘：← / → 切换原型 */
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.closest('input, textarea, select')) return;
+  if (e.key === 'ArrowRight') {
+    e.preventDefault();
+    if (!PROTOS.length) return;
+    load(current < 0 ? 0 : (current + 1) % PROTOS.length);
+  } else if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    if (current < 0) return;
+    load((current - 1 + PROTOS.length) % PROTOS.length);
+  } else if (e.key === 'Escape' && current >= 0) {
+    showHome();
+  }
+});
+
+/* ================= 初始化（支持 #PRD-xx-xxx 深链） ================= */
+(function init() {
+  $('brandSub').textContent = '统一演示入口 · ' + PROTOS.length + ' 个原型 · 离线可运行';
+  $('sideFoot').innerHTML = `<b>演示提示：</b>左侧切换原型，右侧内嵌预览；投影演示请用【⛶ 全屏】。<br>` +
+    `<span style="white-space:nowrap">${esc(DATA.package.name)} ${esc(DATA.package.version)}</span> · ${esc(DATA.package.built)}`;
+  renderTabs();
+  const hash = decodeURIComponent((location.hash || '').replace(/^#/, '').toLowerCase());
+  const found = PROTOS.findIndex(p => p.id.toLowerCase() === hash);
+  if (found >= 0) {
+    load(found, false);
+  } else {
+    showHome(false);
+  }
+})();
+</script>
+</body>
+</html>
+"""
+
+
+def write_index(entries: list[dict]) -> None:
+    data = {
+        "package": {"name": "OTWB 业务中台 · 原型演示", "version": PKG_VERSION, "built": BUILD_DATE},
+        "modules": MODULES,
+        "protos": [
+            {
+                "id": e["id"], "name": e["name"], "module": e["module"], "group": e["group"],
+                "desc": e["desc"], "rules": e["rules"], "version": e["version"],
+                "file": e["file"], "doc": e["doc"],
+            }
+            for e in entries
+        ],
+    }
+    payload = json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")
+    html = INDEX_TEMPLATE.replace("/*__DATA__*/", payload)
+    (OUT / "index.html").write_text(html, encoding="utf-8")
+
+
+def main() -> None:
+    if not SRC_PRD.exists():
+        sys.exit(f"[错误] 未找到源目录：{SRC_PRD}")
+    htmls, docs = collect_sources()
+    if not htmls:
+        sys.exit("[错误] 未发现任何 *-原型.html 文件")
+
+    entries = build_entries(htmls, docs)
+    if OUT.exists():
+        print(f"[清理] 删除旧产物：{OUT}")
+        shutil.rmtree(OUT)
+    OUT.mkdir(parents=True)
+    copy_assets(entries)
+    write_index(entries)
+    write_readme(entries)
+    write_zip()
+
+    print("")
+    print(f"[完成] 演示包 {PKG_VERSION} · {len(entries)} 个原型")
+    for m in MODULES:
+        n = len([e for e in entries if e["module"] == m["code"]])
+        print(f"        {m['name']}: {n}")
+    print(f"        文件夹：{OUT}")
+    print(f"        压缩包：{ZIP}")
+
+
+if __name__ == "__main__":
+    main()
