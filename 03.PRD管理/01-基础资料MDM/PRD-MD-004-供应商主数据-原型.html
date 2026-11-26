@@ -246,7 +246,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-MD-004 供应商主数据 · 高保真交互原型</div>
-    <div class="pb-sub">基础资料 MDM · 贸易伙伴-供应商 · V1.0（草稿） · 依据 3.1 原型规划实现 P1/P2/P3/P9 + D1~D5，按钮 B01~B22（P1 含行内操作列）与业务规则 R-MD36~R-MD39、R-MD41 以模拟数据实现，可点击体验</div>
+    <div class="pb-sub">基础资料 MDM · 贸易伙伴-供应商 · V1.1（草稿） · 依据 3.1 原型规划实现 P1/P2/P3/P9 + D1~D5，按钮 B01~B24（P1 含行内操作列）与业务规则 R-MD36~R-MD39、R-MD41、R-MD75 以模拟数据实现，可点击体验</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 供应商列表</button>
@@ -284,7 +284,7 @@
     <div class="topbar">
       <div class="page-head">
         <span class="page-title">供应商主数据</span>
-        <span class="page-sub">基础资料 / 贸易伙伴 / 供应商 · 维护供应商档案、联系方式与授权租户</span>
+        <span class="page-sub">基础资料 / 贸易伙伴 / 供应商 · 维护供应商档案、地址列表、联系方式与授权租户</span>
       </div>
       <div class="user-chip"><div class="ava">张</div>主数据管理员 · 张三</div>
     </div>
@@ -384,16 +384,33 @@
                   <label class="radio"><input type="radio" name="f-reserve" value="是" onchange="markDirty()">是</label>
                   <label class="radio"><input type="radio" name="f-reserve" value="否" checked onchange="markDirty()">否</label>
                   <div class="hint">供应商预约标识（保留字段）</div></div></div>
-              <div class="fitem"><div class="flabel">地址信息</div>
-                <div class="fctrl"><input class="txt" id="f-address" maxlength="200" placeholder="供应商地址描述" oninput="markDirty()">
-                <div class="hint">自由文本，最长 200 字符</div></div></div>
               <div class="fitem span2"><div class="flabel">供应商描述</div>
                 <div class="fctrl"><textarea class="ta" id="f-desc" maxlength="500" placeholder="供应商档案补充说明" oninput="markDirty()"></textarea></div></div>
             </div>
             </div>
           </div>
 
-          <!-- 分区2 联系方式 -->
+          <!-- 分区2 地址列表（引用地址主数据 PRD-MD-007） -->
+          <div class="sec">
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>地址列表<span class="cnt" id="sec-addr-cnt">0 条</span></div>
+            <div class="sec-b">
+            <div class="sub-tb-bar">
+              <button class="btn sm primary" onclick="addrAdd()">＋ 新增行</button>
+              <button class="btn sm" onclick="addrDel()">删除行</button>
+              <span class="hint">地址取自地址主数据（PRD-MD-007），仅可选择启用状态的地址；同一供应商下同一地址不可重复（R-MD75）；已关联地址被停用后保留关联，新关联不可选</span>
+            </div>
+            <table>
+              <thead><tr>
+                <th class="c-check"><input type="checkbox" onchange="toggleAll(this,'#addr-tbody')"></th>
+                <th style="width:44px">序号</th><th style="width:210px">地址 *</th><th style="width:140px">地址名称</th>
+                <th style="width:160px">地区</th><th>详细地址</th><th style="width:90px">地址状态</th>
+              </tr></thead>
+              <tbody id="addr-tbody"></tbody>
+            </table>
+            </div>
+          </div>
+
+          <!-- 分区3 联系方式 -->
           <div class="sec">
             <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>联系方式<span class="cnt">选填</span></div>
             <div class="sec-b">
@@ -411,7 +428,7 @@
             </div>
           </div>
 
-          <!-- 分区3 授权租户 -->
+          <!-- 分区4 授权租户 -->
           <div class="sec">
             <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>授权租户<span class="cnt" id="sec-tenant-cnt">0 个</span></div>
             <div class="sec-b">
@@ -454,6 +471,10 @@
             <div class="dcard">
               <div class="dcard-t">基本信息</div>
               <div class="dcard-b"><div class="detail-grid" id="p3-base"></div></div>
+            </div>
+            <div class="dcard">
+              <div class="dcard-t">地址列表</div>
+              <div class="dcard-b" style="padding:0"><table id="p3-addr"></table></div>
             </div>
             <div class="dcard">
               <div class="dcard-t">联系方式</div>
@@ -511,7 +532,7 @@
               <!-- P2 / P3 -->
               <rect x="720" y="36" width="370" height="78" rx="10" fill="#FAF6EA" stroke="#E0C98F"/>
               <text x="740" y="64" font-size="14" font-weight="800" fill="#0A0E0A">P2 新增/编辑供应商（弹窗表单）</text>
-              <text x="740" y="88" font-size="11" fill="#3B3E3B">纵向折叠区：基本信息 / 联系方式 / 授权租户</text>
+              <text x="740" y="88" font-size="11" fill="#3B3E3B">纵向折叠区：基本信息 / 地址列表 / 联系方式 / 授权租户</text>
               <text x="1070" y="64" font-size="11" fill="#9D9F9D" text-anchor="end">← 新增 B01 / 行内编辑 B02</text>
 
               <rect x="720" y="132" width="370" height="62" rx="10" fill="#E9FAEB" stroke="#009100"/>
@@ -557,14 +578,14 @@
               <rect x="30" y="520" width="1060" height="100" rx="8" fill="#F8F8F8" stroke="#E6E6E5"/>
               <line x1="50" y1="545" x2="88" y2="545" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4"/>
               <text x="96" y="549" font-size="11.5" fill="#3B3E3B">虚线箭头 = 单击按钮后打开目标弹窗/页面（本原型中均可实际点击体验）</text>
-              <text x="50" y="570" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗的按钮：P1【启用 B07】；P2【保存 B10 / 取消 B11 / 新增行·删除行 B12·B13 / 关联 B14】</text>
+              <text x="50" y="570" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗的按钮：P1【启用 B07】；P2【保存 B10 / 取消 B11 / 地址列表 新增行·删除行 B23·B24 / 授权租户新增行·删除行·关联 B12~B14】</text>
               <text x="50" y="588" font-size="11.5" fill="#3B3E3B">P3【编辑 B15 / 返回 B16】；弹窗内【确认 B17/B18/B22】【下载模板 B19】【上传附件 B20】【导出 B21】</text>
               <text x="50" y="606" font-size="11.5" fill="#3B3E3B">P1 列表每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】（图中蓝色）；编辑 B02 与详情 B04 仅行内提供、工具栏不设；删除/停用/启用与工具栏按钮共用逻辑</text>
             </svg>
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、分仓同步（批量）、导入、导出，勾选记录后执行。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），保存校验依据 R-MD36（供应商编码唯一）；【详情】进入 P3 详情页。规则演示数据：S-30001/S-30003/S-30005/S-30007 已被业务单据引用（删除时触发 R-MD39）；S-30004 已授权 2 个租户，重复关联同一租户触发 R-MD38；"是否预约"演示数据含是/否两种取值，供查询与列表展示体验。
+          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、分仓同步（批量）、导入、导出，勾选记录后执行。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），保存校验依据 R-MD36（供应商编码唯一）；【详情】进入 P3 详情页。规则演示数据：S-30001/S-30003/S-30005/S-30007 已被业务单据引用（删除时触发 R-MD39）；S-30004 已授权 2 个租户，重复关联同一租户触发 R-MD38；"是否预约"演示数据含是/否两种取值，供查询与列表展示体验。地址列表演示数据：地址取自地址主数据（PRD-MD-007），S-30002 已关联 2 个地址；S-30006 已关联地址 AD-80005（成都双流转运点）为停用状态——已有关联保留展示、新关联不可选（R-MD75）；新增多行选择同一地址保存时触发"同一地址不可重复关联"校验。
         </div>
       </section>
 
@@ -626,7 +647,7 @@
       <div id="d3-result" class="result-box hidden">
         导入完成：成功 <b style="color:var(--brand)">8</b> 行，失败 <b style="color:var(--red)">2</b> 行。
         <a href="javascript:;" onclick="toast('错误明细文件下载中…','info')">下载错误明细</a>
-        <div class="hint">供应商编码/供应商名称必输且编码唯一（R-MD36）；校验失败行不入库，错误文件注明原因，修改后可重新导入</div>
+        <div class="hint">供应商编码/供应商名称必输且编码唯一（R-MD36）；地址需为地址主数据中启用状态的地址编码且同一供应商下不可重复（R-MD75）；校验失败行不入库，错误文件注明原因，修改后可重新导入</div>
       </div>
     </div>
     <div class="modal-f">
@@ -714,38 +735,50 @@ const TENANTS = {
   'T-20003': { name:'鹏城国际货运（深圳）有限公司', admin:'赵鹏城', status:'停用' },
   'T-20004': { name:'蓉城供应链协同平台', admin:'周蓉', status:'启用' }
 };
+
+/* 地址主数据（引用 PRD-MD-007，编码/名称/地区/详细地址/状态与其模拟数据一致） */
+const ADDRESSES = {
+  'AD-80001': { name:'上海青浦工厂', region:'上海市/青浦区', address:'华新镇华志路1588号', status:'启用' },
+  'AD-80002': { name:'苏州园区收货点', region:'江苏省/苏州市/工业园区', address:'星湖街218号生物纳米园B2栋', status:'启用' },
+  'AD-80003': { name:'宁波北仑港仓', region:'浙江省/宁波市/北仑区', address:'永河路55号港区仓库3号库', status:'启用' },
+  'AD-80004': { name:'广州黄埔配送中心', region:'广东省/广州市/黄埔区', address:'开发大道42号物流园A库', status:'启用' },
+  'AD-80005': { name:'成都双流转运点', region:'四川省/成都市/双流区', address:'西航港大道中四段219号', status:'停用' },
+  'AD-80006': { name:'武汉东西湖仓', region:'湖北省/武汉市/东西湖区', address:'金山大道特1号保税物流中心', status:'启用' },
+  'AD-80007': { name:'合肥高新收货点', region:'安徽省/合肥市/高新区', address:'望江西路5089号创新产业园', status:'启用' },
+  'AD-80008': { name:'深圳南山客户点', region:'广东省/深圳市/南山区', address:'科技园科苑路15号科兴科学园', status:'停用' }
+};
 let suppliers = [
   { id:'S-30001', name:'宁波海通精密部件有限公司', shortName:'海通精密', desc:'精密金属部件供应商，月均到货约 40 车。',
-    enabled:true, reserve:true, referenced:true, address:'浙江省宁波市北仑区永河路55号',
+    enabled:true, reserve:true, referenced:true, addresses:[ {id:'AD-80003'} ],
     contact:'王海通', phone:'0574-88123456', email:'wanght@haitong-nb.cn', updateTime:'2026-11-18 14:22:31',
     tenants:[ { id:'T-20001', linkedAt:'2026-03-12 10:20:00' } ] },
   { id:'S-30002', name:'上海申达电子科技有限公司', shortName:'申达电子', desc:'',
-    enabled:true, reserve:false, referenced:false, address:'上海市松江区新桥镇新格路100号',
+    enabled:true, reserve:false, referenced:false, addresses:[ {id:'AD-80001'}, {id:'AD-80002'} ],
     contact:'李申达', phone:'13816662210', email:'lishenda@shenda-sh.com', updateTime:'2026-11-16 09:05:12',
     tenants:[] },
   { id:'S-30003', name:'东莞精工模具有限公司', shortName:'精工模具', desc:'注塑模具与工装供应商，到货需提前一天预约。',
-    enabled:true, reserve:true, referenced:true, address:'广东省东莞市长安镇振安路工业园10栋',
+    enabled:true, reserve:true, referenced:true, addresses:[ {id:'AD-80004'} ],
     contact:'赵精工', phone:'0769-88991122', email:'', updateTime:'2026-11-10 16:44:03',
     tenants:[] },
   { id:'S-30004', name:'苏州华成金属材料有限公司', shortName:'华成金属', desc:'有色金属板材供应商。',
-    enabled:true, reserve:false, referenced:false, address:'江苏省苏州市相城区黄埭镇潘阳工业园兴业路22号',
+    enabled:true, reserve:false, referenced:false, addresses:[ {id:'AD-80002'} ],
     contact:'孙华成', phone:'13915227788', email:'sunhc@huacheng-metal.com', updateTime:'2026-11-19 11:30:45',
     tenants:[ { id:'T-20002', linkedAt:'2026-05-08 09:12:33' },
               { id:'T-20004', linkedAt:'2026-09-21 16:40:10' } ] },
   { id:'S-30005', name:'广州锐迅包装材料有限公司', shortName:'锐迅包装', desc:'',
-    enabled:false, reserve:false, referenced:true, address:'广东省广州市黄埔区科学城南云一路8号',
+    enabled:false, reserve:false, referenced:true, addresses:[ {id:'AD-80004'} ],
     contact:'周锐迅', phone:'020-82213344', email:'zhourx@ruixun-pack.cn', updateTime:'2026-11-12 10:18:26',
     tenants:[] },
   { id:'S-30006', name:'成都川力机械制造有限公司', shortName:'川力机械', desc:'非标机械加工件供应商。',
-    enabled:true, reserve:false, referenced:false, address:'四川省成都市双流区西航港大道中四段219号',
+    enabled:true, reserve:false, referenced:false, addresses:[ {id:'AD-80005'} ],
     contact:'吴川力', phone:'028-67559911', email:'', updateTime:'2026-11-17 15:02:57',
     tenants:[] },
   { id:'S-30007', name:'武汉长丰汽车零部件有限公司', shortName:'长丰零部件', desc:'汽车零部件核心供应商，到货需预约。',
-    enabled:true, reserve:true, referenced:true, address:'湖北省武汉市武汉经济技术开发区东风大道36号',
+    enabled:true, reserve:true, referenced:true, addresses:[ {id:'AD-80006'} ],
     contact:'郑长丰', phone:'13277996650', email:'zhengcf@changfeng-ap.com', updateTime:'2026-11-20 09:55:33',
     tenants:[ { id:'T-20004', linkedAt:'2026-08-14 11:26:07' } ] },
   { id:'S-30008', name:'合肥新越智能装备有限公司', shortName:'新越智能', desc:'',
-    enabled:false, reserve:false, referenced:false, address:'安徽省合肥市高新区望江西路5089号',
+    enabled:false, reserve:false, referenced:false, addresses:[ {id:'AD-80007'} ],
     contact:'冯新越', phone:'0551-65568890', email:'fengxy@xinyue-eq.com', updateTime:'2026-11-05 13:40:19',
     tenants:[] }
 ];
@@ -918,12 +951,12 @@ function openForm(mode, id){
   editingId = mode === 'edit' ? id : null;
   const src = mode === 'edit' ? suppliers.find(c => c.id === id) : null;
   draft = src ? JSON.parse(JSON.stringify(src))
-              : { id:'', name:'', shortName:'', desc:'', enabled:true, reserve:false, address:'',
+              : { id:'', name:'', shortName:'', desc:'', enabled:true, reserve:false, addresses:[],
                   contact:'', phone:'', email:'', tenants:[] };
   $('#p2-title').textContent = mode === 'edit' ? `编辑供应商 · ${draft.id}` : '新增供应商';
   $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
   $('#f-id').disabled = mode === 'edit';
-  fillForm(); renderTenants();
+  fillForm(); renderAddr(); renderTenants();
   $$('#dlg-p2 .sec').forEach(s => s.classList.remove('closed'));
   const mb = $('#dlg-p2 .modal-b'); if (mb) mb.scrollTop = 0;
   formDirty = false; openModal('dlg-p2');
@@ -931,7 +964,6 @@ function openForm(mode, id){
 function fillForm(){
   $('#f-id').value = draft.id; $('#f-name').value = draft.name;
   $('#f-short').value = draft.shortName || ''; $('#f-desc').value = draft.desc || '';
-  $('#f-address').value = draft.address || '';
   $('#f-contact').value = draft.contact || ''; $('#f-phone').value = draft.phone || '';
   $('#f-email').value = draft.email || '';
   setRadio('f-enabled', draft.enabled ? '是' : '否');
@@ -944,17 +976,19 @@ function saveForm(){
   if (!/^[A-Za-z0-9_-]+$/.test(id)) { ensureSec(0); toast('供应商编码仅允许字母、数字、-、_', 'error'); return; }
   if (!editingId && suppliers.some(c => c.id === id)) { ensureSec(0); toast('供应商编码已存在（R-MD36）', 'error'); return; }
   if (!name) { ensureSec(0); $('#f-name').focus(); toast('请填写供应商名称', 'error'); return; }
-  if (phone && !(/^(1[3-9]\d{9}|\d{3,4}-\d{7,8})$/.test(phone))) { ensureSec(1); toast('联系电话格式不正确（11位手机号或 区号-座机号）', 'error'); return; }
-  if (email && !(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) { ensureSec(1); toast('电子邮箱格式不正确', 'error'); return; }
+  const aids = draft.addresses.map(a => (a.id || '').trim());
+  if (aids.some(v => !v)) { ensureSec(1); toast('地址不能为空，请从地址主数据选择或删除该行', 'error'); return; }
+  if (new Set(aids).size !== aids.length) { ensureSec(1); toast('同一地址不可重复关联（R-MD75）', 'error'); return; }
+  if (phone && !(/^(1[3-9]\d{9}|\d{3,4}-\d{7,8})$/.test(phone))) { ensureSec(2); toast('联系电话格式不正确（11位手机号或 区号-座机号）', 'error'); return; }
+  if (email && !(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) { ensureSec(2); toast('电子邮箱格式不正确', 'error'); return; }
   const tids = draft.tenants.map(t => (t.id || '').trim());
-  if (tids.some(v => !v)) { ensureSec(2); toast('租户ID不能为空，请填写或删除该行', 'error'); return; }
+  if (tids.some(v => !v)) { ensureSec(3); toast('租户ID不能为空，请填写或删除该行', 'error'); return; }
   const unknown = tids.filter(v => !TENANTS[v] || TENANTS[v].status !== '启用');
-  if (unknown.length) { ensureSec(2); toast(`租户 ${unknown.join('、')} 不存在或未启用，不可关联（R-MD38）`, 'error'); return; }
-  if (new Set(tids).size !== tids.length) { ensureSec(2); toast('同一租户不可重复关联（R-MD38）', 'error'); return; }
+  if (unknown.length) { ensureSec(3); toast(`租户 ${unknown.join('、')} 不存在或未启用，不可关联（R-MD38）`, 'error'); return; }
+  if (new Set(tids).size !== tids.length) { ensureSec(3); toast('同一租户不可重复关联（R-MD38）', 'error'); return; }
   draft.id = id; draft.name = name;
   draft.shortName = $('#f-short').value.trim();
   draft.desc = $('#f-desc').value.trim();
-  draft.address = $('#f-address').value.trim();
   draft.contact = $('#f-contact').value.trim();
   draft.phone = phone; draft.email = email;
   draft.enabled = getRadio('f-enabled') === '是';
@@ -973,7 +1007,42 @@ function cancelForm(){
 }
 function leaveConfirm(){ closeModal('dlg-leave'); closeModal('dlg-p2'); editingId = null; formDirty = false; }
 
-/* ---- P2 分区3：授权租户（B12/B13/B14，R-MD38） ---- */
+/* ---- P2 分区2：地址列表（B23/B24，R-MD75，地址引用地址主数据 PRD-MD-007） ---- */
+function addrSelect(i, selected){
+  const enabled = Object.keys(ADDRESSES).filter(k => ADDRESSES[k].status === '启用');
+  let opts = '<option value="">请选择地址（地址主数据）</option>' + enabled.map(code =>
+    `<option value="${code}" ${code === selected ? 'selected' : ''}>${code} ${esc(ADDRESSES[code].name)}</option>`).join('');
+  if (selected && ADDRESSES[selected] && ADDRESSES[selected].status !== '启用') {
+    opts = `<option value="${selected}" selected>${selected} ${esc(ADDRESSES[selected].name)}（已停用）</option>` + opts;
+  }
+  return `<select class="sel" onchange="onAddrId(${i}, this.value)">${opts}</select>`;
+}
+function renderAddr(){
+  const cnt = $('#sec-addr-cnt');
+  if (cnt) cnt.textContent = draft.addresses.length + ' 条';
+  $('#addr-tbody').innerHTML = draft.addresses.map((a, i) => {
+    const info = ADDRESSES[a.id];
+    return `<tr>
+      <td class="c-check"><input type="checkbox" class="row-check"></td>
+      <td class="mono">${i + 1}</td>
+      <td>${addrSelect(i, a.id)}</td>
+      <td>${info ? esc(info.name) : '<span class="muted">未选择</span>'}</td>
+      <td>${info ? esc(info.region) : '—'}</td>
+      <td>${info ? esc(info.address) : '—'}</td>
+      <td>${info ? (info.status === '启用' ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') : '—'}</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="7" class="empty">暂无地址记录，点击【新增行】从地址主数据选择</td></tr>`;
+}
+function onAddrId(i, v){ draft.addresses[i].id = v; formDirty = true; renderAddr(); }
+function addrAdd(){ draft.addresses.push({ id:'' }); formDirty = true; renderAddr(); }
+function addrDel(){
+  const idx = $$('#addr-tbody .row-check').map((c, i) => c.checked ? i : -1).filter(i => i >= 0);
+  if (!idx.length) { toast('请先勾选要删除的地址行', 'error'); return; }
+  idx.sort((a, b) => b - a).forEach(i => draft.addresses.splice(i, 1));
+  formDirty = true; renderAddr();
+}
+
+/* ---- P2 分区4：授权租户（B12/B13/B14，R-MD38） ---- */
 function renderTenants(){
   const cnt = $('#sec-tenant-cnt');
   if (cnt) cnt.textContent = draft.tenants.length + ' 个';
@@ -1027,9 +1096,16 @@ function openDetail(id){
   $('#p3-base').innerHTML = [
     ['供应商编码', `<span class="mono">${esc(c.id)}</span>`], ['供应商名称', esc(c.name)],
     ['供应商简称', c.shortName ? esc(c.shortName) : '—'], ['是否启用', c.enabled ? '是' : '否'],
-    ['是否预约', c.reserve ? '是' : '否'], ['地址信息', c.address ? esc(c.address) : '—'],
+    ['是否预约', c.reserve ? '是' : '否'],
     ['供应商描述', c.desc ? esc(c.desc) : '—'], ['最后更新时间', `<span class="mono">${esc(c.updateTime)}</span>`]
   ].map(([k, v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
+  $('#p3-addr').innerHTML = `<thead><tr><th style="width:110px">地址编码</th><th style="width:150px">地址名称</th><th style="width:160px">地区</th><th>详细地址</th><th style="width:90px">地址状态</th></tr></thead><tbody>` +
+    (c.addresses.map(a => {
+      const info = ADDRESSES[a.id];
+      return `<tr><td class="mono">${esc(a.id)}</td><td>${info ? esc(info.name) : '—'}</td>
+        <td>${info ? esc(info.region) : '—'}</td><td>${info ? esc(info.address) : '—'}</td>
+        <td>${info ? (info.status === '启用' ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') : '—'}</td></tr>`;
+    }).join('') || `<tr><td colspan="5" class="empty">未关联地址</td></tr>`) + `</tbody>`;
   $('#p3-contact').innerHTML = [
     ['联系人', c.contact ? esc(c.contact) : '—'],
     ['联系电话', c.phone ? `<span class="mono">${esc(c.phone)}</span>` : '—'],
