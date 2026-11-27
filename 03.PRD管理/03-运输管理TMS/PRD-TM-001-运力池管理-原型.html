@@ -177,7 +177,7 @@
               text-align: center; color: var(--sub); background: #fff; outline: none; }
   .pg-input:focus { border-color: var(--brand); }
 
-  /* ===== 演示控制台（运单事件模拟 R-TM02） ===== */
+  /* ===== 演示控制台（运输任务事件模拟 R-TM02） ===== */
   .demo-strip { border: 1px dashed var(--brand-edge); background: #F6FBF6; border-radius: var(--radius);
                 padding: 12px 16px; margin-bottom: 16px; font-size: 13px; color: var(--sub); }
   .demo-strip b { color: var(--ink); }
@@ -244,7 +244,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-001 运力池管理 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运力管理-运力池 · V1.0（草稿） · 依据 3.1 原型规划实现 P1 + D1~D4，按钮 B01~B08 与业务规则 R-TM01~R-TM10 以模拟数据实现，可点击体验</div>
+    <div class="pb-sub">运输管理 TMS · 运力管理-运力池 · V1.1（草稿） · 依据 3.1 原型规划实现 P1 + D1~D4，按钮 B01~B08 与业务规则 R-TM01~R-TM10 以模拟数据实现，可点击体验</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 运力池列表</button>
@@ -267,7 +267,7 @@
     <div class="sb-item active">运力池</div>
     <div class="sb-item">发货订单</div>
     <div class="sb-item">配载计划</div>
-    <div class="sb-item">运单</div>
+    <div class="sb-item">运输任务</div>
     <div class="sb-group">系统管理</div>
     <div class="sb-item">用户与角色</div>
   </aside>
@@ -290,9 +290,9 @@
         <!-- 状态统计卡（按车辆去重，点击联动过滤 R-TM08） -->
         <div class="stat-row" id="stat-row"></div>
 
-        <!-- 运单事件演示控制台（R-TM02 自动流转体验） -->
+        <!-- 运输任务事件演示控制台（R-TM02 自动流转体验） -->
         <div class="demo-strip">
-          <b>运单事件演示控制台</b>——运力池状态由运单事件自动驱动（R-TM02），本控制台模拟下游事件触发状态流转：
+          <b>运输任务事件演示控制台</b>——运力池状态由运输任务事件自动驱动（R-TM02），本控制台模拟下游事件触发状态流转：
           <div class="demo-acts" id="demo-acts">
             <span class="demo-lbl">（暂无可演示事件：空闲车辆已被全部指派或维修）</span>
           </div>
@@ -339,7 +339,7 @@
               <tr>
                 <th>车牌号</th><th>车辆状态</th><th>车辆类型</th><th>承运商编码</th><th>承运商名称</th>
                 <th>司机名称</th><th>司机电话</th><th>是否主驾</th>
-                <th>当前运单号</th><th>状态更新时间</th><th style="width:150px">操作</th>
+                <th>当前运输任务号</th><th>状态更新时间</th><th style="width:150px">操作</th>
               </tr>
             </thead>
             <tbody id="p1-tbody"></tbody>
@@ -357,7 +357,7 @@
         </div>
 
         <div class="note-strip">
-          <b>规则演示数据：</b>①R-TM02 自动流转——演示控制台点击「配载指派」V-70002 变装载中、「提货」V-70003 变运输中、「签收」V-70004 回空闲；②R-TM03 维修标记——V-70001（空闲）行内【标记维修】需填维修原因，V-70004（运输中）标记被拦截（需先处理运单）；③R-TM04 解除维修——V-70007（维修中）解除后回空闲；④R-TM05 停用——V-70005/V-70008 标灰展示、统计卡计入总数不计可调度；⑤R-TM06 运单跳转——装载中/运输中行运单号可点击跳转；⑥R-TM08 统计卡——点击卡片联动过滤（V-70001 两名司机只计 1 辆车）；⑦R-TM09 自动刷新——30 秒倒计时开关。
+          <b>规则演示数据：</b>①R-TM02 自动流转——演示控制台点击「配载指派」V-70002 变装载中、「提货」V-70003 变运输中、「签收」V-70004 回空闲；②R-TM03 维修标记——V-70001（空闲）行内【标记维修】需填维修原因，V-70004（运输中）标记被拦截（需先处理运输任务）；③R-TM04 解除维修——V-70007（维修中）解除后回空闲；④R-TM05 停用——V-70005/V-70008 标灰展示、统计卡计入总数不计可调度；⑤R-TM06 运输任务跳转——装载中/运输中行运输任务号可点击跳转；⑥R-TM08 统计卡——点击卡片联动过滤（V-70001 两名司机只计 1 辆车）；⑦R-TM09 自动刷新——30 秒倒计时开关。
         </div>
       </section>
 
@@ -423,7 +423,7 @@
         </div>
       </div>
       <div class="dcard">
-        <div class="dcard-t">当前运单</div>
+        <div class="dcard-t">当前运输任务</div>
         <div class="dcard-b" id="d3-waybill"></div>
       </div>
       <div class="dcard">
@@ -599,21 +599,21 @@ function demoEvent(kind, vid){
     v.task = 'loading';
     v.waybill = `WB-${t.slice(0,10).replace(/-/g,'')}-${String(Math.floor(Math.random()*9000)+1000)}`;
     v.history.unshift({ t, from, to:'装载中', by:`事件：${v.waybill} 配载指派` });
-    toast(`${v.plate} 已配载指派运单 ${v.waybill}，状态：装载中（R-TM02）`, 'success');
+    toast(`${v.plate} 已配载指派运输任务 ${v.waybill}，状态：装载中（R-TM02）`, 'success');
   } else if (kind === 'pickup') {
     v.task = 'transit';
     v.history.unshift({ t, from, to:'运输中', by:`事件：${v.waybill} 提货` });
-    toast(`${v.plate} 运单 ${v.waybill} 已提货，状态：运输中（R-TM02）`, 'success');
+    toast(`${v.plate} 运输任务 ${v.waybill} 已提货，状态：运输中（R-TM02）`, 'success');
   } else if (kind === 'cancel') {
     const wb = v.waybill;
     v.task = 'none'; v.waybill = null;
     v.history.unshift({ t, from, to:'空闲', by:`事件：${wb} 取消配载` });
-    toast(`${v.plate} 运单 ${wb} 已取消配载，状态回空闲（R-TM02）`, 'info');
+    toast(`${v.plate} 运输任务 ${wb} 已取消配载，状态回空闲（R-TM02）`, 'info');
   } else if (kind === 'deliver') {
     const wb = v.waybill;
     v.task = 'none'; v.waybill = null;
     v.history.unshift({ t, from, to:'空闲', by:`事件：${wb} 签收` });
-    toast(`${v.plate} 运单 ${wb} 已签收，状态回空闲（R-TM02）`, 'success');
+    toast(`${v.plate} 运输任务 ${wb} 已签收，状态回空闲（R-TM02）`, 'success');
   }
   v.statusTime = t;
   renderAll();
@@ -699,7 +699,7 @@ let repairTarget = null;
 function actRepair(vid){
   const v = vehicles.find(x => x.id === vid); if (!v) return;
   const st = statusOf(v);
-  if (st !== '空闲') { toast(`车辆当前为「${st}」，请先处理运单或解除维修（R-TM03）`, 'error'); return; }
+  if (st !== '空闲') { toast(`车辆当前为「${st}」，请先处理运输任务或解除维修（R-TM03）`, 'error'); return; }
   repairTarget = vid;
   $('#d1-plate').textContent = v.plate;
   $('#d1-reason').value = '';
@@ -732,8 +732,8 @@ function unrepairConfirm(){
   toast(`${v.plate} 已解除维修，状态回空闲、恢复可调度（R-TM04）`, 'success');
   repairTarget = null; closeModal('dlg-d2'); renderAll();
 }
-/* 当前运单跳转（R-TM06）：运单界面属运单模块 PRD-TM-xxx 另册定义 */
-function jumpWaybill(wb){ toast(`跳转至运单详情：${wb}（运单模块另册定义，R-TM06）`, 'info'); }
+/* 当前运输任务跳转（R-TM06）：运输任务界面属运输任务模块 PRD-TM-xxx 另册定义 */
+function jumpWaybill(wb){ toast(`跳转至运输任务详情：${wb}（运输任务模块另册定义，R-TM06）`, 'info'); }
 
 /* ================= D3 车辆详情 ================= */
 function openDetail(vid){
@@ -765,10 +765,10 @@ function openDetail(vid){
     }).join('') || `<tr><td colspan="5" class="empty">未关联司机</td></tr>`) + `</tbody>`;
   $('#d3-waybill').innerHTML = v.waybill
     ? `<div class="detail-grid">
-         ${F('当前运单号', `<a class="link mono" href="javascript:void(0)" onclick="jumpWaybill('${esc(v.waybill)}')">${esc(v.waybill)}</a>`)}
-         ${F('运单状态', st === '装载中' ? '已配载未提货' : '在途执行')}
+         ${F('当前运输任务号', `<a class="link mono" href="javascript:void(0)" onclick="jumpWaybill('${esc(v.waybill)}')">${esc(v.waybill)}</a>`)}
+         ${F('运输任务状态', st === '装载中' ? '已配载未提货' : '在途执行')}
        </div>`
-    : `<div style="color:var(--muted);font-size:13px">当前无执行运单（${esc(st)}）</div>`;
+    : `<div style="color:var(--muted);font-size:13px">当前无执行运输任务（${esc(st)}）</div>`;
   $('#d3-history').innerHTML = `
     <thead><tr><th style="width:160px">时间</th><th style="width:90px">状态变化</th><th>来源</th></tr></thead>
     <tbody>` + v.history.map(h => `<tr>

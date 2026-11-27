@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD-TM-003 配载管理 · 高保真交互原型</title>
+<style>
+  :root{
+    --bg:#F8F8F8;--panel:#fff;--ink:#0A0E0A;--sub:#3B3E3B;--muted:#9D9F9D;
+    --line:#E6E6E5;--line-soft:#F8F7F7;--brand:#009100;--brand-hover:#00A800;
+    --brand-weak:#E9FAEB;--brand-edge:#B7E0B9;--red:#B91919;--red-weak:#F8E8E8;
+    --yellow:#C8A12B;--yellow-weak:#FAF6EA;--blue:#2261DD;--blue-weak:#E9EEF9;
+    --shadow:0 4px 10px rgba(10,14,10,.12);--shadow-lg:0 10px 24px rgba(10,14,10,.15);
+    --radius:8px;--radius-sm:4px;--radius-pill:999px;--t-fast:.15s ease;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{color:var(--sub);background:var(--bg);line-height:1.5;font-size:14px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
+  button,select,textarea,input{font:inherit}button{cursor:pointer}
+  .hidden{display:none!important}.mono{font-family:"SF Mono",Consolas,monospace;font-size:13px}
+  .muted{color:var(--muted)}.req{color:var(--red);margin-right:2px}
+  .proto-bar{position:sticky;top:0;z-index:95;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    min-height:64px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line)}
+  .pb-t{font-size:16px;font-weight:600;color:var(--ink)}
+  .pb-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .ptabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+  .ptab{height:32px;padding:0 12px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--sub);font-size:14px}
+  .ptab:hover{background:var(--line-soft);color:var(--brand)}
+  .ptab.active{background:var(--brand-weak);color:var(--brand);font-weight:600}
+  .subtabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:14px}
+  .subtab{height:36px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:none;color:var(--sub);font-size:14px;display:inline-flex;align-items:center;gap:6px}
+  .subtab:hover{color:var(--brand)}
+  .subtab.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  .subtab .badge{min-width:20px;height:18px;padding:0 6px;border-radius:9px;background:#EFEFEF;color:var(--sub);font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;font-weight:400}
+  .subtab.active .badge{background:var(--brand-weak);color:var(--brand)}
+  .wrap{max-width:1480px;margin:0 auto;padding:16px 20px 32px}
+  .page-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .page-title{font-size:18px;font-weight:600;color:var(--ink)}
+  .page-sub{font-size:13px;color:var(--muted)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+  .card-h{min-height:46px;padding:0 16px;border-bottom:1px solid var(--line-soft);font-weight:600;font-size:14px;
+    color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card-b{padding:14px 16px}
+  .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;align-items:end}
+  .fitem{display:flex;flex-direction:column;gap:5px}
+  .flabel{font-size:12px;color:var(--sub)}
+  .fctrl{display:flex;align-items:center;gap:6px}
+  .txt,.sel{height:32px;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;color:var(--sub);padding:0 10px;width:100%}
+  .txt:focus,.sel:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-weak)}
+  .btn{height:32px;padding:0 14px;border:1px solid var(--line);border-radius:var(--radius-sm);color:var(--sub);
+    background:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;line-height:1}
+  .btn:hover{border-color:var(--brand);color:var(--brand)}
+  .btn.primary{color:#fff;border-color:var(--brand);background:var(--brand)}
+  .btn.primary:hover{background:var(--brand-hover);border-color:var(--brand-hover);color:#fff}
+  .btn.sm{height:28px;padding:0 10px;font-size:13px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  table{width:100%;border-collapse:collapse;font-size:13px;color:var(--sub)}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:middle}
+  th{color:var(--sub);background:var(--line-soft);font-weight:600;white-space:nowrap;border-bottom:1px solid var(--line)}
+  tbody tr:hover{background:var(--line-soft)}
+  td.empty{text-align:center;color:var(--muted);padding:30px 12px}
+  .link{color:var(--brand);text-decoration:none}.link:hover{text-decoration:underline}
+  .act{border:0;background:none;padding:0;color:var(--brand);font-size:13px;line-height:20px;cursor:pointer}
+  .act:hover{text-decoration:underline}.act:disabled{color:var(--muted);cursor:not-allowed;text-decoration:none}
+  .c-act{white-space:nowrap;display:flex;gap:10px;flex-wrap:wrap}
+  .tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:var(--radius-pill);font-size:12px;white-space:nowrap}
+  .tag.gray{background:#F1F1F1;color:#666}.tag.yellow{background:var(--yellow-weak);color:#8C6D12}
+  .tag.blue{background:var(--blue-weak);color:var(--blue)}.tag.green{background:var(--brand-weak);color:var(--brand)}
+  .tag.red{background:var(--red-weak);color:var(--red)}.tag.dark{background:#E8F5E9;color:#1B5E20}
+  .progress{display:flex;align-items:center;gap:8px;min-width:110px}
+  .bar{flex:1;height:6px;background:#EFEFEF;border-radius:99px;overflow:hidden;display:block}
+  .bar>i{display:block;height:100%;background:var(--brand);border-radius:99px}
+  .kv{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed #EFEFEF;font-size:13px}
+  .kv:last-child{border-bottom:0}
+  .kv .k{width:120px;flex-shrink:0;color:var(--muted)}
+  .kv .v{color:var(--ink);min-width:0;word-break:break-all}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}
+  .sum2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .sum{background:var(--line-soft);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px}
+  .sum .l{font-size:12px;color:var(--muted)}.sum .n{font-size:19px;font-weight:600;color:var(--ink);margin-top:2px}
+  .mask{position:fixed;inset:0;z-index:120;background:rgba(10,14,10,.35);display:flex;align-items:flex-start;justify-content:center;padding-top:60px;overflow:auto}
+  .modal{width:min(560px,calc(100vw - 32px));background:#fff;border-radius:var(--radius);box-shadow:var(--shadow-lg);overflow:hidden;margin-bottom:40px}
+  .modal.wide{width:min(860px,calc(100vw - 32px))}
+  .modal.xw{width:min(1080px,calc(100vw - 32px))}
+  .modal-h{min-height:52px;padding:0 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);font-weight:600;color:var(--ink)}
+  .modal-x{margin-left:auto;border:0;background:none;font-size:18px;color:var(--muted);line-height:1}
+  .modal-b{padding:16px;max-height:calc(100vh - 200px);overflow:auto}
+  .modal-f{padding:12px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;background:#FCFCFC}
+  .form-row{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+  .form-row label{font-size:13px;color:var(--sub)}
+  textarea.txt{height:76px;padding:8px 10px;resize:vertical}
+  .hint{font-size:12px;color:var(--muted)}
+  .toast{position:fixed;right:20px;bottom:20px;z-index:200;display:flex;flex-direction:column;gap:8px;max-width:420px}
+  .toast .t{background:#0A0E0A;color:#fff;padding:9px 14px;border-radius:6px;font-size:13px;box-shadow:var(--shadow)}
+  .toast .t.ok{background:#1B5E20}.toast .t.err{background:#B91919}.toast .t.warn{background:#8C6D12}
+  .note{font-size:12px;color:var(--muted);line-height:1.8;margin-top:10px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:2px 0 6px}
+  .chip{height:26px;padding:0 11px;border:1px solid var(--line);border-radius:var(--radius-pill);background:#fff;color:var(--sub);font-size:12px;display:inline-flex;align-items:center;gap:4px}
+  .chip.on{border-color:var(--brand);background:var(--brand-weak);color:var(--brand);font-weight:600}
+  .lock{display:inline-flex;align-items:center;gap:6px;background:var(--line-soft);border:1px solid var(--line);border-radius:var(--radius-sm);padding:5px 10px;font-size:13px;color:var(--ink)}
+  .checks{display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+  .checks div{border-radius:4px;padding:6px 10px}
+  .checks .c-red{color:var(--red);background:var(--red-weak)}
+  .checks .c-org{color:#8C6D12;background:var(--yellow-weak)}
+  .checks .c-ok{color:var(--brand);background:var(--brand-weak)}
+  .qty{width:70px;height:28px;border:1px solid var(--line);border-radius:4px;padding:0 6px;text-align:right}
+  .qty:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-weak)}
+  .b{font-weight:600;color:var(--ink)}
+  .sec-t{font-size:13px;font-weight:600;color:var(--ink);margin:4px 0 8px}
+  .radio{display:inline-flex;align-items:center;gap:4px;margin-right:14px;font-size:13px}
+  @media(max-width:1100px){.filters{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:repeat(2,1fr)}.sum2{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:720px){.filters,.grid2,.grid3{grid-template-columns:1fr}.sum2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="proto-bar">
+  <div>
+    <div class="pb-t">PRD-TM-003 配载管理 · 高保真交互原型</div>
+    <div class="pb-sub">运输管理 TMS · 运输管理-配载 · V1.3（草稿） · 承运商视角演示（宏图物流） · P1~P3 + D1~D3 · 模拟数据</div>
+  </div>
+  <div class="ptabs">
+    <button class="ptab active" id="tab-p1" onclick="showTab('p1')">P1 配载工作台</button>
+    <button class="ptab" id="tab-p3" onclick="showTab('p3')">P3 配载结果</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- ================= P1 配载工作台 ================= -->
+  <section id="screen-p1">
+    <div class="page-head">
+      <div class="page-title">配载工作台</div>
+      <div class="page-sub">默认加载：本承运商「待配载＋部分配载」运输计划与「待提货」配载中任务（R-TM23）· 数据权限：仅本承运商计划与车辆（5.2）</div>
+    </div>
+
+    <div class="subtabs">
+      <button class="subtab active" id="subtab-plan" onclick="showSub('plan')">待配载计划 <span class="badge" id="badge-plan">0</span></button>
+      <button class="subtab" id="subtab-task" onclick="showSub('task')">配载中任务 <span class="badge" id="badge-task">0</span></button>
+    </div>
+
+    <!-- ===== 子页签1：待配载计划 ===== -->
+    <div id="pane-plan">
+    <div class="card">
+      <div class="card-b">
+        <div class="filters">
+          <div class="fitem"><div class="flabel">运输计划号</div><input class="txt" id="q-id" placeholder="模糊匹配"></div>
+          <div class="fitem"><div class="flabel">主单OMS订单号</div><input class="txt" id="q-oms" placeholder="模糊匹配"></div>
+          <div class="fitem"><div class="flabel">供应商</div><input class="txt" id="q-supp" placeholder="代码/名称"></div>
+          <div class="fitem"><div class="flabel">起始地</div><input class="txt" id="q-from" placeholder="名称模糊匹配"></div>
+          <div class="fitem"><div class="flabel">目的地</div><input class="txt" id="q-to" placeholder="名称模糊匹配"></div>
+          <div class="fitem"><div class="flabel">订单类型</div>
+            <select class="sel" id="q-type"><option value="">全部</option><option>ASN</option><option>调拨单</option><option>退货单</option></select></div>
+          <div class="fitem"><div class="flabel">紧急度</div>
+            <select class="sel" id="q-urg"><option value="">全部</option><option>低</option><option>中</option><option>高</option><option>紧急</option></select></div>
+          <div class="fitem"><div class="flabel">要求提货日期</div><input class="txt" id="q-date" type="date"><div class="hint">不默认过滤（Q09）</div></div>
+        </div>
+        <div class="chips" id="st-chips"></div>
+        <div class="fctrl" style="justify-content:flex-end;gap:8px">
+          <button class="btn primary" onclick="applyQuery()">查 询</button>
+          <button class="btn" onclick="resetQuery()">重 置</button>
+          <button class="btn" onclick="toast('已刷新（B03）','info')">刷 新</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">待配载计划 <span class="muted" id="plan-count" style="font-weight:400"></span>
+        <span class="hint" style="font-weight:400">承运商为空的计划不进入工作台，须先在运输计划侧指派（R-TM14）；承运商端隐藏承运商筛选列</span>
+        <span style="flex:1"></span>
+        <button class="btn primary sm" onclick="batchLoad()">配 载（B04）</button>
+      </div>
+      <div class="card-b" style="padding:0;overflow:auto">
+        <table>
+          <thead><tr>
+            <th style="width:34px"><input type="checkbox" id="chk-all" onclick="toggleAll(this)"></th>
+            <th>运输计划号</th><th>主单OMS订单号</th><th>供应商</th><th>起止地</th><th>计划提货时间窗</th>
+            <th>紧急度</th><th>总件数</th><th>未配载件数</th><th>未配载毛重(kg)</th><th>计划状态</th><th>配载进度</th><th style="width:70px">操作</th>
+          </tr></thead>
+          <tbody id="plan-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    </div><!-- /pane-plan -->
+
+    <!-- ===== 子页签2：配载中任务 ===== -->
+    <div id="pane-task" class="hidden">
+    <div class="card">
+      <div class="card-b">
+        <div class="filters">
+          <div class="fitem"><div class="flabel">运输任务号</div><input class="txt" id="q-t-id" placeholder="模糊匹配"></div>
+          <div class="fitem"><div class="flabel">车牌号</div><input class="txt" id="q-t-plate" placeholder="模糊匹配"></div>
+          <div class="fitem"><div class="flabel">司机名称</div><input class="txt" id="q-t-driver" placeholder="模糊匹配"></div>
+          <div class="fitem"><div class="flabel">关联运输计划号</div><input class="txt" id="q-t-plan" placeholder="模糊匹配"></div>
+        </div>
+        <div class="fctrl" style="justify-content:flex-end;gap:8px;padding-top:10px">
+          <button class="btn primary" onclick="applyTaskQuery()">查 询</button>
+          <button class="btn" onclick="resetTaskQuery()">重 置</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">配载中任务（待提货）<span class="muted" id="task-count" style="font-weight:400"></span>
+        <span class="hint" style="font-weight:400">部分配载车辆：可继续追加计划或取消配载 · 配载车辆在 P2 配载确认时选择</span></div>
+      <div class="card-b" style="padding:0;overflow:auto">
+        <table>
+          <thead><tr><th>运输任务号</th><th>车牌号</th><th>司机</th><th>关联计划数</th><th>已配载件数</th><th>已配载毛重(kg)</th><th>剩余载重(kg)</th><th>剩余容积(m³)</th><th>提货时间窗</th><th style="width:140px">操作</th></tr></thead>
+          <tbody id="ptask-body"></tbody>
+        </table>
+      </div>
+    </div>
+    </div><!-- /pane-task -->
+
+    <div class="note">
+      <b>演示数据规模：</b>15 张运输计划（待配载 5／部分配载 3／已配载 4／已发运 1／已完成 1／已取消 1）、17 辆车（空闲 8／装载中 5／运输中 2／维修 2）、9 个运输任务（待提货 5／运输中 2／已签收 1／已取消 1），覆盖 6 家供应商、4 条起止地路线（合肥／南京／昆山起运／杭州湾起运）。
+      <br><b>演示说明：</b>①计划状态默认勾选「待配载＋部分配载」，点标签可增删（R-TM23）；②勾选多张计划点【配载】批量配载，或行内【配载】单计划配载，打开 P2；
+      ③TP-…0004（紧急）300 件 12000kg：全配到 沪AD12345（10000kg）触发超载阻断（R-TM26），改为 250 件可通过，剩余 50 件可再配其他车辆，体验一计划拆多车；
+      ④TP-…0002（南京）、0010（昆山起运）与 0001 同车均触发起止地不一致阻断（R-TM27）；⑤0004 与 0001 提货时间窗不重叠，同车触发橙色预警、可继续（R-TM27）；
+      ⑥TP-…0001 行 3「锂电池模组」为危险品：行红色标识、任务汇总含危险品（R-TM31）；⑦沪AD56789 无关联司机，选中后确认被拦截（R-TM24）；
+      ⑧沪AD45678 车厢容积未维护，体积校验跳过（R-TM26、R-MD57）；⑨配载中任务【继续配载】为加入已有任务模式（车辆/任务锁定，R-TM29），【取消配载】整任务取消（R-TM30）；
+      ⑩确认后车辆置「装载中」（R-TM28），取消后回「空闲」；⑪主界面不展示车辆清单，配载车辆在 P2 下拉中选择；沪AF22222（运输中）、沪AG33333（维修中）因状态不符不出现在下拉中（R-TM24）；
+      ⑫子页签：待配载计划与配载中任务分两个子页签，各自独立查询、互不影响，页签徽标显示当前列表条数；
+      ⑬现成部分配载样例：0003（60/180 件）、0008（行 1 已配、行 2 未配）、0012（50/150 件）；已配载 4 张、已发运/已完成/已取消 3 张可切状态标签查看；
+      ⑭现成任务样例：TT-…0004 一车装 2 张计划（0009＋0011）；TT-…0007 已取消任务保留取消原因与计划回退（R-TM30）；0015 因取消回退为待配载，可重新配载。
+    </div>
+  </section>
+
+  <!-- ================= P3 配载结果 ================= -->
+  <section id="screen-p3" class="hidden">
+    <div class="page-head">
+      <div class="page-title">配载结果列表</div>
+      <div class="page-sub">运输任务（配载视角）· 完整执行生命周期由运输任务 PRD 另册定义（Q11）</div>
+      <span style="flex:1"></span>
+      <div class="toolbar">
+        <button class="btn" onclick="toast('已刷新','info')">刷新</button>
+        <button class="btn" onclick="openModal('dlg-d3')">导出（B11）</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-b filters" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+        <div class="fitem"><div class="flabel">运输任务号</div><input class="txt" id="r-id" placeholder="模糊匹配"></div>
+        <div class="fitem"><div class="flabel">车牌号</div><input class="txt" id="r-plate" placeholder="模糊匹配"></div>
+        <div class="fitem"><div class="flabel">司机名称</div><input class="txt" id="r-driver" placeholder="模糊匹配"></div>
+        <div class="fitem"><div class="flabel">任务状态</div>
+          <select class="sel" id="r-status"><option value="">全部</option><option>待提货</option><option>运输中</option><option>已签收</option><option>已完成</option><option>已取消</option></select></div>
+        <div class="fitem" style="grid-column:span 3">
+          <div class="fctrl" style="justify-content:flex-start;gap:8px">
+            <button class="btn primary" onclick="renderResults()">查 询</button>
+            <button class="btn" onclick="resetR()">重 置</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-b" style="padding:0;overflow:auto">
+        <table>
+          <thead><tr>
+            <th>运输任务号</th><th>任务状态</th><th>车牌号</th><th>司机</th><th>起止地</th><th>关联计划数</th>
+            <th>任务件数</th><th>任务体积(m³)</th><th>任务毛重(kg)</th><th>载重利用率</th><th>含危险品</th><th>配载人</th><th>配载时间</th><th style="width:170px">操作</th>
+          </tr></thead>
+          <tbody id="result-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="note">配载明细为唯一明细来源（PRD-TM-002 3.2.5），任务详情（D2）内可查看任务级配载明细；已取消任务保留取消原因与人/时间留痕（R-TM30、R-TM32）。</div>
+  </section>
+</div>
+
+<!-- ================= P2 配载确认 ================= -->
+<div class="mask hidden" id="dlg-p2">
+  <div class="modal xw">
+    <div class="modal-h"><span id="p2-mode"></span><span id="p2-sub" class="muted" style="font-weight:400"></span>
+      <button class="modal-x" onclick="closeModal('dlg-p2')">✕</button></div>
+    <div class="modal-b">
+      <div class="grid3" id="p2-head"></div>
+      <div style="height:12px"></div>
+      <div class="sec-t">配载明细行（行×件数，R-TM25）</div>
+      <div style="overflow:auto">
+        <table>
+          <thead><tr>
+            <th>运输计划号</th><th>行号</th><th>OMS订单/行</th><th>物料</th><th>危险品</th><th>包装</th>
+            <th>行件数</th><th>未配载件数</th><th style="width:150px">本次配载件数</th><th>本次体积(m³)</th><th>本次毛重(kg)</th>
+          </tr></thead>
+          <tbody id="p2-lines"></tbody>
+        </table>
+      </div>
+      <div style="height:14px"></div>
+      <div class="sum2" id="p2-sums"></div>
+      <div style="height:10px"></div>
+      <div class="checks" id="p2-checks"></div>
+      <div style="height:12px"></div>
+      <div class="form-row"><label>任务备注</label>
+        <textarea class="txt" id="ld-remark" maxlength="200" placeholder="最多 200 字"></textarea></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn primary" id="p2-ok" onclick="confirmLoad()">确认配载（B07）</button>
+      <button class="btn" onclick="closeModal('dlg-p2')">取 消（B08）</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= D1 取消配载确认框 ================= -->
+<div class="mask hidden" id="dlg-d1">
+  <div class="modal">
+    <div class="modal-h">D1 取消配载<button class="modal-x" onclick="closeModal('dlg-d1')">✕</button></div>
+    <div class="modal-b">
+      <div id="d1-info"></div>
+      <div class="form-row" style="margin-top:12px"><label><span class="req">*</span>取消原因</label>
+        <textarea class="txt" id="d1-reason" maxlength="200" placeholder="必填，最多 200 字（R-TM30）"></textarea>
+        <div class="hint">整任务取消：删除该任务全部配载明细并回写计划行配载状态与计划状态、车辆状态回「空闲」；一期不支持任务内按行减配（R-TM30）。</div></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn primary" onclick="doCancel()">确认取消（B09）</button>
+      <button class="btn" onclick="closeModal('dlg-d1')">关 闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= D2 运输任务详情 ================= -->
+<div class="mask hidden" id="dlg-d2">
+  <div class="modal wide">
+    <div class="modal-h">D2 运输任务详情（配载视角只读）<button class="modal-x" onclick="closeModal('dlg-d2')">✕</button></div>
+    <div class="modal-b" id="d2-body"></div>
+    <div class="modal-f"><button class="btn" onclick="closeModal('dlg-d2')">关 闭</button></div>
+  </div>
+</div>
+
+<!-- ================= D3 导出弹窗 ================= -->
+<div class="mask hidden" id="dlg-d3">
+  <div class="modal">
+    <div class="modal-h">D3 导出<button class="modal-x" onclick="closeModal('dlg-d3')">✕</button></div>
+    <div class="modal-b">
+      <div class="form-row"><label>导出范围</label>
+        <label class="radio"><input type="radio" name="exp-r" value="当前查询条件" checked>当前查询条件</label>
+        <label class="radio"><input type="radio" name="exp-r" value="全部任务">全部任务</label>
+        <div class="hint">导出内容含任务头与配载明细行；异步任务，完成后在下载中心获取。</div></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn primary" onclick="closeModal('dlg-d3');toast('已加入导出队列，完成后在下载中心获取（B11）','ok')">导 出</button>
+      <button class="btn" onclick="closeModal('dlg-d3')">取 消</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast-box"></div>
+
+<script>
+/* ================= 基础工具 ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const round3=v=>Math.round(v*1000)/1000;
+const kv=(k,v)=>[k,v];
+const fmtN=v=>Number(v).toLocaleString();
+function fmtNow(){const d=new Date(),p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;}
+function toast(msg,type){const b=$('#toast-box'),t=document.createElement('div');
+  t.className='t'+(type==='ok'?' ok':type==='err'?' err':type==='warn'?' warn':'');
+  t.textContent=msg;b.appendChild(t);setTimeout(()=>t.remove(),4200);}
+function openModal(id){$('#'+id).classList.remove('hidden');}
+function closeModal(id){$('#'+id).classList.add('hidden');}
+function showTab(k){$('#screen-p1').classList.toggle('hidden',k!=='p1');
+  $('#screen-p3').classList.toggle('hidden',k!=='p3');
+  $('#tab-p1').classList.toggle('active',k==='p1');$('#tab-p3').classList.toggle('active',k==='p3');}
+function showSub(k){
+  $('#pane-plan').classList.toggle('hidden',k!=='plan');
+  $('#pane-task').classList.toggle('hidden',k!=='task');
+  $('#subtab-plan').classList.toggle('active',k==='plan');
+  $('#subtab-task').classList.toggle('active',k==='task');}
+
+/* ================= 模拟数据 ================= */
+const CARRIER={code:'CRS-20001',name:'宏图物流'};
+const CUR_USER='王调度（宏图物流）';
+const URG_RANK={'紧急':3,'高':2,'中':1,'低':0};
+const STATUSES=['待配载','部分配载','已配载','已发运','已完成','已取消'];
+
+const plans=[
+ {id:'TP-20261127-0001',oms:'OMS-20261126-0101',type:'ASN',supp:'上海苏威尔汽车系统',
+  from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'高',
+  twPick:'11-28 08:00~12:00',twArrive:'11-28 16:00~20:00',lines:[
+   {no:1,oms:'OMS-20261126-0101',omsLine:10,mat:'MAT-30021',matName:'前端模块总成',danger:false,pkg:'周转型料架',qty:60,vol:18.0,wt:2400},
+   {no:2,oms:'OMS-20261126-0101',omsLine:20,mat:'MAT-30045',matName:'车门内衬板',danger:false,pkg:'塑料围板箱',qty:40,vol:8.0,wt:640},
+   {no:3,oms:'OMS-20261126-0102',omsLine:10,mat:'MAT-31022',matName:'锂电池模组',danger:true,pkg:'专用危包箱',qty:20,vol:4.0,wt:360}]},
+ {id:'TP-20261127-0002',oms:'OMS-20261126-0103',type:'ASN',supp:'苏州联达精密紧固件',
+  from:'上海·安亭零部件园',to:'南京·智造基地二工厂',urg:'中',
+  twPick:'11-28 14:00~18:00',twArrive:'11-29 08:00~12:00',lines:[
+   {no:1,oms:'OMS-20261126-0103',omsLine:10,mat:'MAT-30100',matName:'仪表板骨架',danger:false,pkg:'金属料箱',qty:30,vol:9.0,wt:900}]},
+ {id:'TP-20261127-0003',oms:'OMS-20261126-0105',type:'ASN',supp:'上海苏威尔汽车系统',
+  from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'中',
+  twPick:'11-28 08:00~12:00',twArrive:'11-28 16:00~20:00',lines:[
+   {no:1,oms:'OMS-20261126-0105',omsLine:10,mat:'MAT-30212',matName:'座椅滑轨总成',danger:false,pkg:'金属托盘',qty:120,vol:36.0,wt:3600},
+   {no:2,oms:'OMS-20261126-0105',omsLine:20,mat:'MAT-30230',matName:'线束总成',danger:false,pkg:'周转箱',qty:60,vol:6.0,wt:300}]},
+ {id:'TP-20261127-0004',oms:'OMS-20261126-0108',type:'ASN',supp:'安徽精工钢结构',
+  from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'紧急',
+  twPick:'11-27 16:00~20:00',twArrive:'11-28 06:00~10:00',lines:[
+   {no:1,oms:'OMS-20261126-0108',omsLine:10,mat:'MAT-32005',matName:'电池包钢制托盘',danger:false,pkg:'钢制托架',qty:300,vol:60.0,wt:12000}]},
+ {id:'TP-20261126-0005',oms:'OMS-20261125-0031',type:'ASN',supp:'上海苏威尔汽车系统',
+  from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'低',
+  twPick:'11-29 08:00~12:00',twArrive:'11-29 16:00~20:00',lines:[
+   {no:1,oms:'OMS-20261125-0031',omsLine:10,mat:'MAT-30301',matName:'排气管总成',danger:false,pkg:'金属料架',qty:40,vol:12.0,wt:1600}]},
+ {id:'TP-20261125-0006',oms:'OMS-20261124-0021',type:'调拨单',supp:'宁波华翔内饰件',
+  from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'中',statusLock:'已发运',
+  twPick:'11-25 08:00~12:00',twArrive:'11-25 16:00~20:00',lines:[
+   {no:1,oms:'OMS-20261124-0021',omsLine:10,mat:'MAT-30441',matName:'后视镜支架',danger:false,pkg:'纸箱',qty:80,vol:16.0,wt:1120}]},
+ {id:'TP-20261125-0007',oms:'OMS-20261124-0025',type:'退货单',supp:'芜湖精模注塑',
+  from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'低',statusLock:'已取消',
+  twPick:'11-26 08:00~12:00',twArrive:'11-26 16:00~20:00',lines:[
+   {no:1,oms:'OMS-20261124-0025',omsLine:10,mat:'MAT-30552',matName:'轮罩衬板',danger:false,pkg:'纸箱',qty:50,vol:10.0,wt:800}]},
+ {id:'TP-20261127-0008',oms:'OMS-20261127-0120',type:'ASN',supp:'上海延锋座椅系统',
+  from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'高',
+  twPick:'11-27 18:00~22:00',twArrive:'11-28 08:00~12:00',lines:[
+   {no:1,oms:'OMS-20261127-0120',omsLine:10,mat:'MAT-30610',matName:'座椅骨架总成',danger:false,pkg:'金属料架',qty:80,vol:24.0,wt:2000},
+   {no:2,oms:'OMS-20261127-0120',omsLine:20,mat:'MAT-30622',matName:'安全带总成',danger:false,pkg:'周转箱',qty:120,vol:6.0,wt:600}]},
+ {id:'TP-20261127-0009',oms:'OMS-20261127-0121',type:'ASN',supp:'上海苏威尔汽车系统',
+  from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'中',
+  twPick:'11-28 08:00~12:00',twArrive:'11-28 16:00~20:00',lines:[
+   {no:1,oms:'OMS-20261127-0121',omsLine:10,mat:'MAT-30701',matName:'仪表台总成',danger:false,pkg:'专用料架',qty:60,vol:12.0,wt:1800}]},
+ {id:'TP-20261127-0010',oms:'OMS-20261127-0122',type:'ASN',supp:'苏州联达精密紧固件',
+  from:'昆山·配送中心',to:'合肥·智造基地一工厂',urg:'中',
+  twPick:'11-29 08:00~12:00',twArrive:'11-29 14:00~18:00',lines:[
+   {no:1,oms:'OMS-20261127-0122',omsLine:10,mat:'MAT-30810',matName:'紧固件组合包',danger:false,pkg:'纸箱',qty:200,vol:20.0,wt:4000},
+   {no:2,oms:'OMS-20261127-0122',omsLine:20,mat:'MAT-30822',matName:'焊接螺母',danger:false,pkg:'纸箱',qty:300,vol:6.0,wt:900}]},
+ {id:'TP-20261127-0011',oms:'OMS-20261127-0123',type:'ASN',supp:'宁波华翔内饰件',
+  from:'上海·安亭零部件园',to:'南京·智造基地二工厂',urg:'低',
+  twPick:'11-28 14:00~18:00',twArrive:'11-29 08:00~12:00',lines:[
+   {no:1,oms:'OMS-20261127-0123',omsLine:10,mat:'MAT-30901',matName:'门内护板',danger:false,pkg:'塑料围板箱',qty:20,vol:5.0,wt:400}]},
+ {id:'TP-20261127-0012',oms:'OMS-20261127-0124',type:'ASN',supp:'安徽精工钢结构',
+  from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'紧急',
+  twPick:'11-27 20:00~23:00',twArrive:'11-28 08:00~12:00',lines:[
+   {no:1,oms:'OMS-20261127-0124',omsLine:10,mat:'MAT-32011',matName:'后桥总成',danger:false,pkg:'钢制托架',qty:150,vol:30.0,wt:9000}]},
+ {id:'TP-20261126-0013',oms:'OMS-20261126-0131',type:'调拨单',supp:'宁波华翔内饰件',
+  from:'杭州湾·宁波华翔工厂',to:'合肥·智造基地一工厂',urg:'中',
+  twPick:'11-29 08:00~12:00',twArrive:'11-29 16:00~20:00',lines:[
+   {no:1,oms:'OMS-20261126-0131',omsLine:10,mat:'MAT-31050',matName:'顶棚内衬',danger:false,pkg:'专用料架',qty:40,vol:16.0,wt:800}]},
+ {id:'TP-20261124-0014',oms:'OMS-20261123-0090',type:'ASN',supp:'上海延锋座椅系统',
+  from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'中',statusLock:'已完成',
+  twPick:'11-24 08:00~12:00',twArrive:'11-24 16:00~20:00',lines:[
+   {no:1,oms:'OMS-20261123-0090',omsLine:10,mat:'MAT-31110',matName:'座椅调角器',danger:false,pkg:'周转箱',qty:100,vol:10.0,wt:1200}]},
+ {id:'TP-20261123-0015',oms:'OMS-20261122-0075',type:'ASN',supp:'芜湖精模注塑',
+  from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'低',
+  twPick:'11-23 16:00~20:00',twArrive:'11-24 08:00~12:00',lines:[
+   {no:1,oms:'OMS-20261122-0075',omsLine:10,mat:'MAT-31220',matName:'保险杠蒙皮',danger:false,pkg:'纸箱',qty:30,vol:9.0,wt:900}]}
+];
+
+const vehicles=[
+ {plate:'沪AD12345',type:'厢式货车（9.6米）',load:10000,vol:45,
+  drivers:[{name:'王建国',phone:'13901210001',main:true},{name:'刘洋',phone:'13901210002',main:false}]},
+ {plate:'沪AD23456',type:'厢式货车（6.8米）',load:8000,vol:35,drivers:[{name:'李卫东',phone:'13901210003',main:true}]},
+ {plate:'沪AD34567',type:'冷藏车（7.6米）',load:8000,vol:32,drivers:[{name:'陈志强',phone:'13901210004',main:true}]},
+ {plate:'沪AD45678',type:'平板车（13米）',load:15000,vol:'',drivers:[{name:'赵天宇',phone:'13901210005',main:true}]},
+ {plate:'沪AD56789',type:'厢式货车（4.2米）',load:4500,vol:18,drivers:[]},
+ {plate:'沪A33333',type:'厢式货车（9.6米）',load:10000,vol:45,drivers:[{name:'周大明',phone:'13901210006',main:true}]},
+ {plate:'沪AE11111',type:'厢式货车（6.8米）',load:8000,vol:35,drivers:[{name:'吴刚',phone:'13901210007',main:true}]},
+ {plate:'沪AF22222',type:'厢式货车（9.6米）',load:10000,vol:45,drivers:[{name:'郑晓峰',phone:'13901210008',main:true}]},
+ {plate:'沪AG33333',type:'牵引车（6×4）',load:25000,vol:60,repair:true,drivers:[{name:'孙立新',phone:'13901210009',main:true}]},
+ {plate:'沪AD67890',type:'厢式货车（9.6米）',load:12000,vol:50,
+  drivers:[{name:'韩磊',phone:'13901210010',main:true},{name:'马超',phone:'13901210011',main:false}]},
+ {plate:'沪AD78901',type:'冷藏车（7.6米）',load:8000,vol:30,drivers:[{name:'高翔',phone:'13901210012',main:true}]},
+ {plate:'沪AD89012',type:'平板车（17.5米）',load:20000,vol:80,drivers:[{name:'钱浩',phone:'13901210013',main:true}]},
+ {plate:'沪AD90123',type:'厢式货车（6.8米）',load:8000,vol:'',drivers:[{name:'林峰',phone:'13901210014',main:true}]},
+ {plate:'沪AD01234',type:'厢式货车（4.2米）',load:4500,vol:18,drivers:[]},
+ {plate:'沪AH44444',type:'厢式货车（9.6米）',load:10000,vol:45,repair:true,drivers:[{name:'宋佳',phone:'13901210015',main:true}]},
+ {plate:'沪AH55555',type:'厢式货车（9.6米）',load:10000,vol:45,drivers:[{name:'冯磊',phone:'13901210016',main:true}]},
+ {plate:'沪AH66666',type:'厢式货车（12.5米）',load:15000,vol:55,drivers:[{name:'蒋涛',phone:'13901210017',main:true}]}
+];
+
+let taskSeq=5;
+let tasks=[
+ {id:'TT-20261127-0001',plate:'沪A33333',driver:'周大明',status:'待提货',by:CUR_USER,at:'2026-11-27 09:12:00',
+  twPick:'11-28 08:00~12:00',twArrive:'11-28 16:00~20:00',remark:'',
+  allocs:[{plan:'TP-20261127-0003',line:1,qty:60,vol:18.0,wt:1800}]},
+ {id:'TT-20261126-0011',plate:'沪AE11111',driver:'吴刚',status:'待提货',by:CUR_USER,at:'2026-11-26 15:40:00',
+  twPick:'11-29 08:00~12:00',twArrive:'11-29 16:00~20:00',remark:'排气管总成 40 件专车',
+  allocs:[{plan:'TP-20261126-0005',line:1,qty:40,vol:12.0,wt:1600}]},
+ {id:'TT-20261127-0002',plate:'沪AD67890',driver:'韩磊',status:'待提货',by:'韩磊（宏图物流）',at:'2026-11-27 10:26:00',
+  twPick:'11-27 18:00~22:00',twArrive:'11-28 08:00~12:00',remark:'座椅骨架优先装车',
+  allocs:[{plan:'TP-20261127-0008',line:1,qty:80,vol:24.0,wt:2000}]},
+ {id:'TT-20261127-0003',plate:'沪AD78901',driver:'高翔',status:'待提货',by:CUR_USER,at:'2026-11-27 11:03:00',
+  twPick:'11-27 20:00~23:00',twArrive:'11-28 08:00~12:00',remark:'',
+  allocs:[{plan:'TP-20261127-0012',line:1,qty:50,vol:10.0,wt:3000}]},
+ {id:'TT-20261127-0004',plate:'沪AD89012',driver:'钱浩',status:'待提货',by:'钱浩（宏图物流）',at:'2026-11-27 11:41:00',
+  twPick:'11-28 08:00~12:00',twArrive:'11-28 16:00~20:00',remark:'两支计划拼车',
+  allocs:[{plan:'TP-20261127-0009',line:1,qty:60,vol:12.0,wt:1800},
+          {plan:'TP-20261127-0011',line:1,qty:20,vol:5.0,wt:400}]},
+ {id:'TT-20261125-0008',plate:'沪AF22222',driver:'郑晓峰',status:'运输中',by:CUR_USER,at:'2026-11-25 07:50:00',
+  twPick:'11-25 08:00~12:00',twArrive:'11-25 16:00~20:00',remark:'',
+  allocs:[{plan:'TP-20261125-0006',line:1,qty:80,vol:16.0,wt:1120}]},
+ {id:'TT-20261126-0005',plate:'沪AH55555',driver:'冯磊',status:'运输中',by:CUR_USER,at:'2026-11-26 09:15:00',
+  twPick:'11-29 08:00~12:00',twArrive:'11-29 16:00~20:00',remark:'杭州湾提货，注意厂区预约',
+  allocs:[{plan:'TP-20261126-0013',line:1,qty:40,vol:16.0,wt:800}]},
+ {id:'TT-20261124-0006',plate:'沪AH66666',driver:'蒋涛',status:'已签收',by:CUR_USER,at:'2026-11-24 06:40:00',
+  twPick:'11-24 08:00~12:00',twArrive:'11-24 16:00~20:00',remark:'',
+  allocs:[{plan:'TP-20261124-0014',line:1,qty:100,vol:10.0,wt:1200}]},
+ {id:'TT-20261123-0007',plate:'沪AD12345',driver:'王建国',status:'已取消',by:CUR_USER,at:'2026-11-23 14:20:00',
+  twPick:'11-23 16:00~20:00',twArrive:'11-24 08:00~12:00',remark:'',
+  cancelReason:'客户临时调整到货时间，计划改配次日车辆',cancelBy:CUR_USER,cancelAt:'2026-11-23 16:05:00',
+  allocs:[{plan:'TP-20261123-0015',line:1,qty:30,vol:9.0,wt:900}]}
+];
+
+/* ================= 派生口径 ================= */
+const planById=id=>plans.find(p=>p.id===id);
+const lineOf=(p,no)=>p.lines.find(l=>l.no===no);
+const vehByPlate=pl=>vehicles.find(v=>v.plate===pl);
+function allocAgg(pId,lNo,f){let s=0;tasks.forEach(t=>{if(t.status==='已取消')return;
+  t.allocs.forEach(a=>{if(a.plan===pId&&a.line===lNo)s+=f(a);});});return s;}
+const loadedQty=(pId,lNo)=>allocAgg(pId,lNo,a=>a.qty);
+const loadedVol=(pId,lNo)=>allocAgg(pId,lNo,a=>a.vol);
+const loadedWt=(pId,lNo)=>allocAgg(pId,lNo,a=>a.wt);
+function planStatus(p){if(p.statusLock)return p.statusLock;
+  const a=p.lines.map(l=>loadedQty(p.id,l.no));
+  if(a.every(v=>v===0))return '待配载';
+  if(a.every((v,i)=>v===p.lines[i].qty))return '已配载';
+  return '部分配载';}
+const planQty=p=>p.lines.reduce((s,l)=>s+l.qty,0);
+const planUnQty=p=>p.lines.reduce((s,l)=>s+(l.qty-loadedQty(p.id,l.no)),0);
+const planUnVol=p=>round3(p.lines.reduce((s,l)=>s+(l.vol-loadedVol(p.id,l.no)),0));
+const planUnWt=p=>round3(p.lines.reduce((s,l)=>s+(l.wt-loadedWt(p.id,l.no)),0));
+const planLoaded=p=>planQty(p)-planUnQty(p);
+function vehStatus(v){if(v.repair)return '维修';
+  if(tasks.some(t=>t.status==='待提货'&&t.plate===v.plate))return '装载中';
+  if(tasks.some(t=>t.status==='运输中'&&t.plate===v.plate))return '运输中';
+  return '空闲';}
+const tQty=t=>t.allocs.reduce((s,a)=>s+a.qty,0);
+const tVol=t=>round3(t.allocs.reduce((s,a)=>s+a.vol,0));
+const tWt=t=>round3(t.allocs.reduce((s,a)=>s+a.wt,0));
+const mainDriver=v=>v.drivers.find(d=>d.main)||v.drivers[0]||null;
+function taskPlans(t){const ids=[...new Set(t.allocs.map(a=>a.plan))];return ids.map(planById).filter(Boolean);}
+function taskDanger(t){return t.allocs.some(a=>lineOf(planById(a.plan),a.line).danger);}
+function twParse(str){if(str.includes(' ~ ')){const[a,b]=str.split(' ~ ');return{s:a.trim(),e:b.trim()};}
+  const[d,rest]=str.split(' ');const[a,b]=rest.split('~');return{s:d+' '+a,e:d+' '+b};}
+function unionTw(pids){
+  const pick=pids.map(i=>twParse(planById(i).twPick));
+  const arr=pids.map(i=>twParse(planById(i).twArrive));
+  const minS=xs=>xs.reduce((a,b)=>b.s<a.s?b.s:a);
+  const maxE=xs=>xs.reduce((a,b)=>b.e>a.e?b.e:a);
+  return{pick:minS(pick)+' ~ '+maxE(pick),arrive:minS(arr)+' ~ '+maxE(arr)};}
+function overlap(pids){const ws=pids.map(i=>twParse(planById(i).twPick));
+  const cs=ws.reduce((a,b)=>b.s>a.s?b.s:a),ce=ws.reduce((a,b)=>b.e<a.e?b.e:a);
+  return cs<=ce;}
+
+/* ================= 查询状态 ================= */
+const st={planSet:new Set(['待配载','部分配载']),qid:'',qoms:'',qsupp:'',qfrom:'',qto:'',qurg:'',qtype:''};
+const tf={tid:'',plate:'',driver:'',plan:''};
+
+/* ================= P1 渲染 ================= */
+function pTag(s){const m={'待配载':'blue','部分配载':'yellow','已配载':'green','已发运':'dark','已完成':'gray','已取消':'gray'};
+  return '<span class="tag '+m[s]+'">'+s+'</span>';}
+function tTag(s){const m={'待提货':'blue','运输中':'dark','已签收':'green','已完成':'gray','已取消':'gray'};
+  return '<span class="tag '+m[s]+'">'+s+'</span>';}
+function urgTag(u){const c=u==='紧急'||u==='高'?'red':'gray';return '<span class="tag '+c+'">'+u+'</span>';}
+function prog(pct){const w=Math.max(0,Math.min(100,pct));
+  return '<div class="progress"><div class="bar"><i style="width:'+w+'%"></i></div><span>'+pct.toFixed(0)+'%</span></div>';}
+
+function visPlans(){
+  const f=(x,y)=>!x||String(y).includes(x);
+  let arr=plans.filter(p=>st.planSet.has(planStatus(p))
+    &&f(st.qid,p.id)&&f(st.qoms,p.oms)&&f(st.qsupp,p.supp)&&f(st.qfrom,p.from)&&f(st.qto,p.to)
+    &&(!st.qurg||p.urg===st.qurg)&&(!st.qtype||p.type===st.qtype));
+  arr.sort((a,b)=>URG_RANK[b.urg]-URG_RANK[a.urg]||a.twPick.localeCompare(b.twPick));
+  return arr;}
+
+function renderPlans(){
+  const arr=visPlans(),tb=$('#plan-body');
+  $('#plan-count').textContent='共 '+arr.length+' 张';
+  $('#badge-plan').textContent=arr.length;
+  if(!arr.length){tb.innerHTML='<tr><td class="empty" colspan="13">无符合条件的数据</td></tr>';return;}
+  tb.innerHTML=arr.map(p=>{const s=planStatus(p),ok=s==='待配载'||s==='部分配载';
+    const total=planQty(p),un=planUnQty(p),pct=total?planLoaded(p)/total*100:0;
+    return '<tr>'
+      +'<td>'+(ok?'<input type="checkbox" class="p1-chk" data-id="'+p.id+'">':'')+'</td>'
+      +'<td class="mono"><a class="link" href="javascript:void(0)" onclick="toast(\'跳转运输计划详情：'+p.id+'（PRD-TM-002 P2）\',\'info\')">'+p.id+'</a></td>'
+      +'<td class="mono">'+p.oms+'</td><td>'+p.supp+'</td>'
+      +'<td>'+esc(p.from)+' → '+esc(p.to)+'</td>'
+      +'<td class="mono">'+p.twPick+'</td><td>'+urgTag(p.urg)+'</td>'
+      +'<td>'+fmtN(total)+'</td><td class="b">'+fmtN(un)+'</td><td class="mono">'+fmtN(planUnWt(p))+'</td>'
+      +'<td>'+pTag(s)+'</td><td>'+prog(pct)+'</td>'
+      +'<td>'+(ok?'<button class="act" onclick="openLoad([\''+p.id+'\'],\'new\')">配载</button>':'<span class="muted">—</span>')+'</td>'
+      +'</tr>';}).join('');}
+
+function toggleAll(el){document.querySelectorAll('.p1-chk').forEach(c=>c.checked=el.checked);}
+function batchLoad(){const ids=[...document.querySelectorAll('.p1-chk:checked')].map(c=>c.dataset.id);
+  if(!ids.length){toast('请先勾选要配载的运输计划（B04）','err');return;}
+  openLoad(ids,'new');}
+
+function renderTasks(){
+  const f=(x,y)=>!x||String(y).includes(x);
+  const pt=tasks.filter(t=>t.status==='待提货'
+    &&f(tf.tid,t.id)&&f(tf.plate,t.plate)&&f(tf.driver,t.driver)
+    &&f(tf.plan,taskPlans(t).map(p=>p.id).join(',')));
+  $('#task-count').textContent='共 '+pt.length+' 个';
+  $('#badge-task').textContent=pt.length;
+  $('#ptask-body').innerHTML=pt.length?pt.map(t=>{const v=vehByPlate(t.plate);
+    const remL=v.load-tWt(t),remV=v.vol===''?null:round3(v.vol-tVol(t));
+    return '<tr><td class="mono"><a class="link" href="javascript:void(0)" onclick="openDetail(\''+t.id+'\')">'+t.id+'</a></td>'
+      +'<td class="mono">'+t.plate+'</td><td>'+esc(t.driver)+'</td><td>'+taskPlans(t).length+'</td>'
+      +'<td>'+fmtN(tQty(t))+'</td><td class="mono">'+fmtN(tWt(t))+'</td>'
+      +'<td class="mono b">'+fmtN(remL)+'</td><td class="mono">'+(remV==null?'<span class="muted">—</span>':remV)+'</td>'
+      +'<td class="mono">'+t.twPick+'</td>'
+      +'<td class="c-act"><button class="act" onclick="openAppend(\''+t.id+'\')">继续配载</button>'
+      +'<button class="act" onclick="openCancel(\''+t.id+'\')">取消配载</button>'
+      +'<button class="act" onclick="openDetail(\''+t.id+'\')">详情</button></td></tr>';}).join('')
+    :'<tr><td class="empty" colspan="10">暂无配载中任务</td></tr>';}
+
+function renderChips(){
+  $('#st-chips').innerHTML='计划状态（多选，默认待配载＋部分配载，R-TM23）：'
+    +STATUSES.map(s=>'<button class="chip'+(st.planSet.has(s)?' on':'')+'" onclick="toggleStatus(\''+s+'\')">'
+      +(st.planSet.has(s)?'✓ ':'')+s+'</button>').join('');}
+function toggleStatus(s){st.planSet.has(s)?st.planSet.delete(s):st.planSet.add(s);
+  renderChips();renderPlans();}
+function applyQuery(){st.qid=$('#q-id').value.trim();st.qoms=$('#q-oms').value.trim();
+  st.qsupp=$('#q-supp').value.trim();st.qfrom=$('#q-from').value.trim();st.qto=$('#q-to').value.trim();
+  st.qurg=$('#q-urg').value;st.qtype=$('#q-type').value;renderPlans();}
+function resetQuery(){Object.assign(st,{qid:'',qoms:'',qsupp:'',qfrom:'',qto:'',qurg:'',qtype:''});
+  st.planSet=new Set(['待配载','部分配载']);
+  ['q-id','q-oms','q-supp','q-from','q-to'].forEach(i=>$('#'+i).value='');$('#q-urg').value='';$('#q-type').value='';$('#q-date').value='';
+  renderChips();renderPlans();toast('已恢复默认加载：待配载＋部分配载（R-TM23）','info');}
+function applyTaskQuery(){tf.tid=$('#q-t-id').value.trim();tf.plate=$('#q-t-plate').value.trim();
+  tf.driver=$('#q-t-driver').value.trim();tf.plan=$('#q-t-plan').value.trim();renderTasks();}
+function resetTaskQuery(){Object.assign(tf,{tid:'',plate:'',driver:'',plan:''});
+  ['q-t-id','q-t-plate','q-t-driver','q-t-plan'].forEach(i=>$('#'+i).value='');renderTasks();}
+
+/* ================= P2 配载确认 ================= */
+let LD=null;
+function openLoad(planIds,mode){buildLoad(planIds,mode,null);}
+function openAppend(taskId){const t=tasks.find(x=>x.id===taskId);
+  if(t.status!=='待提货'){toast('任务已提货，不可追加配载（R-TM29）','err');return;}
+  buildLoad([], 'append',t);}
+function buildLoad(planIds,mode,task){
+  LD={mode,task,planIds:[...planIds],plate:task?task.plate:'',driverName:task?task.driver:'',rows:[]};
+  const cand=[];
+  if(mode==='new'){
+    planIds.forEach(pid=>{const p=planById(pid);
+      p.lines.forEach(l=>{const rem=l.qty-loadedQty(pid,l.no);
+        if(rem>0)cand.push({pid,l,rem,remVol:round3(l.vol-loadedVol(pid,l.no)),remWt:round3(l.wt-loadedWt(pid,l.no))});});});
+    LD.rows=cand.map(r=>Object.assign({},r,{qty:r.rem}));
+  }else{
+    const base=planById(task.allocs[0].plan);
+    plans.forEach(p=>{if(p.from!==base.from||p.to!==base.to)return;
+      p.lines.forEach(l=>{const rem=l.qty-loadedQty(p.id,l.no);
+        if(rem>0)cand.push({pid:p.id,l,rem,remVol:round3(l.vol-loadedVol(p.id,l.no)),remWt:round3(l.wt-loadedWt(p.id,l.no))});});});
+    LD.rows=cand.map(r=>Object.assign({},r,{qty:0}));
+  }
+  buildP2();openModal('dlg-p2');recalcP2(true);}
+
+function buildP2(){
+  const isNew=LD.mode==='new';
+  $('#p2-mode').textContent=isNew?'P2 配载确认 · 新增车辆':'P2 配载确认 · 加入已有任务';
+  $('#p2-sub').textContent=isNew
+    ?'所选计划：'+(LD.planIds.join('、')||'—')
+    :'追加到任务：'+LD.task.id+'（车辆/司机锁定，R-TM29）';
+  const v=LD.plate?vehByPlate(LD.plate):null;
+  const head=[];
+  head.push(kv('配载方式','<span class="tag blue">'+(isNew?'新增车辆':'加入已有任务')+'</span>'));
+  head.push(kv('运输任务号',isNew?'<span class="muted">确认后系统生成（域内唯一）</span>':'<span class="mono b">'+LD.task.id+'</span>'));
+  if(isNew){
+    const idle=vehicles.filter(x=>vehStatus(x)==='空闲');
+    head.push(kv('车牌号 <span class="req">*</span>','<select class="sel" id="ld-plate" onchange="onPlateChange()">'
+      +'<option value="">请选择（本承运商 · 启用 · 空闲，R-TM24）</option>'
+      +idle.map(x=>'<option value="'+x.plate+'"'+(LD.plate===x.plate?' selected':'')+'>'
+        +x.plate+' · '+x.type+' · 载 '+fmtN(x.load)+'kg'+(x.vol===''?' · 容积未维护':' · '+x.vol+'m³')
+        +(x.drivers.length?'':' · 无关联司机')+'</option>').join('')+'</select>'));
+  }else head.push(kv('车牌号','<span class="lock">🔒 '+LD.plate+'（锁定）</span>'));
+  head.push(kv('车辆类型',v?v.type:'<span class="muted">选择车辆后带出</span>'));
+  head.push(kv('核定载质量',v?fmtN(v.load)+' kg':'—'));
+  head.push(kv('车厢容积',v?(v.vol===''?'<span class="muted">— 未维护，体积校验跳过（R-TM26）</span>':v.vol+' m³'):'—'));
+  if(isNew){
+    const opts=LD.plate?'':'<div class="hint">选择车辆后带出可驾驶司机（默认主驾，R-MD52）</div>';
+    head.push(kv('司机 <span class="req">*</span>',LD.plate?driverSelect():opts));
+  }else head.push(kv('司机','<span class="lock">🔒 '+LD.driverName+'（确认后不可更换）</span>'));
+  const curD=LD.plate&&LD.driverName?driverByName(LD.plate,LD.driverName):null;
+  head.push(kv('司机电话',curD?esc(curD.phone):'—'));
+  head.push(kv('承运商',CARRIER.code+' '+CARRIER.name+'（本承运商）'));
+  const tw=isNew?unionTw(LD.planIds):{pick:LD.task.twPick,arrive:LD.task.twArrive};
+  head.push(kv('计划提货时间窗','<span class="mono">'+tw.pick+'</span><div class="hint">默认取所选计划并集，可微调并留痕、不回写计划（R-TM28）</div>'));
+  head.push(kv('计划到货时间窗','<span class="mono">'+tw.arrive+'</span>'));
+  $('#p2-head').innerHTML=head.map(h=>'<div class="kv"><div class="k">'+h[0]+'</div><div class="v">'+h[1]+'</div></div>').join('');
+  $('#p2-lines').innerHTML=LD.rows.length?LD.rows.map((r,i)=>{
+    const p=planById(r.pid);
+    return '<tr><td class="mono"><a class="link" href="javascript:void(0)" onclick="toast(\'跳转运输计划详情：'+r.pid+'（PRD-TM-002 P2）\',\'info\')">'+r.pid+'</a></td>'
+      +'<td>'+r.l.no+'</td><td class="mono">'+r.l.oms+' / '+r.l.omsLine+'</td>'
+      +'<td><span class="mono">'+r.l.mat+'</span> '+esc(r.l.matName)+'</td>'
+      +'<td>'+(r.l.danger?'<span class="tag red">危险品</span>':'—')+'</td>'
+      +'<td>'+esc(r.l.pkg)+'</td><td>'+fmtN(r.l.qty)+'</td><td class="b">'+fmtN(r.rem)+'</td>'
+      +'<td><input class="qty" id="ldq-'+i+'" type="number" min="0" max="'+r.rem+'" value="'+r.qty+'" oninput="recalcP2()"> '
+        +'<button class="act" onclick="fillQty('+i+',1)">全配</button> '
+        +'<button class="act" onclick="fillQty('+i+',0)">清零</button></td>'
+      +'<td class="mono" id="ldv-'+i+'">—</td><td class="mono" id="ldw-'+i+'">—</td></tr>';}).join('')
+    :'<tr><td class="empty" colspan="11">所选计划无未配载行</td></tr>';
+  $('#ld-remark').value=LD.mode==='append'&&LD.task?LD.task.remark||'':'';}
+
+function driverSelect(){const v=vehByPlate(LD.plate);
+  if(!v.drivers.length)return '<span class="tag red">该车未关联司机，不可配载（R-TM24）</span>';
+  return '<select class="sel" id="ld-driver" onchange="onDriverChange()">'
+    +v.drivers.map(d=>'<option value="'+esc(d.name)+'"'+(d.name===LD.driverName?' selected':'')+'>'
+      +esc(d.name)+(d.main?'（主驾）':'')+' · '+d.phone+'</option>').join('')+'</select>';}
+function driverByName(plate,name){return (vehByPlate(plate).drivers||[]).find(d=>d.name===name);}
+function onPlateChange(){LD.plate=$('#ld-plate').value;
+  const v=LD.plate?vehByPlate(LD.plate):null;
+  LD.driverName=v?(mainDriver(v)||{}).name||'':'';
+  buildP2();recalcP2();}
+function onDriverChange(){LD.driverName=$('#ld-driver').value;
+  const d=driverByName(LD.plate,LD.driverName);
+  const kvs=$('#p2-head').querySelectorAll('.kv');
+  if(kvs[6])kvs[6].querySelector('.v').innerHTML=esc(LD.driverName)+(d&&d.main?'（主驾）':'');
+  if(kvs[7])kvs[7].querySelector('.v').textContent=d?d.phone:'—';}
+function fillQty(i,mode){const el=$('#ldq-'+i),r=LD.rows[i];
+  el.value=mode?r.rem:0;recalcP2();}
+
+function recalcP2(silent){
+  const isNew=LD.mode==='new';
+  const v=LD.plate?vehByPlate(LD.plate):null;
+  let thisQty=0,thisVol=0,thisWt=0,danger=false,overRem=false;
+  LD.rows.forEach((r,i)=>{const el=$('#ldq-'+i);if(!el){r.qty=0;return;}
+    let q=Math.floor(Number(el.value)||0);
+    if(q<0)q=0;if(q>r.rem){q=r.rem;overRem=true;el.value=q;}
+    r.qty=q;
+    r.vol=q===r.rem?r.remVol:round3(r.l.vol*q/r.l.qty);
+    r.wt=q===r.rem?r.remWt:round3(r.l.wt*q/r.l.qty);
+    const dv=$('#ldv-'+i),dw=$('#ldw-'+i);
+    if(dv)dv.textContent=q>0?r.vol.toFixed(3):'—';
+    if(dw)dw.textContent=q>0?r.wt.toFixed(3):'—';
+    if(q>0){thisQty+=q;thisVol=round3(thisVol+r.vol);thisWt=round3(thisWt+r.wt);
+      if(r.l.danger)danger=true;}});
+  const exQty=isNew?0:tQty(LD.task),exVol=isNew?0:tVol(LD.task),exWt=isNew?0:tWt(LD.task);
+  const totQty=exQty+thisQty,totVol=round3(exVol+thisVol),totWt=round3(exWt+thisWt);
+  const actPlans=LD.rows.filter(r=>r.qty>0).map(r=>r.pid).filter((x,i,a)=>a.indexOf(x)===i);
+  const msgs=[];let block=false;
+  if(!v){msgs.push(['c-red','请选择配载车辆（R-TM24）']);block=true;}
+  else{
+    if(!v.drivers.length||!LD.driverName){msgs.push(['c-red','车辆未关联司机，请先在车辆主数据维护司机（R-TM24、R-MD52）']);block=true;}
+    if(thisQty===0){msgs.push(['c-red','请至少配载 1 件（R-TM25）']);block=true;}
+    const allPlans=isNew?actPlans:actPlans.concat(taskPlans(LD.task).map(p=>p.id));
+    const routes=new Set(allPlans.map(i=>planById(i).from+'→'+planById(i).to));
+    if(routes.size>1){msgs.push(['c-red','起止地不一致，不可同车配载（R-TM27）']);block=true;}
+    if(totWt>v.load){msgs.push(['c-red','装载总重已超过车辆核定载质量：'+fmtN(totWt)+' ＞ '+fmtN(v.load)+' kg（R-TM26、R-MD53）']);block=true;}
+    if(v.vol!==''&&totVol>v.vol)msgs.push(['c-org','装载体积已超过车厢容积：'+totVol.toFixed(3)+' ＞ '+v.vol+' m³，请确认（R-TM26，预警不阻断）']);
+    if(isNew&&actPlans.length>1&&!overlap(actPlans))msgs.push(['c-org','所选计划提货时间窗不重叠，请确认（R-TM27，预警可继续）']);
+    if(!isNew&&actPlans.length){
+      const tws=actPlans.map(i=>twParse(planById(i).twPick));
+      const tt=twParse(LD.task.twPick);
+      const cs=tws.reduce((a,b)=>b.s>a.s?b.s:a,tt.s),ce=tws.reduce((a,b)=>b.e<a.e?b.e:a,tt.e);
+      if(!(cs<=ce))msgs.push(['c-org','追加计划提货时间窗与任务时间窗不重叠，请确认（R-TM29）']);}
+    if(danger)msgs.push(['c-org','本车含危险品物料，请注意承运资质与运输管控（R-TM31）']);
+  }
+  const loadRate=v?totWt/v.load*100:0,volRate=(v&&v.vol!=='')?totVol/v.vol*100:null;
+  const bar=(rate)=>'<div class="progress"><div class="bar"><i style="width:'+Math.max(0,Math.min(100,rate))+'%'
+    +(rate>100?';background:var(--red)':'')+'"></i></div><span'+(rate>100?' style="color:var(--red);font-weight:600"':'')+'>'+rate.toFixed(1)+'%</span></div>';
+  $('#p2-sums').innerHTML=
+    '<div class="sum"><div class="l">本次配载合计</div><div class="n">'+fmtN(thisQty)+' 件</div>'
+      +'<div class="hint">体积 '+thisVol.toFixed(3)+' m³ · 毛重 '+fmtN(thisWt)+' kg</div></div>'
+    +'<div class="sum"><div class="l">任务累计'+(isNew?'（本次）':'（含已有）')+'</div><div class="n">'+fmtN(totQty)+' 件</div>'
+      +'<div class="hint">体积 '+totVol.toFixed(3)+' m³ · 毛重 '+fmtN(totWt)+' kg</div></div>'
+    +'<div class="sum"><div class="l">载重利用率（R-TM26）</div><div style="margin-top:6px">'+(v?bar(loadRate):'—')+'</div>'
+      +'<div class="hint">核定载质量 '+(v?fmtN(v.load):'—')+' kg · 超 100% 阻断</div></div>'
+    +'<div class="sum"><div class="l">容积利用率（R-TM26）</div><div style="margin-top:6px">'+(volRate==null?'<span class="muted">车厢容积未维护，跳过校验（R-MD57）</span>':bar(volRate))+'</div>'
+      +'<div class="hint">'+(volRate==null?'':'车厢容积 '+v.vol+' m³ · 超 100% 预警不阻断')+'</div></div>';
+  if(!msgs.length)msgs.push(['c-ok','校验通过，可确认配载']);
+  $('#p2-checks').innerHTML=msgs.map(m=>'<div class="'+m[0]+'">'+m[1]+'</div>').join('');
+  $('#p2-ok').disabled=block;
+  if(!silent&&overRem)toast('已按行未配载件数自动修正输入（R-TM25）','warn');
+  return{ok:!block,danger,allocs:LD.rows.filter(r=>r.qty>0).map(r=>({plan:r.pid,line:r.l.no,qty:r.qty,vol:r.vol,wt:r.wt})),
+    actPlans,tw:isNew?unionTw(LD.planIds):{pick:LD.task.twPick,arrive:LD.task.twArrive}};}
+
+function confirmLoad(){
+  const c=recalcP2(true);
+  if(!c.ok){toast('存在阻断项，请处理后确认（B07）','err');return;}
+  if(!c.allocs.length){toast('请至少配载 1 件（R-TM25）','err');return;}
+  const remark=$('#ld-remark').value.trim();
+  if(LD.mode==='new'){
+    const id='TT-20261127-'+String(taskSeq++).padStart(4,'0');
+    tasks.push({id,plate:LD.plate,driver:LD.driverName,status:'待提货',by:CUR_USER,at:fmtNow(),
+      twPick:c.tw.pick,twArrive:c.tw.arrive,remark,allocs:c.allocs});
+    toast('已生成运输任务 '+id+'，配载明细已回写计划、车辆状态置「装载中」（R-TM28）','ok');
+  }else{
+    const t=LD.task;
+    c.allocs.forEach(a=>{const ex=t.allocs.find(x=>x.plan===a.plan&&x.line===a.line);
+      if(ex){ex.qty+=a.qty;ex.vol=round3(ex.vol+a.vol);ex.wt=round3(ex.wt+a.wt);}else t.allocs.push(a);});
+    if(remark)t.remark=remark;
+    toast('已追加配载至任务 '+t.id+'，汇总与利用率已更新并重跑校验（R-TM29）','ok');}
+  if(c.danger)toast('本车含危险品物料，请注意承运资质与运输管控（R-TM31）','warn');
+  closeModal('dlg-p2');renderAll();}
+
+/* ================= D1 取消配载 ================= */
+let cancelTarget=null;
+function openCancel(id){const t=tasks.find(x=>x.id===id);
+  if(t.status!=='待提货'){toast('任务已提货，不可取消配载（R-TM30）','err');return;}
+  cancelTarget=t;
+  const v=vehByPlate(t.plate);
+  $('#d1-info').innerHTML=[
+    ['运输任务号','<span class="mono b">'+t.id+'</span>'],['车辆',t.plate+'（'+v.type+'）'],['司机',esc(t.driver)],
+    ['关联计划数',taskPlans(t).length+'（'+taskPlans(t).map(p=>p.id).join('、')+'）'],
+    ['已配载',fmtN(tQty(t))+' 件 / '+fmtN(tWt(t))+' kg'],['配载人/时间',esc(t.by)+' · '+t.at]
+  ].map(x=>'<div class="kv"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>').join('');
+  $('#d1-reason').value='';openModal('dlg-d1');}
+function doCancel(){const r=$('#d1-reason').value.trim();
+  if(!r){toast('请填写取消原因（R-TM30）','err');return;}
+  cancelTarget.status='已取消';cancelTarget.cancelReason=r;
+  cancelTarget.cancelBy=CUR_USER;cancelTarget.cancelAt=fmtNow();
+  closeModal('dlg-d1');
+  toast('已取消配载 '+cancelTarget.id+'，计划配载状态已回退、车辆回「空闲」（R-TM30）','ok');
+  renderAll();}
+
+/* ================= D2 任务详情 ================= */
+function openDetail(id){const t=tasks.find(x=>x.id===id);const v=vehByPlate(t.plate);
+  const ps=taskPlans(t);
+  const first=ps[0];
+  const rows=t.allocs.map(a=>{const p=planById(a.plan),l=lineOf(p,a.line);
+    return '<tr><td class="mono">'+a.plan+'</td><td>'+a.line+'</td><td class="mono">'+l.oms+' / '+l.omsLine+'</td>'
+      +'<td><span class="mono">'+l.mat+'</span> '+esc(l.matName)+(l.danger?' <span class="tag red">危险品</span>':'')+'</td>'
+      +'<td>'+esc(l.pkg)+'</td><td class="b">'+a.qty+'</td><td class="mono">'+a.vol.toFixed(3)+'</td><td class="mono">'+a.wt.toFixed(3)+'</td></tr>';}).join('');
+  const kvb=(k,val)=>'<div class="kv"><div class="k">'+k+'</div><div class="v">'+val+'</div></div>';
+  const loadRate=tWt(t)/v.load*100;
+  const volRate=v.vol===''?null:tVol(t)/v.vol*100;
+  $('#d2-body').innerHTML=
+    '<div class="grid3">'
+    +kvb('运输任务号','<span class="mono b">'+t.id+'</span>')+kvb('任务状态',tTag(t.status))
+    +kvb('承运商',CARRIER.code+' '+CARRIER.name)
+    +kvb('车辆',t.plate+' · '+v.type)+kvb('核定载质量',fmtN(v.load)+' kg')
+    +kvb('车厢容积',v.vol===''?'<span class="muted">— 未维护</span>':v.vol+' m³')
+    +kvb('司机',esc(t.driver)+' · '+(driverByName(t.plate,t.driver)||{}).phone)
+    +kvb('起止地',esc(first.from)+' → '+esc(first.to))
+    +kvb('关联运输计划',ps.map(p=>'<a class="link" href="javascript:void(0)" onclick="toast(\'跳转运输计划详情：'
+      +p.id+'（PRD-TM-002 P2）\',\'info\')">'+p.id+'</a>').join('、')+'（共 '+ps.length+' 张）')
+    +kvb('计划提货时间窗','<span class="mono">'+t.twPick+'</span>')+kvb('计划到货时间窗','<span class="mono">'+t.twArrive+'</span>')
+    +kvb('任务汇总',fmtN(tQty(t))+' 件 · '+tVol(t).toFixed(3)+' m³ · '+fmtN(tWt(t))+' kg')
+    +kvb('载重利用率',loadRate.toFixed(1)+'%'+(loadRate>100?' <span class="tag red">超载</span>':''))
+    +kvb('容积利用率',volRate==null?'<span class="muted">— 未维护跳过</span>':volRate.toFixed(1)+'%')
+    +kvb('是否含危险品',taskDanger(t)?'<span class="tag red">是</span>':'否')
+    +kvb('配载人/时间',esc(t.by)+' · '+t.at)
+    +kvb('备注',t.remark?esc(t.remark):'—')
+    +(t.status==='已取消'?kvb('取消',''+esc(t.cancelReason||'')+'（'+esc(t.cancelBy||'')+' · '+(t.cancelAt||'')+'）'):'')
+    +'</div>'
+    +'<div class="sec-t" style="margin-top:12px">配载明细（唯一明细来源，PRD-TM-002 3.2.5）</div>'
+    +'<div style="overflow:auto"><table><thead><tr><th>运输计划号</th><th>计划行号</th><th>OMS订单/行</th><th>物料</th><th>包装</th>'
+    +'<th>配载件数</th><th>配载体积(m³)</th><th>配载毛重(kg)</th></tr></thead><tbody>'+(rows||'')+'</tbody></table></div>';
+  openModal('dlg-d2');}
+
+/* ================= P3 配载结果 ================= */
+function renderResults(){
+  const id=$('#r-id').value.trim(),pl=$('#r-plate').value.trim(),dr=$('#r-driver').value.trim(),s=$('#r-status').value;
+  const f=(x,y)=>!x||String(y).includes(x);
+  const arr=tasks.filter(t=>f(id,t.id)&&f(pl,t.plate)&&f(dr,t.driver)&&(!s||t.status===s))
+    .sort((a,b)=>b.at.localeCompare(a.at));
+  $('#result-body').innerHTML=arr.length?arr.map(t=>{const v=vehByPlate(t.plate),first=taskPlans(t)[0];
+    const loadRate=tWt(t)/v.load*100;
+    return '<tr><td class="mono"><a class="link" href="javascript:void(0)" onclick="openDetail(\''+t.id+'\')">'+t.id+'</a></td>'
+      +'<td>'+tTag(t.status)+'</td><td class="mono">'+t.plate+'</td><td>'+esc(t.driver)+'</td>'
+      +'<td>'+(first?esc(first.from)+' → '+esc(first.to):'—')+'</td>'
+      +'<td>'+taskPlans(t).length+'</td><td>'+fmtN(tQty(t))+'</td><td class="mono">'+tVol(t).toFixed(3)+'</td>'
+      +'<td class="mono">'+fmtN(tWt(t))+'</td><td>'+prog(loadRate)+'</td>'
+      +'<td>'+(taskDanger(t)?'<span class="tag red">是</span>':'否')+'</td>'
+      +'<td>'+esc(t.by)+'</td><td class="mono">'+t.at+'</td>'
+      +'<td class="c-act">'+(t.status==='待提货'
+          ?'<button class="act" onclick="openAppend(\''+t.id+'\')">继续配载</button>'
+           +'<button class="act" onclick="openCancel(\''+t.id+'\')">取消配载</button>'
+           +'<button class="act" onclick="openDetail(\''+t.id+'\')">详情</button>'
+          :'<button class="act" onclick="openDetail(\''+t.id+'\')">详情</button>')+'</td></tr>';}).join('')
+    :'<tr><td class="empty" colspan="14">无符合条件的数据</td></tr>';}
+function resetR(){$('#r-id').value='';$('#r-plate').value='';$('#r-driver').value='';$('#r-status').value='';renderResults();}
+
+/* ================= 总渲染 ================= */
+function renderAll(){renderChips();renderPlans();renderTasks();renderResults();}
+renderAll();
+</script>
+</body>
+</html>
