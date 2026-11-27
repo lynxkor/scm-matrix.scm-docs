@@ -232,8 +232,8 @@
 const DATA = {
   "package": {
     "name": "OTWB 业务中台 · 原型演示",
-    "version": "V1.0",
-    "built": "2026-11-26"
+    "version": "V1.1",
+    "built": "2026-11-27"
   },
   "modules": [
     {
@@ -269,10 +269,10 @@ const DATA = {
       "id": "PRD-MD-001",
       "name": "客户主数据",
       "module": "MDM",
-      "group": "贸易伙伴",
+      "group": "合作伙伴",
       "desc": "客户档案、客户地址、授权租户；增删改查 / 启用停用 / 分仓同步 / 导入导出",
       "rules": "R-MD02~05、16~17",
-      "version": "V1.1",
+      "version": "V1.2",
       "file": "PRD-MD-001-客户主数据-原型.html",
       "doc": "PRD-MD-001-客户主数据.md"
     },
@@ -280,10 +280,10 @@ const DATA = {
       "id": "PRD-MD-002",
       "name": "承运商主数据",
       "module": "MDM",
-      "group": "贸易伙伴",
+      "group": "合作伙伴",
       "desc": "承运商档案、结算信息、快递接口配置、授权租户、合同附件",
       "rules": "R-MD18~26",
-      "version": "V1.1",
+      "version": "V1.2",
       "file": "PRD-MD-002-承运商主数据-原型.html",
       "doc": "PRD-MD-002-承运商主数据.md"
     },
@@ -291,43 +291,76 @@ const DATA = {
       "id": "PRD-MD-004",
       "name": "供应商主数据",
       "module": "MDM",
-      "group": "贸易伙伴",
+      "group": "合作伙伴",
       "desc": "供应商档案、地址列表（引用地址主数据）、联系方式、授权租户",
       "rules": "R-MD36~41、75",
-      "version": "V1.2",
+      "version": "V1.3",
       "file": "PRD-MD-004-供应商主数据-原型.html",
       "doc": "PRD-MD-004-供应商主数据.md"
-    },
-    {
-      "id": "PRD-MD-005",
-      "name": "司机主数据",
-      "module": "MDM",
-      "group": "贸易伙伴",
-      "desc": "司机档案、证件信息、所属承运商",
-      "rules": "R-MD42~47",
-      "version": "V1.0",
-      "file": "PRD-MD-005-司机主数据-原型.html",
-      "doc": "PRD-MD-005-司机主数据.md"
     },
     {
       "id": "PRD-MD-006",
       "name": "车辆主数据",
       "module": "MDM",
-      "group": "贸易伙伴",
+      "group": "运力资源",
       "desc": "车辆档案、VIN / 车牌、核定载质量、司机列表与主驾",
       "rules": "R-MD48~56",
-      "version": "V1.0",
+      "version": "V1.2",
       "file": "PRD-MD-006-车辆主数据-原型.html",
       "doc": "PRD-MD-006-车辆主数据.md"
+    },
+    {
+      "id": "PRD-MD-005",
+      "name": "司机主数据",
+      "module": "MDM",
+      "group": "运力资源",
+      "desc": "司机档案、证件信息、所属承运商",
+      "rules": "R-MD42~47",
+      "version": "V1.1",
+      "file": "PRD-MD-005-司机主数据-原型.html",
+      "doc": "PRD-MD-005-司机主数据.md"
+    },
+    {
+      "id": "PRD-MD-003",
+      "name": "物料主数据",
+      "module": "MDM",
+      "group": "货物与包装",
+      "desc": "物料档案、规格净重、包装、SN 管理、危险品标识、授权租户",
+      "rules": "R-MD27~35",
+      "version": "V1.2",
+      "file": "PRD-MD-003-物料主数据-原型.html",
+      "doc": "PRD-MD-003-物料主数据.md"
+    },
+    {
+      "id": "PRD-MD-012",
+      "name": "包装物料关系",
+      "module": "MDM",
+      "group": "货物与包装",
+      "desc": "工厂 + 物料的包装器具与托盘规格：装箱数量、包装长宽高与净重、单托收容箱数、托盘长宽高",
+      "rules": "R-MD90~95",
+      "version": "V1.2",
+      "file": "PRD-MD-012-包装物料关系-原型.html",
+      "doc": "PRD-MD-012-包装物料关系.md"
+    },
+    {
+      "id": "PRD-MD-009",
+      "name": "物料供应商地址映射",
+      "module": "MDM",
+      "group": "货物与包装",
+      "desc": "物料 + 供应商唯一映射一个取货地址，用于采购带出",
+      "rules": "R-MD71~74",
+      "version": "V1.1",
+      "file": "PRD-MD-009-物料供应商地址映射-原型.html",
+      "doc": "PRD-MD-009-物料供应商地址映射.md"
     },
     {
       "id": "PRD-MD-007",
       "name": "地址主数据",
       "module": "MDM",
-      "group": "贸易伙伴",
+      "group": "地点与设施",
       "desc": "地址、联系信息、电子围栏与经纬度自动定位、提货指引、授权租户",
       "rules": "R-MD57~65",
-      "version": "V1.1",
+      "version": "V1.2",
       "file": "PRD-MD-007-地址主数据-原型.html",
       "doc": "PRD-MD-007-地址主数据.md"
     },
@@ -335,78 +368,45 @@ const DATA = {
       "id": "PRD-MD-010",
       "name": "区域主数据",
       "module": "MDM",
-      "group": "贸易伙伴",
+      "group": "地点与设施",
       "desc": "区域定义、优先级、地址划分与适用租户；一个地址在一个租户下仅属一个区域",
       "rules": "R-MD76~81",
-      "version": "V1.0",
+      "version": "V1.1",
       "file": "PRD-MD-010-区域主数据-原型.html",
       "doc": "PRD-MD-010-区域主数据.md"
-    },
-    {
-      "id": "PRD-MD-003",
-      "name": "物料主数据",
-      "module": "MDM",
-      "group": "商品主数据",
-      "desc": "物料档案、规格净重、包装、SN 管理、危险品标识、授权租户",
-      "rules": "R-MD27~35",
-      "version": "V1.1",
-      "file": "PRD-MD-003-物料主数据-原型.html",
-      "doc": "PRD-MD-003-物料主数据.md"
-    },
-    {
-      "id": "PRD-MD-009",
-      "name": "物料供应商地址映射",
-      "module": "MDM",
-      "group": "商品主数据",
-      "desc": "物料 + 供应商唯一映射一个取货地址，用于采购带出",
-      "rules": "R-MD71~74",
-      "version": "V1.0",
-      "file": "PRD-MD-009-物料供应商地址映射-原型.html",
-      "doc": "PRD-MD-009-物料供应商地址映射.md"
-    },
-    {
-      "id": "PRD-MD-012",
-      "name": "包装物料关系",
-      "module": "MDM",
-      "group": "商品主数据",
-      "desc": "工厂 + 物料的包装器具与托盘规格：装箱数量、包装长宽高与净重、单托收容箱数、托盘长宽高",
-      "rules": "R-MD90~95",
-      "version": "V1.1",
-      "file": "PRD-MD-012-包装物料关系-原型.html",
-      "doc": "PRD-MD-012-包装物料关系.md"
     },
     {
       "id": "PRD-MD-008",
       "name": "月台主数据",
       "module": "MDM",
-      "group": "仓储资源",
+      "group": "地点与设施",
       "desc": "月台档案、所属地址、可预约时间段明细（星期 / 时段 / 容量）",
       "rules": "R-MD66~70",
-      "version": "V1.0",
+      "version": "V1.1",
       "file": "PRD-MD-008-月台主数据-原型.html",
       "doc": "PRD-MD-008-月台主数据.md"
-    },
-    {
-      "id": "PRD-MD-011",
-      "name": "路线主数据",
-      "module": "MDM",
-      "group": "运输主数据",
-      "desc": "路线定义（分段 / 循环取货）、环线途经地多地址配置、起讫地、运输时效与优先级",
-      "rules": "R-MD82~89",
-      "version": "V1.2",
-      "file": "PRD-MD-011-路线主数据-原型.html",
-      "doc": "PRD-MD-011-路线主数据.md"
     },
     {
       "id": "PRD-MD-013",
       "name": "工厂主数据",
       "module": "MDM",
-      "group": "资源主数据",
+      "group": "地点与设施",
       "desc": "工厂编码与地址信息；地址引用地址主数据，工厂编码唯一、保存后不可修改",
       "rules": "R-MD96~99",
-      "version": "V1.0",
+      "version": "V1.1",
       "file": "PRD-MD-013-工厂主数据-原型.html",
       "doc": "PRD-MD-013-工厂主数据.md"
+    },
+    {
+      "id": "PRD-MD-011",
+      "name": "路线主数据",
+      "module": "MDM",
+      "group": "运输网络",
+      "desc": "路线定义（分段 / 循环取货）、环线途经地多地址配置、起讫地、运输时效与优先级",
+      "rules": "R-MD82~89",
+      "version": "V1.3",
+      "file": "PRD-MD-011-路线主数据-原型.html",
+      "doc": "PRD-MD-011-路线主数据.md"
     },
     {
       "id": "PRD-OM-001",
@@ -426,7 +426,7 @@ const DATA = {
       "group": "策略管理",
       "desc": "规则优先级与首个命中；区域 / 地址 / 运输方式 / 客户 / 紧急度条件式匹配；唯一指定 / 轮询 / 按比例分配",
       "rules": "",
-      "version": "V1.1",
+      "version": "V1.2",
       "file": "PRD-OM-002-承运商分配规则-原型.html",
       "doc": "PRD-OM-002-承运商分配规则.md"
     },
@@ -448,7 +448,7 @@ const DATA = {
       "group": "运力管理",
       "desc": "按车辆 + 司机展开的实时运力监控；五态状态机；当前运单追溯；标记 / 解除维修",
       "rules": "",
-      "version": "V1.0",
+      "version": "V1.1",
       "file": "PRD-TM-001-运力池管理-原型.html",
       "doc": "PRD-TM-001-运力池管理.md"
     },
@@ -462,6 +462,39 @@ const DATA = {
       "version": "V1.0",
       "file": "PRD-TM-002-运输计划-原型.html",
       "doc": "PRD-TM-002-运输计划.md"
+    },
+    {
+      "id": "PRD-OM-004",
+      "name": "合单规则",
+      "module": "OMS",
+      "group": "未分组",
+      "desc": "（待补充说明）",
+      "rules": "",
+      "version": "V1.4",
+      "file": "PRD-OM-004-合单规则-原型.html",
+      "doc": "PRD-OM-004-合单规则.md"
+    },
+    {
+      "id": "PRD-OM-005",
+      "name": "合单监控",
+      "module": "OMS",
+      "group": "未分组",
+      "desc": "（待补充说明）",
+      "rules": "",
+      "version": "V1.0",
+      "file": "PRD-OM-005-合单监控-原型.html",
+      "doc": "PRD-OM-005-合单监控.md"
+    },
+    {
+      "id": "PRD-TM-003",
+      "name": "配载管理",
+      "module": "TMS",
+      "group": "未分组",
+      "desc": "（待补充说明）",
+      "rules": "",
+      "version": "V1.3",
+      "file": "PRD-TM-003-配载管理-原型.html",
+      "doc": "PRD-TM-003-配载管理.md"
     }
   ]
 };

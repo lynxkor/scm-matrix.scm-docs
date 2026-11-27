@@ -244,7 +244,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-MD-006 车辆主数据 · 高保真交互原型</div>
-    <div class="pb-sub">基础资料 MDM · 贸易伙伴-车辆 · V1.0（草稿） · 依据 3.1 原型规划实现 P1/P2/P3/P9 + D1~D4，按钮 B01~B20（P1 含行内操作列）与业务规则 R-MD48~R-MD56 以模拟数据实现，可点击体验</div>
+    <div class="pb-sub">基础资料 MDM · 运力资源-车辆 · V1.1（草稿） · 依据 3.1 原型规划实现 P1/P2/P3/P9 + D1~D4，按钮 B01~B20（P1 含行内操作列）与业务规则 R-MD48~R-MD56 以模拟数据实现，可点击体验</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 车辆列表</button>
@@ -258,19 +258,29 @@
   <!-- ═══════════ 左侧菜单 ═══════════ -->
   <aside class="sidebar">
     <div class="sb-brand"><div class="sb-mark">OT</div><strong>OTWB 平台</strong></div>
-    <div class="sb-group">基础资料</div>
+    <div class="sb-group">基础资料 · 合作伙伴</div>
     <div class="sb-item">客户</div>
     <div class="sb-item">承运商</div>
     <div class="sb-item">供应商</div>
-    <div class="sb-item">司机</div>
+    <div class="sb-group">基础资料 · 运力资源</div>
     <div class="sb-item active">车辆</div>
+    <div class="sb-item">司机</div>
+    <div class="sb-group">基础资料 · 货物与包装</div>
     <div class="sb-item">物料</div>
+    <div class="sb-item">包装物料关系</div>
+    <div class="sb-item">物料供应商地址映射</div>
+    <div class="sb-group">基础资料 · 地点与设施</div>
     <div class="sb-item">地址</div>
+    <div class="sb-item">区域</div>
+    <div class="sb-item">月台</div>
+    <div class="sb-item">工厂</div>
+    <div class="sb-group">基础资料 · 运输网络</div>
+    <div class="sb-item">路线</div>
     <div class="sb-group">订单管理 OMS</div>
     <div class="sb-item">销售订单</div>
     <div class="sb-item">发货订单</div>
     <div class="sb-group">运输管理 TMS</div>
-    <div class="sb-item">运单</div>
+    <div class="sb-item">运输任务</div>
     <div class="sb-item">配载计划</div>
     <div class="sb-group">结算管理 BMS</div>
     <div class="sb-item">应收凭证</div>
@@ -284,7 +294,7 @@
     <div class="topbar">
       <div class="page-head">
         <span class="page-title">车辆主数据</span>
-        <span class="page-sub">基础资料 / 贸易伙伴 / 车辆 · 维护车辆档案、所属承运商与司机列表</span>
+        <span class="page-sub">基础资料 / 运力资源 / 车辆 · 维护车辆档案、所属承运商与司机列表</span>
       </div>
       <div class="user-chip"><div class="ava">张</div>主数据管理员 · 张三</div>
     </div>
@@ -387,6 +397,9 @@
               <div class="fitem"><div class="flabel"><span class="req">*</span>核定载质量</div>
                 <div class="fctrl"><input class="txt" id="f-load" type="number" min="1" placeholder="正整数，单位 kg" oninput="markDirty()">
                 <div class="hint">单位 kg；配载载重校验引用（R-MD53）</div></div></div>
+              <div class="fitem"><div class="flabel">车厢容积</div>
+                <div class="fctrl"><input class="txt" id="f-volume" type="number" step="0.001" min="0" placeholder="如 45，单位 m³" oninput="markDirty()">
+                <div class="hint">非必填，单位 m³、最多 3 位小数；配载体积校验引用（R-MD57），未维护时校验跳过</div></div></div>
               <div class="fitem"><div class="flabel">车身颜色</div>
                 <div class="fctrl"><input class="txt" id="f-color" maxlength="20" oninput="markDirty()"></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>车牌号</div>
@@ -404,7 +417,7 @@
                 <div class="fctrl">
                   <label class="radio"><input type="radio" name="f-enabled" value="是" checked onchange="markDirty()">是</label>
                   <label class="radio"><input type="radio" name="f-enabled" value="否" onchange="markDirty()">否</label>
-                  <div class="hint">停用后配载/运单新指派不可选择该车辆（R-MD54）</div></div></div>
+                  <div class="hint">停用后配载/运输任务新指派不可选择该车辆（R-MD54）</div></div></div>
             </div>
             </div>
           </div>
@@ -570,7 +583,7 @@
     <div class="modal-b"><div class="modal-warn">
       <div class="warn-ic red">!</div>
       <div>确认删除选中的 <b id="d1-count">0</b> 条车辆记录？<br>
-        <span style="color:var(--muted);font-size:11.5px">车辆未被任何业务单据（配载计划/运单/在途跟踪）引用时方可删除，否则仅可停用（R-MD55）；删除为逻辑删除，保留档案供历史单据追溯。</span>
+        <span style="color:var(--muted);font-size:11.5px">车辆未被任何业务单据（配载计划/运输任务/在途跟踪）引用时方可删除，否则仅可停用（R-MD55）；删除为逻辑删除，保留档案供历史单据追溯。</span>
         <div id="d1-ids" class="mono" style="margin-top:6px;color:var(--muted)"></div>
       </div></div></div>
     <div class="modal-f">
@@ -588,7 +601,7 @@
     <div class="modal-b"><div class="modal-warn">
       <div class="warn-ic">!</div>
       <div>确认停用选中的 <b id="d2-count">0</b> 条车辆记录？<br>
-        <span style="color:var(--muted);font-size:11.5px">停用后配载计划、运单指派不可选择该车辆，历史单据不受影响（R-MD54）。</span>
+        <span style="color:var(--muted);font-size:11.5px">停用后配载计划、运输任务指派不可选择该车辆，历史单据不受影响（R-MD54）。</span>
         <div id="d2-ids" class="mono" style="margin-top:6px;color:var(--muted)"></div>
       </div></div></div>
     <div class="modal-f">
@@ -703,36 +716,36 @@ const DRIVERS = {
 /* ================= 模拟数据：车辆 ================= */
 let vehicles = [
   { id:'V-70001', name:'厢式货车-4.2米', type:'厢式货车', vin:'LSVAA4180E2123456',
-    engineModel:'ISF2.8s5', engineNo:'E201908001', load:4500, color:'白色', plate:'沪A88231',
+    engineModel:'ISF2.8s5', engineNo:'E201908001', load:4500, volume:18, color:'白色', plate:'沪A88231',
     gps:'GPS-SH-10001', carrier:'PC-20001', enabled:true, referenced:true, updateTime:'2026-11-18 14:22:31',
     drivers:[ { id:'D-60001', primary:true, linkedAt:'2026-03-12 10:20:00' },
               { id:'D-60002', primary:false, linkedAt:'2026-05-08 09:12:33' } ] },
   { id:'V-70002', name:'厢式货车-9.6米', type:'厢式货车', vin:'LFV2A21K8D4098765',
-    engineModel:'YC6J220-52', engineNo:'E202105012', load:15000, color:'蓝色', plate:'沪B19345',
+    engineModel:'YC6J220-52', engineNo:'E202105012', load:15000, volume:45, color:'蓝色', plate:'沪B19345',
     gps:'GPS-SH-10002', carrier:'PC-20001', enabled:true, referenced:false, updateTime:'2026-11-16 09:05:12',
     drivers:[ { id:'D-60002', primary:true, linkedAt:'2026-06-20 15:30:00' } ] },
   { id:'V-70003', name:'冷藏车-7.6米', type:'冷藏车', vin:'LGWEF4A50GF123456',
-    engineModel:'WP4.1Q160E50', engineNo:'E202203003', load:8000, color:'白色', plate:'沪C56788',
+    engineModel:'WP4.1Q160E50', engineNo:'E202203003', load:8000, volume:32, color:'白色', plate:'沪C56788',
     gps:'GPS-SH-10003', carrier:'PC-20002', enabled:true, referenced:true, updateTime:'2026-11-10 16:44:03',
     drivers:[ { id:'D-60003', primary:true, linkedAt:'2026-04-15 11:02:45' } ] },
   { id:'V-70004', name:'牵引车-6×4', type:'牵引车', vin:'LGBH52E09CY123456',
-    engineModel:'WP13.500E50', engineNo:'E202003004', load:25000, color:'黑色', plate:'沪D22876',
+    engineModel:'WP13.500E50', engineNo:'E202003004', load:25000, volume:'', color:'黑色', plate:'沪D22876',
     gps:'GPS-SH-10004', carrier:'PC-20002', enabled:true, referenced:false, updateTime:'2026-11-19 11:30:45',
     drivers:[ { id:'D-60005', primary:true, linkedAt:'2026-09-21 16:40:10' } ] },
   { id:'V-70005', name:'平板车-13米', type:'平板车', vin:'LJ11R9BE0A8123456',
-    engineModel:'', engineNo:'', load:12000, color:'红色', plate:'苏E33456',
+    engineModel:'', engineNo:'', load:12000, volume:40, color:'红色', plate:'苏E33456',
     gps:'', carrier:'PC-20003', enabled:false, referenced:false, updateTime:'2026-11-12 10:18:26',
     drivers:[] },
   { id:'V-70006', name:'厢式货车-4.2米', type:'厢式货车', vin:'LRVSB2BB0GT123456',
-    engineModel:'4KH1CN5HS', engineNo:'E202105006', load:4500, color:'白色', plate:'苏E77821',
+    engineModel:'4KH1CN5HS', engineNo:'E202105006', load:4500, volume:18, color:'白色', plate:'苏E77821',
     gps:'GPS-SZ-10006', carrier:'PC-20003', enabled:true, referenced:false, updateTime:'2026-11-17 15:02:57',
     drivers:[ { id:'D-60008', primary:true, linkedAt:'2026-08-14 11:26:07' } ] },
   { id:'V-70007', name:'挂车-16米', type:'挂车', vin:'LZSHDMZ00E0123456',
-    engineModel:'', engineNo:'', load:30000, color:'灰色', plate:'沪F99012',
+    engineModel:'', engineNo:'', load:30000, volume:75, color:'灰色', plate:'沪F99012',
     gps:'GPS-SH-10007', carrier:'PC-20004', enabled:true, referenced:true, updateTime:'2026-11-20 09:55:33',
     drivers:[ { id:'D-60006', primary:true, linkedAt:'2026-07-03 10:11:22' } ] },
   { id:'V-70008', name:'自卸车-8×4', type:'自卸车', vin:'LJXCM3FC0ET123456',
-    engineModel:'WP10.336E53', engineNo:'E202203008', load:16000, color:'黄色', plate:'沪G10234',
+    engineModel:'WP10.336E53', engineNo:'E202203008', load:16000, volume:'', color:'黄色', plate:'沪G10234',
     gps:'GPS-SH-10008', carrier:'PC-20004', enabled:false, referenced:false, updateTime:'2026-11-05 13:40:19',
     drivers:[] }
 ];
@@ -913,7 +926,7 @@ function openForm(mode, id){
   editingId = mode === 'edit' ? id : null;
   const src = mode === 'edit' ? vehicles.find(c => c.id === id) : null;
   draft = src ? JSON.parse(JSON.stringify(src))
-              : { id:'', name:'', type:'', vin:'', engineModel:'', engineNo:'', load:'', color:'',
+              : { id:'', name:'', type:'', vin:'', engineModel:'', engineNo:'', load:'', volume:'', color:'',
                   plate:'', gps:'', carrier:'', enabled:true, drivers:[], referenced:false };
   $('#p2-title').textContent = mode === 'edit' ? `编辑车辆 · ${draft.id}` : '新增车辆';
   $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
@@ -938,6 +951,7 @@ function fillForm(){
   $('#f-engine-model').value = draft.engineModel || '';
   $('#f-engine-no').value = draft.engineNo || '';
   $('#f-load').value = draft.load || '';
+  $('#f-volume').value = draft.volume || '';
   $('#f-color').value = draft.color || '';
   $('#f-plate').value = draft.plate || '';
   $('#f-gps').value = draft.gps || '';
@@ -952,7 +966,7 @@ function saveForm(){
   const id = $('#f-id').value.trim(), name = $('#f-name').value.trim();
   const type = $('#f-type').value, vin = $('#f-vin').value.trim().toUpperCase();
   const plate = $('#f-plate').value.trim().toUpperCase();
-  const load = $('#f-load').value.trim(), carrier = $('#f-carrier').value;
+  const load = $('#f-load').value.trim(), volume = $('#f-volume').value.trim(), carrier = $('#f-carrier').value;
   if (!id) { ensureSec(0); $('#f-id').focus(); toast('请填写车辆编码', 'error'); return; }
   if (!/^[A-Za-z0-9_-]+$/.test(id)) { ensureSec(0); toast('车辆编码仅允许字母、数字、-、_', 'error'); return; }
   if (!editingId && vehicles.some(c => c.id === id)) { ensureSec(0); toast('车辆编码已存在（R-MD48）', 'error'); return; }
@@ -962,6 +976,7 @@ function saveForm(){
   if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) { ensureSec(0); toast('车辆识别代码须为 17 位字母数字（不含 I/O/Q，R-MD50）', 'error'); return; }
   if (vehicles.some(c => c.vin.toUpperCase() === vin && c.id !== editingId)) { ensureSec(0); toast('车辆识别代码已存在（R-MD50）', 'error'); return; }
   if (!/^[1-9]\d*$/.test(load)) { ensureSec(0); toast('核定载质量须为正整数（kg，R-MD56）', 'error'); return; }
+  if (volume !== '' && !/^\d+(\.\d{1,3})?$/.test(volume)) { ensureSec(0); toast('车厢容积须为非负数值，最多 3 位小数（m³，R-MD57）', 'error'); return; }
   if (!plate) { ensureSec(0); $('#f-plate').focus(); toast('请填写车牌号', 'error'); return; }
   if (!/^[一-龥][A-Z][A-Z0-9]{5,6}$/.test(plate)) { ensureSec(0); toast('车牌号格式不正确（省份简称+字母+5~6位，R-MD56）', 'error'); return; }
   if (vehicles.some(c => c.plate.toUpperCase() === plate && c.id !== editingId)) { ensureSec(0); toast('车牌号已存在（R-MD49）', 'error'); return; }
@@ -974,7 +989,7 @@ function saveForm(){
   if (new Set(dids).size !== dids.length) { ensureSec(1); toast('同一司机不可重复关联（R-MD52）', 'error'); return; }
   if (draft.drivers.filter(d => d.primary).length > 1) { ensureSec(1); toast('同一车辆仅允许一名主驾（R-MD52）', 'error'); return; }
   draft.id = id; draft.name = name; draft.type = type; draft.vin = vin;
-  draft.load = Number(load); draft.plate = plate;
+  draft.load = Number(load); draft.volume = volume === '' ? '' : Number(volume); draft.plate = plate;
   draft.engineModel = $('#f-engine-model').value.trim();
   draft.engineNo = $('#f-engine-no').value.trim();
   draft.color = $('#f-color').value.trim();
@@ -1072,6 +1087,7 @@ function openDetail(id){
     ['发动机型号', c.engineModel ? esc(c.engineModel) : '—'],
     ['发动机号', c.engineNo ? `<span class="mono">${esc(c.engineNo)}</span>` : '—'],
     ['核定载质量', `<span class="mono">${Number(c.load).toLocaleString()} kg</span>`],
+    ['车厢容积', (c.volume === '' || c.volume == null) ? '<span class="muted">—（未维护，配载体积校验跳过）</span>' : `<span class="mono">${c.volume} m³</span>`],
     ['车身颜色', c.color ? esc(c.color) : '—'],
     ['车牌号', `<span class="mono">${esc(c.plate)}</span>`],
     ['GPS设备代码', c.gps ? `<span class="mono">${esc(c.gps)}</span>` : '—'],
