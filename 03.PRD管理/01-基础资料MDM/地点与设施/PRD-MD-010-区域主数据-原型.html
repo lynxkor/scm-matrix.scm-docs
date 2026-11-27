@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PRD-MD-001 客户主数据 · 高保真交互原型</title>
+<title>PRD-MD-010 区域主数据 · 高保真交互原型</title>
 <style>
   /* ============================================================
      设计令牌 — 对齐 lcdesign-web（LC Design）视觉基线
@@ -33,7 +33,7 @@
   .mono { font-family: "SF Mono", Consolas, monospace; font-size: 13px; }
   .muted { color: var(--muted); }
 
-  /* ===== 原型导航条（文档信息 + 界面切换） ===== */
+  /* ===== 原型导航条 ===== */
   .proto-bar { position: sticky; top: 0; z-index: 95; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
                min-height: 64px; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line); }
   .proto-bar .pb-t { font-size: 16px; font-weight: 600; color: var(--ink); }
@@ -44,7 +44,7 @@
   .ptab:hover { background: var(--line-soft); color: var(--brand); }
   .ptab.active { background: var(--brand-weak); color: var(--brand); font-weight: 600; }
 
-  /* ===== 平台框架：左侧菜单 + 顶栏 + 内容 ===== */
+  /* ===== 平台框架 ===== */
   .app { display: flex; min-height: calc(100vh - 64px); }
   .sidebar { width: 200px; flex-shrink: 0; background: var(--sidebar-bg); border-right: 1px solid var(--line);
              padding: 12px 8px; position: sticky; top: 64px; height: calc(100vh - 64px); overflow-y: auto; }
@@ -75,7 +75,7 @@
             color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .card-b { padding: 16px; }
 
-  /* ===== 按钮（LC Design 基线：32px / 14px / 4px 圆角） ===== */
+  /* ===== 按钮 ===== */
   .btn { height: 32px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius-sm);
          color: var(--sub); background: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
          font-size: 14px; line-height: 1; transition: all var(--t-fast); }
@@ -87,7 +87,7 @@
   .btn.danger:hover { opacity: .9; color: #fff; }
   .btn.sm { height: 28px; padding: 0 10px; font-size: 13px; }
 
-  /* ===== 表格（14px / #F8F7F7 表头 / stripe） ===== */
+  /* ===== 表格 ===== */
   table { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--sub); }
   th, td { padding: 12px; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: middle; }
   th { color: var(--sub); background: var(--line-soft); font-weight: 600; white-space: nowrap; border-bottom: 1px solid var(--line); }
@@ -99,7 +99,7 @@
   tbody tr.selected, tbody tr.selected:hover { background: var(--brand-weak); }
   .c-check { text-align: center; width: 40px; }
 
-  /* ===== 行内操作列（与工具栏同编号按钮共用逻辑） ===== */
+  /* ===== 行内操作列 ===== */
   .c-act { white-space: nowrap; }
   .act { border: 0; background: none; padding: 0; height: auto; font-size: 13px; line-height: 20px;
          color: var(--brand); text-decoration: none; transition: color var(--t-fast); }
@@ -109,8 +109,10 @@
   .act.danger:hover { color: #D32020; text-decoration: underline; }
   .act-sep { color: var(--line); margin: 0 6px; font-size: 12px; }
   td.empty { text-align: center; color: var(--muted); padding: 32px 12px; }
+  .link { color: var(--blue); text-decoration: none; }
+  .link:hover { text-decoration: underline; }
 
-  /* ===== 标签（tag effect="light"） ===== */
+  /* ===== 标签 ===== */
   .status { display: inline-flex; align-items: center; gap: 4px; height: 22px; border-radius: var(--radius-sm);
             padding: 0 10px; border: 1px solid transparent; font-size: 12px; font-weight: 500; white-space: nowrap; }
   .status.green { color: var(--brand); background: var(--brand-weak); border-color: var(--brand-edge); }
@@ -124,28 +126,19 @@
   .qitem { display: flex; align-items: center; gap: 8px; }
   .qlabel { width: 96px; text-align: right; font-size: 14px; color: var(--sub); flex-shrink: 0; }
   .qact { display: flex; gap: 8px; align-items: center; justify-content: flex-start; }
+  .qrange { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+  .qrange .txt { min-width: 0; }
 
-  /* ===== 输入控件（32px / 14px / 4px 圆角） ===== */
+  /* ===== 输入控件 ===== */
   .txt, .sel { width: 100%; height: 32px; padding: 0 12px; border: 1px solid var(--line);
                border-radius: var(--radius-sm); font-size: 14px; color: var(--sub); background: #fff; outline: none;
                transition: border-color var(--t-fast); }
   .txt::placeholder, .ta::placeholder { color: var(--muted); }
   .txt:focus, .sel:focus, .ta:focus { border-color: var(--brand); }
-  .txt:disabled { background: var(--bg); color: var(--muted); cursor: not-allowed; }
-  .ta { width: 100%; min-height: 72px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm);
-        font-size: 14px; color: var(--sub); background: #fff; outline: none; resize: vertical; transition: border-color var(--t-fast); }
+  .txt:disabled, .sel:disabled { background: var(--bg); color: var(--muted); cursor: not-allowed; }
   input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); margin: 0; }
-  .switch { position: relative; display: inline-flex; width: 40px; height: 20px; cursor: pointer; vertical-align: middle; }
-  .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
-  .switch__core { position: relative; width: 40px; height: 20px; border-radius: 10px; background: var(--line);
-                  transition: background var(--t-fast); }
-  .switch__core::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
-                         border-radius: 50%; background: #fff; transition: transform var(--t-fast); }
-  .switch input:checked + .switch__core { background: var(--brand); }
-  .switch input:checked + .switch__core::after { transform: translateX(20px); }
-  .switch input:focus-visible + .switch__core { outline: 2px solid var(--brand-weak); outline-offset: 1px; }
 
-  /* ===== 工具栏 / 分页（total/sizes/prev/pager/next/jumper，右对齐） ===== */
+  /* ===== 工具栏 / 分页 ===== */
   .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line-soft); }
   .toolbar .sep { width: 1px; height: 16px; background: var(--line); margin: 0 4px; }
   .pager { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 12px 16px;
@@ -161,8 +154,8 @@
               text-align: center; color: var(--sub); background: #fff; outline: none; }
   .pg-input:focus { border-color: var(--brand); }
 
-  /* ===== P2 表单弹窗（分区纵向折叠） ===== */
-  .modal.lg { width: 900px; max-width: 96vw; max-height: 86vh; display: flex; flex-direction: column; }
+  /* ===== P2 表单弹窗 ===== */
+  .modal.lg { width: 920px; max-width: 96vw; max-height: 88vh; display: flex; flex-direction: column; }
   .modal.lg .modal-b { flex: 1; overflow-y: auto; padding: 16px; }
   .sec { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; background: #fff; overflow: hidden; }
   .sec-h { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; background: var(--line-soft);
@@ -175,18 +168,13 @@
   .sec.closed .sec-b { display: none; }
   .fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
   .fitem { display: flex; align-items: flex-start; }
-  .flabel { width: 112px; text-align: right; padding-right: 12px; color: var(--sub); font-size: 14px;
+  .flabel { width: 122px; text-align: right; padding-right: 12px; color: var(--sub); font-size: 14px;
             flex-shrink: 0; line-height: 32px; }
   .flabel .req { color: var(--red); margin-right: 4px; }
   .fctrl { flex: 1; min-width: 0; }
   .span2 { grid-column: 1 / -1; }
   .hint { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
   .radio { display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; line-height: 32px; cursor: pointer; font-size: 14px; color: var(--sub); }
-  .chk-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: var(--radius-sm);
-              min-height: 28px; padding: 0 10px; font-size: 13px; color: var(--sub); cursor: pointer; background: #fff;
-              margin: 3px 8px 3px 0; transition: all var(--t-fast); }
-  .chk-chip:hover { border-color: var(--brand); color: var(--brand); }
-  .chk-chip:has(input:checked) { border-color: var(--brand); background: var(--brand-weak); color: var(--brand); font-weight: 500; }
   .form-f { min-height: 56px; padding: 0 16px; border-top: 1px solid var(--line); display: flex; align-items: center;
             justify-content: flex-end; gap: 8px; background: #fff; }
   .sub-tb-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
@@ -201,13 +189,10 @@
   .detail-field { padding: 12px; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); background: #FCFBFB; }
   .detail-field span { display: block; color: var(--muted); font-size: 12px; }
   .detail-field strong { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--ink); word-break: break-all; }
-  .detail-field .rule { font-size: 12px; color: var(--muted); font-weight: 400; font-family: "SF Mono", Consolas, monospace; }
-  .empty-box { border: 1px dashed var(--line); border-radius: var(--radius); padding: 24px; text-align: center;
-               color: var(--muted); font-size: 14px; background: #FCFBFB; }
 
-  /* ===== 弹窗（header 52 / footer 56 / 8px 圆角） ===== */
+  /* ===== 弹窗 ===== */
   .mask { position: fixed; inset: 0; background: rgba(10, 14, 10, .4); display: flex; align-items: flex-start;
-          justify-content: center; padding-top: 10vh; z-index: 100; }
+          justify-content: center; padding-top: 8vh; z-index: 100; }
   .modal { width: 500px; max-width: 92vw; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-lg);
            animation: pop .18s ease; }
   @keyframes pop { from { transform: scale(.96); opacity: 0; } }
@@ -227,7 +212,7 @@
   .result-box { margin-top: 12px; background: var(--yellow-weak); border: 1px solid #EFE3BF; border-radius: var(--radius-sm); padding: 12px; }
   .result-box a { color: var(--blue); }
 
-  /* ===== Toast（顶部居中，LC message 风格） ===== */
+  /* ===== Toast ===== */
   #toast { position: fixed; left: 50%; top: 80px; transform: translateX(-50%); z-index: 300;
            display: flex; flex-direction: column; gap: 8px; align-items: center; }
   .toast-item { padding: 10px 16px; border-radius: var(--radius-sm); color: #fff; font-size: 14px;
@@ -250,13 +235,13 @@
 <!-- ═══════════ 原型导航条 ═══════════ -->
 <div class="proto-bar">
   <div>
-    <div class="pb-t">PRD-MD-001 客户主数据 · 高保真交互原型</div>
-    <div class="pb-sub">基础资料 MDM · 贸易伙伴-客户 · V1.1（草稿） · 依据 3.1 原型规划实现 P1/P2/P3/P9 + D1~D5，按钮 B01~B24（P1 含行内操作列）与业务规则 R-MD02~R-MD05、R-MD16、R-MD17 可交互体验</div>
+    <div class="pb-t">PRD-MD-010 区域主数据 · 高保真交互原型</div>
+    <div class="pb-sub">基础资料 MDM · 地点与设施-区域 · V1.1（草稿） · 实现 P1/P2/P3/P9 + D1~D4，按钮 B01~B23 与规则 R-MD76~R-MD81 以模拟数据实现，可点击体验</div>
   </div>
   <div class="ptabs">
-    <button class="ptab active" data-k="p1">P1 客户列表</button>
+    <button class="ptab active" data-k="p1">P1 区域列表</button>
     <button class="ptab" data-k="p2">P2 表单弹窗</button>
-    <button class="ptab" data-k="p3">P3 客户详情</button>
+    <button class="ptab" data-k="p3">P3 区域详情</button>
     <button class="ptab" data-k="p9">P9 按钮关系总览</button>
   </div>
 </div>
@@ -265,11 +250,24 @@
   <!-- ═══════════ 左侧菜单 ═══════════ -->
   <aside class="sidebar">
     <div class="sb-brand"><div class="sb-mark">OT</div><strong>OTWB 平台</strong></div>
-    <div class="sb-group">基础资料</div>
-    <div class="sb-item active">客户</div>
+    <div class="sb-group">基础资料 · 合作伙伴</div>
+    <div class="sb-item">客户</div>
     <div class="sb-item">承运商</div>
+    <div class="sb-item">供应商</div>
+    <div class="sb-group">基础资料 · 运力资源</div>
+    <div class="sb-item">车辆</div>
+    <div class="sb-item">司机</div>
+    <div class="sb-group">基础资料 · 货物与包装</div>
     <div class="sb-item">物料</div>
+    <div class="sb-item">包装物料关系</div>
+    <div class="sb-item">物料供应商地址映射</div>
+    <div class="sb-group">基础资料 · 地点与设施</div>
     <div class="sb-item">地址</div>
+    <div class="sb-item active">区域</div>
+    <div class="sb-item">月台</div>
+    <div class="sb-item">工厂</div>
+    <div class="sb-group">基础资料 · 运输网络</div>
+    <div class="sb-item">路线</div>
     <div class="sb-group">订单管理 OMS</div>
     <div class="sb-item">销售订单</div>
     <div class="sb-item">发货订单</div>
@@ -287,23 +285,29 @@
   <main class="main">
     <div class="topbar">
       <div class="page-head">
-        <span class="page-title">客户主数据</span>
-        <span class="page-sub">基础资料 / 贸易伙伴 / 客户 · 维护客户档案、地址列表与授权租户</span>
+        <span class="page-title">区域主数据</span>
+        <span class="page-sub">基础资料 / 地点与设施 / 区域 · 维护区域定义、地址划分与适用租户</span>
       </div>
       <div class="user-chip"><div class="ava">张</div>主数据管理员 · 张三</div>
     </div>
 
     <div class="content">
 
-      <!-- ═══════════ P1 客户列表 ═══════════ -->
+      <!-- ═══════════ P1 区域列表 ═══════════ -->
       <section id="screen-p1">
         <div class="card">
           <div class="card-b">
             <div class="qgrid">
-              <div class="qitem"><div class="qlabel">客户编码</div><input class="txt" id="q-code" placeholder="支持模糊匹配"></div>
-              <div class="qitem"><div class="qlabel">客户名称/简称</div><input class="txt" id="q-name" placeholder="支持模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">区域编码</div><input class="txt" id="q-code" placeholder="支持模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">区域名称</div><input class="txt" id="q-name" placeholder="支持模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">优先级</div><input class="txt" id="q-priority" type="number" min="1" max="999" placeholder="精确匹配"></div>
+              <div class="qitem"><div class="qlabel">包含地址</div><input class="txt" id="q-addr" placeholder="按地址名称模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">适用租户</div>
+                <select class="sel" id="q-tenant"><option>全部</option><option value="T-20001">T-20001</option><option value="T-20002">T-20002</option><option value="T-20003">T-20003（停用）</option><option value="T-20004">T-20004</option></select></div>
               <div class="qitem"><div class="qlabel">是否启用</div>
                 <select class="sel" id="q-enabled"><option>全部</option><option>是</option><option>否</option></select></div>
+              <div class="qitem"><div class="qlabel">创建时间</div>
+                <div class="qrange"><input class="txt" type="date" id="q-date1" title="开始日期"><span class="muted">~</span><input class="txt" type="date" id="q-date2" title="结束日期"></div></div>
               <div class="qact">
                 <button class="btn primary" onclick="renderList()">查 询</button>
                 <button class="btn" onclick="resetQuery()">重 置</button>
@@ -313,15 +317,13 @@
         </div>
 
         <div class="card">
-          <div class="card-h">客户列表 <span class="muted" style="font-weight:400;font-size:11px">P1 主界面</span></div>
+          <div class="card-h">区域列表 <span class="muted" style="font-weight:400;font-size:11px">P1 主界面</span></div>
           <div class="toolbar">
             <button class="btn primary" onclick="tb('add')">＋ 新增</button>
             <button class="btn" onclick="tb('delete')">删除</button>
             <span class="sep"></span>
             <button class="btn" onclick="tb('enable')">启用</button>
             <button class="btn" onclick="tb('disable')">停用</button>
-            <span class="sep"></span>
-            <button class="btn" onclick="tb('sync')">分仓同步</button>
             <span class="sep"></span>
             <button class="btn" onclick="tb('import')">导入</button>
             <button class="btn" onclick="tb('export')">导出</button>
@@ -330,8 +332,8 @@
             <thead>
               <tr>
                 <th class="c-check"><input type="checkbox" id="ck-all"></th>
-                <th>客户编码</th><th>客户名称</th><th>客户简称</th><th>是否启用</th>
-                <th>地址数</th><th>授权租户数</th><th>最后更新时间</th><th style="width:180px">操作</th>
+                <th>区域编码</th><th>区域名称</th><th>优先级</th><th>包含地址</th><th>适用租户</th>
+                <th>是否启用</th><th>最后更新时间</th><th style="width:180px">操作</th>
               </tr>
             </thead>
             <tbody id="p1-tbody"></tbody>
@@ -350,10 +352,10 @@
         </div>
       </section>
 
-      <!-- ═══════════ P2 新增/编辑客户（弹窗表单 · 分区折叠） ═══════════ -->
-      <div class="mask hidden" id="dlg-p2" style="padding-top:80px">
+      <!-- ═══════════ P2 新增/编辑区域（弹窗表单 · 分区折叠） ═══════════ -->
+      <div class="mask hidden" id="dlg-p2" style="padding-top:60px">
         <div class="modal lg">
-          <div class="modal-h"><span id="p2-title">新增客户</span>
+          <div class="modal-h"><span id="p2-title">新增区域</span>
             <span class="dlg-tag" id="p2-tag">P2 新增模式</span>
             <span style="flex:1"></span>
             <span class="muted" style="font-weight:400;font-size:11px;margin-right:10px">分区纵向展示 · 点击标题栏折叠/展开</span>
@@ -363,62 +365,61 @@
 
           <!-- 分区1 基本信息 -->
           <div class="sec">
-            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>基本信息<span class="cnt">必填：客户编码、客户名称</span></div>
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>基本信息<span class="cnt">必填：区域编码、区域名称、优先级</span></div>
             <div class="sec-b">
             <div class="fgrid">
-              <div class="fitem"><div class="flabel"><span class="req">*</span>客户编码</div>
-                <div class="fctrl"><input class="txt mono" id="f-id" maxlength="30" placeholder="仅字母、数字、-、_" oninput="markDirty()">
-                <div class="hint">客户唯一编码，手工录入；域内唯一（R-MD02），保存后不可修改</div></div></div>
-              <div class="fitem"><div class="flabel"><span class="req">*</span>客户名称</div>
-                <div class="fctrl"><input class="txt" id="f-name" maxlength="120" oninput="markDirty()"><div class="hint">客户全称</div></div></div>
-              <div class="fitem"><div class="flabel">客户简称</div>
-                <div class="fctrl"><input class="txt" id="f-short" maxlength="60" oninput="markDirty()">
-                <div class="hint">用于列表、报表、仪表盘等紧凑展示；为空时展示客户名称</div></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>区域编码</div>
+                <div class="fctrl"><input class="txt mono" id="f-id" maxlength="30" placeholder="如 AR-30007，仅字母、数字、-、_" oninput="markDirty()">
+                <div class="hint">区域唯一编码，手工录入；域内唯一（R-MD76），保存后不可修改</div></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>区域名称</div>
+                <div class="fctrl"><input class="txt" id="f-name" maxlength="120" placeholder="如 华东一区" oninput="markDirty()"></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>优先级</div>
+                <div class="fctrl"><input class="txt" id="f-priority" type="number" min="1" max="999" value="100" placeholder="正整数 1~999" oninput="markDirty()">
+                <div class="hint">正整数 1~999，数值越小优先级越高；默认 100（R-MD77）</div></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>是否启用</div>
                 <div class="fctrl">
                   <label class="radio"><input type="radio" name="f-enabled" value="是" checked onchange="markDirty()">是</label>
                   <label class="radio"><input type="radio" name="f-enabled" value="否" onchange="markDirty()">否</label>
-                  <div class="hint">停用后新建单据不可选择该客户，历史单据不受影响</div></div></div>
-              <div class="fitem span2"><div class="flabel">客户描述</div>
-                <div class="fctrl"><textarea class="ta" id="f-desc" maxlength="500" placeholder="客户档案补充说明" oninput="markDirty()"></textarea></div></div>
+                  <div class="hint">停用后下游场景不再命中该区域（R-MD80）</div></div></div>
             </div>
             </div>
           </div>
 
-          <!-- 分区2 客户地址 -->
+          <!-- 分区2 地址列表 -->
           <div class="sec">
-            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>客户地址<span class="cnt" id="sec-addr-cnt">0 条</span></div>
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>地址列表<span class="cnt" id="sec-addr-cnt">0 个</span></div>
             <div class="sec-b">
             <div class="sub-tb-bar">
               <button class="btn sm primary" onclick="addrAdd()">＋ 新增行</button>
               <button class="btn sm" onclick="addrDel()">删除行</button>
-              <span class="hint">同一地址类型仅允许一条默认记录（R-MD05）；被未完结订单引用的地址不可删除（B13）</span>
+              <button class="btn sm" onclick="linkAddrs()">关 联</button>
+              <span class="hint">区域包含的地址，引用地址主数据；一个地址在一个租户下仅可属于一个区域（R-MD79）</span>
             </div>
             <table>
               <thead><tr>
-                <th class="c-check"><input type="checkbox" id="ck-addr-all" onchange="toggleAll(this,'#addr-tbody')"></th>
-                <th style="width:44px">序号</th><th>地址 *</th><th style="width:130px">地址类型 *</th>
-                <th style="width:90px">是否默认</th><th style="width:110px">订单引用</th>
+                <th class="c-check"><input type="checkbox" onchange="toggleAll(this,'#addr-tbody')"></th>
+                <th style="width:44px">序号</th><th style="width:280px">地址编码 *</th><th>地址名称</th>
+                <th>地区</th><th style="width:100px">地址状态</th><th style="width:170px">加入时间</th>
               </tr></thead>
               <tbody id="addr-tbody"></tbody>
             </table>
             </div>
           </div>
 
-          <!-- 分区3 授权租户 -->
+          <!-- 分区3 适用租户 -->
           <div class="sec">
-            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>授权租户<span class="cnt" id="sec-tenant-cnt">0 个</span></div>
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>适用租户<span class="cnt" id="sec-tenant-cnt">0 个</span></div>
             <div class="sec-b">
             <div class="sub-tb-bar">
               <button class="btn sm primary" onclick="tenantAdd()">＋ 新增行</button>
               <button class="btn sm" onclick="tenantDel()">删除行</button>
               <button class="btn sm" onclick="linkTenants()">关 联</button>
-              <span class="hint">一个客户可关联多个协同租户，同一租户不可重复（R-MD16）；关联后支持上下游双向委托运输</span>
+              <span class="hint">区域生效的租户范围，至少一个；同一租户不可重复（R-MD78）</span>
             </div>
             <table>
               <thead><tr>
                 <th class="c-check"><input type="checkbox" onchange="toggleAll(this,'#tenant-tbody')"></th>
-                <th style="width:44px">序号</th><th style="width:190px">租户ID *</th><th>租户名称</th>
+                <th style="width:44px">序号</th><th style="width:260px">租户ID *</th><th>租户名称</th>
                 <th style="width:100px">租户状态</th><th style="width:170px">关联时间</th>
               </tr></thead>
               <tbody id="tenant-tbody"></tbody>
@@ -434,11 +435,11 @@
         </div>
       </div>
 
-      <!-- ═══════════ P3 客户详情 ═══════════ -->
+      <!-- ═══════════ P3 区域详情 ═══════════ -->
       <section id="screen-p3" class="hidden">
         <div class="card">
           <div class="card-h">
-            <span id="p3-title">客户详情</span>
+            <span id="p3-title">区域详情</span>
             <span id="p3-tags"></span>
             <span style="flex:1"></span>
             <button class="btn primary sm" onclick="p3Edit()">编 辑</button>
@@ -450,11 +451,11 @@
               <div class="dcard-b"><div class="detail-grid" id="p3-base"></div></div>
             </div>
             <div class="dcard">
-              <div class="dcard-t">客户地址</div>
+              <div class="dcard-t">地址列表</div>
               <div class="dcard-b" style="padding:0"><table id="p3-addr"></table></div>
             </div>
             <div class="dcard">
-              <div class="dcard-t">授权租户</div>
+              <div class="dcard-t">适用租户</div>
               <div class="dcard-b" style="padding:0"><table id="p3-tenant"></table></div>
             </div>
           </div>
@@ -467,7 +468,7 @@
           <div class="card-h">P9 按钮—弹窗/页面跳转关系总览
             <span class="muted" style="font-weight:400;font-size:11px">对应 3.1.1 按钮—弹窗/页面映射表</span></div>
           <div class="card-b p9-wrap">
-            <svg class="p9-svg" viewBox="0 0 1120 640" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+            <svg class="p9-svg" viewBox="0 0 1120 660" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
               <defs>
                 <marker id="ah" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
                   <path d="M0,0 L9,4.5 L0,9 z" fill="#009100"/>
@@ -475,90 +476,84 @@
               </defs>
 
               <!-- P1 主界面 -->
-              <rect x="30" y="70" width="330" height="430" rx="10" fill="#ffffff" stroke="#E6E6E5"/>
-              <text x="50" y="102" font-size="15" font-weight="800" fill="#0A0E0A">P1 客户列表（主界面）</text>
+              <rect x="30" y="70" width="330" height="400" rx="10" fill="#ffffff" stroke="#E6E6E5"/>
+              <text x="50" y="102" font-size="15" font-weight="800" fill="#0A0E0A">P1 区域列表（主界面）</text>
               <text x="50" y="122" font-size="11" fill="#9D9F9D">查询条件区 + 工具栏 + 列表（含行内操作列）+ 分页</text>
               <line x1="30" y1="136" x2="360" y2="136" stroke="#F8F7F7"/>
 
-              <!-- 工具栏按钮（编辑 B02 / 查看详情 B04 仅行内提供，不在工具栏） -->
               <text x="50" y="156" font-size="11" fill="#9D9F9D">工具栏</text>
               <g font-size="12" text-anchor="middle">
                 <rect x="50" y="164" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="181" fill="#007400" font-weight="700">新增 B01</text>
                 <rect x="50" y="194" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="211" fill="#007400" font-weight="700">删除 B03</text>
                 <rect x="50" y="224" width="118" height="26" rx="5" fill="#F8F8F8" stroke="#E6E6E5"/><text x="109" y="241" fill="#9D9F9D" font-weight="700">启用 B07</text>
                 <rect x="50" y="254" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="271" fill="#007400" font-weight="700">停用 B08</text>
-                <rect x="50" y="284" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="301" fill="#007400" font-weight="700">分仓同步 B09</text>
-                <rect x="50" y="314" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="331" fill="#007400" font-weight="700">导入 B05</text>
-                <rect x="50" y="344" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="361" fill="#007400" font-weight="700">导出 B06</text>
+                <rect x="50" y="284" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="301" fill="#007400" font-weight="700">导入 B05</text>
+                <rect x="50" y="314" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="331" fill="#007400" font-weight="700">导出 B06</text>
               </g>
               <text x="180" y="241" font-size="11.5" fill="#9D9F9D">直接执行，无弹窗（B07）</text>
 
-              <!-- 列表行内操作列（每行） -->
-              <text x="50" y="396" font-size="11" fill="#9D9F9D">列表行内操作列（每行）</text>
+              <text x="50" y="366" font-size="11" fill="#9D9F9D">列表行内操作列（每行）</text>
               <g text-anchor="middle">
-                <rect x="50" y="404" width="118" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="109" y="421" font-size="12" fill="#2261DD" font-weight="700">详情 B04</text>
-                <rect x="180" y="404" width="118" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="239" y="421" font-size="12" fill="#2261DD" font-weight="700">编辑 B02</text>
-                <rect x="50" y="434" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="451" font-size="12" fill="#007400" font-weight="700">删除 B03</text>
-                <rect x="180" y="434" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="239" y="451" font-size="11" fill="#007400" font-weight="700">停用/启用 B07·B08</text>
+                <rect x="50" y="374" width="118" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="109" y="391" font-size="12" fill="#2261DD" font-weight="700">详情 B04</text>
+                <rect x="180" y="374" width="118" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="239" y="391" font-size="12" fill="#2261DD" font-weight="700">编辑 B02</text>
+                <rect x="50" y="404" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="421" font-size="12" fill="#007400" font-weight="700">删除 B03</text>
+                <rect x="180" y="404" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="239" y="421" font-size="11" fill="#007400" font-weight="700">停用/启用 B07·B08</text>
               </g>
 
               <!-- P2 / P3 -->
               <rect x="720" y="36" width="370" height="78" rx="10" fill="#FAF6EA" stroke="#E0C98F"/>
-              <text x="740" y="64" font-size="14" font-weight="800" fill="#0A0E0A">P2 新增/编辑客户（弹窗表单）</text>
-              <text x="740" y="88" font-size="11" fill="#3B3E3B">纵向折叠区：基本信息 / 客户地址 / 授权租户</text>
+              <text x="740" y="64" font-size="14" font-weight="800" fill="#0A0E0A">P2 新增/编辑区域（弹窗表单）</text>
+              <text x="740" y="88" font-size="11" fill="#3B3E3B">纵向折叠区：基本信息 / 地址列表 / 适用租户</text>
               <text x="1070" y="64" font-size="11" fill="#9D9F9D" text-anchor="end">← 新增 B01 / 行内编辑 B02</text>
 
               <rect x="720" y="132" width="370" height="62" rx="10" fill="#E9FAEB" stroke="#009100"/>
-              <text x="740" y="157" font-size="14" font-weight="800" fill="#007400">P3 客户详情（只读页）</text>
-              <text x="740" y="178" font-size="11" fill="#3B3E3B">分组卡片展示全部字段</text>
+              <text x="740" y="157" font-size="14" font-weight="800" fill="#007400">P3 区域详情（只读页）</text>
+              <text x="740" y="178" font-size="11" fill="#3B3E3B">分组卡片 + 地址列表 + 适用租户</text>
 
-              <!-- D1~D5 -->
+              <!-- D1~D4 -->
               <g font-size="13">
                 <rect x="720" y="212" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
                 <text x="740" y="241" font-weight="800" fill="#0A0E0A">D1 删除确认框</text>
                 <rect x="720" y="272" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
                 <text x="740" y="301" font-weight="800" fill="#0A0E0A">D2 停用确认框</text>
                 <rect x="720" y="332" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
-                <text x="740" y="361" font-weight="800" fill="#0A0E0A">D3 分仓同步确认框</text>
+                <text x="740" y="361" font-weight="800" fill="#0A0E0A">D3 导入弹窗</text>
                 <rect x="720" y="392" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
-                <text x="740" y="421" font-weight="800" fill="#0A0E0A">D4 导入弹窗</text>
-                <rect x="720" y="452" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
-                <text x="740" y="481" font-weight="800" fill="#0A0E0A">D5 导出弹窗</text>
+                <text x="740" y="421" font-weight="800" fill="#0A0E0A">D4 导出弹窗</text>
               </g>
               <g font-size="11" fill="#9D9F9D" text-anchor="end">
                 <text x="1070" y="241">← 删除 B03（工具栏/行内）</text>
                 <text x="1070" y="301">← 停用 B08（工具栏/行内）</text>
-                <text x="1070" y="361">← 分仓同步 B09</text>
-                <text x="1070" y="421">← 导入 B05</text>
-                <text x="1070" y="481">← 导出 B06</text>
+                <text x="1070" y="361">← 导入 B05</text>
+                <text x="1070" y="421">← 导出 B06</text>
               </g>
 
-              <!-- 虚线箭头（与按钮 y 对齐；上=工具栏，下=行内操作列） -->
               <g fill="none" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)">
                 <path d="M168 177 C 430 177, 470 70, 714 70"/>
                 <path d="M168 207 C 430 207, 470 236, 714 236"/>
                 <path d="M168 267 C 430 267, 470 296, 714 296"/>
                 <path d="M168 297 C 430 297, 470 356, 714 356"/>
                 <path d="M168 327 C 430 327, 470 416, 714 416"/>
-                <path d="M168 357 C 430 357, 470 476, 714 476"/>
-                <path d="M168 417 C 430 417, 470 163, 714 163"/>
-                <path d="M298 417 C 450 417, 470 88, 714 88"/>
-                <path d="M168 447 C 430 447, 470 240, 714 240"/>
-                <path d="M298 447 C 450 447, 470 300, 714 300"/>
+                <path d="M168 387 C 430 387, 470 163, 714 163"/>
+                <path d="M298 387 C 450 387, 470 88, 714 88"/>
+                <path d="M168 417 C 430 417, 470 240, 714 240"/>
+                <path d="M298 417 C 450 417, 470 300, 714 300"/>
               </g>
 
               <!-- 底部说明 -->
-              <rect x="30" y="520" width="1060" height="100" rx="8" fill="#F8F8F8" stroke="#E6E6E5"/>
-              <line x1="50" y1="545" x2="88" y2="545" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4"/>
-              <text x="96" y="549" font-size="11.5" fill="#3B3E3B">虚线箭头 = 单击按钮后打开目标弹窗/页面（本原型中均可实际点击体验）</text>
-              <text x="50" y="570" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗的按钮：P1【启用 B07】；P2【保存 B10 / 取消 B11 / 新增行·删除行 B12~B15 / 关联 B16】</text>
-              <text x="50" y="588" font-size="11.5" fill="#3B3E3B">P3【编辑 B17 / 返回 B18】；弹窗内【确认 B19~B21】【下载模板 B22】【上传附件 B23】【导出 B24】</text>
-              <text x="50" y="606" font-size="11.5" fill="#3B3E3B">P1 列表每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】（图中蓝色）；编辑 B02 与详情 B04 仅行内提供、工具栏不设；删除/停用/启用与工具栏按钮共用逻辑</text>
+              <rect x="30" y="490" width="1060" height="150" rx="8" fill="#F8F8F8" stroke="#E6E6E5"/>
+              <line x1="50" y1="515" x2="88" y2="515" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4"/>
+              <text x="96" y="519" font-size="11.5" fill="#3B3E3B">虚线箭头 = 单击按钮后打开目标弹窗/页面（本原型中均可实际点击体验）</text>
+              <text x="50" y="542" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗：P1【启用 B07】；P2【保存 B09 / 取消 B10 / 新增行·删除行·关联 B11~B13（地址列表）/ B14~B16（适用租户）】</text>
+              <text x="50" y="561" font-size="11.5" fill="#3B3E3B">P3【编辑 B17 / 返回 B18】；弹窗内【确认 B19/B20】【下载模板 B21】【上传附件 B22】【导出 B23】</text>
+              <text x="50" y="580" font-size="11.5" fill="#3B3E3B">P1 列表每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】（图中蓝色）；编辑 B02 与详情 B04 仅行内提供、工具栏不设</text>
+              <text x="50" y="599" font-size="11.5" fill="#3B3E3B">一个地址在一个租户下仅可属于一个区域，新增/关联/保存时校验冲突并拦截（R-MD79）；优先级 1~999、数值越小越高（R-MD77）</text>
+              <text x="50" y="618" font-size="11.5" fill="#3B3E3B">适用租户至少一个，地址与租户须为启用状态（R-MD78）；已被下游业务引用的区域仅可停用、不可删除（R-MD81）</text>
             </svg>
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、分仓同步（批量）、导入、导出，勾选记录后执行。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），保存校验依据 R-MD02（客户编码唯一）；【详情】进入 P3 详情页。规则演示数据：C-10001/C-10003/C-10006 已被业务单据引用（删除时触发 R-MD17）；C-10001 地址"华志路1588号"已被未完结订单引用（地址删行触发 B13 约束）；C-10004 已授权 2 个租户，重复关联同一租户触发 R-MD16。
+          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用、导入、导出，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2（基本信息 / 地址列表 / 适用租户 三分区，点击标题栏可折叠），保存校验：区域编码唯一（R-MD76）、优先级 1~999（R-MD77）、成员启用与适用租户至少一个（R-MD78）、地址-租户-区域唯一（R-MD79）。规则演示数据：AR-30001/AR-30003 已被下游业务引用（删除触发 R-MD81）；编辑 AR-30002 添加地址 AD-80001 会被拦截——该地址在租户 T-20001 下已属于 AR-30001（R-MD79）；编辑 AR-30006（停用）添加租户 T-20002 会被拦截——其地址 AD-80004 在 T-20002 下已属于 AR-30003；AD-80004 同时位于 AR-30003（T-20002）与 AR-30006（T-20004），适用租户无交集故合法（R-MD79）；AR-30004 尚未划分地址，可体验"先建区域、后划地址"。
         </div>
       </section>
 
@@ -573,8 +568,8 @@
       <button class="modal-x" onclick="closeModal('dlg-d1')">✕</button></div>
     <div class="modal-b"><div class="modal-warn">
       <div class="warn-ic red">!</div>
-      <div>确认删除选中的 <b id="d1-count">0</b> 条客户记录？<br>
-        <span style="color:var(--muted);font-size:11.5px">客户未被任何业务单据引用且未被授权给用户时方可删除，否则仅可停用（R-MD17）；删除为逻辑删除，保留档案供历史单据追溯。</span>
+      <div>确认删除选中的 <b id="d1-count">0</b> 条区域记录？<br>
+        <span style="color:var(--muted);font-size:11.5px">区域未被任何下游业务（调度方案/线路规划/计价规则）引用时方可删除，否则仅可停用（R-MD81）；删除为逻辑删除，区域与地址、租户的成员关系随之解除。</span>
         <div id="d1-ids" class="mono" style="margin-top:6px;color:var(--muted)"></div>
       </div></div></div>
     <div class="modal-f">
@@ -591,8 +586,8 @@
       <button class="modal-x" onclick="closeModal('dlg-d2')">✕</button></div>
     <div class="modal-b"><div class="modal-warn">
       <div class="warn-ic">!</div>
-      <div>确认停用选中的 <b id="d2-count">0</b> 条客户记录？<br>
-        <span style="color:var(--muted);font-size:11.5px">停用后新建单据不可选择该客户，历史单据不受影响。</span>
+      <div>确认停用选中的 <b id="d2-count">0</b> 条区域记录？<br>
+        <span style="color:var(--muted);font-size:11.5px">停用后调度分配、线路规划、计价规则等下游不再命中该区域，历史单据与既有成员关系不受影响（R-MD80）；其地址-租户占用关系仍保留（R-MD79）。</span>
         <div id="d2-ids" class="mono" style="margin-top:6px;color:var(--muted)"></div>
       </div></div></div>
     <div class="modal-f">
@@ -602,76 +597,58 @@
   </div>
 </div>
 
-<!-- ═══════════ D3 分仓同步确认框 ═══════════ -->
+<!-- ═══════════ D3 导入弹窗 ═══════════ -->
 <div class="mask hidden" id="dlg-d3">
   <div class="modal">
-    <div class="modal-h">分仓同步确认 <span class="dlg-tag">D3 · B21</span>
+    <div class="modal-h">导入区域 <span class="dlg-tag">D3 · B21/B22</span>
       <button class="modal-x" onclick="closeModal('dlg-d3')">✕</button></div>
-    <div class="modal-b"><div class="modal-warn">
-      <div class="warn-ic">!</div>
-      <div>确认将选中的 <b id="d3-count">0</b> 条客户记录同步至外部仓储系统分仓？<br>
-        <span style="color:var(--muted);font-size:11.5px">客户新建保存后，需执行分仓同步才在外部仓储系统分仓显示（R-MD03）。</span>
-        <div id="d3-ids" class="mono" style="margin-top:6px;color:var(--muted)"></div>
-      </div></div></div>
-    <div class="modal-f">
-      <button class="btn" onclick="closeModal('dlg-d3')">取消</button>
-      <button class="btn primary" onclick="doSync()">确 认</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════════ D4 导入弹窗 ═══════════ -->
-<div class="mask hidden" id="dlg-d4">
-  <div class="modal">
-    <div class="modal-h">导入客户 <span class="dlg-tag">D4 · B22/B23</span>
-      <button class="modal-x" onclick="closeModal('dlg-d4')">✕</button></div>
     <div class="modal-b">
       <div class="fitem"><div class="flabel" style="width:80px">导入模式</div>
         <div class="fctrl">
-          <label class="radio"><input type="radio" name="d4-mode" value="新增" checked>新增</label>
-          <label class="radio"><input type="radio" name="d4-mode" value="更新">更新</label>
-          <div class="hint" style="line-height:32px">新增模式要求客户编码唯一；更新模式按客户编码匹配覆盖</div></div></div>
+          <label class="radio"><input type="radio" name="d3-mode" value="新增" checked>新增</label>
+          <label class="radio"><input type="radio" name="d3-mode" value="更新">更新</label>
+          <div class="hint" style="line-height:32px">新增模式要求区域编码唯一；更新模式按区域编码匹配覆盖</div></div></div>
       <div class="fitem" style="margin-top:12px"><div class="flabel" style="width:80px">模板文件</div>
-        <div class="fctrl"><button class="btn sm" onclick="toast('客户导入模板下载中…','info')">⬇ 下载模板</button></div></div>
+        <div class="fctrl"><button class="btn sm" onclick="toast('区域导入模板下载中…','info')">⬇ 下载模板</button></div></div>
       <div class="fitem" style="margin-top:12px"><div class="flabel" style="width:80px">选择文件</div>
-        <div class="fctrl"><input type="file" id="d4-file" class="txt" style="padding:5px 8px" accept=".xlsx,.xls"></div></div>
-      <div id="d4-result" class="result-box hidden">
-        导入完成：成功 <b style="color:var(--brand)">8</b> 行，失败 <b style="color:var(--red)">2</b> 行。
+        <div class="fctrl"><input type="file" id="d3-file" class="txt" style="padding:5px 8px" accept=".xlsx,.xls"></div></div>
+      <div id="d3-result" class="result-box hidden">
+        导入完成：成功 <b style="color:var(--brand)">6</b> 行，失败 <b style="color:var(--red)">2</b> 行。
         <a href="javascript:;" onclick="toast('错误明细文件下载中…','info')">下载错误明细</a>
-        <div class="hint">客户编码/客户名称必输且编码唯一；校验失败行不入库，错误文件注明原因，修改后可重新导入</div>
+        <div class="hint">区域编码/名称/优先级必输；编码唯一（R-MD76）；优先级 1~999（R-MD77）；地址与租户须为启用状态（R-MD78）；地址-租户组合唯一，冲突行不入库并输出原因（R-MD79）</div>
       </div>
     </div>
     <div class="modal-f">
-      <button class="btn" onclick="closeModal('dlg-d4')">取消</button>
+      <button class="btn" onclick="closeModal('dlg-d3')">取消</button>
       <button class="btn primary" onclick="doImport()">上传附件</button>
     </div>
   </div>
 </div>
 
-<!-- ═══════════ D5 导出弹窗 ═══════════ -->
-<div class="mask hidden" id="dlg-d5">
+<!-- ═══════════ D4 导出弹窗 ═══════════ -->
+<div class="mask hidden" id="dlg-d4">
   <div class="modal">
-    <div class="modal-h">导出客户 <span class="dlg-tag">D5 · B24</span>
-      <button class="modal-x" onclick="closeModal('dlg-d5')">✕</button></div>
+    <div class="modal-h">导出区域 <span class="dlg-tag">D4 · B23</span>
+      <button class="modal-x" onclick="closeModal('dlg-d4')">✕</button></div>
     <div class="modal-b">
       <div class="fitem"><div class="flabel" style="width:80px">导出范围</div>
         <div class="fctrl">
-          <label class="radio"><input type="radio" name="d5-scope" value="sel" checked>当前勾选的 <b id="d5-cnt">0</b> 条记录</label><br>
-          <label class="radio"><input type="radio" name="d5-scope" value="query">按当前查询条件（共 <b id="d5-qcnt">0</b> 条）</label><br>
-          <label class="radio"><input type="radio" name="d5-scope" value="all">全部客户</label>
+          <label class="radio"><input type="radio" name="d4-scope" value="sel" checked>当前勾选的 <b id="d4-cnt">0</b> 条记录</label><br>
+          <label class="radio"><input type="radio" name="d4-scope" value="query">按当前查询条件（共 <b id="d4-qcnt">0</b> 条）</label><br>
+          <label class="radio"><input type="radio" name="d4-scope" value="all">全部区域</label>
         </div></div>
     </div>
     <div class="modal-f">
-      <button class="btn" onclick="closeModal('dlg-d5')">取消</button>
+      <button class="btn" onclick="closeModal('dlg-d4')">取消</button>
       <button class="btn primary" onclick="doExport()">导 出</button>
     </div>
   </div>
 </div>
 
-<!-- ═══════════ 离开确认（B11） ═══════════ -->
+<!-- ═══════════ 离开确认（B10） ═══════════ -->
 <div class="mask hidden" id="dlg-leave">
   <div class="modal" style="width:420px">
-    <div class="modal-h">离开确认 <span class="dlg-tag">B11</span>
+    <div class="modal-h">离开确认 <span class="dlg-tag">B10</span>
       <button class="modal-x" onclick="closeModal('dlg-leave')">✕</button></div>
     <div class="modal-b"><div class="modal-warn">
       <div class="warn-ic">!</div><div id="leave-msg">存在未保存的修改，确定离开？</div></div></div>
@@ -701,63 +678,72 @@ function getRadio(name){ const r = document.querySelector(`input[name="${name}"]
 function setRadio(name, v){ $$(`input[name="${name}"]`).forEach(r => r.checked = r.value === v); }
 function toggleAll(src, tbodySel){ $$(tbodySel + ' .row-check').forEach(c => c.checked = src.checked); }
 
-/* ================= 模拟数据 ================= */
-const TENANTS = {
-  'T-20001': { name:'华顺协同物流（上海）有限公司', admin:'李协同', status:'启用' },
-  'T-20002': { name:'启润（香港）贸易有限公司', admin:'黄启润', status:'启用' },
-  'T-20003': { name:'鹏城国际货运（深圳）有限公司', admin:'赵鹏城', status:'停用' },
-  'T-20004': { name:'蓉城供应链协同平台', admin:'周蓉', status:'启用' }
+/* ================= 模拟数据：地址主数据（引用 PRD-MD-007） ================= */
+const ADDRESSES = {
+  'AD-80001': { name:'上海青浦工厂',     region:'上海市/市辖区/青浦区',   enabled:true },
+  'AD-80002': { name:'苏州园区收货点',   region:'江苏省/苏州市/工业园区', enabled:true },
+  'AD-80003': { name:'宁波北仑港仓',     region:'浙江省/宁波市/北仑区',   enabled:true },
+  'AD-80004': { name:'广州黄埔配送中心', region:'广东省/广州市/黄埔区',   enabled:true },
+  'AD-80005': { name:'成都双流转运点',   region:'四川省/成都市/双流区',   enabled:false },
+  'AD-80006': { name:'武汉东西湖仓',     region:'湖北省/武汉市/东西湖区', enabled:true },
+  'AD-80007': { name:'合肥高新收货点',   region:'安徽省/合肥市/高新区',   enabled:true },
+  'AD-80008': { name:'深圳南山客户点',   region:'广东省/深圳市/南山区',   enabled:false }
 };
-let customers = [
-  { id:'C-10001', name:'上海联创贸易有限公司', shortName:'上海联创', desc:'华东区域核心客户，主营快消品干线运输，月均发货约 120 车。',
-    enabled:true, referenced:true, updateTime:'2026-11-18 14:22:31',
-    addresses:[ {addr:'上海市青浦区华新镇华志路1588号', type:'目的地', def:true, refd:true},
-                {addr:'上海市嘉定区安亭镇墨玉路88号', type:'通用', def:false, refd:false} ],
-    tenants:[ { id:'T-20001', linkedAt:'2026-03-12 10:20:00' } ] },
-  { id:'C-10002', name:'苏州恒远进出口有限公司', shortName:'苏州恒远', desc:'',
-    enabled:true, referenced:false, updateTime:'2026-11-16 09:05:12',
-    addresses:[ {addr:'苏州工业园区星湖街218号', type:'起始地', def:true, refd:false},
-                {addr:'苏州市相城区太阳路160号', type:'目的地', def:true, refd:false} ],
-    tenants:[] },
-  { id:'C-10003', name:'北京中科华立科技有限公司', shortName:'中科华立', desc:'科研设备运输，需全程温控。',
-    enabled:false, referenced:true, updateTime:'2026-11-10 16:44:03',
-    addresses:[ {addr:'北京市海淀区上地信息路2号', type:'目的地', def:true, refd:true} ],
-    tenants:[] },
-  { id:'C-10004', name:'广州启润实业有限公司', shortName:'广州启润', desc:'华南区域客户，支持快递与公路联运。',
-    enabled:true, referenced:false, updateTime:'2026-11-19 11:30:45',
-    addresses:[ {addr:'广州经济技术开发区开发大道42号', type:'目的地', def:true, refd:false} ],
-    tenants:[ { id:'T-20002', linkedAt:'2026-05-08 09:12:33' },
-              { id:'T-20004', linkedAt:'2026-09-21 16:40:10' } ] },
-  { id:'C-10005', name:'成都天府供应链管理有限公司', shortName:'天府供应链', desc:'',
-    enabled:true, referenced:false, updateTime:'2026-11-12 10:18:26',
-    addresses:[ {addr:'成都市高新区天府大道北段1700号', type:'通用', def:true, refd:false} ],
-    tenants:[ { id:'T-20004', linkedAt:'2026-07-30 14:05:52' } ] },
-  { id:'C-10006', name:'武汉江城国际贸易有限公司', shortName:'江城国际', desc:'华中区域客户，季度对账。',
-    enabled:true, referenced:true, updateTime:'2026-11-17 15:02:57',
-    addresses:[ {addr:'武汉市东西湖区金山大道特1号', type:'目的地', def:true, refd:false} ],
-    tenants:[] },
-  { id:'C-10007', name:'杭州湾数字科技有限公司', shortName:'杭州湾数字', desc:'',
-    enabled:false, referenced:false, updateTime:'2026-11-05 13:40:19',
-    addresses:[ {addr:'杭州市滨江区江南大道588号', type:'目的地', def:true, refd:false} ],
-    tenants:[] },
-  { id:'C-10008', name:'深圳鹏城跨境电子商务有限公司', shortName:'鹏城跨境', desc:'跨境电商客户，航空干线为主。',
-    enabled:true, referenced:false, updateTime:'2026-11-20 09:55:33',
-    addresses:[ {addr:'深圳市南山区科技园科苑路15号', type:'目的地', def:true, refd:true},
-                {addr:'深圳市宝安区西乡大道288号', type:'起始地', def:true, refd:false} ],
-    tenants:[ { id:'T-20004', linkedAt:'2026-08-14 11:26:07' } ] }
+
+/* ================= 模拟数据：租户（与 PRD-MD-007 一致） ================= */
+const TENANTS = {
+  'T-20001': { name:'华顺协同物流（上海）有限公司', status:'启用' },
+  'T-20002': { name:'启润（香港）贸易有限公司', status:'启用' },
+  'T-20003': { name:'鹏城国际货运（深圳）有限公司', status:'停用' },
+  'T-20004': { name:'蓉城供应链协同平台', status:'启用' }
+};
+
+/* ================= 模拟数据：区域 ================= */
+/* referenced = 已被下游业务（调度方案/线路规划/计价规则）引用，删除触发 R-MD81 拦截 */
+let areas = [
+  { id:'AR-30001', name:'华东一区', priority:10, enabled:true, referenced:true, updateTime:'2026-11-18 14:22:31',
+    addresses:[ { id:'AD-80001', joinedAt:'2026-05-12 09:30:00' },
+                { id:'AD-80002', joinedAt:'2026-05-12 09:32:00' },
+                { id:'AD-80007', joinedAt:'2026-05-12 09:35:00' } ],
+    tenants:[ { id:'T-20001', linkedAt:'2026-05-12 09:28:00' } ] },
+  { id:'AR-30002', name:'华东港口区', priority:20, enabled:true, referenced:false, updateTime:'2026-11-16 09:05:12',
+    addresses:[ { id:'AD-80003', joinedAt:'2026-06-02 10:15:00' } ],
+    tenants:[ { id:'T-20001', linkedAt:'2026-06-02 10:12:00' },
+              { id:'T-20004', linkedAt:'2026-06-02 10:14:00' } ] },
+  { id:'AR-30003', name:'华南配送区', priority:30, enabled:true, referenced:true, updateTime:'2026-11-10 16:44:03',
+    addresses:[ { id:'AD-80004', joinedAt:'2026-07-18 15:40:00' } ],
+    tenants:[ { id:'T-20002', linkedAt:'2026-07-18 15:36:00' } ] },
+  { id:'AR-30004', name:'西南转运区', priority:40, enabled:true, referenced:false, updateTime:'2026-11-12 10:18:26',
+    addresses:[],
+    tenants:[ { id:'T-20004', linkedAt:'2026-07-22 11:00:00' } ] },
+  { id:'AR-30005', name:'华中枢纽区', priority:50, enabled:true, referenced:false, updateTime:'2026-11-17 15:02:57',
+    addresses:[ { id:'AD-80006', joinedAt:'2026-08-05 14:20:00' } ],
+    tenants:[ { id:'T-20001', linkedAt:'2026-08-05 14:16:00' } ] },
+  { id:'AR-30006', name:'深圳备援区', priority:99, enabled:false, referenced:false, updateTime:'2026-11-05 13:40:19',
+    addresses:[ { id:'AD-80004', joinedAt:'2026-09-01 09:00:00' } ],
+    tenants:[ { id:'T-20004', linkedAt:'2026-09-01 08:58:00' } ] }
 ];
 
+/* ================= 创建时间（模拟：按更新时间回溯） ================= */
+const CREATED_BACK_DAYS = [195, 160, 130, 135, 105, 85];
+areas.forEach((c, i) => {
+  const d = new Date(c.updateTime.replace(/-/g, '/'));
+  d.setDate(d.getDate() - CREATED_BACK_DAYS[i]);
+  const p = n => String(n).padStart(2, '0');
+  c.createdAt = `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} 09:00:00`;
+});
+
 /* ================= 状态 ================= */
-let sel = new Set();          // P1 勾选的客户编码
-let pending = [];             // D1/D2/D3 确认框待操作的客户编码（工具栏批量或行内单条）
-let editingId = null;         // P2 编辑模式客户编码（null=新增）
-let draft = null;             // P2 工作副本
-let formDirty = false;        // B11 未保存提示
-let currentDetailId = null;   // P3 当前客户
+let sel = new Set();
+let pending = [];
+let editingId = null;
+let draft = null;
+let formDirty = false;
+let currentDetailId = null;
 
 /* ================= 界面切换 ================= */
 function switchScreen(k){
-  $$('.screen, section[id^="screen-"]').forEach(x => x.classList.add('hidden'));
+  $$('section[id^="screen-"]').forEach(x => x.classList.add('hidden'));
   $('#screen-' + k).classList.remove('hidden');
   $$('.ptab').forEach(t => t.classList.toggle('active', t.dataset.k === k));
 }
@@ -769,16 +755,61 @@ function ensureSec(i){
   s.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
+/* ================= R-MD79：地址-租户-区域唯一性校验 =================
+   一个地址在一个租户下，有且只能属于一个区域：
+   对任一“地址 + 租户”组合，除自身外不允许其他区域的
+   地址列表与租户列表同时包含该地址与该租户（不区分区域启用状态）。 */
+function findConflict(a, selfId){
+  for (const t of a.tenants) {
+    if (!t.id) continue;
+    for (const m of a.addresses) {
+      if (!m.id) continue;
+      const other = areas.find(x => x.id !== selfId
+        && x.tenants.some(y => y.id === t.id)
+        && x.addresses.some(y => y.id === m.id));
+      if (other) return { addr: m.id, tenant: t.id, area: other.id };
+    }
+  }
+  return null;
+}
+function conflictMsg(c){
+  return `地址 ${c.addr} 在租户 ${c.tenant} 下已属于区域 ${c.area}，不可重复划分（R-MD79）`;
+}
+
 /* ================= P1 列表 ================= */
 function getFiltered(){
   const q = { code: $('#q-code').value.trim().toLowerCase(), name: $('#q-name').value.trim(),
-              enabled: $('#q-enabled').value };
-  return customers.filter(c =>
-    (!q.code || c.id.toLowerCase().includes(q.code)) &&
-    (!q.name || c.name.includes(q.name) || (c.shortName || '').includes(q.name)) &&
-    (q.enabled === '全部' || (q.enabled === '是') === c.enabled));
+              pr: $('#q-priority').value.trim(), addr: $('#q-addr').value.trim().toLowerCase(),
+              tenant: $('#q-tenant').value, enabled: $('#q-enabled').value,
+              d1: $('#q-date1').value, d2: $('#q-date2').value };
+  return areas.filter(c => {
+    const addrText = c.addresses.map(m => m.id + ' ' + (ADDRESSES[m.id] ? ADDRESSES[m.id].name : '')).join(' ').toLowerCase();
+    return (!q.code || c.id.toLowerCase().includes(q.code)) &&
+      (!q.name || c.name.includes(q.name)) &&
+      (!q.pr || String(c.priority) === q.pr) &&
+      (!q.addr || addrText.includes(q.addr)) &&
+      (q.tenant === '全部' || c.tenants.some(t => t.id === q.tenant)) &&
+      (q.enabled === '全部' || (q.enabled === '是') === c.enabled) &&
+      (!q.d1 || c.createdAt.slice(0, 10) >= q.d1) &&
+      (!q.d2 || c.createdAt.slice(0, 10) <= q.d2);
+  });
+}
+function addrCell(c){
+  if (!c.addresses.length) return '<span class="muted">—</span>';
+  const first = ADDRESSES[c.addresses[0].id];
+  const title = esc(c.addresses.map(m => `${m.id} ${ADDRESSES[m.id] ? ADDRESSES[m.id].name : ''}`).join('\n'));
+  const label = (first ? first.name : c.addresses[0].id) +
+    (c.addresses.length > 1 ? ` 等 ${c.addresses.length} 个` : '');
+  return `<span title="${title}">${esc(label)}</span>`;
+}
+function tenantCell(c){
+  if (!c.tenants.length) return '<span class="muted">—</span>';
+  const title = esc(c.tenants.map(t => `${t.id} ${TENANTS[t.id] ? TENANTS[t.id].name : ''}（${TENANTS[t.id] ? TENANTS[t.id].status : ''}）`).join('\n'));
+  return `<span class="mono" title="${title}">${esc(c.tenants.map(t => t.id).join('、'))}</span>`;
 }
 function renderList(){
+  if ($('#q-date1').value && $('#q-date2').value && $('#q-date1').value > $('#q-date2').value)
+    toast('创建时间止日期需不早于起日期', 'error');
   const list = getFiltered();
   $('#p1-count').textContent = list.length;
   $('#p1-selcount').textContent = sel.size;
@@ -787,36 +818,42 @@ function renderList(){
       <td class="c-check"><input type="checkbox" ${sel.has(c.id) ? 'checked' : ''}></td>
       <td class="mono">${esc(c.id)}</td>
       <td>${esc(c.name)}</td>
-      <td>${c.shortName ? esc(c.shortName) : '<span class="muted">—</span>'}</td>
+      <td class="mono">${esc(c.priority)}</td>
+      <td>${addrCell(c)}</td>
+      <td>${tenantCell(c)}</td>
       <td>${c.enabled ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
-      <td class="mono">${c.addresses.length}</td>
-      <td class="mono">${c.tenants.length}</td>
       <td class="muted mono">${esc(c.updateTime)}</td>
       <td class="c-act">
         <button class="act" onclick="event.stopPropagation();rowAct('view','${esc(c.id)}')">详情</button><span class="act-sep">|</span><button class="act" onclick="event.stopPropagation();rowAct('edit','${esc(c.id)}')">编辑</button><span class="act-sep">|</span><button class="act danger" onclick="event.stopPropagation();rowAct('delete','${esc(c.id)}')">删除</button><span class="act-sep">|</span>${c.enabled
           ? `<button class="act" onclick="event.stopPropagation();rowAct('disable','${esc(c.id)}')">停用</button>`
           : `<button class="act" onclick="event.stopPropagation();rowAct('enable','${esc(c.id)}')">启用</button>`}
       </td>
-    </tr>`).join('') || `<tr><td colspan="9" class="empty">未查询到符合条件的客户记录</td></tr>`;
+    </tr>`).join('') || `<tr><td colspan="9" class="empty">未查询到符合条件的区域记录</td></tr>`;
   $$('#p1-tbody tr[data-id]').forEach(tr =>
     tr.addEventListener('click', () => { const id = tr.dataset.id;
       sel.has(id) ? sel.delete(id) : sel.add(id); renderList(); }));
   $('#ck-all').checked = list.length > 0 && list.every(c => sel.has(c.id));
 }
-function resetQuery(){ $('#q-code').value = ''; $('#q-name').value = '';
-  $('#q-enabled').value = '全部'; renderList(); }
+function resetQuery(){
+  ['q-code','q-name','q-priority','q-addr','q-date1','q-date2'].forEach(id => $('#'+id).value = '');
+  $('#q-tenant').value = '全部'; $('#q-enabled').value = '全部'; renderList();
+}
 $('#ck-all').addEventListener('change', function(){
   const list = getFiltered();
   if (this.checked) list.forEach(c => sel.add(c.id)); else list.forEach(c => sel.delete(c.id));
   renderList();
 });
 
-/* ================= P1 工具栏（批量：B01/B03/B05~B09，作用于勾选记录；B02/B04 仅行内操作列） ================= */
+/* ================= P1 工具栏 ================= */
 function tb(action){
-  const arr = [...sel].map(id => customers.find(c => c.id === id)).filter(Boolean);
+  const arr = [...sel].map(id => areas.find(c => c.id === id)).filter(Boolean);
   if (action === 'add') { openForm('new'); return; }
-  if (action === 'import') { openModal('dlg-d4'); return; }
-  if (!arr.length) { toast('请先勾选客户记录', 'error'); return; }
+  if (action === 'import') { openModal('dlg-d3'); return; }
+  if (action === 'export') {
+    $('#d4-cnt').textContent = sel.size; $('#d4-qcnt').textContent = getFiltered().length;
+    openModal('dlg-d4'); return;
+  }
+  if (!arr.length) { toast('请先勾选区域记录', 'error'); return; }
   const ids = arr.map(c => c.id).join('、');
   switch (action) {
     case 'delete':
@@ -824,27 +861,19 @@ function tb(action){
       $('#d1-count').textContent = arr.length; $('#d1-ids').textContent = ids; openModal('dlg-d1'); break;
     case 'disable': {
       const ok = arr.filter(c => c.enabled);
-      if (!ok.length) { toast('请勾选"是否启用=是"的客户记录', 'error'); return; }
+      if (!ok.length) { toast('请勾选"是否启用=是"的区域记录', 'error'); return; }
       pending = ok.map(c => c.id);
       $('#d2-count').textContent = ok.length; $('#d2-ids').textContent = ok.map(c => c.id).join('、');
       openModal('dlg-d2'); break; }
     case 'enable': {
       const ok = arr.filter(c => !c.enabled);
-      if (!ok.length) { toast('请勾选"是否启用=否"的客户记录', 'error'); return; }
+      if (!ok.length) { toast('请勾选"是否启用=否"的区域记录', 'error'); return; }
       ok.forEach(c => c.enabled = true); renderList();
-      toast(`已启用 ${ok.length} 条客户记录`, 'success'); break; }
-    case 'sync':
-      pending = arr.map(c => c.id);
-      $('#d3-count').textContent = arr.length; $('#d3-ids').textContent = ids; openModal('dlg-d3'); break;
-    case 'export':
-      $('#d5-cnt').textContent = sel.size; $('#d5-qcnt').textContent = getFiltered().length;
-      openModal('dlg-d5'); break;
+      toast(`已启用 ${ok.length} 条区域记录`, 'success'); break; }
   }
 }
-
-/* ---- P1 行内操作列：与工具栏 B02/B03/B04/B07~B09 共用逻辑，对当前行单条执行 ---- */
 function rowAct(action, id){
-  const c = customers.find(x => x.id === id); if (!c) return;
+  const c = areas.find(x => x.id === id); if (!c) return;
   switch (action) {
     case 'view': openDetail(id); break;
     case 'edit': openForm('edit', id); break;
@@ -856,81 +885,192 @@ function rowAct(action, id){
       $('#d2-count').textContent = 1; $('#d2-ids').textContent = id; openModal('dlg-d2'); break;
     case 'enable':
       c.enabled = true; renderList();
-      toast(`已启用客户 ${id}`, 'success'); break;
+      toast(`已启用区域 ${id}`, 'success'); break;
   }
 }
 
-/* ================= 弹窗动作（B19~B24，按 pending 目标执行） ================= */
+/* ================= 弹窗动作 ================= */
 function doDelete(){
-  const arr = pending.map(id => customers.find(c => c.id === id)).filter(Boolean);
+  const arr = pending.map(id => areas.find(c => c.id === id)).filter(Boolean);
   const bad = arr.filter(c => c.referenced);
   closeModal('dlg-d1'); pending = [];
-  if (bad.length) { toast(`客户 ${bad.map(c => c.id).join('、')} 已被业务数据引用，不可删除，请使用停用（R-MD17）`, 'error'); return; }
-  customers = customers.filter(c => !arr.some(x => x.id === c.id));
+  if (bad.length) { toast(`区域 ${bad.map(c => c.id).join('、')} 已被业务数据引用，不可删除，请使用停用（R-MD81）`, 'error'); return; }
+  areas = areas.filter(c => !arr.some(x => x.id === c.id));
   arr.forEach(c => sel.delete(c.id));
   renderList();
-  toast(`已删除 ${arr.length} 条客户记录（逻辑删除，保留档案供历史单据追溯）`, 'success');
+  toast(`已删除 ${arr.length} 条区域记录（逻辑删除，成员关系随之解除）`, 'success');
 }
 function doDisable(){
-  const arr = pending.map(id => customers.find(c => c.id === id)).filter(Boolean);
+  const arr = pending.map(id => areas.find(c => c.id === id)).filter(Boolean);
   arr.forEach(c => c.enabled = false);
   closeModal('dlg-d2'); pending = []; renderList();
-  toast(`已停用 ${arr.length} 条客户记录`, 'success');
+  toast(`已停用 ${arr.length} 条区域记录`, 'success');
 }
-function doSync(){ closeModal('dlg-d3'); toast('仓库客户信息同步成功', 'success'); }
 function doImport(){
-  if (!$('#d4-file').value) { toast('请先选择要导入的文件', 'error'); return; }
-  const mode = getRadio('d4-mode');
-  $('#d4-result').classList.remove('hidden');
-  toast(`导入完成（${mode}模式）：成功 8 行，失败 2 行`, 'warn');
+  if (!$('#d3-file').value) { toast('请先选择要导入的文件', 'error'); return; }
+  const mode = getRadio('d3-mode');
+  $('#d3-result').classList.remove('hidden');
+  toast(`导入完成（${mode}模式）：成功 6 行，失败 2 行`, 'warn');
 }
 function doExport(){
-  const scope = getRadio('d5-scope');
-  const label = scope === 'sel' ? '当前勾选记录' : scope === 'query' ? '当前查询条件' : '全部客户';
-  closeModal('dlg-d5');
+  const scope = getRadio('d4-scope');
+  const label = scope === 'sel' ? '当前勾选记录' : scope === 'query' ? '当前查询条件' : '全部区域';
+  closeModal('dlg-d4');
   toast(`已按【${label}】范围生成 Excel 文件并开始下载`, 'success');
 }
 
-/* ================= P2 表单页 ================= */
+/* ================= P2 表单：地址列表子表 ================= */
+function addrSelect(i, selected){
+  let opts = '<option value="">请选择地址</option>' + Object.keys(ADDRESSES)
+    .filter(k => ADDRESSES[k].enabled)
+    .map(k => `<option value="${k}" ${k === selected ? 'selected' : ''}>${k} ${esc(ADDRESSES[k].name)}</option>`).join('');
+  if (selected && ADDRESSES[selected] && !ADDRESSES[selected].enabled) {
+    opts = `<option value="${selected}" selected>${selected} ${esc(ADDRESSES[selected].name)}（停用）</option>` + opts;
+  }
+  return `<select class="sel" onchange="onAddrId(${i}, this.value)">${opts}</select>`;
+}
+function renderAddrs(){
+  const cnt = $('#sec-addr-cnt');
+  if (cnt) cnt.textContent = draft.addresses.length + ' 个';
+  $('#addr-tbody').innerHTML = draft.addresses.map((m, i) => {
+    const info = ADDRESSES[m.id];
+    return `<tr>
+      <td class="c-check"><input type="checkbox" class="row-check"></td>
+      <td class="mono">${i + 1}</td>
+      <td>${addrSelect(i, m.id)}</td>
+      <td>${info ? esc(info.name) : '<span class="muted">未匹配</span>'}</td>
+      <td>${info ? esc(info.region) : '—'}</td>
+      <td>${info ? (info.enabled ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') : '—'}</td>
+      <td class="muted mono">${m.joinedAt ? esc(m.joinedAt) : '待关联'}</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="7" class="empty">暂无地址，点击【新增行】选择地址后点击【关联】；区域可先建后划</td></tr>`;
+}
+function onAddrId(i, v){
+  draft.addresses[i].id = v;
+  draft.addresses[i].joinedAt = '';
+  formDirty = true; renderAddrs();
+}
+function addrAdd(){ draft.addresses.push({ id:'', joinedAt:'' }); formDirty = true; renderAddrs(); }
+function addrDel(){
+  const idx = $$('#addr-tbody .row-check').map((c, i) => c.checked ? i : -1).filter(i => i >= 0);
+  if (!idx.length) { toast('请先勾选要删除的地址行', 'error'); return; }
+  idx.sort((a, b) => b - a).forEach(i => draft.addresses.splice(i, 1));
+  formDirty = true; renderAddrs();
+}
+function linkAddrs(){
+  if (!draft.addresses.length) { toast('请先【新增行】选择地址', 'error'); return; }
+  const ids = draft.addresses.map(m => (m.id || '').trim());
+  if (ids.some(v => !v)) { toast('请选择完整的地址后再关联', 'error'); return; }
+  const bad = ids.filter(v => !ADDRESSES[v] || !ADDRESSES[v].enabled);
+  if (bad.length) { toast(`地址 ${bad.join('、')} 不存在或未启用，不可选择（R-MD78）`, 'error'); return; }
+  if (new Set(ids).size !== ids.length) { toast('地址列表中不可重复（R-MD79）', 'error'); return; }
+  const conflict = findConflict(draft, editingId);
+  if (conflict) { toast(conflictMsg(conflict), 'error'); return; }
+  draft.addresses.forEach(m => { if (!m.joinedAt) m.joinedAt = now(); });
+  formDirty = true; renderAddrs();
+  toast(`关联成功，本区域已包含 ${draft.addresses.length} 个地址`, 'success');
+}
+
+/* ================= P2 表单：适用租户子表 ================= */
+function tenantSelect(i, selected){
+  const enabled = Object.keys(TENANTS).filter(k => TENANTS[k].status === '启用');
+  let opts = '<option value="">请选择租户</option>' + enabled.map(code =>
+    `<option value="${code}" ${code === selected ? 'selected' : ''}>${code} ${esc(TENANTS[code].name)}</option>`).join('');
+  if (selected && TENANTS[selected] && TENANTS[selected].status !== '启用') {
+    opts = `<option value="${selected}" selected>${selected} ${esc(TENANTS[selected].name)}（停用）</option>` + opts;
+  }
+  return `<select class="sel" onchange="onTenantId(${i}, this.value)">${opts}</select>`;
+}
+function renderTenants(){
+  const cnt = $('#sec-tenant-cnt');
+  if (cnt) cnt.textContent = draft.tenants.length + ' 个';
+  $('#tenant-tbody').innerHTML = draft.tenants.map((t, i) => {
+    const info = TENANTS[t.id];
+    return `<tr>
+      <td class="c-check"><input type="checkbox" class="row-check"></td>
+      <td class="mono">${i + 1}</td>
+      <td>${tenantSelect(i, t.id)}</td>
+      <td>${info ? esc(info.name) : '<span class="muted">未匹配</span>'}</td>
+      <td>${info ? (info.status === '启用' ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') : '—'}</td>
+      <td class="muted mono">${t.linkedAt ? esc(t.linkedAt) : '待关联'}</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="6" class="empty">暂无适用租户，点击【新增行】选择租户后点击【关联】；至少维护一个</td></tr>`;
+}
+function onTenantId(i, v){
+  draft.tenants[i].id = v;
+  draft.tenants[i].linkedAt = '';
+  formDirty = true; renderTenants();
+}
+function tenantAdd(){ draft.tenants.push({ id:'', linkedAt:'' }); formDirty = true; renderTenants(); }
+function tenantDel(){
+  const idx = $$('#tenant-tbody .row-check').map((c, i) => c.checked ? i : -1).filter(i => i >= 0);
+  if (!idx.length) { toast('请先勾选要删除的租户行', 'error'); return; }
+  idx.sort((a, b) => b - a).forEach(i => draft.tenants.splice(i, 1));
+  formDirty = true; renderTenants();
+}
+function linkTenants(){
+  if (!draft.tenants.length) { toast('请先【新增行】选择租户', 'error'); return; }
+  const ids = draft.tenants.map(t => (t.id || '').trim());
+  if (ids.some(v => !v)) { toast('请选择完整的租户后再关联', 'error'); return; }
+  const bad = ids.filter(v => !TENANTS[v] || TENANTS[v].status !== '启用');
+  if (bad.length) { toast(`租户 ${bad.join('、')} 不存在或未启用，不可选择（R-MD78）`, 'error'); return; }
+  if (new Set(ids).size !== ids.length) { toast('同一租户不可重复（R-MD78）', 'error'); return; }
+  const conflict = findConflict(draft, editingId);
+  if (conflict) { toast(conflictMsg(conflict), 'error'); return; }
+  draft.tenants.forEach(t => { if (!t.linkedAt) t.linkedAt = now(); });
+  formDirty = true; renderTenants();
+  toast(`关联成功，本区域已适用 ${draft.tenants.length} 个租户`, 'success');
+}
+
+/* ================= P2 表单 ================= */
 function markDirty(){ formDirty = true; }
 function openForm(mode, id){
   editingId = mode === 'edit' ? id : null;
-  const src = mode === 'edit' ? customers.find(c => c.id === id) : null;
+  const src = mode === 'edit' ? areas.find(c => c.id === id) : null;
   draft = src ? JSON.parse(JSON.stringify(src))
-              : { id:'', name:'', shortName:'', desc:'', enabled:true, addresses:[], tenants:[] };
-  $('#p2-title').textContent = mode === 'edit' ? `编辑客户 · ${draft.id}` : '新增客户';
+              : { id:'', name:'', priority:100, enabled:true, addresses:[], tenants:[], referenced:false };
+  $('#p2-title').textContent = mode === 'edit' ? `编辑区域 · ${draft.id}` : '新增区域';
   $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
   $('#f-id').disabled = mode === 'edit';
-  fillForm(); renderAddr(); renderTenants();
+  fillForm();
+  renderAddrs(); renderTenants();
   $$('#dlg-p2 .sec').forEach(s => s.classList.remove('closed'));
   const mb = $('#dlg-p2 .modal-b'); if (mb) mb.scrollTop = 0;
   formDirty = false; openModal('dlg-p2');
 }
 function fillForm(){
   $('#f-id').value = draft.id; $('#f-name').value = draft.name;
-  $('#f-short').value = draft.shortName || ''; $('#f-desc').value = draft.desc || '';
+  $('#f-priority').value = draft.priority;
   setRadio('f-enabled', draft.enabled ? '是' : '否');
 }
 function saveForm(){
   const id = $('#f-id').value.trim(), name = $('#f-name').value.trim();
-  if (!id) { ensureSec(0); $('#f-id').focus(); toast('请填写客户编码', 'error'); return; }
-  if (!/^[A-Za-z0-9_-]+$/.test(id)) { ensureSec(0); toast('客户编码仅允许字母、数字、-、_', 'error'); return; }
-  if (!editingId && customers.some(c => c.id === id)) { ensureSec(0); toast('客户编码已存在（R-MD02）', 'error'); return; }
-  if (!name) { ensureSec(0); $('#f-name').focus(); toast('请填写客户名称', 'error'); return; }
-  for (const a of draft.addresses) if (!a.addr.trim()) { ensureSec(1); toast('地址不能为空，请填写后保存', 'error'); return; }
+  const pr = $('#f-priority').value.trim();
+  if (!id) { ensureSec(0); $('#f-id').focus(); toast('请填写区域编码', 'error'); return; }
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) { ensureSec(0); toast('区域编码仅允许字母、数字、-、_', 'error'); return; }
+  if (!editingId && areas.some(c => c.id === id)) { ensureSec(0); toast('区域编码已存在（R-MD76）', 'error'); return; }
+  if (!name) { ensureSec(0); $('#f-name').focus(); toast('请填写区域名称', 'error'); return; }
+  if (!/^[1-9]\d{0,2}$/.test(pr) || +pr < 1 || +pr > 999) { ensureSec(0); $('#f-priority').focus(); toast('优先级须为 1~999 的正整数（R-MD77）', 'error'); return; }
+  const aids = draft.addresses.map(m => (m.id || '').trim());
+  if (aids.some(v => !v)) { ensureSec(1); toast('地址不能为空，请选择或删除该行', 'error'); return; }
+  const badAddr = aids.filter(v => !ADDRESSES[v] || !ADDRESSES[v].enabled);
+  if (badAddr.length) { ensureSec(1); toast(`地址 ${badAddr.join('、')} 不存在或未启用，不可选择（R-MD78）`, 'error'); return; }
+  if (new Set(aids).size !== aids.length) { ensureSec(1); toast('地址列表中不可重复（R-MD79）', 'error'); return; }
   const tids = draft.tenants.map(t => (t.id || '').trim());
-  if (tids.some(v => !v)) { ensureSec(2); toast('租户ID不能为空，请填写或删除该行', 'error'); return; }
-  const unknown = tids.filter(v => !TENANTS[v] || TENANTS[v].status !== '启用');
-  if (unknown.length) { ensureSec(2); toast(`租户 ${unknown.join('、')} 不存在或未启用，不可关联（R-MD16）`, 'error'); return; }
-  if (new Set(tids).size !== tids.length) { ensureSec(2); toast('同一租户不可重复关联（R-MD16）', 'error'); return; }
-  draft.id = id; draft.name = name;
-  draft.shortName = $('#f-short').value.trim();
-  draft.desc = $('#f-desc').value.trim();
+  if (!tids.length) { ensureSec(2); toast('适用租户不能为空，至少维护一个租户（R-MD78）', 'error'); return; }
+  if (tids.some(v => !v)) { ensureSec(2); toast('租户不能为空，请选择或删除该行', 'error'); return; }
+  const badTen = tids.filter(v => !TENANTS[v] || TENANTS[v].status !== '启用');
+  if (badTen.length) { ensureSec(2); toast(`租户 ${badTen.join('、')} 不存在或未启用，不可选择（R-MD78）`, 'error'); return; }
+  if (new Set(tids).size !== tids.length) { ensureSec(2); toast('同一租户不可重复（R-MD78）', 'error'); return; }
+  const conflict = findConflict(draft, editingId);
+  if (conflict) { toast(conflictMsg(conflict), 'error'); return; }
+  draft.id = id; draft.name = name; draft.priority = Number(pr);
   draft.enabled = getRadio('f-enabled') === '是';
+  draft.addresses.forEach((m, i) => { m.id = aids[i]; if (!m.joinedAt) m.joinedAt = now(); });
   draft.tenants.forEach((t, i) => { t.id = tids[i]; if (!t.linkedAt) t.linkedAt = now(); });
-  draft.updateTime = now();
-  if (editingId) { const i = customers.findIndex(c => c.id === editingId); draft.referenced = customers[i].referenced; customers[i] = draft; }
-  else { draft.referenced = false; customers.push(draft); }
+  draft.updateTime = now(); if (!draft.createdAt) draft.createdAt = now();
+  if (editingId) { const i = areas.findIndex(c => c.id === editingId); draft.referenced = areas[i].referenced; areas[i] = draft; }
+  else { draft.referenced = false; areas.push(draft); }
   closeModal('dlg-p2'); sel.clear(); renderList(); editingId = null; formDirty = false;
   if (!$('#screen-p3').classList.contains('hidden') && currentDetailId) openDetail(currentDetailId);
   toast('保存成功', 'success');
@@ -941,110 +1081,34 @@ function cancelForm(){
 }
 function leaveConfirm(){ closeModal('dlg-leave'); closeModal('dlg-p2'); editingId = null; formDirty = false; }
 
-/* ---- P2 分区2：客户地址（B12/B13，R-MD05） ---- */
-function renderAddr(){
-  const cnt = $('#sec-addr-cnt');
-  if (cnt) cnt.textContent = draft.addresses.length + ' 条';
-  $('#addr-tbody').innerHTML = draft.addresses.map((a, i) => `
-    <tr>
-      <td class="c-check"><input type="checkbox" class="row-check"></td>
-      <td class="mono">${i + 1}</td>
-      <td><input class="txt" value="${esc(a.addr)}" placeholder="引用全局地址主数据（需为启用状态）" oninput="onAddr(${i}, this.value)"></td>
-      <td><select class="sel" onchange="onAddrType(${i}, this.value)">
-        ${['起始地','目的地','通用'].map(t => `<option ${t === a.type ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
-      <td class="c-check"><label class="switch"><input type="checkbox" ${a.def ? 'checked' : ''} onchange="onAddrDef(${i}, this.checked)"><span class="switch__core"></span></label></td>
-      <td>${a.refd ? '<span class="status yellow">已被引用</span>' : '<span class="muted">—</span>'}</td>
-    </tr>`).join('') || `<tr><td colspan="6" class="empty">暂无地址记录，点击【新增行】添加</td></tr>`;
-}
-function onAddr(i, v){ draft.addresses[i].addr = v; formDirty = true; }
-function onAddrType(i, v){ draft.addresses[i].type = v; formDirty = true; }
-function onAddrDef(i, checked){
-  if (checked) {
-    const t = draft.addresses[i].type;
-    const clash = draft.addresses.filter(a => a !== draft.addresses[i] && a.def && a.type === t).length;
-    draft.addresses.forEach(a => { if (a !== draft.addresses[i] && a.type === t) a.def = false; });
-    draft.addresses[i].def = true;
-    if (clash) toast('同一地址类型仅允许一条默认地址，已自动取消原默认记录（R-MD05）', 'warn');
-  } else draft.addresses[i].def = false;
-  formDirty = true; renderAddr();
-}
-function addrAdd(){ draft.addresses.push({ addr:'', type:'通用', def:false, refd:false }); formDirty = true; renderAddr(); }
-function addrDel(){
-  const idx = $$('#addr-tbody .row-check').map((c, i) => c.checked ? i : -1).filter(i => i >= 0);
-  if (!idx.length) { toast('请先勾选要删除的地址行', 'error'); return; }
-  if (idx.some(i => draft.addresses[i].refd)) { toast('选中地址已被未完结订单引用，不可删除（B13）', 'error'); return; }
-  idx.sort((a, b) => b - a).forEach(i => draft.addresses.splice(i, 1));
-  formDirty = true; renderAddr();
-}
-
-/* ---- P2 分区3：授权租户（B14/B15/B16，R-MD16） ---- */
-function renderTenants(){
-  const cnt = $('#sec-tenant-cnt');
-  if (cnt) cnt.textContent = draft.tenants.length + ' 个';
-  $('#tenant-tbody').innerHTML = draft.tenants.map((t, i) => {
-    const info = TENANTS[t.id];
-    return `<tr>
-      <td class="c-check"><input type="checkbox" class="row-check"></td>
-      <td class="mono">${i + 1}</td>
-      <td><input class="txt mono" value="${esc(t.id)}" maxlength="30" placeholder="如 T-20001" onchange="onTenantId(${i}, this.value)"></td>
-      <td>${info ? esc(info.name) : '<span class="muted">未匹配</span>'}</td>
-      <td>${info ? (info.status === '启用' ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') : '—'}</td>
-      <td class="muted mono">${t.linkedAt ? esc(t.linkedAt) : '待关联'}</td>
-    </tr>`;
-  }).join('') || `<tr><td colspan="6" class="empty">暂无授权租户，点击【新增行】填写租户ID后点击【关联】</td></tr>`;
-}
-function onTenantId(i, v){
-  draft.tenants[i].id = v.trim();
-  draft.tenants[i].linkedAt = '';
-  formDirty = true; renderTenants();
-}
-function tenantAdd(){ draft.tenants.push({ id:'', linkedAt:'' }); formDirty = true; renderTenants(); }
-function tenantDel(){
-  const idx = $$('#tenant-tbody .row-check').map((c, i) => c.checked ? i : -1).filter(i => i >= 0);
-  if (!idx.length) { toast('请先勾选要删除的授权租户行', 'error'); return; }
-  idx.sort((a, b) => b - a).forEach(i => draft.tenants.splice(i, 1));
-  formDirty = true; renderTenants();
-}
-function linkTenants(){
-  if (!draft.tenants.length) { toast('请先【新增行】填写租户ID', 'error'); return; }
-  const ids = draft.tenants.map(t => (t.id || '').trim());
-  if (ids.some(v => !v)) { toast('请填写完整的租户ID后再关联', 'error'); return; }
-  const unknown = ids.filter(v => !TENANTS[v]);
-  if (unknown.length) { toast(`租户 ${unknown.join('、')} 不存在，请检查租户ID`, 'error'); return; }
-  const disabled = ids.filter(v => TENANTS[v].status !== '启用');
-  if (disabled.length) { toast(`租户 ${disabled.join('、')} 未启用，不可关联`, 'error'); return; }
-  if (new Set(ids).size !== ids.length) { toast('同一租户不可重复关联（R-MD16）', 'error'); return; }
-  draft.tenants.forEach((t, i) => { t.id = ids[i]; if (!t.linkedAt) t.linkedAt = now(); });
-  formDirty = true; renderTenants();
-  toast(`关联成功，已建立 ${draft.tenants.length} 个租户的双向委托运输协同`, 'success');
-}
-
-/* ================= P3 客户详情（B17/B18） ================= */
+/* ================= P3 详情 ================= */
 function openDetail(id){
   currentDetailId = id;
-  const c = customers.find(x => x.id === id); if (!c) return;
-  $('#p3-title').textContent = `客户详情 · ${c.id} ${c.name}`;
+  const c = areas.find(x => x.id === id); if (!c) return;
+  $('#p3-title').textContent = `区域详情 · ${c.id} ${c.name}`;
   $('#p3-tags').innerHTML =
     (c.enabled ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') +
-    (c.referenced ? ' <span class="status yellow">已被业务单据引用</span>' : '');
+    `<span class="status blue">包含 ${c.addresses.length} 个地址</span>` +
+    `<span class="status yellow">适用 ${c.tenants.length} 个租户</span>` +
+    (c.referenced ? ' <span class="status yellow">已被下游业务引用</span>' : '');
   $('#p3-base').innerHTML = [
-    ['客户编码', `<span class="mono">${esc(c.id)}</span>`], ['客户名称', esc(c.name)],
-    ['客户简称', c.shortName ? esc(c.shortName) : '—'], ['是否启用', c.enabled ? '是' : '否'],
-    ['客户描述', c.desc ? esc(c.desc) : '—'], ['最后更新时间', `<span class="mono">${esc(c.updateTime)}</span>`]
+    ['区域编码', `<span class="mono">${esc(c.id)}</span>`], ['区域名称', esc(c.name)],
+    ['优先级', `<span class="mono">${esc(c.priority)}</span>`], ['是否启用', c.enabled ? '是' : '否'],
+    ['创建时间', `<span class="mono">${esc(c.createdAt)}</span>`], ['最后更新时间', `<span class="mono">${esc(c.updateTime)}</span>`]
   ].map(([k, v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
-  $('#p3-addr').innerHTML = `<thead><tr><th>地址</th><th style="width:110px">地址类型</th><th style="width:110px">是否默认</th><th style="width:130px">订单引用</th></tr></thead><tbody>` +
-    (c.addresses.map(a => `<tr>
-      <td>${esc(a.addr)}</td><td>${esc(a.type)}</td>
-      <td>${a.def ? '<span class="status green">默认</span>' : '否'}</td>
-      <td>${a.refd ? '<span class="status yellow">已被引用</span>' : '—'}</td></tr>`).join('') ||
-      `<tr><td colspan="4" class="empty">暂无地址记录</td></tr>`) + `</tbody>`;
-  $('#p3-tenant').innerHTML = `<thead><tr><th>租户ID</th><th>租户名称</th><th style="width:100px">租户状态</th><th style="width:170px">关联时间</th><th style="width:160px">协同能力</th></tr></thead><tbody>` +
+  $('#p3-addr').innerHTML = `<thead><tr><th style="width:140px">地址编码</th><th>地址名称</th><th>地区</th><th style="width:100px">地址状态</th><th style="width:170px">加入时间</th></tr></thead><tbody>` +
+    (c.addresses.map(m => { const info = ADDRESSES[m.id];
+      return `<tr><td class="mono">${esc(m.id)}</td><td>${info ? esc(info.name) : '—'}</td><td>${info ? esc(info.region) : '—'}</td>
+        <td>${info ? (info.enabled ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') : '—'}</td>
+        <td class="muted mono">${m.joinedAt ? esc(m.joinedAt) : '—'}</td></tr>`; }).join('') ||
+      `<tr><td colspan="5" class="empty">暂未划分地址</td></tr>`) + `</tbody>`;
+  $('#p3-tenant').innerHTML = `<thead><tr><th style="width:140px">租户ID</th><th>租户名称</th><th style="width:100px">租户状态</th><th style="width:170px">关联时间</th></tr></thead><tbody>` +
     (c.tenants.map(t => {
       const info = TENANTS[t.id];
       return `<tr><td class="mono">${esc(t.id)}</td><td>${info ? esc(info.name) : '—'}</td>
         <td>${info ? (info.status === '启用' ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') : '—'}</td>
-        <td class="muted mono">${t.linkedAt ? esc(t.linkedAt) : '—'}</td><td class="muted">双向委托运输</td></tr>`;
-    }).join('') || `<tr><td colspan="5" class="empty">未关联授权租户</td></tr>`) + `</tbody>`;
+        <td class="muted mono">${t.linkedAt ? esc(t.linkedAt) : '—'}</td></tr>`;
+    }).join('') || `<tr><td colspan="4" class="empty">未维护适用租户</td></tr>`) + `</tbody>`;
   switchScreen('p3');
 }
 function p3Edit(){ if (currentDetailId) openForm('edit', currentDetailId); }
@@ -1053,7 +1117,7 @@ function p3Edit(){ if (currentDetailId) openForm('edit', currentDetailId); }
 $$('.ptab').forEach(t => t.addEventListener('click', () => {
   const k = t.dataset.k;
   if (k === 'p2') { openForm(editingId ? 'edit' : 'new', editingId || undefined); return; }
-  if (k === 'p3') { openDetail(currentDetailId || customers[0].id); return; }
+  if (k === 'p3') { openDetail(currentDetailId || areas[0].id); return; }
   switchScreen(k);
 }));
 
