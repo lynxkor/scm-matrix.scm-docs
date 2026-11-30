@@ -17,7 +17,7 @@
   body{color:var(--sub);background:var(--bg);line-height:1.5;font-size:14px;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
   button,select,textarea,input{font:inherit}button{cursor:pointer}
-  .hidden{display:none!important}.mono{font-family:"SF Mono",Consolas,monospace;font-size:13px}
+  .hidden{display:none!important}.mono{font-family:"SF Mono",Consolas,monospace;font-size:13px;white-space:nowrap}
   .muted{color:var(--muted)}.req{color:var(--red);margin-right:2px}
   .proto-bar{position:sticky;top:0;z-index:95;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
     min-height:64px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line)}
@@ -57,12 +57,16 @@
   .link{color:var(--brand);text-decoration:none}.link:hover{text-decoration:underline}
   .act{border:0;background:none;padding:0;color:var(--brand);font-size:13px;line-height:20px}
   .act:hover{text-decoration:underline}.act:disabled{color:var(--muted);cursor:not-allowed;text-decoration:none}
-  .c-act{white-space:nowrap;display:flex;gap:10px;flex-wrap:wrap}
+  .c-act{white-space:nowrap;display:flex;gap:10px;flex-wrap:nowrap}
+  .sticky-act thead th:last-child{position:sticky;right:0;z-index:3;background:var(--line-soft);box-shadow:-8px 0 8px -8px rgba(10,14,10,.28)}
+  .sticky-act tbody td:last-child{position:sticky;right:0;z-index:2;background:#fff;box-shadow:-8px 0 8px -8px rgba(10,14,10,.28)}
+  .sticky-act tbody tr:hover td:last-child{background:var(--line-soft)}
   .tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:var(--radius-pill);font-size:12px;white-space:nowrap}
   .tag.gray{background:#F1F1F1;color:#666}.tag.yellow{background:var(--yellow-weak);color:#8C6D12}
   .tag.blue{background:var(--blue-weak);color:var(--blue)}.tag.green{background:var(--brand-weak);color:var(--brand)}
   .tag.red{background:var(--red-weak);color:var(--red)}.tag.dark{background:#E8F5E9;color:#1B5E20}
-  .progress{display:flex;align-items:center;gap:8px;min-width:120px}
+  .progress{display:flex;align-items:center;gap:8px;min-width:130px}
+  .ellip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .bar{flex:1;height:6px;background:#EFEFEF;border-radius:99px;overflow:hidden}
   .bar>i{display:block;height:100%;background:var(--brand);border-radius:99px}
   .p2-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
@@ -99,7 +103,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-002 运输计划 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运输管理-运输计划 · V1.0（草稿） · P1/P2 + D1/D2 · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 运输管理-运输计划 · V1.1（草稿） · P1/P2 + D1/D2/D5 · 模拟数据</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" id="tab-p1" onclick="showTab('p1')">P1 运输计划列表</button>
@@ -127,6 +131,7 @@
         <div class="fitem"><div class="flabel">紧急度</div>
           <select class="sel" id="q-urg"><option value="">全部</option><option>低</option><option>中</option><option>高</option><option>紧急</option></select>
         </div>
+        <div class="fitem"><div class="flabel">路线</div><input class="txt" id="q-route" placeholder="编码/名称模糊匹配"></div>
         <div class="fitem"><div class="flabel">&nbsp;</div>
           <div class="fctrl"><button class="btn primary" onclick="renderList()">查询</button><button class="btn" onclick="resetQuery()">重置</button></div>
         </div>
@@ -137,16 +142,16 @@
         <span style="flex:1"></span><button class="btn sm" onclick="toast('演示：按查询条件导出 Excel')">导出</button>
       </div>
       <div class="card-b" style="padding:0;overflow:auto">
-        <table>
+        <table class="sticky-act">
           <thead><tr>
-            <th>运输计划号</th><th>主单OMS订单号</th><th>来源订单</th><th>供应商</th><th>客户</th><th>承运商</th>
-            <th>起止地</th><th>要求提货 → 到货</th><th>计划状态</th><th>配载进度</th><th style="width:200px">操作</th>
+            <th>运输计划号</th><th style="min-width:155px">主单OMS订单号 / 来源</th><th style="min-width:160px">供应商 / 客户</th><th>承运商</th>
+            <th style="min-width:180px">起止地</th><th style="min-width:145px">路线</th><th>要求提货 → 到货</th><th>计划状态</th><th style="min-width:145px">配载进度</th><th style="width:250px">操作</th>
           </tr></thead>
           <tbody id="p1-body"></tbody>
         </table>
       </div>
     </div>
-    <div class="note">演示数据：TP-…0001 部分配载（60/120 件）；TP-…0002 待配载；TP-…0003 已配载；TP-…0004 已发运；TP-…0005 已取消。承运商变更仅待配载可直接执行；部分/已配载需先取消配载。</div>
+    <div class="note">演示数据：TP-…0001 部分配载（60/120 件）；TP-…0002 待配载；TP-…0003 已配载；TP-…0004 已发运；TP-…0005 已取消。承运商变更仅待配载可直接执行；部分/已配载需先取消配载。路线列展示匹配结果与来源（R-TM45 由路线匹配策略 PRD-TM-005 执行：TP-…0001/0003 规则命中、TP-…0002/0004 内置自动匹配、TP-…0005 未匹配留空放行）；【变更路线】（D5/R-TM46）人工变更后来源变为"人工变更"。行内操作精简显示：承运商=变更承运商、时间窗=维护时间窗、路线=变更路线（悬停见全称）。策略配置、匹配规则与匹配测试演示请打开 PRD-TM-005-路线匹配规则-原型.html。</div>
   </section>
 
   <!-- P2 -->
@@ -157,6 +162,7 @@
       <div class="acts">
         <button class="btn" id="p2-carr-btn" onclick="openCarrier()">变更承运商</button>
         <button class="btn" id="p2-time-btn" onclick="openTime()">维护时间窗</button>
+        <button class="btn" id="p2-route-btn" onclick="openRoute()">变更路线</button>
         <button class="btn" onclick="showTab('p1')">返回</button>
       </div>
     </div>
@@ -214,6 +220,22 @@
   </div>
 </div>
 
+<!-- D5 路线变更 -->
+<div class="mask hidden" id="dlg-route">
+  <div class="modal">
+    <div class="modal-h">D5 变更路线 <button class="modal-x" onclick="closeDlg('dlg-route')">✕</button></div>
+    <div class="modal-b">
+      <div class="form-row"><label>运输计划</label><input class="txt mono" id="d5-plan" disabled></div>
+      <div class="form-row"><label>当前路线</label><input class="txt" id="d5-current" disabled></div>
+      <div class="form-row"><label><span class="req">*</span>新路线</label><select class="sel" id="d5-new"></select>
+        <div class="hint">仅列出启用且"分段"的路线（R-TM45 匹配范围）；选择"清空"恢复未匹配</div></div>
+      <div class="form-row"><label><span class="req">*</span>变更原因</label><textarea class="txt" id="d5-reason" maxlength="200" placeholder="必填，≤200 字；记录变更前后值、操作人与时间"></textarea></div>
+      <div class="hint">自动匹配在计划生成时由路线匹配策略（PRD-TM-005）执行，规则配置与匹配测试请前往策略原型体验。R-TM46：待配载/部分配载/已配载可变更，已发运/已完成/已取消不可；变更留痕、不回写 OMS、不联动配载；变更后匹配来源=人工变更。</div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-route')">取消</button><button class="btn primary" onclick="saveRoute()">确认变更</button></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -231,6 +253,7 @@ let plans=[
     from:'宁波北仑仓', to:'金华金东一厂', startDate:'2026-11-27', pickupDate:'2026-11-27', deliveryDate:'2026-11-27',
     ps:'2026-11-27T08:00', pe:'2026-11-27T10:00', ds:'2026-11-27T14:00', de:'2026-11-27T16:00',
     urgency:'高', status:'部分配载', changeCount:1, lastChangeBy:'张调度', lastChangeAt:'2026-11-26 17:20',
+    routeSource:'规则命中', routeNote:'规则 R-RT-01 北仑→金东一厂专线规则',
     totalPcs:120, allocPcs:60, totalVol:45.6, totalGw:3200, totalNw:2900,
     lines:[
       {no:1,oms:'OM-20261126-0012',oln:1,mat:'MAT-10021 前保险杠',qty:400,unit:'件',pkg:'PKG-001 周转箱',pcs:40,vol:15.2,nw:960,gw:1100,st:'已配载',ap:40,tasks:'TT-20261126-0007'},
@@ -248,6 +271,7 @@ let plans=[
     from:'上海嘉定仓', to:'金华金东二厂', startDate:'2026-11-28', pickupDate:'2026-11-28', deliveryDate:'2026-11-28',
     ps:'2026-11-28T09:00', pe:'2026-11-28T11:00', ds:'2026-11-28T16:00', de:'2026-11-28T18:00',
     urgency:'中', status:'待配载', changeCount:0, lastChangeBy:'', lastChangeAt:'',
+    routeSource:'内置自动匹配', routeNote:'内置·区域兜底',
     totalPcs:80, allocPcs:0, totalVol:28.4, totalGw:2100, totalNw:1900,
     lines:[{no:1,oms:'OM-20261126-0021',oln:1,mat:'MAT-20011 电驱总成',qty:80,unit:'台',pkg:'PKG-010 专用料架',pcs:80,vol:28.4,nw:1900,gw:2100,st:'未配载',ap:0,tasks:''}],
     allocs:[]
@@ -258,6 +282,7 @@ let plans=[
     from:'金华金东一厂', to:'杭州钱塘工厂', startDate:'2026-11-27', pickupDate:'2026-11-27', deliveryDate:'2026-11-28',
     ps:'2026-11-27T13:00', pe:'2026-11-27T15:00', ds:'2026-11-28T09:00', de:'2026-11-28T11:00',
     urgency:'低', status:'已配载', changeCount:0, lastChangeBy:'', lastChangeAt:'',
+    routeSource:'规则命中', routeNote:'规则 R-RT-02 金义→杭州调拨专线规则',
     totalPcs:200, allocPcs:200, totalVol:62.0, totalGw:5200, totalNw:4800,
     lines:[
       {no:1,oms:'OM-20261126-0033',oln:1,mat:'MAT-30001 KD散件A',qty:500,unit:'件',pkg:'PKG-020 纸箱',pcs:100,vol:32.0,nw:2400,gw:2600,st:'已配载',ap:100,tasks:'TT-20261126-0012'},
@@ -271,6 +296,7 @@ let plans=[
     from:'杭州萧山仓', to:'金华备件仓', startDate:'2026-11-25', pickupDate:'2026-11-26', deliveryDate:'2026-11-26',
     ps:'2026-11-26T07:00', pe:'2026-11-26T09:00', ds:'2026-11-26T13:00', de:'2026-11-26T15:00',
     urgency:'紧急', status:'已发运', changeCount:0, lastChangeBy:'', lastChangeAt:'',
+    routeSource:'内置自动匹配', routeNote:'内置·起讫地精确',
     totalPcs:50, allocPcs:50, totalVol:12.5, totalGw:900, totalNw:800,
     lines:[{no:1,oms:'OM-20261125-0088',oln:1,mat:'MAT-40008 螺旋弹簧',qty:500,unit:'件',pkg:'PKG-030 编织袋',pcs:50,vol:12.5,nw:800,gw:900,st:'已配载',ap:50,tasks:'TT-20261126-0015'}],
     allocs:[{task:'TT-20261126-0015',pcs:50,vol:12.5,gw:900,vehicle:'浙A·88888',driver:'赵师傅',carrier:'金开运输',time:'2026-11-26 07:30',op:'李调度'}]
@@ -281,12 +307,24 @@ let plans=[
     from:'宁波北仑仓', to:'金华金东一厂', startDate:'2026-11-26', pickupDate:'2026-11-26', deliveryDate:'2026-11-26',
     ps:'2026-11-26T10:00', pe:'2026-11-26T12:00', ds:'2026-11-26T16:00', de:'2026-11-26T18:00',
     urgency:'低', status:'已取消', changeCount:0, lastChangeBy:'', lastChangeAt:'',
+    routeSource:'未匹配', routeNote:'',
     totalPcs:30, allocPcs:0, totalVol:9.0, totalGw:600, totalNw:540,
     lines:[{no:1,oms:'OM-20261126-0041',oln:1,mat:'MAT-10021 前保险杠',qty:300,unit:'件',pkg:'PKG-001 周转箱',pcs:30,vol:9.0,nw:540,gw:600,st:'未配载',ap:0,tasks:''}],
     allocs:[]
   }
 ];
 let currentId=null;
+
+/* 路线匹配执行主体见 PRD-TM-005 路线匹配规则（策略可配置、可测试、可感知）；
+   本原型仅展示计划侧结果：路线、匹配来源与人工变更（R-TM45/R-TM46） */
+/* 路线档案（模拟，引用 PRD-MD-011）：D5 人工变更下拉与匹配来源展示用 */
+const ROUTES=[
+  {code:'RT-001',name:'北仑→金东一厂干线',type:'分段',enabled:true},
+  {code:'RT-012',name:'北仑→金东一厂加班线',type:'分段',enabled:true},
+  {code:'RT-011',name:'上海西北→金义区域线',type:'分段',enabled:true},
+  {code:'RT-003',name:'金东→钱塘调拨线',type:'分段',enabled:true},
+  {code:'RT-004',name:'萧山→金华备件线',type:'分段',enabled:true}
+];
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
 function carrName(code){const c=CARRIERS.find(x=>x.code===code);return c?c.name:'—';}
@@ -308,6 +346,7 @@ function renderList(){
   const qCarr=document.getElementById('q-carr').value.trim();
   const qDate=document.getElementById('q-date').value;
   const qUrg=document.getElementById('q-urg').value;
+  const qRoute=document.getElementById('q-route').value.trim();
   const rows=plans.filter(p=>
     (!qId||p.id.includes(qId)) &&
     (!qOms||p.oms.includes(qOms)) &&
@@ -315,35 +354,36 @@ function renderList(){
     (!qStatus||p.status===qStatus) &&
     (!qCarr||carrName(p.carrier).includes(qCarr)) &&
     (!qDate||p.pickupDate===qDate) &&
-    (!qUrg||p.urgency===qUrg)
+    (!qUrg||p.urgency===qUrg) &&
+    (!qRoute||(p.route||'').includes(qRoute)||(qRoute==='未匹配'&&!p.route))
   );
   const body=document.getElementById('p1-body');
   document.getElementById('p1-count').textContent=`（共 ${rows.length} 条）`;
-  if(!rows.length){body.innerHTML='<tr><td class="empty" colspan="11">暂无匹配的运输计划</td></tr>';return;}
+  if(!rows.length){body.innerHTML='<tr><td class="empty" colspan="10">暂无匹配的运输计划</td></tr>';return;}
   body.innerHTML=rows.map(p=>{
     const canChange=p.status==='待配载';
     const canTime=['待配载','部分配载','已配载'].includes(p.status);
     return `<tr>
       <td><a class="link mono" href="javascript:void(0)" onclick="openDetail('${p.id}')">${esc(p.id)}</a></td>
-      <td class="mono">${esc(p.oms)}</td>
-      <td>${p.srcCount} 单${p.merged?'<div class="muted" style="font-size:11px">含被合并单</div>':''}</td>
-      <td>${esc(p.supplier)}</td>
-      <td>${esc(p.customer)}</td>
-      <td>${p.carrier?esc(carrName(p.carrier)):'<span class="muted">待指派</span>'}</td>
-      <td>${esc(p.from)} → ${esc(p.to)}</td>
+      <td><span class="mono">${esc(p.oms)}</span><div class="muted" style="font-size:11px">${p.srcCount} 单${p.merged?'（含被合并单）':''}</div></td>
+      <td style="min-width:170px">${esc(p.supplier)}<div class="muted" style="font-size:11px">${esc(p.customer)}</div></td>
+      <td style="white-space:nowrap">${p.carrier?esc(carrName(p.carrier)):'<span class="muted">待指派</span>'}</td>
+      <td><div class="ellip" style="max-width:175px" title="${esc(p.from)} → ${esc(p.to)}">${esc(p.from)} → ${esc(p.to)}</div></td>
+      <td>${p.route?`<div class="ellip mono" style="max-width:150px" title="${esc(p.route)}">${esc(p.route)}</div><span class="muted" style="font-size:11px">${esc(p.routeSource||'')}</span>`:'<span class="muted">未匹配</span>'}</td>
       <td>${esc(p.pickupDate)}<br><span class="muted">${esc(p.deliveryDate)}</span></td>
       <td>${statusTag(p.status)}</td>
-      <td><div class="progress"><div class="bar"><i style="width:${Math.min(100,Math.round(p.allocPcs/p.totalPcs*100))}%"></i></div><span class="mono">${p.allocPcs}/${p.totalPcs}</span></div></td>
+      <td><div class="mono" style="font-size:12px">${p.allocPcs}/${p.totalPcs}</div><div class="bar" style="width:90px;margin-top:3px"><i style="width:${Math.min(100,Math.round(p.allocPcs/p.totalPcs*100))}%"></i></div></td>
       <td><div class="c-act">
-        <button class="act" onclick="openDetail('${p.id}')">详情</button>
-        <button class="act" onclick="openCarrier('${p.id}')" ${canChange?'':'disabled'} title="${canChange?'':'部分/已配载需先取消配载'}">变更承运商</button>
-        <button class="act" onclick="openTime('${p.id}')" ${canTime?'':'disabled'}>维护时间窗</button>
+        <button class="act" onclick="openDetail('${p.id}')" title="详情">详情</button>
+        <button class="act" onclick="openCarrier('${p.id}')" ${canChange?'':'disabled'} title="${canChange?'变更承运商':'变更承运商（部分/已配载需先取消配载）'}">承运商</button>
+        <button class="act" onclick="openTime('${p.id}')" ${canTime?'':'disabled'} title="维护时间窗">时间窗</button>
+        <button class="act" onclick="openRoute('${p.id}')" ${canTime?'':'disabled'} title="${canTime?'变更路线（R-TM46）':'变更路线（已发运/已完成/已取消不可变更）'}">路线</button>
       </div></td>
     </tr>`;
   }).join('');
 }
 function resetQuery(){
-  ['q-id','q-oms','q-supp','q-status','q-carr','q-date','q-urg'].forEach(id=>document.getElementById(id).value='');
+  ['q-id','q-oms','q-supp','q-status','q-carr','q-date','q-urg','q-route'].forEach(id=>document.getElementById(id).value='');
   renderList();
 }
 function showTab(t){
@@ -377,7 +417,9 @@ function openDetail(id){
     kv('最近变更时间',p.lastChangeAt||'—');
   document.getElementById('p2-transport').innerHTML=
     kv('起始地 → 目的地',`${esc(p.from)} → ${esc(p.to)}`)+
-    kv('运输方式 / 路线',`${esc(p.mode)} / ${esc(p.route)}`)+
+    kv('运输方式',esc(p.mode))+
+    kv('路线',p.route?`${esc(p.route)} <span class="muted" style="font-size:11px">（可变更 R-TM46）</span>`:'<span class="tag gray">未匹配</span>')+
+    kv('路线匹配来源',`<span class="tag ${p.routeSource==='规则命中'?'green':p.routeSource==='内置自动匹配'?'blue':p.routeSource==='人工变更'?'yellow':'gray'}">${esc(p.routeSource||'未匹配')}</span>${p.routeNote?` <span class="muted" style="font-size:11px">${esc(p.routeNote)}</span>`:''} <span class="muted" style="font-size:11px">（匹配逻辑见 PRD-TM-005）</span>`)+
     kv('计划开始日期',esc(p.startDate))+
     kv('要求提货 / 到货',`${esc(p.pickupDate)} / ${esc(p.deliveryDate)}`)+
     kv('计划提货时间窗（OMS 继承）',`${fmt(p.ps)} ~ ${fmt(p.pe)}`)+
@@ -404,6 +446,7 @@ function openDetail(id){
   const canTime=['待配载','部分配载','已配载'].includes(p.status);
   document.getElementById('p2-carr-btn').disabled=!canChange;
   document.getElementById('p2-time-btn').disabled=!canTime;
+  document.getElementById('p2-route-btn').disabled=!canTime;
   showTab('p2');
 }
 function openCarrier(id){
@@ -440,6 +483,28 @@ function saveTime(){
   if(ds>de){toast('到货时间窗开始不得晚于结束','err');return;}
   p.ps=ps;p.pe=pe;p.ds=ds;p.de=de;
   closeDlg('dlg-time'); toast('时间窗已更新','ok'); openDetail(p.id);
+}
+function openRoute(id){
+  if(id) currentId=id;
+  const p=current(); if(!p) return;
+  if(!['待配载','部分配载','已配载'].includes(p.status)){toast('当前状态不可变更路线（R-TM46）','err');return;}
+  document.getElementById('d5-plan').value=p.id;
+  document.getElementById('d5-current').value=(p.route||'未匹配')+(p.routeSource?`（${p.routeSource}）`:'');
+  document.getElementById('d5-new').innerHTML=['<option value="">清空（恢复未匹配）</option>']
+    .concat(ROUTES.filter(r=>r.enabled&&r.type==='分段').map(r=>`<option value="${r.code}">${r.code} ${esc(r.name)}</option>`)).join('');
+  document.getElementById('d5-reason').value='';
+  openDlg('dlg-route');
+}
+function saveRoute(){
+  const p=current(); if(!p) return;
+  const reason=document.getElementById('d5-reason').value.trim();
+  if(!reason){toast('请填写变更原因（R-TM46）','err');return;}
+  const code=document.getElementById('d5-new').value;
+  const r=ROUTES.find(x=>x.code===code);
+  p.route=r?`${r.code} ${r.name}`:'';
+  p.routeSource=r?'人工变更':'未匹配'; p.routeNote='';
+  closeDlg('dlg-route'); toast('路线已变更并留痕（R-TM46）：'+(p.route||'未匹配'),'ok');
+  renderList(); openDetail(p.id);
 }
 function openDlg(id){document.getElementById(id).classList.remove('hidden');}
 function closeDlg(id){document.getElementById(id).classList.add('hidden');}
