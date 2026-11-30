@@ -1402,6 +1402,7 @@ function renderP3() {
   const t = alloc.totals;
   $('#p3-title').textContent = b.id;
   $('#p3-tags').innerHTML = statusTag(b.status) + ' ' + dirTag(b.dir) +
+    (b.anomaly ? ' <span class="tag red">异常</span>' : '') +
     ' <span class="muted">' + esc(b.party) + ' · ' + b.period[0] + ' ~ ' + b.period[1] + '</span>';
   $('#p3-actions').innerHTML = p3Actions(b);
   $('#p3-banner').innerHTML = p3Banner(b);
@@ -1541,7 +1542,7 @@ function p3TaskTable(b, alloc) {
   const sum = round2(alloc.units.reduce((s, x) => s + x.amount, 0));
   return '<div class="tab-toolbar"><span>按运输任务 · 金额唯一来源 · 一车可装多张计划</span><span style="flex:1"></span><span>' + b.tasks.length + ' 条</span></div>' +
     '<div class="scroll-x"><table><thead><tr>' +
-      '<th>运输任务 / 车牌 / 承运商</th><th>任务状态</th><th>起止地</th><th>回单 / 签收</th><th>计划数</th>' +
+      '<th>运输任务 / 车牌 / 承运商（客户）</th><th>任务状态</th><th>起止地</th><th>回单 / 签收</th><th>计划数</th>' +
       '<th>任务量</th><th>运输里程</th><th>计费口径</th><th>命中规则</th><th>运费状态</th><th class="right">运费金额</th><th>操作</th>' +
     '</tr></thead><tbody>' + (rows || '<tr><td class="empty" colspan="12">暂无任务明细</td></tr>') + '</tbody>' +
     '<tfoot><tr><td colspan="10">合计</td><td class="right amount">' + money(sum) + '</td><td></td></tr></tfoot></table></div>';
