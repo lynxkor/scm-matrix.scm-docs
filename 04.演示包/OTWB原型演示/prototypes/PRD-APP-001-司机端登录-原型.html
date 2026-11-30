@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD-APP-001 司机端登录 · 高保真交互原型</title>
+<style>
+  /* ============================================================
+     LC Design L2 Token（取自 lcdesign-mobile tokens-generated.css）
+     页面自定义样式只引用 --lc-* 变量，不硬编码色值
+     ============================================================ */
+  :root{
+    --lc-color-brand-1:#009100;
+    --lc-color-brand-2:#094828;
+    --lc-color-gray-0:#FFFFFF;
+    --lc-color-gray-1:#F5F5F5;
+    --lc-color-gray-2:#EEEEEE;
+    --lc-color-gray-3:#BFBFBF;
+    --lc-color-gray-4:#999999;
+    --lc-color-gray-5:#666666;
+    --lc-color-gray-6:#333333;
+    --lc-color-red:#D54941;
+    --lc-color-orange:#ED8B3D;
+    --lc-color-blue:#2261DD;
+
+    --lc-color-bg-primary:var(--lc-color-gray-0);
+    --lc-color-bg-secondary:var(--lc-color-gray-1);
+    --lc-color-text-primary:var(--lc-color-gray-6);
+    --lc-color-text-secondary:var(--lc-color-gray-5);
+    --lc-color-text-tertiary:var(--lc-color-gray-4);
+    --lc-color-text-placeholder:var(--lc-color-gray-3);
+    --lc-color-text-disabled:var(--lc-color-gray-3);
+    --lc-color-text-danger:var(--lc-color-red);
+    --lc-color-text-link:var(--lc-color-blue);
+    --lc-color-primary:var(--lc-color-gray-6);
+    --lc-color-brand:var(--lc-color-brand-1);
+    --lc-color-primary-disabled:var(--lc-color-gray-1);
+    --lc-color-divider-primary:var(--lc-color-gray-2);
+    --lc-color-status-danger:var(--lc-color-red);
+    --lc-color-status-danger-light:rgba(213,73,65,.10);
+    --lc-color-brand-light:rgba(0,145,0,.10);
+
+    --lc-font-size-10:10px;--lc-font-size-12:12px;--lc-font-size-13:13px;
+    --lc-font-size-14:14px;--lc-font-size-16:16px;--lc-font-size-18:18px;
+    --lc-font-size-20:20px;--lc-font-size-24:24px;
+    --lc-font-weight-regular:400;--lc-font-weight-medium:500;--lc-font-weight-semibold:600;
+    --lc-font-lineheight-14:14px;--lc-font-lineheight-17:17px;--lc-font-lineheight-20:20px;
+    --lc-font-lineheight-22:22px;--lc-font-lineheight-28:28px;--lc-font-lineheight-33:33px;
+
+    --lc-typo-title-font-size:var(--lc-font-size-16);
+    --lc-typo-title-font-weight:var(--lc-font-weight-medium);
+    --lc-typo-title-line-height:var(--lc-font-lineheight-22);
+    --lc-typo-body-sm-font-size:var(--lc-font-size-14);
+    --lc-typo-body-sm-line-height:var(--lc-font-lineheight-20);
+    --lc-typo-caption-font-size:var(--lc-font-size-12);
+    --lc-typo-caption-line-height:var(--lc-font-lineheight-17);
+
+    --lc-padding-basic-24:24px;
+    --lc-radius-none:0;--lc-radius-sm:1px;--lc-radius-md:2px;--lc-radius-lg:10px;--lc-radius-full:999px;
+    --lc-border-width:.5px;
+
+    --lc-duration-instant:100ms;--lc-duration-fast:200ms;--lc-duration-normal:300ms;
+    --lc-ease-enter:cubic-bezier(.25,.46,.45,.94);--lc-ease-exit:cubic-bezier(.55,.06,.68,.19);
+    --lc-ease-standard:cubic-bezier(.65,.05,.36,1);--lc-ease-spring:cubic-bezier(.34,1.56,.64,1);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    color:var(--lc-color-text-primary);
+    background:#EDEEF0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+    font-size:var(--lc-font-size-14);
+    line-height:var(--lc-font-lineheight-22);
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  input{font:inherit;color:inherit;background:none;border:0;outline:none}
+  a{color:inherit;text-decoration:none}
+
+  /* ================= 原型页头（演示外壳） ================= */
+  .proto-bar{
+    position:sticky;top:0;z-index:95;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    min-height:60px;padding:10px 22px;background:#fff;border-bottom:1px solid var(--lc-color-divider-primary);
+  }
+  .pb-t{font-size:15px;font-weight:var(--lc-font-weight-semibold);color:var(--lc-color-text-primary)}
+  .pb-sub{font-size:12px;color:var(--lc-color-text-tertiary);margin-top:2px}
+  .ptabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+  .ptab{height:32px;padding:0 12px;border-radius:var(--lc-radius-md);font-size:13px;color:var(--lc-color-text-secondary)}
+  .ptab:hover{background:var(--lc-color-bg-secondary);color:var(--lc-color-text-primary)}
+  .ptab.active{background:var(--lc-color-brand-light);color:var(--lc-color-brand);font-weight:var(--lc-font-weight-medium)}
+  .pb-ver{font-size:12px;color:var(--lc-color-text-placeholder);padding-left:12px;border-left:1px solid var(--lc-color-divider-primary)}
+
+  /* ================= 舞台 ================= */
+  .stage{
+    display:flex;align-items:flex-start;justify-content:center;gap:48px;
+    padding:28px 24px 56px;flex-wrap:wrap;
+  }
+  .stage-note{width:270px;padding-top:6px;color:var(--lc-color-text-secondary);font-size:12px;line-height:1.7}
+  .stage-note h4{font-size:13px;color:var(--lc-color-text-primary);margin-bottom:6px;font-weight:var(--lc-font-weight-semibold)}
+  .stage-note h4:not(:first-child){margin-top:20px}
+  .stage-note .li{position:relative;padding-left:12px;margin-bottom:4px}
+  .stage-note .li::before{content:"";position:absolute;left:0;top:8px;width:4px;height:4px;border-radius:50%;background:var(--lc-color-brand)}
+  .demo-acct{
+    display:flex;justify-content:space-between;gap:8px;padding:8px 10px;margin-bottom:6px;
+    background:#fff;border:1px solid var(--lc-color-divider-primary);border-radius:var(--lc-radius-md);
+    font-size:12px;
+  }
+  .demo-acct b{font-weight:var(--lc-font-weight-medium);color:var(--lc-color-text-primary)}
+  .demo-acct span{color:var(--lc-color-text-tertiary);font-family:"SF Mono",Consolas,monospace;font-size:11px}
+  .demo-acct em{font-style:normal;color:var(--lc-color-brand)}
+  .kbd{font-family:"SF Mono",Consolas,monospace;font-size:11px;background:var(--lc-color-bg-secondary);
+    padding:1px 5px;border-radius:var(--lc-radius-sm);color:var(--lc-color-text-secondary)}
+
+  /* ================= 设备 ================= */
+  .device{
+    position:relative;width:375px;height:812px;flex:none;
+    background:#101012;border-radius:44px;padding:10px;
+    box-shadow:0 24px 60px rgba(16,16,18,.24),0 4px 14px rgba(16,16,18,.16);
+  }
+  .device::after{content:"";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);
+    width:118px;height:4px;border-radius:999px;background:rgba(255,255,255,.5)}
+  .screen{
+    position:relative;width:100%;height:100%;overflow:hidden;
+    background:var(--lc-color-bg-primary);border-radius:34px;
+    display:flex;flex-direction:column;
+  }
+  .screen[hidden],.view[hidden]{display:none!important}
+  .view{
+    display:flex;flex-direction:column;height:100%;min-height:0;
+    padding-bottom:34px; /* 安全区 */
+    animation:viewIn var(--lc-duration-fast) var(--lc-ease-enter);
+  }
+  @keyframes viewIn{from{transform:translateX(8px)}to{transform:none}}
+
+  /* 状态栏 */
+  .statusbar{flex:none;height:44px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;
+    font-size:13px;font-weight:var(--lc-font-weight-semibold);color:var(--lc-color-text-primary)}
+  .sb-icons{display:flex;align-items:center;gap:5px}
+  .sb-icons svg{display:block}
+
+  /* 导航栏 */
+  .navbar{flex:none;height:44px;display:flex;align-items:center;padding:0 8px 0 4px;gap:4px}
+  .nav-btn{width:44px;height:44px;display:grid;place-items:center;color:var(--lc-color-text-primary);border-radius:var(--lc-radius-md)}
+  .nav-btn:active{background:var(--lc-color-bg-secondary)}
+  .nav-title{flex:1;text-align:center;font-size:var(--lc-typo-title-font-size);font-weight:var(--lc-typo-title-font-weight);color:var(--lc-color-text-primary)}
+  .nav-spacer{width:44px;flex:none}
+
+  /* ================= P1 登录页 ================= */
+  .p1-body{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 var(--lc-padding-basic-24)}
+  .brand{padding:26px 0 0}
+  .brand-mark{width:56px;height:56px;border-radius:var(--lc-radius-lg);display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--lc-color-brand-2),var(--lc-color-brand-1));
+    box-shadow:0 6px 16px rgba(9,72,40,.18)}
+  .brand h1{font-size:var(--lc-font-size-24);line-height:33px;font-weight:var(--lc-font-weight-semibold);
+    color:var(--lc-color-text-primary);margin-top:18px;letter-spacing:.2px}
+  .brand p{font-size:var(--lc-typo-body-sm-font-size);line-height:var(--lc-typo-body-sm-line-height);
+    color:var(--lc-color-text-secondary);margin-top:4px}
+
+  .login-tabs{display:flex;margin-top:26px;border-bottom:var(--lc-border-width) solid var(--lc-color-divider-primary)}
+  .login-tab{flex:1;height:44px;position:relative;font-size:var(--lc-font-size-16);color:var(--lc-color-text-secondary)}
+  .login-tab.active{color:var(--lc-color-text-primary);font-weight:var(--lc-font-weight-medium)}
+  .login-tab.active::after{content:"";position:absolute;left:50%;bottom:-.5px;transform:translateX(-50%);
+    width:28px;height:2px;border-radius:2px;background:var(--lc-color-brand)}
+
+  .form{padding-top:6px}
+  .field{display:flex;align-items:center;gap:10px;height:50px;border-bottom:var(--lc-border-width) solid var(--lc-color-divider-primary);
+    transition:border-color var(--lc-duration-fast) var(--lc-ease-standard)}
+  .field.focus{border-bottom-color:var(--lc-color-brand)}
+  .field.error{border-bottom-color:var(--lc-color-text-danger)}
+  .field-icon{width:20px;height:20px;flex:none;color:var(--lc-color-text-tertiary);display:grid;place-items:center}
+  .field input{flex:1;min-width:0;height:100%;font-size:var(--lc-font-size-14);color:var(--lc-color-text-primary)}
+  .field input::placeholder{color:var(--lc-color-text-placeholder)}
+  .field .tail{flex:none;display:flex;align-items:center;gap:8px}
+  .icon-btn{width:32px;height:32px;display:grid;place-items:center;color:var(--lc-color-text-tertiary);border-radius:var(--lc-radius-md)}
+  .icon-btn:active{background:var(--lc-color-bg-secondary)}
+  .code-btn{height:32px;padding:0 12px;border-radius:var(--lc-radius-md);font-size:var(--lc-font-size-13);
+    color:var(--lc-color-brand);background:var(--lc-color-brand-light);white-space:nowrap}
+  .code-btn:disabled{color:var(--lc-color-text-placeholder);background:var(--lc-color-bg-secondary)}
+  .field-hint{min-height:18px;padding-top:4px;font-size:var(--lc-font-size-12);line-height:var(--lc-font-lineheight-14);
+    color:var(--lc-color-text-danger);opacity:0;transition:opacity var(--lc-duration-fast)}
+  .field-hint.show{opacity:1}
+
+  .form-aux{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:2px}
+  .check{display:inline-flex;align-items:center;gap:8px;font-size:var(--lc-font-size-13);color:var(--lc-color-text-secondary)}
+  .check-box{width:16px;height:16px;flex:none;border:1px solid var(--lc-color-gray-3);border-radius:var(--lc-radius-full);
+    display:grid;place-items:center;background:#fff;transition:all var(--lc-duration-fast) var(--lc-ease-standard)}
+  .check-box svg{opacity:0;transform:scale(.6);transition:all var(--lc-duration-fast) var(--lc-ease-spring)}
+  .check.on .check-box{background:var(--lc-color-brand);border-color:var(--lc-color-brand)}
+  .check.on .check-box svg{opacity:1;transform:none}
+  .link{color:var(--lc-color-brand);font-size:var(--lc-font-size-13)}
+  .link:active{opacity:.7}
+
+  .btn-primary{width:100%;height:48px;border-radius:var(--lc-radius-md);
+    background:var(--lc-color-brand);color:#fff;font-size:var(--lc-font-size-16);font-weight:var(--lc-font-weight-medium);
+    transition:background var(--lc-duration-fast),opacity var(--lc-duration-fast)}
+  .btn-primary:active{background:var(--lc-color-brand-2)}
+  .btn-primary:disabled{background:var(--lc-color-primary-disabled);color:var(--lc-color-text-disabled);cursor:not-allowed}
+  .btn-primary.loading{opacity:.75;pointer-events:none}
+  .btn-ghost{width:100%;height:44px;border-radius:var(--lc-radius-md);font-size:var(--lc-font-size-14);
+    color:var(--lc-color-text-secondary);border:1px solid var(--lc-color-divider-primary);background:#fff}
+  .btn-ghost:active{background:var(--lc-color-bg-secondary)}
+  .login-btn{margin-top:18px}
+
+  .p1-foot{margin-top:auto;padding:16px 0 8px;text-align:center}
+  .agree{display:flex;align-items:flex-start;gap:8px;text-align:left;padding:8px 0;
+    font-size:var(--lc-font-size-12);line-height:var(--lc-font-lineheight-17);color:var(--lc-color-text-secondary)}
+  .agree .check-box{margin-top:1px}
+  .agree a{color:var(--lc-color-brand)}
+  .agree.shake{animation:shake .4s var(--lc-ease-standard)}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+  .foot-meta{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 0 2px;
+    font-size:var(--lc-font-size-12);color:var(--lc-color-text-tertiary)}
+  .foot-meta i{width:1px;height:10px;background:var(--lc-color-divider-primary)}
+  .foot-meta button{font-size:var(--lc-font-size-12);color:var(--lc-color-text-tertiary)}
+  .foot-meta button:active{color:var(--lc-color-brand)}
+
+  /* ================= P2 / P3 表单页 ================= */
+  .page-body{flex:1;min-height:0;overflow-y:auto;padding:8px var(--lc-padding-basic-24) 24px;-webkit-overflow-scrolling:touch}
+  .page-lead{margin:4px 0 6px}
+  .page-lead h2{font-size:var(--lc-font-size-20);line-height:28px;font-weight:var(--lc-font-weight-semibold);color:var(--lc-color-text-primary)}
+  .page-lead p{margin-top:6px;font-size:var(--lc-font-size-13);line-height:20px;color:var(--lc-color-text-secondary)}
+  .notice{display:flex;gap:8px;align-items:flex-start;margin:14px 0 2px;padding:10px 12px;
+    background:var(--lc-color-bg-secondary);border-radius:var(--lc-radius-md);
+    font-size:var(--lc-font-size-12);line-height:18px;color:var(--lc-color-text-secondary)}
+  .notice svg{flex:none;margin-top:1px;color:var(--lc-color-text-tertiary)}
+  .page-actions{margin-top:22px}
+
+  /* ================= 首页占位 ================= */
+  .home-body{flex:1;background:var(--lc-color-bg-secondary);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:12px;padding:0 var(--lc-padding-basic-24);text-align:center}
+  .home-mark{width:64px;height:64px;border-radius:var(--lc-radius-lg);display:grid;place-items:center;
+    background:#fff;color:var(--lc-color-brand);box-shadow:0 4px 14px rgba(51,51,51,.06)}
+  .home-body h3{font-size:var(--lc-font-size-16);font-weight:var(--lc-font-weight-medium);color:var(--lc-color-text-primary)}
+  .home-body p{font-size:var(--lc-font-size-13);line-height:20px;color:var(--lc-color-text-secondary)}
+  .home-body .who{margin-top:2px;font-size:var(--lc-font-size-12);color:var(--lc-color-text-tertiary)}
+  .home-actions{width:100%;margin-top:18px}
+
+  /* ================= 弹层 ================= */
+  .scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;
+    transition:opacity var(--lc-duration-fast) var(--lc-ease-standard);z-index:40}
+  .scrim.show{opacity:1;pointer-events:auto}
+
+  .sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:#fff;
+    border-radius:var(--lc-radius-lg) var(--lc-radius-lg) 0 0;
+    transform:translateY(100%);transition:transform var(--lc-duration-normal) var(--lc-ease-enter);
+    display:flex;flex-direction:column;max-height:78%}
+  .sheet.show{transform:none}
+  .sheet-h{flex:none;padding:18px var(--lc-padding-basic-24) 12px;border-bottom:var(--lc-border-width) solid var(--lc-color-divider-primary);
+    display:flex;align-items:center;justify-content:space-between}
+  .sheet-h h3{font-size:var(--lc-font-size-16);font-weight:var(--lc-font-weight-medium)}
+  .sheet-b{flex:1;min-height:0;overflow-y:auto;padding:16px var(--lc-padding-basic-24);
+    font-size:var(--lc-font-size-13);line-height:22px;color:var(--lc-color-text-secondary)}
+  .sheet-b h4{font-size:var(--lc-font-size-13);color:var(--lc-color-text-primary);margin:14px 0 4px;font-weight:var(--lc-font-weight-medium)}
+  .sheet-b h4:first-child{margin-top:0}
+  .sheet-f{flex:none;padding:12px var(--lc-padding-basic-24) calc(12px + 34px)}
+  .sheet-f .btn-primary{height:44px;font-size:var(--lc-font-size-14)}
+
+  .dialog-mask{position:absolute;inset:0;z-index:50;display:grid;place-items:center;padding:0 32px;
+    background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity var(--lc-duration-fast)}
+  .dialog-mask.show{opacity:1;pointer-events:auto}
+  .dialog{width:100%;background:#fff;border-radius:var(--lc-radius-lg);padding:24px 20px 16px;text-align:center;
+    transform:scale(.94);transition:transform var(--lc-duration-fast) var(--lc-ease-spring)}
+  .dialog-mask.show .dialog{transform:none}
+  .dialog .d-icon{width:44px;height:44px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;
+    background:var(--lc-color-status-danger-light);color:var(--lc-color-text-danger)}
+  .dialog h3{font-size:var(--lc-font-size-16);font-weight:var(--lc-font-weight-medium);color:var(--lc-color-text-primary)}
+  .dialog p{margin-top:8px;font-size:var(--lc-font-size-13);line-height:20px;color:var(--lc-color-text-secondary)}
+  .dialog .d-actions{display:flex;gap:10px;margin-top:20px}
+  .dialog .d-actions .btn-primary{height:40px;font-size:var(--lc-font-size-14)}
+  .dialog .d-actions .btn-ghost{height:40px;font-size:var(--lc-font-size-14)}
+
+  /* Toast */
+  .toast{position:absolute;left:50%;top:45%;z-index:60;max-width:280px;
+    transform:translate(-50%,-6px);opacity:0;pointer-events:none;
+    background:rgba(0,0,0,.78);color:#fff;font-size:var(--lc-font-size-13);line-height:18px;
+    padding:10px 14px;border-radius:var(--lc-radius-md);text-align:center;
+    transition:opacity var(--lc-duration-fast),transform var(--lc-duration-fast)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* 演示辅助：热点闪烁 */
+  .pulse{animation:pulse 1.6s var(--lc-ease-standard) 2}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,145,0,0)}50%{box-shadow:0 0 0 4px rgba(0,145,0,.14)}}
+
+  @media (max-width:1180px){
+    .stage{gap:28px;padding:22px 16px 48px}
+    .stage-note{order:3;width:min(375px,100%)}
+  }
+  @media (max-width:820px){
+    .pb-ver{display:none}
+    .stage-note{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= 演示外壳 ================= -->
+<div class="proto-bar">
+  <div>
+    <div class="pb-t">PRD-APP-001 司机端登录 · 高保真交互原型</div>
+    <div class="pb-sub">OTWB 运输管理 TMS · 司机端 APP · LC Design 移动端规范 · 375×812</div>
+  </div>
+  <div class="ptabs" role="tablist" aria-label="原型页面">
+    <button class="ptab active" data-goto="login" role="tab">P1 登录</button>
+    <button class="ptab" data-goto="forgot" role="tab">P2 忘记密码</button>
+    <button class="ptab" data-goto="reset" role="tab">P3 修改初始密码</button>
+    <button class="ptab" data-goto="home" role="tab">登录成功</button>
+  </div>
+  <span class="pb-ver">V1.0 · 2026-11-28</span>
+</div>
+
+<div class="stage">
+  <!-- 设备 -->
+  <div class="device">
+    <div class="screen">
+
+      <!-- ======================= P1 登录 ======================= -->
+      <div class="view" data-screen="login">
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="sb-icons" aria-hidden="true">
+            <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><path d="M8 9.2 6.1 7.3a2.7 2.7 0 0 1 3.8 0L8 9.2Zm0-3.4L4.9 2.7a4.4 4.4 0 0 1 6.2 0L8 5.8Z"/><circle cx="8" cy="10" r=".9"/></svg>
+            <svg width="25" height="11" viewBox="0 0 25 11" fill="none"><rect x=".5" y=".5" width="21" height="10" rx="3" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="16" height="7" rx="1.6" fill="currentColor"/><path d="M23 4v3" stroke="currentColor" opacity=".5" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </span>
+        </div>
+
+        <div class="p1-body">
+          <div class="brand">
+            <div class="brand-mark">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1.5 5.5h11v10h-11z"/><path d="M12.5 9h4l3 3v3.5h-7z"/><circle cx="5.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>
+              </svg>
+            </div>
+            <h1>司机工作台</h1>
+            <p>OTWB 运输管理 · 司机端</p>
+          </div>
+
+          <div class="login-tabs" role="tablist" aria-label="登录方式">
+            <button class="login-tab active" data-login-tab="pwd" role="tab">账号密码登录</button>
+            <button class="login-tab" data-login-tab="code" role="tab">短信验证码登录</button>
+          </div>
+
+          <!-- 账号密码表单 -->
+          <div class="form" data-form="pwd">
+            <div class="field" data-field="account">
+              <span class="field-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.6-3.6 3.6-5.6 7.2-5.6s6.6 2 7.2 5.6"/></svg>
+              </span>
+              <input id="accountInput" type="text" inputmode="text" placeholder="请输入手机号或司机编码" autocomplete="username" aria-label="账号">
+            </div>
+            <div class="field" data-field="pwd">
+              <span class="field-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.4"/><path d="M8 10V7.6a4 4 0 0 1 8 0V10"/></svg>
+              </span>
+              <input id="pwdInput" type="password" placeholder="请输入密码" autocomplete="current-password" aria-label="密码">
+              <span class="tail">
+                <button class="icon-btn" data-toggle-pwd="pwdInput" aria-label="显示密码">
+                  <svg class="i-eye" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+                  <svg class="i-eye-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.7 9.7 0 0 1 12 6c6 0 9.5 6 9.5 6a16.5 16.5 0 0 1-3.2 3.9"/><path d="M6.4 7.8A16 16 0 0 0 2.5 12S6 18 12 18a9.4 9.4 0 0 0 3.6-.7"/><path d="M9.9 10.1a3 3 0 0 0 4 4"/></svg>
+                </button>
+              </span>
+            </div>
+            <div class="field-hint" data-hint="login"></div>
+
+            <div class="form-aux">
+              <button class="check on" data-check="remember" aria-pressed="true">
+                <span class="check-box"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.2 4.6 9 10 3.2"/></svg></span>
+                记住账号
+              </button>
+              <button class="link" data-goto="forgot">忘记密码？</button>
+            </div>
+
+            <button class="btn-primary login-btn" data-action="login">登 录</button>
+          </div>
+
+          <!-- 验证码表单 -->
+          <div class="form" data-form="code" hidden>
+            <div class="field" data-field="phone">
+              <span class="field-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg>
+              </span>
+              <input id="phoneInput" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入手机号" autocomplete="tel" aria-label="手机号">
+            </div>
+            <div class="field" data-field="code">
+              <span class="field-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v13H4z"/><path d="m4.6 6.5 7.4 5.6 7.4-5.6"/></svg>
+              </span>
+              <input id="codeInput" type="text" inputmode="numeric" maxlength="6" placeholder="请输入短信验证码" autocomplete="one-time-code" aria-label="短信验证码">
+              <span class="tail">
+                <button class="code-btn" data-action="send-code" data-phone="phoneInput">获取验证码</button>
+              </span>
+            </div>
+            <div class="field-hint" data-hint="login"></div>
+
+            <div class="form-aux">
+              <span class="check" style="visibility:hidden">占位</span>
+              <button class="link" data-goto="forgot">忘记密码？</button>
+            </div>
+
+            <button class="btn-primary login-btn" data-action="login">登 录</button>
+          </div>
+
+          <div class="p1-foot">
+            <div class="agree" data-agree>
+              <button class="check" data-check="agree" aria-pressed="false">
+                <span class="check-box"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.2 4.6 9 10 3.2"/></svg></span>
+              </button>
+              <span>我已阅读并同意
+                <a href="javascript:void(0)" data-sheet="terms">《用户协议》</a>和
+                <a href="javascript:void(0)" data-sheet="privacy">《隐私政策》</a>
+              </span>
+            </div>
+            <div class="foot-meta">
+              <span>V1.0.0</span><i></i>
+              <button data-action="call">客服 400-800-1001</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================= P2 忘记密码 ======================= -->
+      <div class="view" data-screen="forgot" hidden>
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="sb-icons" aria-hidden="true">
+            <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="25" height="11" viewBox="0 0 25 11" fill="none"><rect x=".5" y=".5" width="21" height="10" rx="3" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="16" height="7" rx="1.6" fill="currentColor"/><path d="M23 4v3" stroke="currentColor" opacity=".5" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </span>
+        </div>
+        <div class="navbar">
+          <button class="nav-btn" data-goto="login" aria-label="返回">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg>
+          </button>
+          <div class="nav-title">忘记密码</div>
+          <span class="nav-spacer"></span>
+        </div>
+        <div class="page-body">
+          <div class="page-lead">
+            <h2>重置登录密码</h2>
+            <p>通过手机号验证身份后设置新密码，重置后需重新登录。</p>
+          </div>
+          <div class="form">
+            <div class="field" data-field="forgot-phone">
+              <span class="field-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg>
+              </span>
+              <input id="forgotPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入手机号" aria-label="手机号">
+            </div>
+            <div class="field" data-field="forgot-code">
+              <span class="field-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v13H4z"/><path d="m4.6 6.5 7.4 5.6 7.4-5.6"/></svg>
+              </span>
+              <input id="forgotCode" type="text" inputmode="numeric" maxlength="6" placeholder="请输入短信验证码" aria-label="短信验证码">
+              <span class="tail">
+                <button class="code-btn" data-action="send-code" data-phone="forgotPhone">获取验证码</button>
+              </span>
+            </div>
+            <div class="field" data-field="forgot-new">
+              <span class="field-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.4"/><path d="M8 10V7.6a4 4 0 0 1 8 0V10"/></svg>
+              </span>
+              <input id="forgotNew" type="password" placeholder="设置新密码（8~20 位，含字母和数字）" aria-label="新密码">
+              <span class="tail">
+                <button class="icon-btn" data-toggle-pwd="forgotNew" aria-label="显示密码">
+                  <svg class="i-eye" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+                  <svg class="i-eye-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.7 9.7 0 0 1 12 6c6 0 9.5 6 9.5 6a16.5 16.5 0 0 1-3.2 3.9"/><path d="M6.4 7.8A16 16 0 0 0 2.5 12S6 18 12 18a9.4 9.4 0 0 0 3.6-.7"/><path d="M9.9 10.1a3 3 0 0 0 4 4"/></svg>
+                </button>
+              </span>
+            </div>
+            <div class="field" data-field="forgot-confirm">
+              <span class="field-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.4"/><path d="M8 10V7.6a4 4 0 0 1 8 0V10"/><path d="m9.5 15 1.6 1.6 3.4-3.3"/></svg>
+              </span>
+              <input id="forgotConfirm" type="password" placeholder="请再次输入新密码" aria-label="确认新密码">
+            </div>
+            <div class="field-hint" data-hint="forgot"></div>
+          </div>
+          <div class="notice">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg>
+            <span>重置成功后原密码与所有已登录设备将立即失效；账号锁定不受重置影响，锁定期间请等待自动解锁或联系承运商管理员。</span>
+          </div>
+          <div class="page-actions">
+            <button class="btn-primary" data-action="reset-submit">提交重置</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================= P3 修改初始密码 ======================= -->
+      <div class="view" data-screen="reset" hidden>
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="sb-icons" aria-hidden="true">
+            <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="25" height="11" viewBox="0 0 25 11" fill="none"><rect x=".5" y=".5" width="21" height="10" rx="3" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="16" height="7" rx="1.6" fill="currentColor"/><path d="M23 4v3" stroke="currentColor" opacity=".5" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </span>
+        </div>
+        <div class="navbar">
+          <span class="nav-spacer"></span>
+          <div class="nav-title">设置登录密码</div>
+          <span class="nav-spacer"></span>
+        </div>
+        <div class="page-body">
+          <div class="page-lead">
+            <h2>首次登录，请修改初始密码</h2>
+            <p>为保障账号安全，需设置新密码后方可继续使用。</p>
+          </div>
+          <div class="form">
+            <div class="field" data-field="cur-pwd">
+              <span class="field-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.4"/><path d="M8 10V7.6a4 4 0 0 1 8 0V10"/></svg>
+              </span>
+              <input id="curPwd" type="password" placeholder="请输入初始密码" aria-label="初始密码">
+              <span class="tail">
+                <button class="icon-btn" data-toggle-pwd="curPwd" aria-label="显示密码">
+                  <svg class="i-eye" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+                  <svg class="i-eye-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.7 9.7 0 0 1 12 6c6 0 9.5 6 9.5 6a16.5 16.5 0 0 1-3.2 3.9"/><path d="M6.4 7.8A16 16 0 0 0 2.5 12S6 18 12 18a9.4 9.4 0 0 0 3.6-.7"/><path d="M9.9 10.1a3 3 0 0 0 4 4"/></svg>
+                </button>
+              </span>
+            </div>
+            <div class="field" data-field="new-pwd">
+              <span class="field-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.4"/><path d="M8 10V7.6a4 4 0 0 1 8 0V10"/></svg>
+              </span>
+              <input id="newPwd" type="password" placeholder="设置新密码（8~20 位，含字母和数字）" aria-label="新密码">
+            </div>
+            <div class="field" data-field="new-confirm">
+              <span class="field-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.4"/><path d="M8 10V7.6a4 4 0 0 1 8 0V10"/><path d="m9.5 15 1.6 1.6 3.4-3.3"/></svg>
+              </span>
+              <input id="newConfirm" type="password" placeholder="请再次输入新密码" aria-label="确认新密码">
+            </div>
+            <div class="field-hint" data-hint="reset"></div>
+          </div>
+          <div class="notice">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg>
+            <span>新密码不得与初始密码相同；修改成功后请牢记新密码，忘记可通过登录页【忘记密码】重置。</span>
+          </div>
+          <div class="page-actions">
+            <button class="btn-primary" data-action="reset-pwd-submit">完成</button>
+          </div>
+          <div style="margin-top:12px">
+            <button class="btn-ghost" data-action="logout">退出登录</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================= 首页占位 ======================= -->
+      <div class="view" data-screen="home" hidden>
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="sb-icons" aria-hidden="true">
+            <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="25" height="11" viewBox="0 0 25 11" fill="none"><rect x=".5" y=".5" width="21" height="10" rx="3" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="16" height="7" rx="1.6" fill="currentColor"/><path d="M23 4v3" stroke="currentColor" opacity=".5" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </span>
+        </div>
+        <div class="navbar">
+          <span class="nav-spacer"></span>
+          <div class="nav-title">工作台</div>
+          <span class="nav-spacer"></span>
+        </div>
+        <div class="home-body">
+          <div class="home-mark">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1.5 5.5h11v10h-11z"/><path d="M12.5 9h4l3 3v3.5h-7z"/><circle cx="5.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>
+            </svg>
+          </div>
+          <h3>登录成功</h3>
+          <p>正在进入工作台（任务/消息/我的，PRD-APP-002）；跳转前可点击下方按钮</p>
+          <p class="who" data-who>—</p>
+          <div class="home-actions">
+            <a class="btn-primary" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="PRD-APP-002-司机端工作台-原型.html?from=login">进入工作台</a>
+          </div>
+          <div class="home-actions">
+            <button class="btn-ghost" data-action="logout">退出登录</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================= 协议面板 D1 / D2 ======================= -->
+      <div class="scrim" data-scrim></div>
+
+      <div class="sheet" data-sheet-panel="terms">
+        <div class="sheet-h">
+          <h3>用户协议</h3>
+          <button class="icon-btn" data-close-sheet aria-label="关闭">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <div class="sheet-b">
+          <h4>一、服务内容</h4>
+          <p>本 APP 为 OTWB 运输管理平台司机端，向承运商驾驶人员提供运输任务查看、提货确认、签收确认、回单上传与在途位置上报等作业服务。司机账号由所属承运商开通，账号与本人司机档案唯一对应。</p>
+          <h4>二、账号使用</h4>
+          <p>司机应妥善保管登录密码与短信验证码，不得转借他人使用。因账号转借造成的任务误操作、数据泄露等后果由账号持有人及所属承运商承担。发现账号异常应立即修改密码并联系承运商管理员。</p>
+          <h4>三、作业规范</h4>
+          <p>司机应按照运输任务的提货点、卸货点与时间窗要求执行作业，如实确认提货与签收节点、上传回单凭证，不得虚假确认或代他人确认。位置上报仅用于任务执行跟踪，不用于其他用途。</p>
+          <h4>四、协议变更</h4>
+          <p>协议内容更新后将在登录页提示重新确认，确认后方可继续使用。不同意更新内容的，可停止使用并联系所属承运商。</p>
+        </div>
+        <div class="sheet-f"><button class="btn-primary" data-close-sheet>我知道了</button></div>
+      </div>
+
+      <div class="sheet" data-sheet-panel="privacy">
+        <div class="sheet-h">
+          <h3>隐私政策</h3>
+          <button class="icon-btn" data-close-sheet aria-label="关闭">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <div class="sheet-b">
+          <h4>一、收集的信息</h4>
+          <p>为完成登录与运输任务执行，本 APP 收集：手机号码（登录账号）、设备型号与系统版本（登录安全审计）、任务执行期间的位置信息（在途跟踪与到达识别）、回单照片（作业凭证）。</p>
+          <h4>二、使用目的</h4>
+          <p>上述信息仅用于身份认证、任务派发与执行跟踪、到达与签收确认、异常追溯与对账结算，不用于与运输业务无关的用途。</p>
+          <h4>三、信息共享</h4>
+          <p>位置与任务执行信息在所属承运商、货主企业及平台运营方之间按业务需要共享；除法律法规要求外，不向无关第三方提供。</p>
+          <h4>四、保存与删除</h4>
+          <p>登录与作业记录保存不少于 2 年。账号停用或注销后，按平台数据留存要求归档，超期后删除或匿名化处理。</p>
+          <h4>五、权限管理</h4>
+          <p>位置、相机、相册权限可在系统设置中随时关闭；关闭后相应作业功能将无法使用，但不影响账号登录。</p>
+        </div>
+        <div class="sheet-f"><button class="btn-primary" data-close-sheet>我知道了</button></div>
+      </div>
+
+      <!-- ======================= D3 锁定提示 ======================= -->
+      <div class="dialog-mask" data-dialog="locked">
+        <div class="dialog">
+          <div class="d-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.4"/><path d="M8 10V7.6a4 4 0 0 1 8 0V10"/><path d="M12 14v2.6"/></svg>
+          </div>
+          <h3>账号已锁定</h3>
+          <p data-lock-text>密码连续错误 5 次，账号已锁定 10 分钟。锁定期间可使用短信验证码登录。</p>
+          <div class="d-actions">
+            <button class="btn-ghost" data-action="use-code">用验证码登录</button>
+            <button class="btn-primary" data-close-dialog>我知道了</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================= D4 首次登录改密 ======================= -->
+      <div class="dialog-mask" data-dialog="first">
+        <div class="dialog">
+          <div class="d-icon" style="background:var(--lc-color-brand-light);color:var(--lc-color-brand)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.4"/><path d="M8 10V7.6a4 4 0 0 1 8 0V10"/><path d="m9.5 15 1.6 1.6 3.4-3.3"/></svg>
+          </div>
+          <h3>请修改初始密码</h3>
+          <p>您是首次登录，为保障账号安全，需先设置新的登录密码。</p>
+          <div class="d-actions">
+            <button class="btn-ghost" data-action="first-later">稍后</button>
+            <button class="btn-primary" data-action="first-now">去修改</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" data-toast></div>
+    </div>
+  </div>
+
+  <!-- 演示说明 -->
+  <aside class="stage-note">
+    <h4>演示账号</h4>
+    <div class="demo-acct"><b>张建国</b><span>13800138000 / Tms@2026</span></div>
+    <div class="demo-acct"><b>李海峰（首次登录）</b><span>13700137000 / Tms@2026</span></div>
+    <div class="demo-acct"><b>王强（已锁定）</b><span>13900139000</span></div>
+    <div class="demo-acct"><b>司机编码登录</b><em>D1001</em><span>Tms@2026</span></div>
+
+    <h4>交互演示</h4>
+    <div class="li">未勾选协议点击登录：协议区抖动并提示（R-APP06）</div>
+    <div class="li">连续输错 5 次密码：锁定 10 分钟并弹出 D3（R-APP03）</div>
+    <div class="li">短信验证码演示值 <span class="kbd">123456</span>，60 秒倒计时（R-APP04）</div>
+    <div class="li">13700137000 登录后弹出 D4，进入 P3 强制改密（R-APP07）</div>
+    <div class="li">P2 重置成功后返回登录页并提示（R-APP08）</div>
+
+    <h4>说明</h4>
+    <div class="li">画布 375×812，内容边距 24px，取色与字号均使用 LC Design L2 Token</div>
+    <div class="li">单文件、零外部依赖，浏览器直接打开即可演示</div>
+  </aside>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var $ = function(s, root){ return (root || document).querySelector(s); };
+  var $$ = function(s, root){ return Array.prototype.slice.call((root || document).querySelectorAll(s)); };
+
+  /* ---------------- 模拟账号 ---------------- */
+  var ACCOUNTS = {
+    '13800138000': { pwd:'Tms@2026', name:'张建国', carrier:'宏图物流', first:false },
+    '13700137000': { pwd:'Tms@2026', name:'李海峰', carrier:'宏图物流', first:true },
+    '13900139000': { pwd:'Tms@2026', name:'王强', carrier:'宏图物流', first:false }
+  };
+  var CODE_ALIAS = { 'D1001':'13800138000' };
+
+  var state = { homeTimer:null,
+    tab:'pwd',
+    remember:true,
+    agreed:false,
+    failures:{},
+    lockedUntil:{ '13900139000': Date.now() + 10*60*1000 }, // 演示：王强已锁定
+    current:null,
+    codeFor:{},      // 手机号 -> 发送时间
+    codeErrors:{},   // 手机号 -> 错误次数
+    loginBusy:false
+  };
+
+  /* 演示值：账号锁定初始状态提示一次 */
+  state.failures['13900139000'] = 5;
+
+  /* ---------------- 通用 ---------------- */
+  var toastTimer = null;
+  function toast(msg){
+    var t = $('[data-toast]');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+  }
+
+  function setPage(name){
+    $$('.view').forEach(function(v){ v.hidden = v.dataset.screen !== name; });
+    $$('.ptab').forEach(function(b){ b.classList.toggle('active', b.dataset.goto === name); });
+    closeSheet(); closeDialog();
+    if (name === 'login') resetLoginView();
+    if (name === 'forgot') resetForgotView();
+  }
+
+  function resetLoginView(){
+    state.tab = 'pwd';
+    $$('.login-tab').forEach(function(b){ b.classList.toggle('active', b.dataset.loginTab === 'pwd'); });
+    $$('[data-form]').forEach(function(f){ f.hidden = f.dataset.form !== 'pwd'; });
+    clearHint('login');
+    var acc = $('#accountInput'); if (acc) acc.value = '';
+    var pwd = $('#pwdInput'); if (pwd) pwd.value = '';
+    var ph = $('#phoneInput'); if (ph) ph.value = '';
+    var cd = $('#codeInput'); if (cd) cd.value = '';
+    resetCodeButton($('[data-action="send-code"][data-phone="phoneInput"]'));
+  }
+
+  function resetForgotView(){
+    ['#forgotPhone','#forgotCode','#forgotNew','#forgotConfirm'].forEach(function(s){ var el=$(s); if(el) el.value=''; });
+    clearHint('forgot');
+    resetCodeButton($('[data-action="send-code"][data-phone="forgotPhone"]'));
+  }
+
+  function resetCodeButton(btn){
+    if (!btn) return;
+    if (btn._timer) { clearInterval(btn._timer); btn._timer = null; }
+    btn.disabled = false;
+    btn.textContent = '获取验证码';
+  }
+
+  function showHint(scope, msg){
+    var h = $('[data-hint="' + scope + '"]');
+    if (!h) return;
+    h.textContent = msg;
+    h.classList.add('show');
+  }
+  function clearHint(scope){
+    var h = $('[data-hint="' + scope + '"]');
+    if (!h) return;
+    h.textContent = '';
+    h.classList.remove('show');
+  }
+
+  function setFieldError(fieldName, on){
+    var f = $('[data-field="' + fieldName + '"]');
+    if (!f) return;
+    f.classList.toggle('error', !!on);
+  }
+
+  /* ---------------- 登录方式页签 ---------------- */
+  $$('.login-tab').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      state.tab = btn.dataset.loginTab;
+      $$('.login-tab').forEach(function(b){ b.classList.toggle('active', b === btn); });
+      $$('[data-form]').forEach(function(f){ f.hidden = f.dataset.form !== state.tab; });
+      clearHint('login');
+      if (state.tab === 'code') {
+        var ph = $('#phoneInput');
+        var acc = $('#accountInput').value.trim();
+        if (ph && !ph.value && /^1\d{10}$/.test(acc)) ph.value = acc;
+      }
+    });
+  });
+
+  /* ---------------- 复选框 ---------------- */
+  // 协议整行可点（链接除外）
+  var agreeRow = $('[data-agree]');
+  if (agreeRow) {
+    agreeRow.addEventListener('click', function(e){
+      if (e.target.closest('a') || e.target.closest('[data-check]')) return;
+      var btn = agreeRow.querySelector('[data-check="agree"]');
+      if (btn) btn.click();
+    });
+  }
+
+  $$('[data-check]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var on = !btn.classList.contains('on');
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (btn.dataset.check === 'agree') state.agreed = on;
+      if (btn.dataset.check === 'remember') state.remember = on;
+      if (on && btn.dataset.check === 'agree') {
+        var a = $('[data-agree]');
+        if (a) a.classList.remove('shake');
+      }
+    });
+  });
+
+  /* ---------------- 密码可见 ---------------- */
+  $$('[data-toggle-pwd]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var input = document.getElementById(btn.dataset.togglePwd);
+      if (!input) return;
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+      var eye = $('.i-eye', btn), off = $('.i-eye-off', btn);
+      if (eye) eye.style.display = show ? 'none' : '';
+      if (off) off.style.display = show ? '' : 'none';
+    });
+  });
+
+  /* ---------------- 验证码倒计时 ---------------- */
+  function startCountdown(btn){
+    var left = 60;
+    btn.disabled = true;
+    btn.textContent = left + 's 后重发';
+    btn._timer = setInterval(function(){
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(btn._timer); btn._timer = null;
+        btn.disabled = false; btn.textContent = '获取验证码';
+      } else {
+        btn.textContent = left + 's 后重发';
+      }
+    }, 1000);
+  }
+
+  $$('[data-action="send-code"]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var phoneEl = document.getElementById(btn.dataset.phone);
+      var phone = phoneEl ? phoneEl.value.trim() : '';
+      var scope = btn.dataset.phone === 'forgotPhone' ? 'forgot' : 'login';
+      if (!/^1\d{10}$/.test(phone)) {
+        showHint(scope, '请输入正确的手机号');
+        setFieldError(btn.dataset.phone === 'forgotPhone' ? 'forgot-phone' : 'phone', true);
+        return;
+      }
+      setFieldError(btn.dataset.phone === 'forgotPhone' ? 'forgot-phone' : 'phone', false);
+      clearHint(scope);
+      state.codeFor[phone] = Date.now();
+      state.codeErrors[phone] = 0;
+      startCountdown(btn);
+      toast('验证码已发送至 ' + phone.slice(0,3) + '****' + phone.slice(7));
+    });
+  });
+
+  /* ---------------- 密码强度 ---------------- */
+  function pwdStrong(pwd){
+    return pwd.length >= 8 && pwd.length <= 20 && /[A-Za-z]/.test(pwd) && /\d/.test(pwd) && !/\s/.test(pwd);
+  }
+  function pwdBad(pwd, phone){
+    if (phone && pwd === phone) return '密码不能与手机号相同';
+    if (/^(\d)\1+$/.test(pwd)) return '密码不能为重复字符';
+    if (/^(?:0123456789|1234567890|9876543210)/.test(pwd)) return '密码不能为连续数字';
+    return '';
+  }
+
+  /* ---------------- 锁定 ---------------- */
+  function lockLeft(accountId){
+    var until = state.lockedUntil[accountId];
+    if (!until) return 0;
+    var left = until - Date.now();
+    if (left <= 0) { delete state.lockedUntil[accountId]; state.failures[accountId] = 0; return 0; }
+    return left;
+  }
+  function fmtLeft(ms){
+    var mins = Math.ceil(ms / 60000);
+    return mins <= 1 ? '1 分钟' : mins + ' 分钟';
+  }
+  function openDialog(name){
+    var mask = $('[data-dialog="' + name + '"]');
+    if (mask) mask.classList.add('show');
+  }
+  function closeDialog(){
+    $$('.dialog-mask').forEach(function(m){ m.classList.remove('show'); });
+  }
+
+  /* ---------------- 登录 ---------------- */
+  function resolveAccount(raw){
+    if (CODE_ALIAS[raw.toUpperCase()]) return CODE_ALIAS[raw.toUpperCase()];
+    if (ACCOUNTS[raw]) return raw;
+    return null;
+  }
+
+  function doLogin(){
+    if (state.loginBusy) return;
+    if (!state.agreed) {
+      var agree = $('[data-agree]');
+      agree.classList.remove('shake');
+      void agree.offsetWidth;
+      agree.classList.add('shake');
+      toast('请阅读并同意《用户协议》和《隐私政策》');
+      return;
+    }
+    clearHint('login');
+
+    if (state.tab === 'pwd') {
+      var raw = $('#accountInput').value.trim();
+      var pwd = $('#pwdInput').value;
+      setFieldError('account', false); setFieldError('pwd', false);
+
+      if (!raw) { setFieldError('account', true); showHint('login', '请输入手机号或司机编码'); return; }
+      if (!/^(1\d{10}|[A-Za-z0-9-]{4,20})$/.test(raw)) {
+        setFieldError('account', true); showHint('login', '请输入正确的手机号或司机编码'); return;
+      }
+      var accountId = resolveAccount(raw);
+      if (!accountId) {
+        setFieldError('account', true); showHint('login', '账号或密码错误，或联系所属承运商');
+        return;
+      }
+      var leftMs = lockLeft(accountId);
+      if (leftMs > 0) {
+        var txt = $('[data-lock-text]');
+        if (txt) txt.textContent = '密码连续错误 5 次，账号已锁定。请 ' + fmtLeft(leftMs) + '后再试，或使用短信验证码登录。';
+        openDialog('locked');
+        return;
+      }
+      if (!pwd) { setFieldError('pwd', true); showHint('login', '请输入密码'); return; }
+
+      var acc = ACCOUNTS[accountId];
+      if (pwd !== acc.pwd) {
+        state.failures[accountId] = (state.failures[accountId] || 0) + 1;
+        var n = state.failures[accountId];
+        setFieldError('pwd', true);
+        if (n >= 5) {
+          state.lockedUntil[accountId] = Date.now() + 10*60*1000;
+          var t2 = $('[data-lock-text]');
+          if (t2) t2.textContent = '密码连续错误 5 次，账号已锁定 10 分钟。锁定期间可使用短信验证码登录。';
+          openDialog('locked');
+          showHint('login', '账号已锁定，请 10 分钟后再试');
+        } else {
+          showHint('login', '账号或密码错误，还可尝试 ' + (5 - n) + ' 次');
+        }
+        return;
+      }
+      // 密码正确
+      state.failures[accountId] = 0;
+      loginSuccess(accountId);
+      return;
+    }
+
+    // 验证码登录
+    var phone = $('#phoneInput').value.trim();
+    var code = $('#codeInput').value.trim();
+    setFieldError('phone', false); setFieldError('code', false);
+    if (!/^1\d{10}$/.test(phone)) { setFieldError('phone', true); showHint('login', '请输入正确的手机号'); return; }
+    if (!code) { setFieldError('code', true); showHint('login', '请输入短信验证码'); return; }
+    if (!state.codeFor[phone]) { setFieldError('code', true); showHint('login', '请先获取验证码'); return; }
+    if (Date.now() - state.codeFor[phone] > 5*60*1000) {
+      setFieldError('code', true); showHint('login', '验证码已失效，请重新获取'); return;
+    }
+    if (code !== '123456') {
+      state.codeErrors[phone] = (state.codeErrors[phone] || 0) + 1;
+      setFieldError('code', true);
+      if (state.codeErrors[phone] >= 3) {
+        delete state.codeFor[phone];
+        showHint('login', '验证码错误次数过多，请重新获取');
+      } else {
+        showHint('login', '验证码错误或已失效');
+      }
+      return;
+    }
+    var accountId2 = resolveAccount(phone);
+    if (!accountId2) { setFieldError('phone', true); showHint('login', '该手机号未开通司机账号'); return; }
+    delete state.codeFor[phone];
+    loginSuccess(accountId2);
+  }
+
+  function loginSuccess(accountId){
+    var acc = ACCOUNTS[accountId];
+    var btn = $('[data-form]:not([hidden]) [data-action="login"]');
+    if (btn) { btn.classList.add('loading'); btn.textContent = '登录中…'; }
+    setTimeout(function(){
+      if (btn) { btn.classList.remove('loading'); btn.textContent = '登 录'; }
+      state.current = { id:accountId, name:acc.name, carrier:acc.carrier };
+      if (acc.first) {
+        openDialog('first');
+      } else {
+        var who = $('[data-who]');
+        if (who) who.textContent = acc.name + ' · ' + acc.carrier + ' · ' + accountId.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2');
+        setPage('home');
+        toast('登录成功，正在进入工作台…');
+        clearTimeout(state.homeTimer);
+        state.homeTimer = setTimeout(goWorkbench, 1600);
+      }
+    }, 450);
+  }
+
+  function goWorkbench(){
+    window.location.href = 'PRD-APP-002-司机端工作台-原型.html?from=login';
+  }
+
+  /* ---------------- 首次登录 ---------------- */
+  $$('[data-action="first-now"]').forEach(function(b){
+    b.addEventListener('click', function(){ closeDialog(); setPage('reset'); });
+  });
+  $$('[data-action="first-later"]').forEach(function(b){
+    b.addEventListener('click', function(){
+      closeDialog(); state.current = null;
+      setPage('login');
+      toast('已放弃本次登录，请重新登录');
+    });
+  });
+
+  /* ---------------- 修改初始密码 ---------------- */
+  function submitResetPwd(){
+    clearHint('reset');
+    var cur = $('#curPwd').value, p1 = $('#newPwd').value, p2 = $('#newConfirm').value;
+    ['cur-pwd','new-pwd','new-confirm'].forEach(function(f){ setFieldError(f, false); });
+    if (!cur) { setFieldError('cur-pwd', true); showHint('reset', '请输入初始密码'); return; }
+    var acc = state.current ? ACCOUNTS[state.current.id] : ACCOUNTS['13800138000'];
+    if (cur !== acc.pwd) { setFieldError('cur-pwd', true); showHint('reset', '初始密码不正确'); return; }
+    if (!pwdStrong(p1)) { setFieldError('new-pwd', true); showHint('reset', '密码须为 8~20 位，且包含字母和数字'); return; }
+    var bad = pwdBad(p1, state.current ? state.current.id : '');
+    if (bad) { setFieldError('new-pwd', true); showHint('reset', bad); return; }
+    if (p1 === cur) { setFieldError('new-pwd', true); showHint('reset', '新密码不能与初始密码相同'); return; }
+    if (p1 !== p2) { setFieldError('new-confirm', true); showHint('reset', '两次输入的密码不一致'); return; }
+
+    acc.pwd = p1; acc.first = false;
+    var who = $('[data-who]');
+    if (who) who.textContent = acc.name + ' · ' + acc.carrier;
+    setPage('home');
+    toast('密码修改成功');
+  }
+
+  /* ---------------- 忘记密码 ---------------- */
+  function submitForgot(){
+    clearHint('forgot');
+    var phone = $('#forgotPhone').value.trim();
+    var code = $('#forgotCode').value.trim();
+    var p1 = $('#forgotNew').value, p2 = $('#forgotConfirm').value;
+    ['forgot-phone','forgot-code','forgot-new','forgot-confirm'].forEach(function(f){ setFieldError(f, false); });
+
+    if (!/^1\d{10}$/.test(phone)) { setFieldError('forgot-phone', true); showHint('forgot', '请输入正确的手机号'); return; }
+    if (!code) { setFieldError('forgot-code', true); showHint('forgot', '请输入短信验证码'); return; }
+    if (!state.codeFor[phone]) { setFieldError('forgot-code', true); showHint('forgot', '请先获取验证码'); return; }
+    if (code !== '123456') { setFieldError('forgot-code', true); showHint('forgot', '验证码错误或已失效'); return; }
+    if (!pwdStrong(p1)) { setFieldError('forgot-new', true); showHint('forgot', '密码须为 8~20 位，且包含字母和数字'); return; }
+    var bad = pwdBad(p1, phone);
+    if (bad) { setFieldError('forgot-new', true); showHint('forgot', bad); return; }
+    if (p1 !== p2) { setFieldError('forgot-confirm', true); showHint('forgot', '两次输入的密码不一致'); return; }
+
+    var accountId = resolveAccount(phone);
+    if (accountId) { ACCOUNTS[accountId].pwd = p1; delete state.lockedUntil[accountId]; state.failures[accountId] = 0; }
+    delete state.codeFor[phone];
+
+    var btn = $('[data-action="reset-submit"]');
+    btn.classList.add('loading'); btn.textContent = '提交中…';
+    setTimeout(function(){
+      btn.classList.remove('loading'); btn.textContent = '提交重置';
+      setPage('login');
+      var accEl = $('#accountInput');
+      if (accEl) accEl.value = phone;
+      toast('密码已重置，请使用新密码登录');
+    }, 450);
+  }
+
+  /* ---------------- 协议面板 ---------------- */
+  function openSheet(name){
+    var panel = $('[data-sheet-panel="' + name + '"]');
+    if (!panel) return;
+    $('[data-scrim]').classList.add('show');
+    panel.classList.add('show');
+  }
+  function closeSheet(){
+    $('[data-scrim]').classList.remove('show');
+    $$('.sheet').forEach(function(s){ s.classList.remove('show'); });
+  }
+
+  $$('[data-sheet]').forEach(function(el){
+    el.addEventListener('click', function(e){ e.preventDefault(); openSheet(el.dataset.sheet); });
+  });
+  $$('[data-close-sheet]').forEach(function(el){
+    el.addEventListener('click', function(){ closeSheet(); });
+  });
+  $('[data-scrim]').addEventListener('click', closeSheet);
+
+  /* ---------------- 对话框关闭 ---------------- */
+  $$('[data-close-dialog]').forEach(function(el){
+    el.addEventListener('click', function(){ closeDialog(); });
+  });
+  $$('[data-action="use-code"]').forEach(function(el){
+    el.addEventListener('click', function(){
+      closeDialog();
+      var tab = $('[data-login-tab="code"]');
+      if (tab) tab.click();
+      var acc = $('#accountInput').value.trim();
+      var ph = $('#phoneInput');
+      if (ph && /^1\d{10}$/.test(acc)) ph.value = acc;
+    });
+  });
+
+  /* ---------------- 页面跳转 / 主操作 ---------------- */
+  document.addEventListener('click', function(e){
+    var goto = e.target.closest('[data-goto]');
+    if (goto) { setPage(goto.dataset.goto); return; }
+
+    var action = e.target.closest('[data-action]');
+    if (!action) return;
+    switch (action.dataset.action) {
+      case 'login': doLogin(); break;
+      case 'reset-pwd-submit': submitResetPwd(); break;
+      case 'reset-submit': submitForgot(); break;
+      case 'logout':
+        state.current = null;
+        setPage('login');
+        toast('已退出登录');
+        break;
+      case 'call':
+        toast('演示环境不调起拨号：400-800-1001');
+        break;
+    }
+  });
+
+  /* 原型页签 */
+  $$('.ptab').forEach(function(tab){
+    tab.addEventListener('click', function(){ setPage(tab.dataset.goto); });
+  });
+
+  /* 输入即清除错误 */
+  $$('input').forEach(function(input){
+    input.addEventListener('input', function(){
+      var field = input.closest('.field');
+      if (field) field.classList.remove('error');
+      var form = input.closest('[data-form]');
+      if (form) clearHint('login');
+      var page = input.closest('[data-screen]');
+      if (page && page.dataset.screen === 'forgot') clearHint('forgot');
+      if (page && page.dataset.screen === 'reset') clearHint('reset');
+    });
+    input.addEventListener('focus', function(){
+      var field = input.closest('.field');
+      if (field) field.classList.add('focus');
+    });
+    input.addEventListener('blur', function(){
+      var field = input.closest('.field');
+      if (field) field.classList.remove('focus');
+    });
+  });
+
+  /* 回车提交 */
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Enter') return;
+    var page = $('.view:not([hidden])');
+    if (!page) return;
+    if (page.dataset.screen === 'login') doLogin();
+    if (page.dataset.screen === 'reset') submitResetPwd();
+    if (page.dataset.screen === 'forgot') submitForgot();
+  });
+
+  /* 初始化：记住账号演示值 */
+  setPage('login');
+})();
+</script>
+</body>
+</html>

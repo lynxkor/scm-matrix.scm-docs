@@ -17,7 +17,7 @@
   body{color:var(--sub);background:var(--bg);line-height:1.5;font-size:14px;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
   button,select,textarea,input{font:inherit}button{cursor:pointer}
-  .hidden{display:none!important}.mono{font-family:"SF Mono",Consolas,monospace;font-size:13px}
+  .hidden{display:none!important}.mono{font-family:"SF Mono",Consolas,monospace;font-size:13px;white-space:nowrap}
   .muted{color:var(--muted)}.req{color:var(--red);margin-right:2px}
   .proto-bar{position:sticky;top:0;z-index:95;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
     min-height:64px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line)}
@@ -71,6 +71,7 @@
   .progress{display:flex;align-items:center;gap:8px;min-width:110px}
   .bar{flex:1;height:6px;background:#EFEFEF;border-radius:99px;overflow:hidden;display:block}
   .bar>i{display:block;height:100%;background:var(--brand);border-radius:99px}
+  .ellip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .kv{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed #EFEFEF;font-size:13px}
   .kv:last-child{border-bottom:0}
   .kv .k{width:120px;flex-shrink:0;color:var(--muted)}
@@ -118,7 +119,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-003 配载管理 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运输管理-配载 · V1.3（草稿） · 承运商视角演示（宏图物流） · P1~P3 + D1~D3 · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 运输管理-配载 · V1.7（草稿） · 承运商视角演示（宏图物流） · P1~P3 + D1~D3 · 模拟数据</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" id="tab-p1" onclick="showTab('p1')">P1 配载工作台</button>
@@ -174,7 +175,7 @@
         <table>
           <thead><tr>
             <th style="width:34px"><input type="checkbox" id="chk-all" onclick="toggleAll(this)"></th>
-            <th>运输计划号</th><th>主单OMS订单号</th><th>供应商</th><th>起止地</th><th>计划提货时间窗</th>
+            <th>运输计划号</th><th>主单OMS订单号</th><th style="min-width:120px">供应商</th><th style="min-width:225px">起止地</th><th>计划提货时间窗</th>
             <th>紧急度</th><th>总件数</th><th>未配载件数</th><th>未配载毛重(kg)</th><th>计划状态</th><th>配载进度</th><th style="width:70px">操作</th>
           </tr></thead>
           <tbody id="plan-body"></tbody>
@@ -217,8 +218,8 @@
       <br><b>演示说明：</b>①计划状态默认勾选「待配载＋部分配载」，点标签可增删（R-TM23）；②勾选多张计划点【配载】批量配载，或行内【配载】单计划配载，打开 P2；
       ③TP-…0004（紧急）300 件 12000kg：全配到 沪AD12345（10000kg）触发超载阻断（R-TM26），改为 250 件可通过，剩余 50 件可再配其他车辆，体验一计划拆多车；
       ④TP-…0002（南京）、0010（昆山起运）与 0001 同车均触发起止地不一致阻断（R-TM27）；⑤0004 与 0001 提货时间窗不重叠，同车触发橙色预警、可继续（R-TM27）；
-      ⑥TP-…0001 行 3「锂电池模组」为危险品：行红色标识、任务汇总含危险品（R-TM31）；⑦沪AD56789 无关联司机，选中后确认被拦截（R-TM24）；
-      ⑧沪AD45678 车厢容积未维护，体积校验跳过（R-TM26、R-MD57）；⑨配载中任务【继续配载】为加入已有任务模式（车辆/任务锁定，R-TM29），【取消配载】整任务取消（R-TM30）；
+      ⑥TP-…0001 行 3「锂电池模组」为危险品：行红色标识、任务汇总含危险品（R-TM31）；配载时须选带「危化品资质」标注的车辆（沪AD34567／沪AD67890），选其他车辆确认被阻断（R-MD103）；⑦沪AD56789 无关联司机，选中后确认被拦截（R-TM24）；
+      ⑧沪AD45678 车厢容积未维护，体积校验跳过（R-TM26、R-MD100）；⑨配载中任务【继续配载】为加入已有任务模式（车辆/任务锁定，R-TM29），【取消配载】整任务取消（R-TM30）；
       ⑩确认后车辆置「装载中」（R-TM28），取消后回「空闲」；⑪主界面不展示车辆清单，配载车辆在 P2 下拉中选择；沪AF22222（运输中）、沪AG33333（维修中）因状态不符不出现在下拉中（R-TM24）；
       ⑫子页签：待配载计划与配载中任务分两个子页签，各自独立查询、互不影响，页签徽标显示当前列表条数；
       ⑬现成部分配载样例：0003（60/180 件）、0008（行 1 已配、行 2 未配）、0012（50/150 件）；已配载 4 张、已发运/已完成/已取消 3 张可切状态标签查看；
@@ -446,14 +447,14 @@ const vehicles=[
  {plate:'沪AD12345',type:'厢式货车（9.6米）',load:10000,vol:45,
   drivers:[{name:'王建国',phone:'13901210001',main:true},{name:'刘洋',phone:'13901210002',main:false}]},
  {plate:'沪AD23456',type:'厢式货车（6.8米）',load:8000,vol:35,drivers:[{name:'李卫东',phone:'13901210003',main:true}]},
- {plate:'沪AD34567',type:'冷藏车（7.6米）',load:8000,vol:32,drivers:[{name:'陈志强',phone:'13901210004',main:true}]},
+ {plate:'沪AD34567',type:'冷藏车（7.6米）',load:8000,vol:32,hazmat:true,drivers:[{name:'陈志强',phone:'13901210004',main:true}]},
  {plate:'沪AD45678',type:'平板车（13米）',load:15000,vol:'',drivers:[{name:'赵天宇',phone:'13901210005',main:true}]},
  {plate:'沪AD56789',type:'厢式货车（4.2米）',load:4500,vol:18,drivers:[]},
  {plate:'沪A33333',type:'厢式货车（9.6米）',load:10000,vol:45,drivers:[{name:'周大明',phone:'13901210006',main:true}]},
  {plate:'沪AE11111',type:'厢式货车（6.8米）',load:8000,vol:35,drivers:[{name:'吴刚',phone:'13901210007',main:true}]},
  {plate:'沪AF22222',type:'厢式货车（9.6米）',load:10000,vol:45,drivers:[{name:'郑晓峰',phone:'13901210008',main:true}]},
  {plate:'沪AG33333',type:'牵引车（6×4）',load:25000,vol:60,repair:true,drivers:[{name:'孙立新',phone:'13901210009',main:true}]},
- {plate:'沪AD67890',type:'厢式货车（9.6米）',load:12000,vol:50,
+ {plate:'沪AD67890',type:'厢式货车（9.6米）',load:12000,vol:50,hazmat:true,
   drivers:[{name:'韩磊',phone:'13901210010',main:true},{name:'马超',phone:'13901210011',main:false}]},
  {plate:'沪AD78901',type:'冷藏车（7.6米）',load:8000,vol:30,drivers:[{name:'高翔',phone:'13901210012',main:true}]},
  {plate:'沪AD89012',type:'平板车（17.5米）',load:20000,vol:80,drivers:[{name:'钱浩',phone:'13901210013',main:true}]},
@@ -526,16 +527,26 @@ const tWt=t=>round3(t.allocs.reduce((s,a)=>s+a.wt,0));
 const mainDriver=v=>v.drivers.find(d=>d.main)||v.drivers[0]||null;
 function taskPlans(t){const ids=[...new Set(t.allocs.map(a=>a.plan))];return ids.map(planById).filter(Boolean);}
 function taskDanger(t){return t.allocs.some(a=>lineOf(planById(a.plan),a.line).danger);}
+const TASK_ROUTE={'上海·安亭零部件园|合肥·智造基地一工厂':'RT-101 安亭→合肥一厂干线',
+  '上海·安亭零部件园|南京·智造基地二工厂':'RT-102 安亭→南京二厂干线',
+  '昆山·配送中心|合肥·智造基地一工厂':'RT-103 昆山→合肥一厂干线',
+  '杭州湾·宁波华翔工厂|合肥·智造基地一工厂':'RT-104 杭州湾→合肥一厂干线'};
+function taskRouteHtml(t){
+  const rs=[...new Set(taskPlans(t).map(p=>TASK_ROUTE[p.from+'|'+p.to]).filter(Boolean))];
+  if(!rs.length)return '—';
+  return rs.length===1?`<span class="mono">${esc(rs[0])}</span>`
+    :`<span class="muted">多计划路线不一致，分列展示：</span><br>`+rs.map(r=>`<span class="mono">${esc(r)}</span>`).join('<br>');
+}
 function twParse(str){if(str.includes(' ~ ')){const[a,b]=str.split(' ~ ');return{s:a.trim(),e:b.trim()};}
   const[d,rest]=str.split(' ');const[a,b]=rest.split('~');return{s:d+' '+a,e:d+' '+b};}
 function unionTw(pids){
   const pick=pids.map(i=>twParse(planById(i).twPick));
   const arr=pids.map(i=>twParse(planById(i).twArrive));
-  const minS=xs=>xs.reduce((a,b)=>b.s<a.s?b.s:a);
-  const maxE=xs=>xs.reduce((a,b)=>b.e>a.e?b.e:a);
+  const minS=xs=>xs.map(x=>x.s).reduce((a,b)=>b<a?b:a);
+  const maxE=xs=>xs.map(x=>x.e).reduce((a,b)=>b>a?b:a);
   return{pick:minS(pick)+' ~ '+maxE(pick),arrive:minS(arr)+' ~ '+maxE(arr)};}
 function overlap(pids){const ws=pids.map(i=>twParse(planById(i).twPick));
-  const cs=ws.reduce((a,b)=>b.s>a.s?b.s:a),ce=ws.reduce((a,b)=>b.e<a.e?b.e:a);
+  const cs=ws.map(w=>w.s).reduce((a,b)=>b>a?b:a),ce=ws.map(w=>w.e).reduce((a,b)=>b<a?b:a);
   return cs<=ce;}
 
 /* ================= 查询状态 ================= */
@@ -570,7 +581,7 @@ function renderPlans(){
       +'<td>'+(ok?'<input type="checkbox" class="p1-chk" data-id="'+p.id+'">':'')+'</td>'
       +'<td class="mono"><a class="link" href="javascript:void(0)" onclick="toast(\'跳转运输计划详情：'+p.id+'（PRD-TM-002 P2）\',\'info\')">'+p.id+'</a></td>'
       +'<td class="mono">'+p.oms+'</td><td>'+p.supp+'</td>'
-      +'<td>'+esc(p.from)+' → '+esc(p.to)+'</td>'
+      +'<td><div class="ellip" style="max-width:225px" title="'+esc(p.from)+' → '+esc(p.to)+'">'+esc(p.from)+' → '+esc(p.to)+'</div></td>'
       +'<td class="mono">'+p.twPick+'</td><td>'+urgTag(p.urg)+'</td>'
       +'<td>'+fmtN(total)+'</td><td class="b">'+fmtN(un)+'</td><td class="mono">'+fmtN(planUnWt(p))+'</td>'
       +'<td>'+pTag(s)+'</td><td>'+prog(pct)+'</td>'
@@ -658,6 +669,7 @@ function buildP2(){
       +'<option value="">请选择（本承运商 · 启用 · 空闲，R-TM24）</option>'
       +idle.map(x=>'<option value="'+x.plate+'"'+(LD.plate===x.plate?' selected':'')+'>'
         +x.plate+' · '+x.type+' · 载 '+fmtN(x.load)+'kg'+(x.vol===''?' · 容积未维护':' · '+x.vol+'m³')
+        +(x.hazmat?' · 危化品资质':'')
         +(x.drivers.length?'':' · 无关联司机')+'</option>').join('')+'</select>'));
   }else head.push(kv('车牌号','<span class="lock">🔒 '+LD.plate+'（锁定）</span>'));
   head.push(kv('车辆类型',v?v.type:'<span class="muted">选择车辆后带出</span>'));
@@ -740,7 +752,10 @@ function recalcP2(silent){
       const tt=twParse(LD.task.twPick);
       const cs=tws.reduce((a,b)=>b.s>a.s?b.s:a,tt.s),ce=tws.reduce((a,b)=>b.e<a.e?b.e:a,tt.e);
       if(!(cs<=ce))msgs.push(['c-org','追加计划提货时间窗与任务时间窗不重叠，请确认（R-TM29）']);}
-    if(danger)msgs.push(['c-org','本车含危险品物料，请注意承运资质与运输管控（R-TM31）']);
+    if(danger){
+      if(!v.hazmat){msgs.push(['c-red','本车含危险品物料，所选车辆无危化品运输资质，不可承运（R-TM31、R-MD103）']);block=true;}
+      else msgs.push(['c-org','本车含危险品物料，车辆危化品资质有效，请注意运输管控（R-TM31）']);
+    }
   }
   const loadRate=v?totWt/v.load*100:0,volRate=(v&&v.vol!=='')?totVol/v.vol*100:null;
   const bar=(rate)=>'<div class="progress"><div class="bar"><i style="width:'+Math.max(0,Math.min(100,rate))+'%'
@@ -752,7 +767,7 @@ function recalcP2(silent){
       +'<div class="hint">体积 '+totVol.toFixed(3)+' m³ · 毛重 '+fmtN(totWt)+' kg</div></div>'
     +'<div class="sum"><div class="l">载重利用率（R-TM26）</div><div style="margin-top:6px">'+(v?bar(loadRate):'—')+'</div>'
       +'<div class="hint">核定载质量 '+(v?fmtN(v.load):'—')+' kg · 超 100% 阻断</div></div>'
-    +'<div class="sum"><div class="l">容积利用率（R-TM26）</div><div style="margin-top:6px">'+(volRate==null?'<span class="muted">车厢容积未维护，跳过校验（R-MD57）</span>':bar(volRate))+'</div>'
+    +'<div class="sum"><div class="l">容积利用率（R-TM26）</div><div style="margin-top:6px">'+(volRate==null?'<span class="muted">车厢容积未维护，跳过校验（R-MD100）</span>':bar(volRate))+'</div>'
       +'<div class="hint">'+(volRate==null?'':'车厢容积 '+v.vol+' m³ · 超 100% 预警不阻断')+'</div></div>';
   if(!msgs.length)msgs.push(['c-ok','校验通过，可确认配载']);
   $('#p2-checks').innerHTML=msgs.map(m=>'<div class="'+m[0]+'">'+m[1]+'</div>').join('');
@@ -819,6 +834,7 @@ function openDetail(id){const t=tasks.find(x=>x.id===id);const v=vehByPlate(t.pl
     +kvb('车厢容积',v.vol===''?'<span class="muted">— 未维护</span>':v.vol+' m³')
     +kvb('司机',esc(t.driver)+' · '+(driverByName(t.plate,t.driver)||{}).phone)
     +kvb('起止地',esc(first.from)+' → '+esc(first.to))
+    +kvb('关联路线',taskRouteHtml(t)+' <span class="muted" style="font-size:11px">（按计划带出，PRD-TM-005）</span>')
     +kvb('关联运输计划',ps.map(p=>'<a class="link" href="javascript:void(0)" onclick="toast(\'跳转运输计划详情：'
       +p.id+'（PRD-TM-002 P2）\',\'info\')">'+p.id+'</a>').join('、')+'（共 '+ps.length+' 张）')
     +kvb('计划提货时间窗','<span class="mono">'+t.twPick+'</span>')+kvb('计划到货时间窗','<span class="mono">'+t.twArrive+'</span>')

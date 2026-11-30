@@ -232,8 +232,8 @@
 const DATA = {
   "package": {
     "name": "OTWB 业务中台 · 原型演示",
-    "version": "V1.1",
-    "built": "2026-11-27"
+    "version": "V1.2",
+    "built": "2026-11-30"
   },
   "modules": [
     {
@@ -262,6 +262,24 @@ const DATA = {
       "accent": "#B7791F",
       "weak": "#FAF3E6",
       "desc": "运力实时监控与运输计划执行：从 OMS 合单计划到配载发运"
+    },
+    {
+      "code": "BMS",
+      "short": "结算",
+      "name": "结算管理 BMS",
+      "en": "Billing Management",
+      "accent": "#008C8C",
+      "weak": "#E1F5F3",
+      "desc": "计费规则配置：按重量 / 体积 / 里程 / 趟次计费，车型定价与阶梯计价"
+    },
+    {
+      "code": "APP",
+      "short": "移动端",
+      "name": "司机端 APP",
+      "en": "Driver App",
+      "accent": "#094828",
+      "weak": "#E7F5E7",
+      "desc": "司机移动端业务入口：登录与工作台、任务执行移动端承接"
     }
   ],
   "protos": [
@@ -303,9 +321,9 @@ const DATA = {
       "name": "车辆主数据",
       "module": "MDM",
       "group": "运力资源",
-      "desc": "车辆档案、VIN / 车牌、核定载质量、司机列表与主驾",
-      "rules": "R-MD48~56",
-      "version": "V1.2",
+      "desc": "车辆档案、VIN / 车牌 / GPS、核定载质量与容积、证照与危化品资质、司机列表与主驾",
+      "rules": "R-MD48~56、100~102",
+      "version": "V1.4",
       "file": "PRD-MD-006-车辆主数据-原型.html",
       "doc": "PRD-MD-006-车辆主数据.md"
     },
@@ -404,7 +422,7 @@ const DATA = {
       "group": "运输网络",
       "desc": "路线定义（分段 / 循环取货）、环线途经地多地址配置、起讫地、运输时效与优先级",
       "rules": "R-MD82~89",
-      "version": "V1.3",
+      "version": "V1.4",
       "file": "PRD-MD-011-路线主数据-原型.html",
       "doc": "PRD-MD-011-路线主数据.md"
     },
@@ -442,33 +460,11 @@ const DATA = {
       "doc": "PRD-OM-003-订单流程配置.md"
     },
     {
-      "id": "PRD-TM-001",
-      "name": "运力池管理",
-      "module": "TMS",
-      "group": "运力管理",
-      "desc": "按车辆 + 司机展开的实时运力监控；五态状态机；当前运单追溯；标记 / 解除维修",
-      "rules": "",
-      "version": "V1.1",
-      "file": "PRD-TM-001-运力池管理-原型.html",
-      "doc": "PRD-TM-001-运力池管理.md"
-    },
-    {
-      "id": "PRD-TM-002",
-      "name": "运输计划",
-      "module": "TMS",
-      "group": "运输管理",
-      "desc": "OMS 合单生成计划；承运商指派 / 变更、时间窗维护、部分配载、配载明细、导出",
-      "rules": "",
-      "version": "V1.0",
-      "file": "PRD-TM-002-运输计划-原型.html",
-      "doc": "PRD-TM-002-运输计划.md"
-    },
-    {
       "id": "PRD-OM-004",
       "name": "合单规则",
       "module": "OMS",
-      "group": "未分组",
-      "desc": "（待补充说明）",
+      "group": "策略管理",
+      "desc": "订单合单策略：合单条件与执行方式（定时/周期/发布时/手动）、装载率口径、合单监控异常处理",
       "rules": "",
       "version": "V1.4",
       "file": "PRD-OM-004-合单规则-原型.html",
@@ -478,23 +474,122 @@ const DATA = {
       "id": "PRD-OM-005",
       "name": "合单监控",
       "module": "OMS",
-      "group": "未分组",
-      "desc": "（待补充说明）",
+      "group": "策略管理",
+      "desc": "合单引擎执行监控：监控类型、异常级别与处理状态、检查器与动作、重推闭环",
       "rules": "",
       "version": "V1.0",
       "file": "PRD-OM-005-合单监控-原型.html",
       "doc": "PRD-OM-005-合单监控.md"
     },
     {
+      "id": "PRD-TM-001",
+      "name": "运力池管理",
+      "module": "TMS",
+      "group": "运力管理",
+      "desc": "按车辆 + 司机展开的实时运力监控；五态状态机；当前运单追溯；标记 / 解除维修",
+      "rules": "",
+      "version": "V1.3",
+      "file": "PRD-TM-001-运力池管理-原型.html",
+      "doc": "PRD-TM-001-运力池管理.md"
+    },
+    {
+      "id": "PRD-TM-002",
+      "name": "运输计划",
+      "module": "TMS",
+      "group": "运输管理",
+      "desc": "OMS 合单生成计划；承运商指派 / 变更、时间窗维护、路线匹配与人工变更、部分配载、配载明细、导出",
+      "rules": "",
+      "version": "V1.1",
+      "file": "PRD-TM-002-运输计划-原型.html",
+      "doc": "PRD-TM-002-运输计划.md"
+    },
+    {
       "id": "PRD-TM-003",
       "name": "配载管理",
       "module": "TMS",
-      "group": "未分组",
-      "desc": "（待补充说明）",
-      "rules": "",
-      "version": "V1.3",
+      "group": "运输管理",
+      "desc": "承运商配载工作台（待配载计划／配载中任务双子页签）；行×件数配载、超载阻断、混装与危险品校验、继续配载与取消回退",
+      "rules": "R-TM23~R-TM32",
+      "version": "V1.7",
       "file": "PRD-TM-003-配载管理-原型.html",
       "doc": "PRD-TM-003-配载管理.md"
+    },
+    {
+      "id": "PRD-TM-004",
+      "name": "运输任务",
+      "module": "TMS",
+      "group": "运输管理",
+      "desc": "运输任务列表与四页签详情；提货/签收/回单/结案；更换司机/车辆/目的地；GPS 轨迹与回放",
+      "rules": "R-TM33~R-TM44",
+      "version": "V1.4",
+      "file": "PRD-TM-004-运输任务-原型.html",
+      "doc": "PRD-TM-004-运输任务.md"
+    },
+    {
+      "id": "PRD-TM-005",
+      "name": "路线匹配规则",
+      "module": "TMS",
+      "group": "策略管理",
+      "desc": "路线匹配策略：显式规则→内置自动匹配（起讫地精确/区域兜底）→未命中处理；全局配置与匹配测试",
+      "rules": "R-TM47~R-TM54",
+      "version": "V1.0",
+      "file": "PRD-TM-005-路线匹配规则-原型.html",
+      "doc": "PRD-TM-005-路线匹配规则.md"
+    },
+    {
+      "id": "PRD-TM-006",
+      "name": "回单管理",
+      "module": "TMS",
+      "group": "运输管理",
+      "desc": "回单凭证管理：回单上传/补传/审核、签收状态与关联单据、附件与里程明细、超期未回单提醒",
+      "rules": "",
+      "version": "V1.0",
+      "file": "PRD-TM-006-回单管理-原型.html",
+      "doc": "PRD-TM-006-回单管理.md"
+    },
+    {
+      "id": "PRD-BM-001",
+      "name": "计费规则配置",
+      "module": "BMS",
+      "group": "计费管理",
+      "desc": "费率合同下的计费规则：按重量 / 体积 / 里程 / 趟次，车型单价与阶梯计价，指定路线往返价，运费试算",
+      "rules": "R-BM01~R-BM12",
+      "version": "V1.0",
+      "file": "PRD-BM-001-计费规则配置-原型.html",
+      "doc": "PRD-BM-001-计费规则配置.md"
+    },
+    {
+      "id": "PRD-APP-001",
+      "name": "司机端登录",
+      "module": "APP",
+      "group": "司机端",
+      "desc": "账号密码/短信验证码双登录、首次强制改密、协议确认",
+      "rules": "R-APP01~R-APP10",
+      "version": "V1.3",
+      "file": "PRD-APP-001-司机端登录-原型.html",
+      "doc": "PRD-APP-001-司机端登录.md"
+    },
+    {
+      "id": "PRD-APP-002",
+      "name": "司机端工作台",
+      "module": "APP",
+      "group": "司机端",
+      "desc": "登录后底部导航主框架：任务（当前/待执行）、消息（超时提醒等）、我的（个人信息维护）",
+      "rules": "R-APP11~R-APP21",
+      "version": "V1.3",
+      "file": "PRD-APP-002-司机端工作台-原型.html",
+      "doc": "PRD-APP-002-司机端工作台.md"
+    },
+    {
+      "id": "PRD-APP-003",
+      "name": "司机端运输任务",
+      "module": "APP",
+      "group": "司机端",
+      "desc": "任务详情（任务号/计划/起止地/时间窗/客户联系人）；待提货→扫码双重校验+装车照片提货；运输中→签收结果+回单照片送达",
+      "rules": "R-APP22~R-APP32",
+      "version": "V1.1",
+      "file": "PRD-APP-003-司机端运输任务-原型.html",
+      "doc": "PRD-APP-003-司机端运输任务.md"
     }
   ]
 };
