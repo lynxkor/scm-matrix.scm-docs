@@ -451,9 +451,12 @@
                   <label class="radio"><input type="radio" name="f-danger" value="否" checked onchange="onDanger()">否</label>
                   <label class="radio"><input type="radio" name="f-danger" value="是" onchange="onDanger()">是</label>
                   <div class="hint">=是时，单据、配载与运单全程展示危险品标识（R-MD31）</div></div></div>
+              <div class="fitem"><div class="flabel">危险品类别</div>
+                <div class="fctrl"><select class="sel" id="f-danger-cls" disabled onchange="markDirty()"></select>
+                  <div class="hint">是否危险品=是时必填（R-MD31）；配载按类别匹配车辆危化品运输类别（PRD-MD-006 R-MD103）</div></div></div>
             </div>
             <div class="result-box hidden" id="danger-warn" style="margin-top:12px">
-              <b>危险品物料：</b>请确认承运商具备危险品运输资质；配载指派承运商时系统将校验并提示（R-MD31）。
+              <b>危险品物料：</b>须维护危险品类别；配载与运输任务按类别校验车辆危化品运输资质与类别覆盖（R-MD31、R-MD103）。
             </div>
             </div>
           </div>
@@ -615,7 +618,7 @@
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、分仓同步（批量）、导入、导出，勾选记录后执行。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），保存校验依据 R-MD27（物料编码唯一）、R-MD28（规格取值）与 R-MD29（包装需启用）；【详情】进入 P3 详情页。规则演示数据：M-30001/M-30003/M-30006 已被业务单据引用（删除时触发 R-MD34）；M-30006 引用的包装 PKG-004 已停用（R-MD29 存量引用不受影响演示）；M-30003、M-30006 为危险品物料（R-MD31）；M-30008 已授权 2 个租户，重复关联同一租户触发 R-MD33；长/宽/高/净重录入 0、负数或超过 3 位小数触发 R-MD28。
+          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、分仓同步（批量）、导入、导出，勾选记录后执行。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），保存校验依据 R-MD27（物料编码唯一）、R-MD28（规格取值）与 R-MD29（包装需启用）；【详情】进入 P3 详情页。规则演示数据：M-30001/M-30003/M-30006 已被业务单据引用（删除时触发 R-MD34）；M-30006 引用的包装 PKG-004 已停用（R-MD29 存量引用不受影响演示）；M-30003（第9类 杂项危险物质）、M-30006（第3类 易燃液体）为危险品物料，危险品=是未选类别时保存被拦截（R-MD31），配载按类别匹配车辆资质（R-MD103）；M-30008 已授权 2 个租户，重复关联同一租户触发 R-MD33；长/宽/高/净重录入 0、负数或超过 3 位小数触发 R-MD28。
         </div>
       </section>
 
@@ -767,6 +770,9 @@ const PACKAGES = {
   'PKG-004': { name:'200L 镀锌铁桶',  spec:'∅585×920 mm', enabled:false },
   'PKG-005': { name:'塑料周转筐',     spec:'600×400×280 mm', enabled:true }
 };
+const DANGER_CLS = ['第1类 爆炸品','第2类 气体','第3类 易燃液体','第4类 易燃固体等','第5类 氧化性物质',
+  '第6类 毒性/感染性物质','第7类 放射性物质','第8类 腐蚀性物质','第9类 杂项危险物质'];
+
 const TENANTS = {
   'T-20001': { name:'华顺协同物流（上海）有限公司', admin:'李协同', status:'启用' },
   'T-20002': { name:'启润（香港）贸易有限公司', admin:'黄启润', status:'启用' },
@@ -782,7 +788,7 @@ let materials = [
     group:'成品', len:110, wid:60, hei:190, wt:85, pkg:'PKG-003', sn:true, danger:false,
     enabled:true, referenced:true, updateTime:'2026-11-16 09:05:12', tenants:[] },
   { id:'M-30003', name:'锂电池组 48V 20Ah', desc:'Class 9 危险品，需危险品资质承运商运输。',
-    group:'半成品', len:30, wid:20, hei:15, wt:6.5, pkg:'PKG-002', sn:true, danger:true,
+    group:'半成品', len:30, wid:20, hei:15, wt:6.5, pkg:'PKG-002', sn:true, danger:true, dangerCls:'第9类 杂项危险物质',
     enabled:true, referenced:true, updateTime:'2026-11-10 16:44:03', tenants:[] },
   { id:'M-30004', name:'ABS 阻燃料 25kg 装', desc:'注塑原材料，按袋收发。',
     group:'原材料', len:60, wid:40, hei:20, wt:25, pkg:'PKG-005', sn:false, danger:false,
@@ -791,7 +797,7 @@ let materials = [
     group:'半成品', len:25, wid:20, hei:8, wt:0.45, pkg:'PKG-002', sn:true, danger:false,
     enabled:false, referenced:false, updateTime:'2026-11-12 10:18:26', tenants:[] },
   { id:'M-30006', name:'工业乙醇（分析纯）', desc:'易燃液体，专用铁桶包装。',
-    group:'辅料', len:58.5, wid:58.5, hei:92, wt:160, pkg:'PKG-004', sn:false, danger:true,
+    group:'辅料', len:58.5, wid:58.5, hei:92, wt:160, pkg:'PKG-004', sn:false, danger:true, dangerCls:'第3类 易燃液体',
     enabled:true, referenced:true, updateTime:'2026-11-17 15:02:57', tenants:[] },
   { id:'M-30007', name:'瓦楞纸箱坯料（平板）', desc:'规格未维护，仅记录净重。',
     group:'包装材料', len:null, wid:null, hei:null, wt:1.8, pkg:'', sn:false, danger:false,
@@ -858,7 +864,7 @@ function renderList(){
       <td class="mono">${m.wt != null ? m.wt : '<span class="muted">—</span>'}</td>
       <td>${pkgCell}</td>
       <td>${m.sn ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
-      <td>${m.danger ? '<span class="status red">是</span>' : '<span class="status gray">否</span>'}</td>
+      <td>${m.danger ? `<span class="status red">是</span> <span class="status red" title="${esc(m.dangerCls || '')}">${esc((m.dangerCls || '未维护').slice(0, 3))}</span>` : '<span class="status gray">否</span>'}</td>
       <td>${m.enabled ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
       <td class="mono">${m.tenants.length}</td>
       <td class="muted mono">${esc(m.updateTime)}</td>
@@ -1000,7 +1006,17 @@ function updateVol(){
   markDirty();
 }
 function syncDangerWarn(){ $('#danger-warn').classList.toggle('hidden', getRadio('f-danger') !== '是'); }
-function onDanger(){ syncDangerWarn(); markDirty(); }
+function fillDangerCls(selected){
+  const sel = $('#f-danger-cls');
+  sel.innerHTML = '<option value="">请选择（第1~9类，DICT-039）</option>' + DANGER_CLS.map(c =>
+    `<option value="${c}" ${c === selected ? 'selected' : ''}>${c}</option>`).join('');
+}
+function onDanger(){
+  const yes = getRadio('f-danger') === '是';
+  $('#f-danger-cls').disabled = !yes;
+  if (!yes) $('#f-danger-cls').value = '';
+  syncDangerWarn(); markDirty();
+}
 function dimRule(label, el){
   const v = el.value.trim();
   if (v === '') return { ok: true, v: null };
@@ -1013,7 +1029,7 @@ function openForm(mode, id){
   editingOrigPkg = src ? (src.pkg || '') : '';
   draft = src ? JSON.parse(JSON.stringify(src))
               : { id:'', name:'', desc:'', group:'', len:null, wid:null, hei:null, wt:null,
-                  pkg:'', sn:false, danger:false, enabled:true, tenants:[] };
+                  pkg:'', sn:false, danger:false, dangerCls:'', enabled:true, tenants:[] };
   $('#p2-title').textContent = mode === 'edit' ? `编辑物料 · ${draft.id}` : '新增物料';
   $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
   $('#f-id').disabled = mode === 'edit';
@@ -1035,6 +1051,8 @@ function fillForm(){
   setRadio('f-enabled', draft.enabled ? '是' : '否');
   setRadio('f-sn', draft.sn ? '是' : '否');
   setRadio('f-danger', draft.danger ? '是' : '否');
+  fillDangerCls(draft.dangerCls || '');
+  $('#f-danger-cls').disabled = !draft.danger;
   syncDangerWarn();
 }
 function saveForm(){
@@ -1064,6 +1082,8 @@ function saveForm(){
   draft.pkg = pkg;
   draft.sn = getRadio('f-sn') === '是';
   draft.danger = getRadio('f-danger') === '是';
+  if (draft.danger && !$('#f-danger-cls').value) { ensureSec(2); toast('是否危险品=是，请选择危险品类别（R-MD31）', 'error'); return; }
+  draft.dangerCls = draft.danger ? $('#f-danger-cls').value : '';
   draft.enabled = getRadio('f-enabled') === '是';
   draft.tenants.forEach((t, i) => { t.id = tids[i]; if (!t.linkedAt) t.linkedAt = now(); });
   draft.updateTime = now();
@@ -1147,8 +1167,9 @@ function openDetail(id){
   $('#p3-ctrl').innerHTML = [
     ['是否SN管理', m.sn ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'],
     ['是否危险品', m.danger ? '<span class="status red">是</span>' : '<span class="status gray">否</span>'],
+    ['危险品类别', m.danger ? (m.dangerCls ? esc(m.dangerCls) : '<span class="status red">未维护</span>') : '—'],
     ['SN 管理说明', m.sn ? '出入库订单、发货订单与运单货物行需录入/回传序列号，按 SN 明细收发货核对（R-MD30）' : '单据不出现 SN 录入项'],
-    ['危险品管控说明', m.danger ? '单据、配载与运单全程展示危险品标识；配载指派承运商时校验危险品运输资质（R-MD31）' : '—']
+    ['危险品管控说明', m.danger ? '单据、配载与运单全程展示危险品标识与类别；配载按类别校验车辆危化品运输资质与类别覆盖（R-MD31、R-MD103）' : '—']
   ].map(([k, v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
   $('#p3-tenant').innerHTML = `<thead><tr><th>租户ID</th><th>租户名称</th><th style="width:100px">租户状态</th><th style="width:170px">关联时间</th><th style="width:160px">协同能力</th></tr></thead><tbody>` +
     (m.tenants.map(t => {

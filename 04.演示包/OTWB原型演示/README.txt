@@ -38,9 +38,9 @@ OTWB 业务中台 · 原型演示包 V1.2
   - PRD-MD-001  客户主数据  V1.2，含 PRD 文档
   - PRD-MD-002  承运商主数据  V1.2，含 PRD 文档
   - PRD-MD-004  供应商主数据  V1.3，含 PRD 文档
-  - PRD-MD-006  车辆主数据  V1.4，含 PRD 文档
+  - PRD-MD-006  车辆主数据  V1.5，含 PRD 文档
   - PRD-MD-005  司机主数据  V1.1，含 PRD 文档
-  - PRD-MD-003  物料主数据  V1.2，含 PRD 文档
+  - PRD-MD-003  物料主数据  V1.3，含 PRD 文档
   - PRD-MD-012  包装物料关系  V1.2，含 PRD 文档
   - PRD-MD-009  物料供应商地址映射  V1.1，含 PRD 文档
   - PRD-MD-007  地址主数据  V1.2，含 PRD 文档
