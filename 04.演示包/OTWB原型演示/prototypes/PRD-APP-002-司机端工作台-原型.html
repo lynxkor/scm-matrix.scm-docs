@@ -126,7 +126,7 @@
   .page[hidden]{display:none!important}
   .scroll{flex:1;min-height:0;overflow-y:auto;padding:0 var(--lc-padding-basic-24)}
 
-  /* ================= P1 任务页签 ================= */
+  /* ================= 任务页签 ================= */
   .hello{padding:14px 0 4px}
   .hello h1{font-size:var(--lc-font-size-24);line-height:var(--lc-font-lineheight-33);
     font-weight:var(--lc-font-weight-semibold);color:var(--lc-color-text-primary);letter-spacing:.2px}
@@ -181,7 +181,7 @@
 
   .foot{padding:20px 0 8px;text-align:center;font-size:var(--lc-font-size-12);color:var(--lc-color-text-placeholder)}
 
-  /* ================= P2 消息页签 ================= */
+  /* ================= 消息页签 ================= */
   .msg-row{width:100%;display:flex;align-items:flex-start;gap:10px;padding:13px 0;text-align:left;
     border-bottom:var(--lc-border-width) solid var(--lc-color-divider-primary)}
   .msg-row:active{background:var(--lc-color-bg-secondary)}
@@ -196,7 +196,7 @@
   .msg-body{margin-top:3px;font-size:12px;line-height:17px;color:var(--lc-color-text-tertiary);
     display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 
-  /* ================= P3 我的页签 ================= */
+  /* ================= 我的页签 ================= */
   .profile{display:flex;align-items:center;gap:14px;padding:20px 0 16px}
   .avatar{width:56px;height:56px;flex:none;border-radius:50%;display:grid;place-items:center;
     background:var(--lc-color-brand-light);color:var(--lc-color-brand);
@@ -250,7 +250,7 @@
   .dialog .btn-danger{flex:1;height:40px;border-radius:var(--lc-radius-md);background:var(--lc-color-status-danger);
     color:#fff;font-size:var(--lc-font-size-14);font-weight:var(--lc-font-weight-medium)}
 
-  /* D3 表单 */
+  /* 表单 */
   .f-row{display:flex;gap:8px;margin-top:14px}
   .f-field{flex:1;min-width:0;text-align:left}
   .f-field label{display:block;font-size:11px;color:var(--lc-color-text-tertiary);margin-bottom:5px}
@@ -262,7 +262,7 @@
     color:var(--lc-color-brand);font-size:12px;font-weight:var(--lc-font-weight-medium)}
   .f-code:disabled{background:var(--lc-color-bg-secondary);color:var(--lc-color-text-placeholder)}
 
-  /* D2 底部弹层 */
+  /* 底部弹层 */
   .sheet-mask{position:absolute;inset:0;z-index:52;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;
     transition:opacity var(--lc-duration-fast)}
   .sheet-mask.show{opacity:1;pointer-events:auto}
@@ -295,12 +295,12 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-APP-002 司机端工作台 · 高保真交互原型</div>
-    <div class="pb-sub">OTWB 运输管理 TMS · 司机端 APP · 登录后主框架（底部导航：任务/消息/我的） · LC Design 移动端规范</div>
+    <div class="pb-sub">OTWB 运输管理 TMS · 司机端 APP · 登录后主框架（底部导航：任务/消息/我的） · LC Design 移动端规范 · 模拟数据</div>
   </div>
   <div class="ptabs" role="tablist" aria-label="原型页面">
-    <button class="ptab active" data-tab="task" role="tab">P1 任务</button>
-    <button class="ptab" data-tab="msg" role="tab">P2 消息</button>
-    <button class="ptab" data-tab="mine" role="tab">P3 我的</button>
+    <button class="ptab active" data-tab="task" role="tab">任务</button>
+    <button class="ptab" data-tab="msg" role="tab">消息</button>
+    <button class="ptab" data-tab="mine" role="tab">我的</button>
   </div>
   <span class="pb-ver">V1.1 · 2026-11-29</span>
 </div>
@@ -320,7 +320,7 @@
           </span>
         </div>
 
-        <!-- ========== P1 任务页签（默认落地） ========== -->
+        <!-- ========== 任务页签（默认落地） ========== -->
         <div class="page" data-page="task">
           <div class="navbar">
             <span class="nav-spacer"></span>
@@ -358,14 +358,14 @@
                 </svg>
               </div>
               <h3>今日暂无待执行任务</h3>
-              <p>新任务派发后会在这里展示（R-APP16 空态与加载失败区分）</p>
+              <p>新任务派发后会在这里展示（空态与加载失败区分）</p>
             </div>
 
             <div class="foot">版本 V1.1.0</div>
           </div>
         </div>
 
-        <!-- ========== P2 消息页签 ========== -->
+        <!-- ========== 消息页签 ========== -->
         <div class="page" data-page="msg" hidden>
           <div class="navbar">
             <span class="nav-spacer"></span>
@@ -383,11 +383,11 @@
               <h3>暂无消息</h3>
               <p>系统消息（运输超时提醒等）会在这里展示</p>
             </div>
-            <div class="foot">消息保留 90 天（R-APP20）</div>
+            <div class="foot">消息保留 90 天</div>
           </div>
         </div>
 
-        <!-- ========== P3 我的页签 ========== -->
+        <!-- ========== 我的页签 ========== -->
         <div class="page" data-page="mine" hidden>
           <div class="navbar">
             <span class="nav-spacer"></span>
@@ -437,14 +437,14 @@
             <div class="group-head">账号与安全</div>
             <button class="cell" data-action="change-pwd">
               <span class="c-k">登录密码</span>
-              <span class="c-v">连续 180 天未修改需更换（R-APP07）</span>
+              <span class="c-v">连续 180 天未修改需更换</span>
               <span class="c-arrow">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
               </span>
             </button>
             <button class="cell danger" data-action="logout">
               <span class="c-k">退出登录</span>
-              <span class="c-v">清除本机会话，回登录页（R-APP09）</span>
+              <span class="c-v">清除本机会话，回登录页</span>
               <span class="c-arrow">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
               </span>
@@ -479,7 +479,7 @@
         </nav>
       </div>
 
-      <!-- ================= D1 未授权访问 ================= -->
+      <!-- ================= 未授权访问 ================= -->
       <div class="dialog-mask" data-dialog="denied">
         <div class="dialog">
           <div class="d-icon">
@@ -495,7 +495,7 @@
         </div>
       </div>
 
-      <!-- ================= D2 消息详情（底部弹层） ================= -->
+      <!-- ================= 消息详情（底部弹层） ================= -->
       <div class="sheet-mask" data-sheet="msg">
         <div class="sheet">
           <div class="handle"></div>
@@ -509,11 +509,11 @@
         </div>
       </div>
 
-      <!-- ================= D3 修改手机号 ================= -->
+      <!-- ================= 修改手机号 ================= -->
       <div class="dialog-mask" data-dialog="phone">
         <div class="dialog">
           <h3>修改联系手机号</h3>
-          <p style="text-align:left">新手机号须通过短信验证码校验，保存后同步司机主数据（R-APP21）。</p>
+          <p style="text-align:left">新手机号须通过短信验证码校验，保存后同步司机主数据。</p>
           <div class="f-row">
             <div class="f-field" style="flex:2">
               <label>新手机号</label>
@@ -532,12 +532,12 @@
           </div>
           <div class="d-actions">
             <button class="btn-ghost" data-close-dialog>取消</button>
-            <button class="btn-primary" data-action="save-phone">保存（B14）</button>
+            <button class="btn-primary" data-action="save-phone">保存</button>
           </div>
         </div>
       </div>
 
-      <!-- ================= D4 退出登录确认 ================= -->
+      <!-- ================= 退出登录确认 ================= -->
       <div class="dialog-mask" data-dialog="logout">
         <div class="dialog">
           <div class="d-icon" style="background:var(--lc-color-bg-secondary);color:var(--lc-color-text-secondary)">
@@ -546,7 +546,7 @@
             </svg>
           </div>
           <h3>退出登录？</h3>
-          <p>退出后将清除本机会话，再次使用需重新登录（R-APP09）。</p>
+          <p>退出后将清除本机会话，再次使用需重新登录。</p>
           <div class="d-actions">
             <button class="btn-ghost" data-close-dialog>取消</button>
             <button class="btn-danger" data-action="confirm-logout">退出登录</button>
@@ -562,30 +562,30 @@
     <h4>演示控制</h4>
     <button class="ctrl-btn" data-console="push-msg">
       <b>模拟新消息推送</b>
-      消息列表插入 1 条未读「运输超时提醒」，消息角标＋1（R-APP13/R-APP20）
+      消息列表插入 1 条未读「运输超时提醒」，消息角标＋1
     </button>
     <button class="ctrl-btn" data-console="no-task">
       <b>切换任务空态 / 恢复数据</b>
-      验证 P1「今日暂无待执行任务」空态（R-APP16/R-APP19）
+      验证「今日暂无待执行任务」空态
     </button>
     <button class="ctrl-btn" data-console="denied">
       <b>触发未授权提示</b>
-      演示二级页面权限校验失败 → D1 拦截（R-APP14/R-APP17）
+      演示二级页面权限校验失败 → 拦截
     </button>
 
     <h4>规则对照</h4>
-    <div class="li">登录成功默认进入「任务」页签（R-APP12）</div>
-    <div class="li">页签由服务端「配置∩权限点」下发，一期固定任务/消息/我的（R-APP11）</div>
-    <div class="li">任务角标＝待执行数（待提货＋运输中），消息角标＝未读数；0 隐藏、99+ 封顶（R-APP13）</div>
-    <div class="li">点击消息查看详情并自动置为已读（R-APP20）</div>
-    <div class="li">个人信息仅头像与手机号可维护，改手机号须验证码（R-APP21）</div>
-    <div class="li">空态与加载失败严格区分（R-APP16）</div>
+    <div class="li">登录成功默认进入「任务」页签</div>
+    <div class="li">页签由服务端「配置∩权限点」下发，一期固定任务/消息/我的</div>
+    <div class="li">任务角标＝待执行数（待提货＋运输中），消息角标＝未读数；0 隐藏、99+ 封顶</div>
+    <div class="li">点击消息查看详情并自动置为已读</div>
+    <div class="li">个人信息仅头像与手机号可维护，改手机号须验证码</div>
+    <div class="li">空态与加载失败严格区分</div>
 
     <h4>说明</h4>
     <div class="li">画布 375×812，内容边距 24px，取色与字号均使用 LC Design L2 Token</div>
     <div class="li">任务卡/任务行点击进入 PRD-APP-003 任务详情（携带任务号）；提货/送达在该册执行</div>
     <div class="li">演示数据：张建国 · 宏图物流 · 沪AD12345；当前任务 1 ＋ 待执行 2；消息 4 条（1 未读）</div>
-    <div class="li">修改手机号演示验证码 <span class="kbd">123456</span>；单文件、零外部依赖，浏览器直接打开即可演示</div>
+    <div class="li">修改手机号演示验证码 <span class="kbd">123456</span>单文件、零外部依赖，浏览器直接打开即可演示</div>
   </aside>
 </div>
 
@@ -635,7 +635,7 @@
   }
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
 
-  /* ============ 角标（R-APP13） ============ */
+  /* ============ 角标 ============ */
   function badgeVal(){
     var taskN = state.noTask ? 0 : (PENDING.filter(function(t){return t.status==='待提货';}).length
       + (CURRENT && CURRENT.status==='运输中' ? 1 : 0));
@@ -652,7 +652,7 @@
     });
   }
 
-  /* ============ P1 任务页签（R-APP19） ============ */
+  /* ============ 任务页签 ============ */
   function renderTasks(){
     var wrap = $('[data-task-wrap]');
     var empty = $('[data-empty-task]');
@@ -687,7 +687,7 @@
     renderBadges();
   }
 
-  /* ============ P2 消息页签（R-APP20） ============ */
+  /* ============ 消息页签 ============ */
   function renderMsgs(){
     var list = $('[data-msg-list]');
     var empty = $('[data-empty-msg]');
@@ -708,12 +708,12 @@
     renderBadges();
   }
 
-  /* ============ P3 我的页签 ============ */
+  /* ============ 我的页签 ============ */
   function renderMine(){
     $('[data-phone]').textContent = maskPhone(DRIVER.phone);
   }
 
-  /* ============ 页签切换（R-APP12） ============ */
+  /* ============ 页签切换 ============ */
   function setTab(name){
     state.tab = name;
     $$('.page').forEach(function(p){ p.hidden = p.dataset.page !== name; });
@@ -731,7 +731,7 @@
     $('[data-sheet-type]').textContent = m.type;
     $('[data-sheet-type]').className = 'tag ' + (TYPE_CLS[m.type] || 'gray');
     $('[data-sheet-title]').textContent = m.title;
-    $('[data-sheet-time]').textContent = '推送时间：' + m.time + (m.read ? ' · 已读' : ' · 本次已自动置为已读（R-APP20）');
+    $('[data-sheet-time]').textContent = '推送时间：' + m.time + (m.read ? ' · 已读' : ' · 本次已自动置为已读');
     $('[data-sheet-body]').textContent = m.body;
     openSheet();
   }
@@ -746,25 +746,25 @@
       if (btn) btn.classList.remove('spin');
       state.busy = false;
       renderTasks(); renderMsgs();
-      toast('已更新（任务与角标随刷新拉取，R-APP15）');
+      toast('已更新（任务与角标随刷新拉取）');
     }, 600);
   }
 
   function readAll(){
     MSGS.forEach(function(m){ m.read = true; });
     renderMsgs();
-    toast('已全部置为已读（B09）');
+    toast('已全部置为已读');
   }
 
   function openMsg(idx){
     var m = MSGS[idx];
     if (!m) return;
-    if (!m.read){ m.read = true; renderMsgs(); }   /* 点击消息自动已读（R-APP20） */
+    if (!m.read){ m.read = true; renderMsgs(); }   /* 点击消息自动已读 */
     openMsgSheet(m);
   }
 
   function openTask(id){
-    /* 跳转 PRD-APP-003 任务详情（R-APP14 权限点校验通过后）；携带任务号，详情页按参数加载 */
+    /* 跳转 PRD-APP-003 任务详情（权限点校验通过后）；携带任务号，详情页按参数加载 */
     if (!id) { toast('未获取到任务号'); return; }
     window.location.href = 'PRD-APP-003-司机端运输任务-原型.html?task=' + encodeURIComponent(id);
   }
@@ -777,7 +777,7 @@
   function sendCode(){
     if (state.codeLeft > 0) return;
     var p = $('[data-input-phone]').value.trim();
-    if (!/^1\d{10}$/.test(p)){ toast('请输入正确的 11 位手机号（B13）'); return; }
+    if (!/^1\d{10}$/.test(p)){ toast('请输入正确的 11 位手机号'); return; }
     state.codeLeft = 60;
     var btn = $('[data-action="send-code"]');
     var tick = function(){
@@ -797,18 +797,18 @@
   function savePhone(){
     var p = $('[data-input-phone]').value.trim();
     var c = $('[data-input-code]').value.trim();
-    if (!/^1\d{10}$/.test(p)){ toast('手机号须为 11 位且以 1 开头（B14）'); return; }
-    if (p === DRIVER.phone){ toast('新手机号不得与原手机号相同（B14）'); return; }
-    if (c !== '123456'){ toast('验证码错误（B14）'); return; }
+    if (!/^1\d{10}$/.test(p)){ toast('手机号须为 11 位且以 1 开头'); return; }
+    if (p === DRIVER.phone){ toast('新手机号不得与原手机号相同'); return; }
+    if (c !== '123456'){ toast('验证码错误'); return; }
     DRIVER.phone = p;
     renderMine();
     closeDialogs();
-    toast('手机号已保存，同步司机主数据并留痕（R-APP21）');
+    toast('手机号已保存，同步司机主数据并留痕');
   }
 
   function confirmLogout(){
     closeDialogs();
-    toast('已退出登录，清除本机会话回登录页（R-APP09；演示不跳转）');
+    toast('已退出登录，清除本机会话回登录页（演示不跳转）');
   }
 
   /* ============ 事件委托 ============ */
@@ -820,12 +820,12 @@
           MSGS.unshift({ type:'运输超时提醒', title:'任务 TT-20261129-0005 已超时',
             body:'您的运输任务 TT-20261129-0005（宁波北仑仓→金华金东二厂）已超出计划提货时间 16:00，请尽快处理。', time:'刚刚', read:false });
           renderMsgs();
-          toast('已收到 1 条新消息，消息角标＋1（R-APP13/R-APP20）');
+          toast('已收到 1 条新消息，消息角标＋1');
           break;
         case 'no-task':
           state.noTask = !state.noTask;
           renderTasks();
-          toast(state.noTask ? '已切换为空态：今日暂无待执行任务（R-APP16）' : '已恢复演示数据');
+          toast(state.noTask ? '已切换为空态：今日暂无待执行任务' : '已恢复演示数据');
           consoleBtn.querySelector('b').textContent = state.noTask ? '恢复任务演示数据' : '切换任务空态 / 恢复数据';
           break;
         case 'denied':
@@ -852,13 +852,13 @@
       case 'edit-phone': openPhoneDialog(); break;
       case 'send-code': sendCode(); break;
       case 'save-phone': savePhone(); break;
-      case 'change-pwd': toast('跳转 PRD-APP-001 P3 修改密码（R-APP07；演示不跳转）'); break;
+      case 'change-pwd': toast('跳转 PRD-APP-001 修改密码（演示不跳转）'); break;
       case 'logout': openDialog('logout'); break;
       case 'confirm-logout': confirmLogout(); break;
     }
   });
 
-  /* 点击弹层遮罩关闭（D1/D3/D4） */
+  /* 点击弹层遮罩关闭 */
   $$('.dialog-mask').forEach(function(m){
     m.addEventListener('click', function(e){ if (e.target === m) closeDialogs(); });
   });

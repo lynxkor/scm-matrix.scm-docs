@@ -145,7 +145,7 @@
   .nav-title{flex:1;text-align:center;font-size:var(--lc-typo-title-font-size);font-weight:var(--lc-typo-title-font-weight);color:var(--lc-color-text-primary)}
   .nav-spacer{width:44px;flex:none}
 
-  /* ================= P1 登录页 ================= */
+  /* ================= 登录页 ================= */
   .p1-body{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 var(--lc-padding-basic-24)}
   .brand{padding:26px 0 0}
   .brand-mark{width:56px;height:56px;border-radius:var(--lc-radius-lg);display:grid;place-items:center;
@@ -214,7 +214,7 @@
   .foot-meta button{font-size:var(--lc-font-size-12);color:var(--lc-color-text-tertiary)}
   .foot-meta button:active{color:var(--lc-color-brand)}
 
-  /* ================= P2 / P3 表单页 ================= */
+  /* ================= / 表单页 ================= */
   .page-body{flex:1;min-height:0;overflow-y:auto;padding:8px var(--lc-padding-basic-24) 24px;-webkit-overflow-scrolling:touch}
   .page-lead{margin:4px 0 6px}
   .page-lead h2{font-size:var(--lc-font-size-20);line-height:28px;font-weight:var(--lc-font-weight-semibold);color:var(--lc-color-text-primary)}
@@ -297,12 +297,12 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-APP-001 司机端登录 · 高保真交互原型</div>
-    <div class="pb-sub">OTWB 运输管理 TMS · 司机端 APP · LC Design 移动端规范 · 375×812</div>
+    <div class="pb-sub">OTWB 运输管理 TMS · 司机端 APP · LC Design 移动端规范 · 375×812 · 模拟数据</div>
   </div>
   <div class="ptabs" role="tablist" aria-label="原型页面">
-    <button class="ptab active" data-goto="login" role="tab">P1 登录</button>
-    <button class="ptab" data-goto="forgot" role="tab">P2 忘记密码</button>
-    <button class="ptab" data-goto="reset" role="tab">P3 修改初始密码</button>
+    <button class="ptab active" data-goto="login" role="tab">登录</button>
+    <button class="ptab" data-goto="forgot" role="tab">忘记密码</button>
+    <button class="ptab" data-goto="reset" role="tab">修改初始密码</button>
     <button class="ptab" data-goto="home" role="tab">登录成功</button>
   </div>
   <span class="pb-ver">V1.0 · 2026-11-28</span>
@@ -313,7 +313,7 @@
   <div class="device">
     <div class="screen">
 
-      <!-- ======================= P1 登录 ======================= -->
+      <!-- ======================= 登录 ======================= -->
       <div class="view" data-screen="login">
         <div class="statusbar">
           <span>9:41</span>
@@ -370,7 +370,7 @@
               <button class="link" data-goto="forgot">忘记密码？</button>
             </div>
 
-            <button class="btn-primary login-btn" data-action="login">登 录</button>
+            <button class="btn-primary login-btn" data-action="login">登录</button>
           </div>
 
           <!-- 验证码表单 -->
@@ -397,7 +397,7 @@
               <button class="link" data-goto="forgot">忘记密码？</button>
             </div>
 
-            <button class="btn-primary login-btn" data-action="login">登 录</button>
+            <button class="btn-primary login-btn" data-action="login">登录</button>
           </div>
 
           <div class="p1-foot">
@@ -418,7 +418,7 @@
         </div>
       </div>
 
-      <!-- ======================= P2 忘记密码 ======================= -->
+      <!-- ======================= 忘记密码 ======================= -->
       <div class="view" data-screen="forgot" hidden>
         <div class="statusbar">
           <span>9:41</span>
@@ -485,7 +485,7 @@
         </div>
       </div>
 
-      <!-- ======================= P3 修改初始密码 ======================= -->
+      <!-- ======================= 修改初始密码 ======================= -->
       <div class="view" data-screen="reset" hidden>
         <div class="statusbar">
           <span>9:41</span>
@@ -565,7 +565,7 @@
             </svg>
           </div>
           <h3>登录成功</h3>
-          <p>正在进入工作台（任务/消息/我的，PRD-APP-002）；跳转前可点击下方按钮</p>
+          <p>正在进入工作台（任务/消息/我的）；跳转前可点击下方按钮</p>
           <p class="who" data-who>—</p>
           <div class="home-actions">
             <a class="btn-primary" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="PRD-APP-002-司机端工作台-原型.html?from=login">进入工作台</a>
@@ -576,7 +576,7 @@
         </div>
       </div>
 
-      <!-- ======================= 协议面板 D1 / D2 ======================= -->
+      <!-- ======================= 协议面板 / ======================= -->
       <div class="scrim" data-scrim></div>
 
       <div class="sheet" data-sheet-panel="terms">
@@ -621,7 +621,7 @@
         <div class="sheet-f"><button class="btn-primary" data-close-sheet>我知道了</button></div>
       </div>
 
-      <!-- ======================= D3 锁定提示 ======================= -->
+      <!-- ======================= 锁定提示 ======================= -->
       <div class="dialog-mask" data-dialog="locked">
         <div class="dialog">
           <div class="d-icon">
@@ -636,7 +636,7 @@
         </div>
       </div>
 
-      <!-- ======================= D4 首次登录改密 ======================= -->
+      <!-- ======================= 首次登录改密 ======================= -->
       <div class="dialog-mask" data-dialog="first">
         <div class="dialog">
           <div class="d-icon" style="background:var(--lc-color-brand-light);color:var(--lc-color-brand)">
@@ -664,11 +664,11 @@
     <div class="demo-acct"><b>司机编码登录</b><em>D1001</em><span>Tms@2026</span></div>
 
     <h4>交互演示</h4>
-    <div class="li">未勾选协议点击登录：协议区抖动并提示（R-APP06）</div>
-    <div class="li">连续输错 5 次密码：锁定 10 分钟并弹出 D3（R-APP03）</div>
-    <div class="li">短信验证码演示值 <span class="kbd">123456</span>，60 秒倒计时（R-APP04）</div>
-    <div class="li">13700137000 登录后弹出 D4，进入 P3 强制改密（R-APP07）</div>
-    <div class="li">P2 重置成功后返回登录页并提示（R-APP08）</div>
+    <div class="li">未勾选协议点击登录：协议区抖动并提示</div>
+    <div class="li">连续输错 5 次密码：锁定 10 分钟并弹出</div>
+    <div class="li">短信验证码演示值 <span class="kbd">123456</span>60 秒倒计时</div>
+    <div class="li">13700137000 登录后弹出，进入强制改密</div>
+    <div class="li">重置成功后返回登录页并提示</div>
 
     <h4>说明</h4>
     <div class="li">画布 375×812，内容边距 24px，取色与字号均使用 LC Design L2 Token</div>
@@ -984,7 +984,7 @@
     var btn = $('[data-form]:not([hidden]) [data-action="login"]');
     if (btn) { btn.classList.add('loading'); btn.textContent = '登录中…'; }
     setTimeout(function(){
-      if (btn) { btn.classList.remove('loading'); btn.textContent = '登 录'; }
+      if (btn) { btn.classList.remove('loading'); btn.textContent = '登录'; }
       state.current = { id:accountId, name:acc.name, carrier:acc.carrier };
       if (acc.first) {
         openDialog('first');

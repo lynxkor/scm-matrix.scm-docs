@@ -7,7 +7,8 @@
     python 04.演示包/build-demo.py
 
 产物：
-    04.演示包/OTWB原型演示/index.html     统一演示入口（单文件，零外部依赖）
+    04.演示包/OTWB原型演示/index.html     统一登录页（单文件，零外部依赖）
+    04.演示包/OTWB原型演示/app.html       原型演示总览（登录后进入）
     04.演示包/OTWB原型演示/prototypes/    全部原型 HTML（平铺）
     04.演示包/OTWB原型演示/docs/          对应 PRD Markdown
     04.演示包/OTWB原型演示/README.txt     演示说明
@@ -28,10 +29,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 SRC_PRD = ROOT / "03.PRD管理"
+LOGIN_SRC = ROOT / "02.原型管理" / "登录门户" / "OTWB-Web登录-原型.html"
 OUT_NAME = "OTWB原型演示"
 OUT = HERE / OUT_NAME
 ZIP = HERE / f"{OUT_NAME}.zip"
-PKG_VERSION = "V1.2"
+PKG_VERSION = "V1.4"
 BUILD_DATE = date.today().isoformat()
 
 # ======================= 模块定义（展示顺序） =======================
@@ -39,7 +41,7 @@ MODULES = [
     {
         "code": "MDM", "short": "基础", "name": "基础资料 MDM", "en": "Master Data Management",
         "accent": "#009100", "weak": "#E9FAEB",
-        "desc": "客户、供应商、承运商、地址、物料、路线等 13 类主数据统一管理，一处维护、全服务共用",
+        "desc": "客户、供应商、承运商、地址、物料等 10 类主数据统一管理，一处维护、全服务共用",
     },
     {
         "code": "OMS", "short": "订单", "name": "订单管理 OMS", "en": "Order Management",
@@ -49,7 +51,7 @@ MODULES = [
     {
         "code": "TMS", "short": "运输", "name": "运输管理 TMS", "en": "Transportation Management",
         "accent": "#B7791F", "weak": "#FAF3E6",
-        "desc": "运力实时监控与运输计划执行：从 OMS 合单计划到配载发运",
+        "desc": "含司机、车辆、路线基础资料；运力实时监控与运输计划执行，从 OMS 合单计划到配载发运",
     },
     {
         "code": "BMS", "short": "结算", "name": "结算管理 BMS", "en": "Billing Management",
@@ -65,7 +67,7 @@ MODULES = [
 
 # ======================= 原型清单（展示顺序 + 演示文案） =======================
 CATALOG = [
-    # ---- 基础资料 MDM（五域分类，顺序=菜单展示顺序） ----
+    # ---- 基础资料 MDM（三类菜单，顺序=菜单展示顺序；司机/车辆/路线已迁入 TMS 基础资料） ----
     {"id": "PRD-MD-001", "module": "MDM", "group": "合作伙伴", "name": "客户主数据",
      "rules": "R-MD02~05、16~17",
      "desc": "客户档案、客户地址、授权租户；增删改查 / 启用停用 / 分仓同步 / 导入导出"},
@@ -75,12 +77,6 @@ CATALOG = [
     {"id": "PRD-MD-004", "module": "MDM", "group": "合作伙伴", "name": "供应商主数据",
      "rules": "R-MD36~41、75",
      "desc": "供应商档案、地址列表（引用地址主数据）、联系方式、授权租户"},
-    {"id": "PRD-MD-006", "module": "MDM", "group": "运力资源", "name": "车辆主数据",
-     "rules": "R-MD48~56、100~102",
-     "desc": "车辆档案、VIN / 车牌 / GPS、核定载质量与容积、证照与危化品资质、司机列表与主驾"},
-    {"id": "PRD-MD-005", "module": "MDM", "group": "运力资源", "name": "司机主数据",
-     "rules": "R-MD42~47",
-     "desc": "司机档案、证件信息、所属承运商"},
     {"id": "PRD-MD-003", "module": "MDM", "group": "货物与包装", "name": "物料主数据",
      "rules": "R-MD27~35",
      "desc": "物料档案、规格净重、包装、SN 管理、危险品标识与类别、授权租户"},
@@ -102,9 +98,6 @@ CATALOG = [
     {"id": "PRD-MD-013", "module": "MDM", "group": "地点与设施", "name": "工厂主数据",
      "rules": "R-MD96~99",
      "desc": "工厂编码与地址信息；地址引用地址主数据，工厂编码唯一、保存后不可修改"},
-    {"id": "PRD-MD-011", "module": "MDM", "group": "运输网络", "name": "路线主数据",
-     "rules": "R-MD82~89",
-     "desc": "路线定义（分段 / 循环取货）、环线途经地多地址配置、起讫地、运输时效与优先级"},
 
     # ---- 订单管理 OMS ----
     {"id": "PRD-OM-001", "module": "OMS", "group": "订单中心", "name": "订单管理",
@@ -119,6 +112,15 @@ CATALOG = [
      "desc": "合单引擎执行监控：监控类型、异常级别与处理状态、检查器与动作、重推闭环"},
 
     # ---- 运输管理 TMS ----
+    {"id": "PRD-TM-008", "module": "TMS", "group": "基础资料", "name": "司机主数据",
+     "rules": "R-MD42~47",
+     "desc": "司机档案、证件信息、所属承运商；原 PRD-MD-005 迁入"},
+    {"id": "PRD-TM-009", "module": "TMS", "group": "基础资料", "name": "车辆主数据",
+     "rules": "R-MD48~56、100~103",
+     "desc": "车辆档案、VIN / 车牌 / GPS、核定载质量与容积、证照与危化品资质、司机列表与主驾；原 PRD-MD-006 迁入"},
+    {"id": "PRD-TM-010", "module": "TMS", "group": "基础资料", "name": "路线主数据",
+     "rules": "R-MD82~89、104",
+     "desc": "路线定义（分段 / 循环取货）、环线途经地、起讫地、运输时效与优先级、匹配预览；原 PRD-MD-011 迁入"},
     {"id": "PRD-TM-001", "module": "TMS", "group": "运力管理", "name": "运力池管理",
      "desc": "按车辆 + 司机展开的实时运力监控；五态状态机；当前运单追溯；标记 / 解除维修"},
     {"id": "PRD-TM-002", "module": "TMS", "group": "运输管理", "name": "运输计划",
@@ -131,9 +133,12 @@ CATALOG = [
      "desc": "运输任务列表与四页签详情；提货/签收/回单/结案；更换司机/车辆/目的地；GPS 轨迹与回放"},
     {"id": "PRD-TM-005", "module": "TMS", "group": "策略管理", "name": "路线匹配规则",
      "rules": "R-TM47~R-TM54",
-     "desc": "路线匹配策略：显式规则→内置自动匹配（起讫地精确/区域兜底）→未命中处理；全局配置与匹配测试"},
+     "desc": "路线匹配策略：显式规则→内置自动匹配（起讫地精确/区域兜底）→未命中处理；系统参数在 PRD-TM-007 维护，含匹配测试"},
     {"id": "PRD-TM-006", "module": "TMS", "group": "运输管理", "name": "回单管理",
      "desc": "回单凭证管理：回单上传/补传/审核、签收状态与关联单据、附件与里程明细、超期未回单提醒"},
+    {"id": "PRD-TM-007", "module": "TMS", "group": "系统设置", "name": "系统参数配置",
+     "rules": "R-TM66~R-TM77",
+     "desc": "TMS 全局参数中心：路线匹配、计划重试、运力池刷新、在途跟踪参数统一维护；默认值、恢复默认、变更历史与审计"},
 
     # ---- 结算管理 BMS ----
     {"id": "PRD-BM-001", "module": "BMS", "group": "计费管理", "name": "计费规则配置",
@@ -285,13 +290,14 @@ def write_readme(entries: list[dict]) -> None:
         "一、这是什么",
         f"- 共 {len(entries)} 个高保真交互原型，覆盖" + "、".join(m["name"] for m in MODULES) + f"，共 {len(MODULES)} 个模块",
         "- 每个原型均为单文件 HTML（CSS / JS 全部内联），零外部依赖，可完全离线演示",
-        "- 附带统一演示入口 index.html 与对应 PRD 文档（docs/，Markdown 原文）",
+        "- 附带统一登录页 index.html、演示总览 app.html 与对应 PRD 文档（docs/，Markdown 原文）",
         "",
         "二、如何演示",
         "1. 解压整个文件夹（请保留目录结构，不要只拷贝 index.html）",
-        "2. 使用 Chrome 或 Edge 双击打开 index.html",
-        "3. 总览页点击原型卡片，或从左侧导航切换，右侧内嵌预览",
-        "4. 投影演示时点击右上角【⛶ 全屏】；需要独立窗口时点【新窗口打开】",
+        "2. 使用 Chrome 或 Edge 双击打开 index.html —— 进入集团物流 OTWB 统一登录页",
+        "3. 手机号 / 密码已预填（19999999999 / Leapmotor@123）；任意 11 位手机号 + 任意密码均可登录",
+        "4. 登录后进入原型总览：点击卡片或左侧导航切换，右侧内嵌预览",
+        "5. 投影演示用右上角【⛶ 全屏】；需要独立窗口时点【新窗口打开】；【退出】返回登录页",
         "",
         "三、快捷操作",
         "← / →      切换上一个 / 下一个原型",
@@ -299,15 +305,20 @@ def write_readme(entries: list[dict]) -> None:
         "⛶ 全屏     整页全屏，适合投影",
         "文档       打开该原型对应的 PRD Markdown",
         "搜索框     按编号 / 名称 / 说明 / 分组搜索",
+        "退出       清除演示登录身份，返回登录页",
         "",
         "四、演示建议路线",
-        "基础资料：客户 / 承运商 / 供应商 → 车辆 / 司机 → 物料 / 包装物料关系 → 地址 / 区域 / 月台 / 工厂 → 路线",
+        "登录：统一登录页（index.html）→ 演示总览（app.html）",
+        "基础资料：客户 / 承运商 / 供应商 → 物料 / 包装物料关系 → 地址 / 区域 / 月台 / 工厂",
         "订单：订单管理（接单）→ 承运商分配规则 → 订单流程配置",
-        "运输：运力池管理（看运力）→ 运输计划（合单计划 / 配载）",
+        "运输基础资料：司机 / 车辆 / 路线",
+        "运输：运力池管理（看运力）→ 运输计划（合单计划 / 配载）→ 运输任务 → 回单",
+        "策略与参数：路线匹配规则 → 系统参数配置",
         "结算：计费规则配置（按重量 / 体积 / 里程 / 趟次）→ 运费试算",
         "司机端：登录 → 工作台（底部导航：任务 / 消息 / 我的）",
         "",
         "五、注意事项",
+        "- 登录页为演示 Mock：不校验账号密码，登录态仅写入浏览器 localStorage，不产生真实认证",
         "- 原型为静态 Mock 数据，不依赖后台服务，所有操作不产生真实业务数据",
         "- 部分浏览器会限制本地文件的 iframe 内嵌；若右侧空白，请使用【新窗口打开】",
         "- docs/ 内为 PRD Markdown 原文，浏览器以纯文本展示，便于对照字段与规则",
@@ -381,6 +392,11 @@ INDEX_TEMPLATE = r"""<!DOCTYPE html>
                white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .current-m { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .actions { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .user-chip { display: inline-flex; align-items: center; gap: 6px; padding: 0 2px;
+               font-size: 12px; color: var(--sub); white-space: nowrap; }
+  .user-chip .uava { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+                     color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .3px;
+                     background: linear-gradient(135deg, var(--brand), #00B512); flex-shrink: 0; }
   .btn { height: 30px; padding: 0 11px; border: 1px solid var(--line); border-radius: 6px;
          color: var(--sub); background: #fff; display: inline-flex; align-items: center; gap: 5px;
          font-size: 12.5px; line-height: 1; transition: all var(--t-fast); white-space: nowrap; }
@@ -533,6 +549,7 @@ INDEX_TEMPLATE = r"""<!DOCTYPE html>
     <div class="current-m" id="currentMeta"></div>
   </div>
   <div class="actions">
+    <span class="user-chip" id="userChip" hidden></span>
     <button class="btn" id="btnHome" title="返回原型总览">⌂ 总览</button>
     <div class="stepper">
       <button class="btn icon" id="btnPrev" title="上一个原型（←）" disabled>‹</button>
@@ -543,6 +560,7 @@ INDEX_TEMPLATE = r"""<!DOCTYPE html>
     <button class="btn" id="btnRefresh" title="重新加载当前原型" disabled>⟳ 刷新</button>
     <button class="btn" id="btnDoc" title="打开对应 PRD 文档（Markdown）" disabled>文档</button>
     <button class="btn primary" id="btnNew" title="在新标签页打开当前原型" disabled>新窗口打开</button>
+    <button class="btn" id="btnLogout" title="退出登录，返回登录页">退出</button>
   </div>
 </div>
 
@@ -828,6 +846,10 @@ $('hintOpen').addEventListener('click', () => {
   if (p) window.open('prototypes/' + p.file, '_blank');
 });
 $('hintClose').addEventListener('click', () => { $('hint').hidden = true; });
+$('btnLogout').addEventListener('click', () => {
+  try { localStorage.removeItem('otwb_demo_user'); } catch (e) {}
+  location.href = 'index.html';
+});
 $('btnToggle').addEventListener('click', () => {
   $('layout').classList.toggle('nav-hidden');
 });
@@ -872,6 +894,16 @@ document.addEventListener('keydown', e => {
 
 /* ================= 初始化（支持 #PRD-xx-xxx 深链） ================= */
 (function init() {
+  /* 登录用户（登录页写入 localStorage，仅用于演示身份展示） */
+  try {
+    const phone = localStorage.getItem('otwb_demo_user') || '';
+    if (/^1\d{10}$/.test(phone)) {
+      const chip = $('userChip');
+      chip.hidden = false;
+      chip.innerHTML = '<span class="uava">LP</span>' + phone.slice(0, 3) + '****' + phone.slice(7);
+    }
+  } catch (e) {}
+
   $('brandSub').textContent = '统一演示入口 · ' + PROTOS.length + ' 个原型 · 离线可运行';
   $('sideFoot').innerHTML = `<b>演示提示：</b>左侧切换原型，右侧内嵌预览；投影演示请用【⛶ 全屏】。<br>` +
     `<span style="white-space:nowrap">${esc(DATA.package.name)} ${esc(DATA.package.version)}</span> · ${esc(DATA.package.built)}`;
@@ -905,6 +937,18 @@ def write_index(entries: list[dict]) -> None:
     }
     payload = json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")
     html = INDEX_TEMPLATE.replace("/*__DATA__*/", payload)
+    (OUT / "app.html").write_text(html, encoding="utf-8")
+
+
+def write_login() -> None:
+    """登录原型 → 演示包入口 index.html；登录后跳转同级 app.html 总览。"""
+    if not LOGIN_SRC.exists():
+        sys.exit(f"[错误] 未找到登录页原型：{LOGIN_SRC}")
+    html = LOGIN_SRC.read_text(encoding="utf-8")
+    # 源码中 next 指向演示包总览，打包后与总览同级，改写为 app.html
+    html, n = re.subn(r"next:\s*'[^']*'", "next: 'app.html'", html, count=1)
+    if not n:
+        sys.exit("[错误] 登录页缺少 LOGIN_CFG.next 配置，无法改写跳转目标")
     (OUT / "index.html").write_text(html, encoding="utf-8")
 
 
@@ -922,6 +966,7 @@ def main() -> None:
     OUT.mkdir(parents=True)
     copy_assets(entries)
     write_index(entries)
+    write_login()
     write_readme(entries)
     write_zip()
 

@@ -166,7 +166,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-004 运输任务 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运输管理-运输执行 · V1.5（草稿） · P1 + P2（四页签）+ D1~D9 · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 运输管理-运输执行 · V1.6（草稿） · 模拟数据</div>
   </div>
   <div class="ptabs">
     <div class="role-sw" id="role-sw">
@@ -177,15 +177,15 @@
 </div>
 
 <div class="wrap">
-  <!-- ================= P1 运输任务列表 ================= -->
+  <!-- ================= 运输任务列表 ================= -->
   <section id="screen-p1">
     <div class="page-head">
       <div class="page-title">运输任务</div>
-      <div class="page-sub" id="p1-sub">配载生成的一车一任务，可装载多张运输计划 · 默认全部状态、按配载时间倒序（R-TM34）</div>
+      <div class="page-sub" id="p1-sub">配载生成的一车一任务，可装载多张运输计划 · 默认全部状态、按配载时间倒序</div>
       <span style="flex:1"></span>
       <div class="toolbar">
-        <button class="btn" onclick="toast('已刷新，实时位置请在详情 GPS 页签查看（B03）','info')">刷新（B03）</button>
-        <button class="btn" onclick="openExport()">导出（B13）</button>
+        <button class="btn" onclick="toast('已刷新，实时位置请在详情 GPS 页签查看','info')">刷新</button>
+        <button class="btn" onclick="openExport()">导出</button>
       </div>
     </div>
 
@@ -208,8 +208,8 @@
           <div class="fitem"><div class="flabel">配载时间</div><input class="txt" id="q-at" placeholder="如 2026-11-27"></div>
           <div class="fitem" style="grid-column:span 2">
             <div class="fctrl" style="justify-content:flex-start;gap:8px">
-              <button class="btn primary" onclick="applyQuery()">查 询（B01）</button>
-              <button class="btn" onclick="resetQuery()">重 置（B02）</button>
+              <button class="btn primary" onclick="applyQuery()">查询</button>
+              <button class="btn" onclick="resetQuery()">重置</button>
             </div>
           </div>
         </div>
@@ -219,7 +219,7 @@
     <div class="card">
       <div class="card-h">运输任务列表 <span class="muted" id="list-count" style="font-weight:400"></span>
         <span style="flex:1"></span>
-        <span class="hint">配载/继续配载/取消配载请前往配载工作台（PRD-TM-003，R-TM33）</span>
+        <span class="hint">配载/继续配载/取消配载请前往配载工作台</span>
       </div>
       <div class="card-b" style="padding:0;overflow:auto">
         <table class="list-table">
@@ -237,10 +237,10 @@
     <div class="note" id="p1-note"></div>
   </section>
 
-  <!-- ================= P2 运输任务详情 ================= -->
+  <!-- ================= 运输任务详情 ================= -->
   <section id="screen-p2" class="hidden">
     <div class="page-head">
-      <button class="btn" onclick="backToList()">← 返回（B14）</button>
+      <button class="btn" onclick="backToList()">← 返回</button>
       <div class="page-title" id="p2-title">运输任务详情</div>
       <div class="page-sub" id="p2-sub"></div>
     </div>
@@ -260,57 +260,57 @@
     <div id="pane-gps" class="hidden"></div>
   </section>
 </div>
-<!-- ================= D1 更换司机 ================= -->
+<!-- ================= 更换司机 ================= -->
 <div class="mask hidden" id="dlg-d1">
   <div class="modal">
-    <div class="modal-h">D1 更换司机（R-TM37）<button class="modal-x" onclick="closeModal('dlg-d1')">✕</button></div>
+    <div class="modal-h">更换司机<button class="modal-x" onclick="closeModal('dlg-d1')">✕</button></div>
     <div class="modal-b">
       <div id="d1-cur"></div>
       <div class="form-row" style="margin-top:12px"><label><span class="req">*</span>新司机</label>
         <select class="sel" id="d1-driver"><option value="">请选择（本承运商启用司机，本车关联置前）</option></select>
-        <div class="hint" id="d1-driver-hint">不得与当前司机相同；更换不回写车辆主数据司机关联（R-TM37、Q02）</div>
+        <div class="hint" id="d1-driver-hint">不得与当前司机相同；更换不回写车辆主数据司机关联（Q02）</div>
       </div>
       <div id="d1-new-info"></div>
       <div class="form-row" style="margin-top:12px"><label><span class="req">*</span>更换原因</label>
         <textarea class="txt" id="d1-reason" maxlength="200" placeholder="必填，最多 200 字"></textarea></div>
     </div>
     <div class="modal-f">
-      <button class="btn primary" onclick="doChangeDriver()">确认更换（B15）</button>
-      <button class="btn" onclick="closeModal('dlg-d1')">取 消</button>
+      <button class="btn primary" onclick="doChangeDriver()">确认更换</button>
+      <button class="btn" onclick="closeModal('dlg-d1')">取消</button>
     </div>
   </div>
 </div>
 
-<!-- ================= D2 更换车辆 ================= -->
+<!-- ================= 更换车辆 ================= -->
 <div class="mask hidden" id="dlg-d2">
   <div class="modal wide">
-    <div class="modal-h">D2 更换车辆（R-TM38）<button class="modal-x" onclick="closeModal('dlg-d2')">✕</button></div>
+    <div class="modal-h">更换车辆<button class="modal-x" onclick="closeModal('dlg-d2')">✕</button></div>
     <div class="modal-b">
       <div id="d2-cur"></div>
       <div class="form-row" style="margin-top:12px"><label><span class="req">*</span>新车辆</label>
         <select class="sel" id="d2-plate" onchange="onNewVehicle()"><option value="">请选择（本承运商 · 启用 · 空闲 · 已关联司机）</option></select>
-        <div class="hint">仅待提货可更换；运输中倒驳为二期（Q10）；任务含危险品时新车辆须资质有效且危化品运输类别覆盖货物危险品类别（R-MD103）</div>
+        <div class="hint">仅待提货可更换；运输中倒驳为二期（Q10）；任务含危险品时新车辆须资质有效且危化品运输类别覆盖货物危险品类别</div>
       </div>
       <div class="grid3" id="d2-new"></div>
       <div class="form-row" style="margin-top:12px"><label><span class="req">*</span>新司机</label>
         <select class="sel" id="d2-driver"><option value="">选择新车辆后带出（默认主驾，可改选本车关联司机）</option></select>
       </div>
-      <div class="sec-t" style="margin-top:4px">装载校验（重跑 R-TM26）</div>
+      <div class="sec-t" style="margin-top:4px">装载校验（重跑）</div>
       <div class="checks" id="d2-checks"></div>
       <div class="form-row" style="margin-top:12px"><label><span class="req">*</span>更换原因</label>
         <textarea class="txt" id="d2-reason" maxlength="200" placeholder="必填，最多 200 字"></textarea></div>
     </div>
     <div class="modal-f">
-      <button class="btn primary" id="d2-ok" onclick="doChangeVehicle()" disabled>确认更换（B16）</button>
-      <button class="btn" onclick="closeModal('dlg-d2')">取 消</button>
+      <button class="btn primary" id="d2-ok" onclick="doChangeVehicle()" disabled>确认更换</button>
+      <button class="btn" onclick="closeModal('dlg-d2')">取消</button>
     </div>
   </div>
 </div>
 
-<!-- ================= D3 更换目的地 ================= -->
+<!-- ================= 更换目的地 ================= -->
 <div class="mask hidden" id="dlg-d3">
   <div class="modal">
-    <div class="modal-h">D3 更换目的地（R-TM39）<button class="modal-x" onclick="closeModal('dlg-d3')">✕</button></div>
+    <div class="modal-h">更换目的地<button class="modal-x" onclick="closeModal('dlg-d3')">✕</button></div>
     <div class="modal-b">
       <div id="d3-cur"></div>
       <div class="form-row" style="margin-top:12px"><label><span class="req">*</span>新目的地</label>
@@ -327,16 +327,16 @@
         <textarea class="txt" id="d3-reason" maxlength="200" placeholder="必填，最多 200 字"></textarea></div>
     </div>
     <div class="modal-f">
-      <button class="btn primary" onclick="doChangeDest()">确认更换（B17）</button>
-      <button class="btn" onclick="closeModal('dlg-d3')">取 消</button>
+      <button class="btn primary" onclick="doChangeDest()">确认更换</button>
+      <button class="btn" onclick="closeModal('dlg-d3')">取消</button>
     </div>
   </div>
 </div>
 
-<!-- ================= D4 提货确认 ================= -->
+<!-- ================= 提货确认 ================= -->
 <div class="mask hidden" id="dlg-d4">
   <div class="modal">
-    <div class="modal-h">D4 提货确认（R-TM40）<button class="modal-x" onclick="closeModal('dlg-d4')">✕</button></div>
+    <div class="modal-h">提货确认<button class="modal-x" onclick="closeModal('dlg-d4')">✕</button></div>
     <div class="modal-b">
       <div id="d4-info"></div>
       <div class="form-row" style="margin-top:12px"><label><span class="req">*</span>实际提货时间</label>
@@ -347,16 +347,16 @@
       <div class="checks" id="d4-checks"></div>
     </div>
     <div class="modal-f">
-      <button class="btn primary" onclick="doPickup()">确认提货（B18）</button>
-      <button class="btn" onclick="closeModal('dlg-d4')">取 消</button>
+      <button class="btn primary" onclick="doPickup()">确认提货</button>
+      <button class="btn" onclick="closeModal('dlg-d4')">取消</button>
     </div>
   </div>
 </div>
 
-<!-- ================= D5 签收确认 ================= -->
+<!-- ================= 签收确认 ================= -->
 <div class="mask hidden" id="dlg-d5">
   <div class="modal wide">
-    <div class="modal-h">D5 签收确认（R-TM41）<button class="modal-x" onclick="closeModal('dlg-d5')">✕</button></div>
+    <div class="modal-h">签收确认<button class="modal-x" onclick="closeModal('dlg-d5')">✕</button></div>
     <div class="modal-b">
       <div id="d5-info"></div>
       <div class="grid2" style="margin-top:12px">
@@ -380,16 +380,16 @@
       <div class="checks" id="d5-checks"></div>
     </div>
     <div class="modal-f">
-      <button class="btn primary" onclick="doSign()">确认签收（B19）</button>
-      <button class="btn" onclick="closeModal('dlg-d5')">取 消</button>
+      <button class="btn primary" onclick="doSign()">确认签收</button>
+      <button class="btn" onclick="closeModal('dlg-d5')">取消</button>
     </div>
   </div>
 </div>
 
-<!-- ================= D6 回单管理 ================= -->
+<!-- ================= 回单管理 ================= -->
 <div class="mask hidden" id="dlg-d6">
   <div class="modal">
-    <div class="modal-h">D6 回单管理（R-TM42）<button class="modal-x" onclick="closeModal('dlg-d6')">✕</button></div>
+    <div class="modal-h">回单管理<button class="modal-x" onclick="closeModal('dlg-d6')">✕</button></div>
     <div class="modal-b">
       <div class="sec-t">已上传回单</div>
       <div id="d6-list"></div>
@@ -399,16 +399,16 @@
       <div class="checks" id="d6-checks"></div>
     </div>
     <div class="modal-f">
-      <button class="btn primary" onclick="doPod()">上 传（B20）</button>
-      <button class="btn" onclick="closeModal('dlg-d6')">关 闭</button>
+      <button class="btn primary" onclick="doPod()">上传</button>
+      <button class="btn" onclick="closeModal('dlg-d6')">关闭</button>
     </div>
   </div>
 </div>
 
-<!-- ================= D7 结案 ================= -->
+<!-- ================= 结案 ================= -->
 <div class="mask hidden" id="dlg-d7">
   <div class="modal">
-    <div class="modal-h">D7 结案（R-TM42）<button class="modal-x" onclick="closeModal('dlg-d7')">✕</button></div>
+    <div class="modal-h">结案<button class="modal-x" onclick="closeModal('dlg-d7')">✕</button></div>
     <div class="modal-b">
       <div id="d7-info"></div>
       <div class="form-row" style="margin-top:12px"><label>结案备注</label>
@@ -416,42 +416,42 @@
       <div class="checks" id="d7-checks"></div>
     </div>
     <div class="modal-f">
-      <button class="btn primary" onclick="doClose()">确认结案（B21）</button>
-      <button class="btn" onclick="closeModal('dlg-d7')">取 消</button>
+      <button class="btn primary" onclick="doClose()">确认结案</button>
+      <button class="btn" onclick="closeModal('dlg-d7')">取消</button>
     </div>
   </div>
 </div>
 
-<!-- ================= D8 撤销提货 ================= -->
+<!-- ================= 撤销提货 ================= -->
 <div class="mask hidden" id="dlg-d8">
   <div class="modal">
-    <div class="modal-h">D8 撤销提货（R-TM40）<button class="modal-x" onclick="closeModal('dlg-d8')">✕</button></div>
+    <div class="modal-h">撤销提货<button class="modal-x" onclick="closeModal('dlg-d8')">✕</button></div>
     <div class="modal-b">
       <div id="d8-info"></div>
       <div class="form-row" style="margin-top:12px"><label><span class="req">*</span>撤销原因</label>
         <textarea class="txt" id="d8-reason" maxlength="200" placeholder="必填，最多 200 字"></textarea>
-        <div class="hint">任务回「待提货」、车辆回「装载中」，计划/OMS 状态回退；原「提货发车」节点保留，追加「撤销提货」节点（R-TM35）</div></div>
+        <div class="hint">任务回「待提货」、车辆回「装载中」，计划/OMS 状态回退；原「提货发车」节点保留，追加「撤销提货」节点</div></div>
     </div>
     <div class="modal-f">
-      <button class="btn primary" onclick="doUndoPickup()">确认撤销（B22）</button>
-      <button class="btn" onclick="closeModal('dlg-d8')">取 消</button>
+      <button class="btn primary" onclick="doUndoPickup()">确认撤销</button>
+      <button class="btn" onclick="closeModal('dlg-d8')">取消</button>
     </div>
   </div>
 </div>
 
-<!-- ================= D9 导出 ================= -->
+<!-- ================= 导出 ================= -->
 <div class="mask hidden" id="dlg-d9">
   <div class="modal">
-    <div class="modal-h">D9 导出<button class="modal-x" onclick="closeModal('dlg-d9')">✕</button></div>
+    <div class="modal-h">导出<button class="modal-x" onclick="closeModal('dlg-d9')">✕</button></div>
     <div class="modal-b">
       <div class="form-row"><label>导出范围</label>
         <label class="radio"><input type="radio" name="exp-r" value="当前查询条件" checked>当前查询条件</label>
         <label class="radio"><input type="radio" name="exp-r" value="全部任务">全部任务</label>
-        <div class="hint">导出内容含任务头与配载明细行（货物明细）；异步任务，完成后在下载中心获取（B23）。</div></div>
+        <div class="hint">导出内容含任务头与配载明细行（货物明细）；异步任务，完成后在下载中心获取。</div></div>
     </div>
     <div class="modal-f">
-      <button class="btn primary" onclick="closeModal('dlg-d9');toast('已加入导出队列，完成后在下载中心获取（B23）','ok')">导 出</button>
-      <button class="btn" onclick="closeModal('dlg-d9')">取 消</button>
+      <button class="btn primary" onclick="closeModal('dlg-d9');toast('已加入导出队列，完成后在下载中心获取','ok')">导出</button>
+      <button class="btn" onclick="closeModal('dlg-d9')">取消</button>
     </div>
   </div>
 </div>
@@ -496,11 +496,11 @@ const addrOf=n=>ADDRS.find(a=>a.name===n);
 const VEHICLES=[
  {plate:'沪A33333',type:'厢式货车（9.6米）',load:10000,vol:45,gps:'GPS-SH-20001',enabled:true,repair:false},
  {plate:'沪AD12345',type:'厢式货车（9.6米）',load:10000,vol:45,gps:'GPS-SH-20002',enabled:true,repair:false},
- {plate:'沪AD23456',type:'厢式货车（6.8米）',load:8000,vol:35,gps:'GPS-SH-20003',enabled:true,repair:false,hazmat:true,cls:['第3类 易燃液体']},
- {plate:'沪AD34567',type:'冷藏车（7.6米）',load:8000,vol:32,gps:'GPS-SH-20004',enabled:true,repair:false,hazmat:true,cls:['第3类 易燃液体','第8类 腐蚀性物质','第9类 杂项危险物质']},
+ {plate:'沪AD23456',type:'厢式货车（6.8米）',load:8000,vol:35,gps:'GPS-SH-20003',enabled:true,repair:false,hazmat:true,cls:['第3类易燃液体']},
+ {plate:'沪AD34567',type:'冷藏车（7.6米）',load:8000,vol:32,gps:'GPS-SH-20004',enabled:true,repair:false,hazmat:true,cls:['第3类易燃液体','第8类腐蚀性物质','第9类杂项危险物质']},
  {plate:'沪AD45678',type:'平板车（13米）',load:15000,vol:'',gps:'GPS-SH-20005',enabled:true,repair:false},
  {plate:'沪AD56789',type:'厢式货车（4.2米）',load:4500,vol:18,gps:'GPS-SH-20006',enabled:true,repair:false},
- {plate:'沪AD67890',type:'厢式货车（9.6米）',load:12000,vol:50,gps:'GPS-SH-20007',enabled:true,repair:false,hazmat:true,cls:['第3类 易燃液体']},
+ {plate:'沪AD67890',type:'厢式货车（9.6米）',load:12000,vol:50,gps:'GPS-SH-20007',enabled:true,repair:false,hazmat:true,cls:['第3类易燃液体']},
  {plate:'沪AD78901',type:'冷藏车（7.6米）',load:8000,vol:30,gps:'GPS-SH-20008',enabled:true,repair:false},
  {plate:'沪AD89012',type:'平板车（17.5米）',load:20000,vol:80,gps:'GPS-SH-20009',enabled:true,repair:false},
  {plate:'沪AE11111',type:'厢式货车（6.8米）',load:8000,vol:35,gps:'',enabled:true,repair:false},
@@ -545,7 +545,7 @@ let TASKS=[
   gpsLast:'2026-11-28 09:12',gpsLoc:'安亭零部件园 3 号门内停车场',
   counts:{drv:0,veh:0,dest:0},destOrig:'',
   cargo:[{plan:'TP-20261127-0003',line:1,oms:'OMS-20261127-0105',omsLine:10,mat:'MAT-30212',matName:'座椅滑轨总成',danger:false,pkg:'金属托盘',qty:60,vol:18,wt:1800}],
-  nodes:[{type:'任务生成',name:'任务生成',time:'2026-11-27 09:12',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'配载确认生成运输任务（PRD-TM-003 R-TM28）'}]},
+  nodes:[{type:'任务生成',name:'任务生成',time:'2026-11-27 09:12',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'配载确认生成运输任务'}]},
 
  {id:'TT-20261127-0002',status:'待提货',plate:'沪AD67890',driver:'韩磊',
   planIds:['TP-20261127-0008'],route:'RT-101 安亭→合肥一厂干线',
@@ -606,7 +606,7 @@ let TASKS=[
    {type:'任务生成',name:'任务生成',time:'2026-11-26 07:20',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'配载确认生成运输任务'},
    {type:'到达提货点',name:'到达提货点-杭州湾·宁波华翔工厂',time:'2026-11-26 08:56',loc:'浙江省宁波市杭州湾新区华翔路 1 号',src:'GPS识别',by:'—',remark:'GPS 进入提货点电子围栏'},
    {type:'提货发车',name:'提货发车',time:'2026-11-26 09:15',loc:'杭州湾·宁波华翔工厂',src:'手动确认',by:'冯磊（宏图物流）',remark:''},
-   {type:'目的地变更',name:'目的地变更',time:'2026-11-27 16:20',loc:'—',src:'系统事件',by:USER_DISPATCH,remark:'原值 合肥·智造基地一工厂 → 新值 合肥·备件中心仓；原因：一厂卸货月台检修，改送备件中心仓（R-TM39）'}]},
+   {type:'目的地变更',name:'目的地变更',time:'2026-11-27 16:20',loc:'—',src:'系统事件',by:USER_DISPATCH,remark:'原值合肥·智造基地一工厂 → 新值合肥·备件中心仓；原因：一厂卸货月台检修，改送备件中心仓'}]},
 
  {id:'TT-20261124-0006',status:'已签收',plate:'沪AH66666',driver:'蒋涛',
   planIds:['TP-20261124-0014'],route:'RT-101 安亭→合肥一厂干线',
@@ -633,11 +633,11 @@ let TASKS=[
   pickWin:'2026-11-26 06:00 ~ 10:00',arriveWin:'2026-11-26 14:00 ~ 18:00',
   at:'2026-11-26 05:30',by:USER_CARRIER,remark:'含锂电池模组',
   pickup:'2026-11-26 06:35',signTime:'2026-11-26 17:20',arriveTime:'2026-11-26 16:55',
-  sign:{by:'客户仓管 王芳',result:'异常',note:'外箱破损 1 件（锂电池模组），已现场拍照并备注，待货差登记'},
+  sign:{by:'客户仓管王芳',result:'异常',note:'外箱破损 1 件（锂电池模组），已现场拍照并备注，待货差登记'},
   pod:[],gpsLast:'2026-11-26 17:20',gpsLoc:'合肥·智造基地一工厂',
   counts:{drv:0,veh:0,dest:0},destOrig:'',highway:'G42 沪蓉高速',
   cargo:[
-   {plan:'TP-20261126-0010',line:1,oms:'OMS-20261126-0040',omsLine:10,mat:'MAT-31022',matName:'锂电池模组',danger:true,dangerCls:'第9类 杂项危险物质',pkg:'专用危包箱',qty:20,vol:4,wt:360},
+   {plan:'TP-20261126-0010',line:1,oms:'OMS-20261126-0040',omsLine:10,mat:'MAT-31022',matName:'锂电池模组',danger:true,dangerCls:'第9类杂项危险物质',pkg:'专用危包箱',qty:20,vol:4,wt:360},
    {plan:'TP-20261126-0010',line:2,oms:'OMS-20261126-0040',omsLine:20,mat:'MAT-30045',matName:'车门内衬板',danger:false,pkg:'塑料围板箱',qty:40,vol:8,wt:640}],
   nodes:[
    {type:'任务生成',name:'任务生成',time:'2026-11-26 05:30',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'配载确认生成运输任务；含危险品物料'},
@@ -679,7 +679,7 @@ let TASKS=[
   cargo:[{plan:'TP-20261122-0002',line:1,oms:'OMS-20261121-0018',omsLine:10,mat:'MAT-31330',matName:'线束总成',danger:false,pkg:'周转箱',qty:90,vol:9,wt:450}],
   nodes:[
    {type:'任务生成',name:'任务生成',time:'2026-11-23 10:05',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'配载确认生成运输任务'},
-   {type:'任务取消',name:'任务取消',time:'2026-11-23 15:35',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'取消配载（PRD-TM-003 R-TM30）：客户临时调整到货时间；计划配载状态已回退、车辆回空闲'}]}
+   {type:'任务取消',name:'任务取消',time:'2026-11-23 15:35',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'取消配载：客户临时调整到货时间；计划配载状态已回退、车辆回空闲'}]}
 ];
 
 /* ================= 派生口径 ================= */
@@ -699,13 +699,14 @@ function vehStatus(plate){
   if(TASKS.some(t=>t.plate===plate&&t.status==='运输中'))return '运输中';
   return '空闲';
 }
+const GPS_TIMEOUT_HOURS = 2; /* PRD-TM-007 TM_TRACK_GPS_TIMEOUT_HOURS 默认值，演示用 */
 function gpsState(t){
   const v=vehOf(t.plate);
   if(!v||!v.gps)return '未绑定';
   if(!t.gpsLast)return '未绑定';
   if(t.status!=='待提货'&&t.status!=='运输中')return '在线';
   const diff=(DEMO_NOW-pDate(t.gpsLast))/3600000;
-  return diff>2?'信号异常':'在线';
+  return diff>GPS_TIMEOUT_HOURS?'信号异常':'在线';
 }
 function nodeTime(t,type){const a=t.nodes.filter(n=>n.type===type);return a.length?a[a.length-1].time:'';}
 const statusTag=s=>{
@@ -740,7 +741,7 @@ function taskTrack(t){
   return pts.map((p,i)=>({t:fmtMD(new Date(s.getTime()+(e-s)*(i/(n-1)))),x:p[0],y:p[1],loc:hw+' K'+Math.round(60+i*28)+' 附近'}));
 }
 
-/* ================= P1 列表 ================= */
+/* ================= 列表 ================= */
 const Q={id:'',plate:'',driver:'',plan:'',status:'',from:'',to:'',danger:'',at:''};
 function renderStats(){
   const defs=[
@@ -843,14 +844,14 @@ function setRole(r){
   document.querySelectorAll('#role-sw button').forEach((b,i)=>b.classList.toggle('on',(i===0&&r==='carrier')||(i===1&&r==='dispatch')));
   $('#f-carrier').classList.toggle('hidden',r==='carrier');
   $('#p1-sub').textContent=r==='carrier'
-    ?'承运商视角：仅见本承运商任务；更换车辆/司机仅限本承运商资源；更换目的地不可操作（R-TM43）'
-    :'调度视角：可见全部任务，可代承运商执行，并可更换目的地（R-TM39/Q03）';
+    ?'承运商视角：仅见本承运商任务；更换车辆/司机仅限本承运商资源；更换目的地不可操作'
+    :'调度视角：可见全部任务，可代承运商执行，并可更换目的地（Q03）';
   renderList();
   if(curTaskId&&!$('#screen-p2').classList.contains('hidden')){renderDetail();}
   toast(r==='carrier'?'已切换为承运商操作员视角（宏图物流）':'已切换为物流运营部·调度员视角',r==='carrier'?'info':'warn');
 }
 
-/* ================= P2 详情 ================= */
+/* ================= 详情 ================= */
 let curTaskId=null, curTab='info';
 function openDetail(id){curTaskId=id;curTab='info';
   $('#screen-p1').classList.add('hidden');$('#screen-p2').classList.remove('hidden');
@@ -862,16 +863,16 @@ function showDetailTab(k){curTab=k;renderDetail();}
 function stripBtns(t){
   const a=[];
   const b=(label,fn,cls)=>'<button class="btn '+(cls||'')+'" onclick="'+fn+'">'+label+'</button>';
-  if(t.status==='待提货')a.push(b('提货确认（B05）','openPickup()','primary'));
+  if(t.status==='待提货')a.push(b('提货确认','openPickup()','primary'));
   if(t.status==='运输中'){
-    a.push(b('签收确认（B06）','openSign()','primary'));
-    a.push(b('撤销提货（B10）','openUndo()',''));
+    a.push(b('签收确认','openSign()','primary'));
+    a.push(b('撤销提货','openUndo()',''));
   }
-  if(t.status==='待提货'||t.status==='运输中')a.push(b('更换司机（B07）','openDriver()',''));
-  if(t.status==='待提货')a.push(b('更换车辆（B08）','openVehicle()',''));
-  if((t.status==='待提货'||t.status==='运输中')&&role==='dispatch')a.push(b('更换目的地（B09）','openDest()',''));
-  if(t.status==='已签收'||t.status==='已完成')a.push(b('回单（B11）','openPod()',''));
-  if(t.status==='已签收')a.push(b('结案（B12）','openClose()','primary'));
+  if(t.status==='待提货'||t.status==='运输中')a.push(b('更换司机','openDriver()',''));
+  if(t.status==='待提货')a.push(b('更换车辆','openVehicle()',''));
+  if((t.status==='待提货'||t.status==='运输中')&&role==='dispatch')a.push(b('更换目的地','openDest()',''));
+  if(t.status==='已签收'||t.status==='已完成')a.push(b('回单','openPod()',''));
+  if(t.status==='已签收')a.push(b('结案','openClose()','primary'));
   return a.join('');
 }
 function renderStrip(t){
@@ -908,7 +909,7 @@ function renderInfo(t){
   const v=vehOf(t.plate), d=drvOf(t.driver);
   const rate=v?tWt(t)/v.load*100:0;
   const vRate=(v&&v.vol!=='')?tVol(t)/v.vol*100:null;
-  const planLinks=t.planIds.map(p=>'<a class="link" href="javascript:void(0)" onclick="toast(\'跳转运输计划详情：'+p+'（PRD-TM-002 P2）\',\'info\')">'+p+'</a>').join('、');
+  const planLinks=t.planIds.map(p=>'<a class="link" href="javascript:void(0)" onclick="toast(\'跳转运输计划详情：'+p+'\',\'info\')">'+p+'</a>').join('、');
   const routes=t.route?esc(t.route):'<span class="muted">—</span>';
   let ex='';
   if(t.sign)ex+=kvRow('实际到货时间','<span class="mono">'+(t.arriveTime||'—')+'</span>')+kvRow('实际签收时间','<span class="mono">'+(t.signTime||'—')+'</span>')
@@ -923,7 +924,7 @@ function renderInfo(t){
     +kvRow('承运商',CARRIER.code+' '+CARRIER.name)
     +kvRow('关联运输计划',planLinks+'（共 '+t.planIds.length+' 张）')
     +kvRow('关联路线','<span class="mono">'+routes+'</span>')
-    +kvRow('起止地',esc(t.from)+' → '+esc(t.to)+(t.destChanged?'<div class="hint">原目的地：'+esc(t.destOrig||'')+'（已变更，R-TM39）</div>':''))
+    +kvRow('起止地',esc(t.from)+' → '+esc(t.to)+(t.destChanged?'<div class="hint">原目的地：'+esc(t.destOrig||'')+'（已变更）</div>':''))
     +kvRow('计划提货时间窗','<span class="mono">'+t.pickWin+'</span>')
     +kvRow('计划到货时间窗','<span class="mono">'+t.arriveWin+'</span>')
     +kvRow('实际提货时间','<span class="mono">'+(t.pickup||'—')+'</span>')
@@ -934,12 +935,12 @@ function renderInfo(t){
     +kvRow('任务汇总',fmtN(tQty(t))+' 件 · '+tVol(t).toFixed(3)+' m³ · '+fmtN(tWt(t))+' kg')
     +kvRow('载重利用率',prog(rate))
     +kvRow('容积利用率',vRate==null?'<span class="muted">— 未维护，跳过校验</span>':prog(vRate))
-    +kvRow('是否含危险品',tDanger(t)?'<span class="tag red">是（请注意承运资质与运输管控，R-TM31）</span>':'否')
+    +kvRow('是否含危险品',tDanger(t)?'<span class="tag red">是（请注意承运资质与运输管控）</span>':'否')
     +kvRow('配载人 / 时间',esc(t.by)+' · '+t.at)
     +kvRow('备注',t.remark?esc(t.remark):'—')
     +ex
     +'</div></div></div>'
-    +'<div class="card"><div class="card-h">执行信息（PRD-TM-004 3.2.3）</div><div class="card-b"><div class="grid3">'
+    +'<div class="card"><div class="card-h">执行信息（3.2.3）</div><div class="card-b"><div class="grid3">'
     +kvRow('当前节点',esc(t.nodes.length?t.nodes[t.nodes.length-1].name:'—'))
     +kvRow('GPS设备代码',(v&&v.gps)?'<span class="mono">'+v.gps+'</span>':'<span class="tag orange">未绑定</span>')
     +kvRow('设备状态',gpsTag(t))
@@ -954,14 +955,14 @@ function renderInfo(t){
 function gpsTag(t){
   const s=gpsState(t);
   if(s==='未绑定')return '<span class="tag orange">未绑定 GPS</span>';
-  if(s==='信号异常')return '<span class="tag orange">信号异常（超 2 小时未上报）</span>';
+  if(s==='信号异常')return '<span class="tag orange">信号异常（超参数阈值未上报，默认 2 小时）</span>';
   return '<span class="tag green">在线</span>';
 }
 
 function renderNodes(t){
   const last=t.nodes.length-1;
   $('#pane-nodes').innerHTML=
-    '<div class="card"><div class="card-h">流转节点时间线 <span class="hint" style="font-weight:400">节点只读、不可编辑删除；撤销提货保留原节点并追加撤销节点（R-TM35）</span></div>'
+    '<div class="card"><div class="card-h">流转节点时间线 <span class="hint" style="font-weight:400">节点只读、不可编辑删除；撤销提货保留原节点并追加撤销节点</span></div>'
     +'<div class="card-b"><div class="timeline">'
     +t.nodes.map((n,i)=>'<div class="tnode done'+(i===last?' latest':'')+(n.type==='任务取消'?' cancel':'')+'">'
       +'<div class="t1"><span class="tname">'+(i+1)+'. '+esc(n.name)+'</span>'
@@ -984,20 +985,20 @@ function renderCargo(t){
   const pSt=t.pickup?'<span class="tag green">已完成</span>':(arrivePick?'<span class="tag blue">已到达</span>':'<span class="tag gray">待到达</span>');
   const dSt=t.signTime?'<span class="tag green">已完成</span>':(arriveTo?'<span class="tag blue">已到达</span>':'<span class="tag gray">待到达</span>');
   const cargoRows=t.cargo.map(c=>'<tr>'
-    +'<td class="mono"><a class="link" href="javascript:void(0)" onclick="toast(\'跳转运输计划详情：'+c.plan+'（PRD-TM-002 P2）\',\'info\')">'+c.plan+'</a></td>'
+    +'<td class="mono"><a class="link" href="javascript:void(0)" onclick="toast(\'跳转运输计划详情：'+c.plan+'\',\'info\')">'+c.plan+'</a></td>'
     +'<td>'+c.line+'</td><td class="mono">'+c.oms+'</td><td>'+c.omsLine+'</td>'
     +'<td class="mono">'+c.mat+'</td><td>'+esc(c.matName)+(c.danger?' <span class="tag red">危险品</span>':'')+'</td>'
     +'<td>'+esc(c.pkg)+'</td><td class="b">'+fmtN(c.qty)+'</td>'
     +'<td class="mono">'+c.vol.toFixed(3)+'</td><td class="mono">'+fmtN(c.wt)+'</td></tr>').join('');
   $('#pane-cargo').innerHTML=
-    '<div class="card"><div class="card-h">提货点 / 卸货点 <span class="hint" style="font-weight:400">一期各 1 点（R-TM27 起止地一致）；表结构按多行设计，多点装卸为二期（Q15）；到货识别依赖地址电子围栏（R-MD58）</span></div>'
+    '<div class="card"><div class="card-h">提货点 / 卸货点 <span class="hint" style="font-weight:400">一期各 1 点（起止地一致）；表结构按多行设计，多点装卸为二期（Q15）；到货识别依赖地址电子围栏</span></div>'
     +'<div class="card-b" style="padding:0;overflow:auto"><table><thead><tr>'
     +'<th>点类型</th><th>地点名称</th><th>详细地址</th><th>联系人</th><th>联系电话</th><th>计划时间窗</th><th>到达时间</th><th>完成时间</th><th>点状态</th>'
     +'</tr></thead><tbody>'
     +pointRows('提货点',t.from,pickAddr,t.pickWin,arrivePick,t.pickup,pSt)
     +pointRows('卸货点',t.to,toAddr,t.arriveWin,arriveTo,t.signTime,dSt)
     +'</tbody></table></div></div>'
-    +'<div class="card"><div class="card-h">货物明细 <span class="hint" style="font-weight:400">配载明细为唯一明细来源（PRD-TM-002 3.2.5），本模块只读；调整请前往配载工作台（R-TM33）</span></div>'
+    +'<div class="card"><div class="card-h">货物明细 <span class="hint" style="font-weight:400">配载明细为唯一明细来源（3.2.5），本模块只读；调整请前往配载工作台</span></div>'
     +'<div class="card-b" style="padding:0;overflow:auto"><table><thead><tr>'
     +'<th>运输计划号</th><th>行号</th><th>OMS订单号</th><th>OMS行号</th><th>物料编码</th><th>物料名称</th><th>包装</th><th>件数</th><th>体积(m³)</th><th>毛重(kg)</th>'
     +'</tr></thead><tbody>'+cargoRows+'</tbody></table></div></div>'
@@ -1021,9 +1022,9 @@ function renderGps(t){
     +kvRow('最新定位时间','<span class="mono">'+(t.gpsLast||'—')+'</span>')
     +kvRow('最新位置',t.gpsLoc?esc(t.gpsLoc):'—')
     +kvRow('起点',esc(t.from))
-    +kvRow('终点',esc(t.to)+(t.destChanged?'<div class="hint">原终点：'+esc(t.destOrig)+'（R-TM39）</div>':''))
+    +kvRow('终点',esc(t.to)+(t.destChanged?'<div class="hint">原终点：'+esc(t.destOrig)+'</div>':''))
     +kvRow('计划到货时间窗','<span class="mono">'+t.arriveWin+'</span>')
-    +(noGps?'<div class="checks" style="margin-top:8px"><div class="c-org">该车辆未绑定 GPS 设备，无法定位跟踪；任务仍可正常流转（R-TM36/Q07）</div></div>':'')
+    +(noGps?'<div class="checks" style="margin-top:8px"><div class="c-org">该车辆未绑定 GPS 设备，无法定位跟踪；任务仍可正常流转（Q07）</div></div>':'')
     +'</div></div>'
     +'<div class="card" style="margin-bottom:0"><div class="card-h">轨迹地图 <span class="hint" style="font-weight:400">起点绿色 · 终点红色 · 轨迹按车辆分段着色</span></div>'
     +'<div class="card-b" style="padding:10px">'
@@ -1033,7 +1034,7 @@ function renderGps(t){
     +(t.destChanged?'<span><i class="dotl" style="background:#C9C9C9"></i>原目的地路线</span>':'')
     +'<span><i class="dotl" style="background:var(--red)"></i>终点</span></div>'
     +'</div></div></div>'
-    +'<div class="card" style="margin-top:14px"><div class="card-h">轨迹回放 <span class="hint" style="font-weight:400">支持最近 90 天内任意时段（Q08）</span></div><div class="card-b">'
+    +'<div class="card" style="margin-top:14px"><div class="card-h">轨迹回放 <span class="hint" style="font-weight:400">支持参数 TM_TRACK_RETENTION_DAYS 天内任意时段（默认 90 天，Q08）</span></div><div class="card-b">'
     +(track.length?
       '<div class="replay"><button class="btn sm" id="gps-play" onclick="togglePlay()">▶ 播放</button>'
       +'<input type="range" id="gps-range" min="0" max="'+(track.length-1)+'" value="'+(track.length-1)+'" oninput="seekGps(this.value)">'
@@ -1042,7 +1043,7 @@ function renderGps(t){
       +'<div style="height:10px"></div><div style="max-height:220px;overflow:auto"><table><thead><tr><th>序号</th><th>上报时间</th><th>位置</th><th>所属车辆</th></tr></thead><tbody>'
       +track.map((p,i)=>'<tr><td>'+(i+1)+'</td><td class="mono">'+p.t+'</td><td>'+esc(p.loc)+'</td><td class="mono">'+esc(t.plate)+'</td></tr>').join('')
       +'</tbody></table></div>'
-      :'<div class="hint">尚未提货，暂无轨迹数据；地图展示计划路线。'+(noGps?'（车辆未绑定 GPS，R-TM36）':'')+'</div>')
+      :'<div class="hint">尚未提货，暂无轨迹数据；地图展示计划路线。'+(noGps?'（车辆未绑定 GPS）':'')+'</div>')
     +'</div></div>';
 }
 function mapSvg(t,idx){
@@ -1100,10 +1101,10 @@ function togglePlay(){
   },260);
 }
 
-/* ================= D1 更换司机 ================= */
+/* ================= 更换司机 ================= */
 function openDriver(){
   const t=T();
-  if(!(t.status==='待提货'||t.status==='运输中')){toast('任务已签收，不可更换司机（R-TM37）','err');return;}
+  if(!(t.status==='待提货'||t.status==='运输中')){toast('任务已签收，不可更换司机','err');return;}
   const d=drvOf(t.driver);
   $('#d1-cur').innerHTML=kvRow('当前司机',esc(t.driver)+(d?' · '+d.phone+'（'+d.license+'）':''))+kvRow('任务状态',statusTag(t.status));
   const own=DRIVERS.filter(x=>x.plate===t.plate&&x.name!==t.driver);
@@ -1121,23 +1122,23 @@ function openDriver(){
 }
 function doChangeDriver(){
   const t=T(), n=$('#d1-driver').value, r=$('#d1-reason').value.trim();
-  if(!n){toast('请选择新司机（R-TM37）','err');return;}
-  if(n===t.driver){toast('新司机与当前司机相同（R-TM37）','err');return;}
-  if(!r){toast('请填写更换原因（R-TM37）','err');return;}
+  if(!n){toast('请选择新司机','err');return;}
+  if(n===t.driver){toast('新司机与当前司机相同','err');return;}
+  if(!r){toast('请填写更换原因','err');return;}
   const x=drvOf(n), old=t.driver;
   t.driver=n;t.counts.drv++;
   t.nodes.push({type:'司机变更',name:'司机变更',time:fmtDT(DEMO_NOW),loc:'—',src:'系统事件',by:user(),
     remark:'原值 '+old+' → 新值 '+n+'（'+(x?x.phone:'')+'）；原因：'+r});
   closeModal('dlg-d1');
-  toast('已更换司机：'+old+' → '+n+'，已生成「司机变更」节点并留痕（R-TM37）','ok');
+  toast('已更换司机：'+old+' → '+n+'，已生成「司机变更」节点并留痕','ok');
   renderDetail();
 }
 
-/* ================= D2 更换车辆 ================= */
+/* ================= 更换车辆 ================= */
 let d2block=true;
 function openVehicle(){
   const t=T();
-  if(t.status!=='待提货'){toast('任务已提货，不可更换车辆（R-TM38）','err');return;}
+  if(t.status!=='待提货'){toast('任务已提货，不可更换车辆','err');return;}
   const v=vehOf(t.plate);
   $('#d2-cur').innerHTML=kvRow('当前车辆',esc(t.plate)+' · '+v.type+' · 载 '+fmtN(v.load)+'kg · '+(v.vol===''?'容积未维护':v.vol+'m³'))
     +kvRow('任务汇总',fmtN(tQty(t))+' 件 · '+tVol(t).toFixed(3)+' m³ · '+fmtN(tWt(t))+' kg');
@@ -1147,7 +1148,7 @@ function openVehicle(){
   $('#d2-plate').innerHTML='<option value="">请选择（本承运商 · 启用 · 空闲 · 已关联司机'+(needHz?' · 危化品类别覆盖':'')+'）</option>'
     +cand.map(x=>'<option value="'+esc(x.plate)+'">'+esc(x.plate)+' · '+x.type+' · 载 '+fmtN(x.load)+'kg'+(x.vol===''?' · 容积未维护':' · '+x.vol+'m³')+(x.hazmat?' · 危化品('+(x.cls||[]).map(c=>c.slice(1,2)).join('/')+'类)':'')+'</option>').join('');
   $('#d2-plate').value='';
-  $('#d2-new').innerHTML='';$('#d2-checks').innerHTML='<div class="c-org">请选择新车辆后重跑装载校验（R-TM26）</div>';
+  $('#d2-new').innerHTML='';$('#d2-checks').innerHTML='<div class="c-org">请选择新车辆后重跑装载校验</div>';
   $('#d2-driver').innerHTML='<option value="">选择新车辆后带出</option>';
   $('#d2-reason').value='';
   $('#d2-ok').disabled=true;
@@ -1155,7 +1156,7 @@ function openVehicle(){
 }
 function onNewVehicle(){
   const t=T(), plate=$('#d2-plate').value;
-  if(!plate){$('#d2-new').innerHTML='';$('#d2-checks').innerHTML='<div class="c-org">请选择新车辆后重跑装载校验（R-TM26）</div>';$('#d2-ok').disabled=true;return;}
+  if(!plate){$('#d2-new').innerHTML='';$('#d2-checks').innerHTML='<div class="c-org">请选择新车辆后重跑装载校验</div>';$('#d2-ok').disabled=true;return;}
   const v=vehOf(plate);
   const ds=driversOf(plate);
   $('#d2-new').innerHTML=kvRow('车辆类型',v.type)+kvRow('核定载质量',fmtN(v.load)+' kg')
@@ -1164,13 +1165,13 @@ function onNewVehicle(){
   $('#d2-driver').innerHTML=ds.map(d=>'<option value="'+esc(d.name)+'"'+(d.main?' selected':'')+'>'+esc(d.name)+(d.main?'（主驾）':'')+' · '+d.phone+'</option>').join('');
   const wt=tWt(t), vol=tVol(t);
   const msgs=[];let block=false;
-  if(wt>v.load){msgs.push(['c-red','任务毛重已超过新车辆核定载质量：'+fmtN(wt)+' ＞ '+fmtN(v.load)+' kg（R-TM38、R-MD53）']);block=true;}
+  if(wt>v.load){msgs.push(['c-red','任务毛重已超过新车辆核定载质量：'+fmtN(wt)+' ＞ '+fmtN(v.load)+' kg']);block=true;}
   if(v.vol!==''&&vol>v.vol)msgs.push(['c-org','任务体积已超过车厢容积：'+vol.toFixed(3)+' ＞ '+v.vol+' m³，请确认（预警不阻断）']);
   if(tDanger(t)){
     const miss=tDangerCls(t).filter(x=>!(v.cls||[]).includes(x));
-    if(!v.hazmat){msgs.push(['c-red','本任务含危险品物料，该车无危化品运输资质，不可承运（R-TM31、R-MD103）']);block=true;}
-    else if(miss.length){msgs.push(['c-red','车辆危化品运输类别未覆盖货物类别：'+miss.join('、')+'（R-MD103）']);block=true;}
-    else msgs.push(['c-org','本任务含危险品物料，车辆危化品资质与类别匹配，请注意运输管控（R-TM31）']);
+    if(!v.hazmat){msgs.push(['c-red','本任务含危险品物料，该车无危化品运输资质，不可承运']);block=true;}
+    else if(miss.length){msgs.push(['c-red','车辆危化品运输类别未覆盖货物类别：'+miss.join('、')+'']);block=true;}
+    else msgs.push(['c-org','本任务含危险品物料，车辆危化品资质与类别匹配，请注意运输管控']);
   }
   if(!block)msgs.push(['c-ok','装载校验通过：'+fmtN(wt)+' / '+fmtN(v.load)+' kg（'+(wt/v.load*100).toFixed(1)+'%）']);
   $('#d2-checks').innerHTML=msgs.map(m=>'<div class="'+m[0]+'">'+m[1]+'</div>').join('');
@@ -1178,25 +1179,25 @@ function onNewVehicle(){
 }
 function doChangeVehicle(){
   const t=T(), plate=$('#d2-plate').value, drv=$('#d2-driver').value, r=$('#d2-reason').value.trim();
-  if(!plate){toast('请选择新车辆（R-TM38）','err');return;}
-  if(d2block){toast('存在阻断项，请处理后确认（R-TM38）','err');return;}
-  if(!r){toast('请填写更换原因（R-TM38）','err');return;}
+  if(!plate){toast('请选择新车辆','err');return;}
+  if(d2block){toast('存在阻断项，请处理后确认','err');return;}
+  if(!r){toast('请填写更换原因','err');return;}
   const old=t.plate, oldDrv=t.driver, v=vehOf(plate);
   t.plate=plate;
   if(drv&&drv!==t.driver){t.driver=drv;}
   t.counts.veh++;
   t.nodes.push({type:'车辆变更',name:'车辆变更',time:fmtDT(DEMO_NOW),loc:'—',src:'系统事件',by:user(),
-    remark:'原值 '+old+' → 新值 '+plate+'；司机 '+oldDrv+' → '+t.driver+'；原因：'+r+'（原车回空闲、新车置装载中，R-TM38）'});
+    remark:'原值 '+old+' → 新值 '+plate+'；司机 '+oldDrv+' → '+t.driver+'；原因：'+r+'（原车回空闲、新车置装载中）'});
   closeModal('dlg-d2');
-  toast('已更换车辆：'+old+' → '+plate+'，原车回「空闲」、新车置「装载中」，GPS 跟踪已切换（R-TM38）','ok');
+  toast('已更换车辆：'+old+' → '+plate+'，原车回「空闲」、新车置「装载中」，GPS 跟踪已切换','ok');
   renderDetail();
 }
 
-/* ================= D3 更换目的地 ================= */
+/* ================= 更换目的地 ================= */
 function openDest(){
   const t=T();
-  if(!(t.status==='待提货'||t.status==='运输中')){toast('任务已签收，不可更换目的地（R-TM39）','err');return;}
-  if(role!=='dispatch'){toast('无更换目的地权限，仅物流运营部·调度员可操作（R-TM39/Q03）','err');return;}
+  if(!(t.status==='待提货'||t.status==='运输中')){toast('任务已签收，不可更换目的地','err');return;}
+  if(role!=='dispatch'){toast('无更换目的地权限，仅物流运营部·调度员可操作（Q03）','err');return;}
   $('#d3-cur').innerHTML=kvRow('当前目的地',esc(t.to))+(t.destChanged?kvRow('原目的地',esc(t.destOrig)):'');
   $('#d3-addr').innerHTML='<option value="">请选择（启用状态的地址主数据）</option>'
     +ADDRS.filter(a=>a.name!==t.to).map(a=>'<option value="'+esc(a.name)+'">'+esc(a.name)+' · '+esc(a.detail)+'</option>').join('');
@@ -1214,43 +1215,43 @@ function onNewDest(){
   const a=addrOf(name);
   $('#d3-new').innerHTML=kvRow('详细地址',esc(a.detail))+kvRow('联系人 / 电话',esc(a.contact)+' · '+esc(a.phone))
     +kvRow('电子围栏',a.fence?'<span class="tag green">已启用（可识别到达）</span>':'<span class="tag orange">未启用（到达需手动确认）</span>');
-  $('#d3-checks').innerHTML='<div class="c-org">更换后任务目的地与关联运输计划目的地不一致，将持续预警展示（R-TM39；R-TM27 为生成时约束不再阻断）</div>';
+  $('#d3-checks').innerHTML='<div class="c-org">更换后任务目的地与关联运输计划目的地不一致，将持续预警展示（为生成时约束不再阻断）</div>';
 }
 function doChangeDest(){
   const t=T(), name=$('#d3-addr').value, r=$('#d3-reason').value.trim();
-  if(!name){toast('请选择新目的地（R-TM39）','err');return;}
-  if(name===t.to){toast('新目的地与当前目的地相同（R-TM39）','err');return;}
-  if(!r){toast('请填写更换原因（R-TM39）','err');return;}
+  if(!name){toast('请选择新目的地','err');return;}
+  if(name===t.to){toast('新目的地与当前目的地相同','err');return;}
+  if(!r){toast('请填写更换原因','err');return;}
   const old=t.to;
   if(!t.destChanged)t.destOrig=old;
   t.to=name;t.destChanged=true;t.counts.dest++;
   const ts=$('#d3-ts').value, te=$('#d3-te').value;
   if(ts&&te)t.arriveWin=ts.replace('T',' ')+' ~ '+te.replace('T',' ');
   t.nodes.push({type:'目的地变更',name:'目的地变更',time:fmtDT(DEMO_NOW),loc:'—',src:'系统事件',by:USER_DISPATCH,
-    remark:'原值 '+old+' → 新值 '+name+'；原因：'+r+'（R-TM39）'});
+    remark:'原值 '+old+' → 新值 '+name+'；原因：'+r+''});
   closeModal('dlg-d3');
-  toast('已更换目的地：'+old+' → '+name+'；与关联计划不一致将持续预警（R-TM39）','warn');
+  toast('已更换目的地：'+old+' → '+name+'；与关联计划不一致将持续预警','warn');
   renderDetail();
 }
 
-/* ================= D4 提货确认 ================= */
+/* ================= 提货确认 ================= */
 function openPickup(){
   const t=T();
-  if(t.status!=='待提货'){toast('任务状态不是待提货，不可提货确认（R-TM40）','err');return;}
+  if(t.status!=='待提货'){toast('任务状态不是待提货，不可提货确认','err');return;}
   $('#d4-info').innerHTML=kvRow('运输任务号','<span class="mono b">'+t.id+'</span>')
     +kvRow('起止地',esc(t.from)+' → '+esc(t.to))+kvRow('车辆 / 司机',esc(t.plate)+' · '+esc(t.driver))
     +kvRow('任务汇总',fmtN(tQty(t))+' 件 · '+fmtN(tWt(t))+' kg');
   $('#d4-time').value='2026-11-28T10:30';
   $('#d4-remark').value='';
-  $('#d4-checks').innerHTML=(tDanger(t)?'<div class="c-org">本任务含危险品物料，请注意承运资质与运输管控（R-TM31）</div>':'')
+  $('#d4-checks').innerHTML=(tDanger(t)?'<div class="c-org">本任务含危险品物料，请注意承运资质与运输管控</div>':'')
     +'<div class="c-ok">确认后：任务→运输中、车辆→运输中；回写计划「已发运」与 OMS「执行中」；发布提货节点事件（BMS 计费）</div>';
   openModal('dlg-d4');
 }
 function doPickup(){
   const t=T();
   const tm=$('#d4-time').value.replace('T',' '), remark=$('#d4-remark').value.trim();
-  if(!tm){toast('请填写实际提货时间（R-TM40）','err');return;}
-  if(pDate(tm)>DEMO_NOW){toast('实际提货时间不得晚于当前时间（R-TM40）','err');return;}
+  if(!tm){toast('请填写实际提货时间','err');return;}
+  if(pDate(tm)>DEMO_NOW){toast('实际提货时间不得晚于当前时间','err');return;}
   t.status='运输中';t.pickup=tm;
   const a=addrOf(t.from);
   if(a&&a.fence&&!nodeTime(t,'到达提货点')){
@@ -1259,16 +1260,16 @@ function doPickup(){
   t.nodes.push({type:'提货发车',name:'提货发车',time:tm,loc:t.from,src:'手动确认',by:user(),remark:remark||('装车 '+fmtN(tQty(t))+' 件')});
   t.gpsLast=fmtDT(DEMO_NOW);t.gpsLoc=t.from;
   closeModal('dlg-d4');
-  toast('已确认提货，任务转「运输中」、车辆转「运输中」；计划「已发运」、OMS「执行中」已回写；签收节点事件待发布（R-TM40）','ok');
-  if(tDanger(t))toast('本车含危险品物料，请注意承运资质与运输管控（R-TM31）','warn');
+  toast('已确认提货，任务转「运输中」、车辆转「运输中」；计划「已发运」、OMS「执行中」已回写；签收节点事件待发布','ok');
+  if(tDanger(t))toast('本车含危险品物料，请注意承运资质与运输管控','warn');
   renderDetail();
 }
 
-/* ================= D5 签收确认 ================= */
+/* ================= 签收确认 ================= */
 let d5files=[];
 function openSign(){
   const t=T();
-  if(t.status!=='运输中'){toast('任务状态不是运输中，不可签收确认（R-TM41）','err');return;}
+  if(t.status!=='运输中'){toast('任务状态不是运输中，不可签收确认','err');return;}
   d5files=[];
   $('#d5-info').innerHTML=kvRow('运输任务号','<span class="mono b">'+t.id+'</span>')
     +kvRow('提货时间','<span class="mono">'+(t.pickup||'—')+'</span>')
@@ -1298,11 +1299,11 @@ function doSign(){
   const by=$('#d5-by').value.trim();
   const res=document.querySelector('input[name=d5-res]:checked').value;
   const ex=$('#d5-ex').value.trim();
-  if(!arrive||!sign){toast('请填写实际到货/签收时间（R-TM41）','err');return;}
-  if(pDate(sign)<pDate(arrive)){toast('实际签收时间不得早于实际到货时间（R-TM41）','err');return;}
-  if(pDate(sign)>DEMO_NOW){toast('实际签收时间不得晚于当前时间（R-TM41）','err');return;}
-  if(!by){toast('请填写签收人（R-TM41）','err');return;}
-  if(res==='异常'&&!ex){toast('签收结果为异常时，请填写异常说明（R-TM41）','err');return;}
+  if(!arrive||!sign){toast('请填写实际到货/签收时间','err');return;}
+  if(pDate(sign)<pDate(arrive)){toast('实际签收时间不得早于实际到货时间','err');return;}
+  if(pDate(sign)>DEMO_NOW){toast('实际签收时间不得晚于当前时间','err');return;}
+  if(!by){toast('请填写签收人','err');return;}
+  if(res==='异常'&&!ex){toast('签收结果为异常时，请填写异常说明','err');return;}
   t.status='已签收';t.arriveTime=arrive;t.signTime=sign;
   t.sign={by,result:res,note:ex};
   const a=addrOf(t.to);
@@ -1317,19 +1318,19 @@ function doSign(){
   }
   t.gpsLast=fmtDT(DEMO_NOW);t.gpsLoc=t.to;
   closeModal('dlg-d5');
-  toast('已确认签收，任务转「已签收」、车辆回「空闲」；计划/OMS 状态已回写，签收事件已发布供 BMS 计费（R-TM41）','ok');
+  toast('已确认签收，任务转「已签收」、车辆回「空闲」；计划/OMS 状态已回写，签收事件已发布供 BMS 计费','ok');
   if(res==='异常')toast('签收异常已记录：'+ex+'（货差单由货差管理另册承接，Q13）','warn');
   renderDetail();
 }
 
-/* ================= D6 回单 ================= */
+/* ================= 回单 ================= */
 let pendingPod=[];
 function openPod(){
   const t=T();
-  if(t.status!=='已签收'&&t.status!=='已完成'){toast('仅已签收/已完成任务可管理回单（R-TM42）','err');return;}
+  if(t.status!=='已签收'&&t.status!=='已完成'){toast('仅已签收/已完成任务可管理回单','err');return;}
   pendingPod=[];
   $('#d6-list').innerHTML=podListHtml();
-  $('#d6-checks').innerHTML=t.status==='已完成'?'<div class="c-ok">任务已结案，仍可补传回单（R-TM42）</div>':'';
+  $('#d6-checks').innerHTML=t.status==='已完成'?'<div class="c-ok">任务已结案，仍可补传回单</div>':'';
   openModal('dlg-d6');
 }
 function podListHtml(){
@@ -1339,21 +1340,21 @@ function podListHtml(){
 }
 function doPod(){
   const t=T();
-  if(!pendingPod.length){toast('请先选择要上传的回单文件（R-TM42）','err');return;}
-  if(t.pod.length+pendingPod.length>9){toast('回单附件最多 9 张（R-TM42）','err');return;}
+  if(!pendingPod.length){toast('请先选择要上传的回单文件','err');return;}
+  if(t.pod.length+pendingPod.length>9){toast('回单附件最多 9 张','err');return;}
   const at=fmtDT(DEMO_NOW);
   pendingPod.forEach(f=>t.pod.push({name:f,by:user(),at}));
   t.nodes.push({type:'回单上传',name:'回单上传',time:at,loc:'—',src:'手动确认',by:user(),remark:'上传 '+pendingPod.length+' 个文件'});
   pendingPod=[];
   closeModal('dlg-d6');
-  toast('回单已上传，回单状态已更新为「已上传」（R-TM42）','ok');
+  toast('回单已上传，回单状态已更新为「已上传」','ok');
   renderDetail();
 }
 
-/* ================= D7 结案 ================= */
+/* ================= 结案 ================= */
 function openClose(){
   const t=T();
-  if(t.status!=='已签收'){toast('仅已签收任务可结案（R-TM42）','err');return;}
+  if(t.status!=='已签收'){toast('仅已签收任务可结案','err');return;}
   $('#d7-info').innerHTML=kvRow('运输任务号','<span class="mono b">'+t.id+'</span>')
     +kvRow('签收时间','<span class="mono">'+(t.signTime||'—')+'</span>')
     +kvRow('回单状态',t.pod.length?'<span class="tag green">已上传（'+t.pod.length+'）</span>':'<span class="tag gray">未上传</span>');
@@ -1366,14 +1367,14 @@ function doClose(){
   t.status='已完成';t.close={by:user(),at:fmtDT(DEMO_NOW),remark:r};
   t.nodes.push({type:'任务结案',name:'任务结案',time:fmtDT(DEMO_NOW),loc:'—',src:'手动确认',by:user(),remark:r||'结案'});
   closeModal('dlg-d7');
-  toast('任务已结案，转「已完成」（终态），结案人/时间已记录（R-TM42）','ok');
+  toast('任务已结案，转「已完成」（终态），结案人/时间已记录','ok');
   renderDetail();
 }
 
-/* ================= D8 撤销提货 ================= */
+/* ================= 撤销提货 ================= */
 function openUndo(){
   const t=T();
-  if(t.status!=='运输中'){toast('仅运输中任务可撤销提货（R-TM40）','err');return;}
+  if(t.status!=='运输中'){toast('仅运输中任务可撤销提货','err');return;}
   $('#d8-info').innerHTML=kvRow('运输任务号','<span class="mono b">'+t.id+'</span>')
     +kvRow('提货时间','<span class="mono">'+(t.pickup||'—')+'</span>')
     +kvRow('当前节点',esc(t.nodes[t.nodes.length-1].name));
@@ -1382,13 +1383,13 @@ function openUndo(){
 }
 function doUndoPickup(){
   const t=T(), r=$('#d8-reason').value.trim();
-  if(!r){toast('请填写撤销原因（R-TM40）','err');return;}
+  if(!r){toast('请填写撤销原因','err');return;}
   t.status='待提货';
   t.nodes.push({type:'撤销提货',name:'撤销提货',time:fmtDT(DEMO_NOW),loc:'—',src:'手动确认',by:user(),
-    remark:'原因：'+r+'；任务回待提货、车辆回装载中、计划/OMS 状态回退（原「提货发车」节点保留，R-TM35/R-TM40）'});
+    remark:'原因：'+r+'；任务回待提货、车辆回装载中、计划/OMS 状态回退（原「提货发车」节点保留）'});
   t.pickup='';t.signTime='';t.arriveTime='';
   closeModal('dlg-d8');
-  toast('已撤销提货，任务回「待提货」、车辆回「装载中」，计划/OMS 状态已回退（R-TM40）','ok');
+  toast('已撤销提货，任务回「待提货」、车辆回「装载中」，计划/OMS 状态已回退','ok');
   renderDetail();
 }
 
@@ -1397,10 +1398,10 @@ renderStats();renderList();
 $('#p1-note').innerHTML='<b>演示数据：</b>10 个运输任务（待提货 4／运输中 2／已签收 2／已完成 1／已取消 1）、16 辆车、17 名司机，覆盖 4 条起止地路线与 6 个作业地址。'
   +'<br><b>体验路径：</b>①【承运商操作员】视角下打开 TT-20261127-0001【提货确认】→ 任务转运输中并生成节点；②TT-20261125-0008（运输中）体验更换司机、GPS 轨迹回放（拖动滑块/播放）；'
   +'③切换到【物流调度】后 TT-20261126-0005 可【更换目的地】（承运商不可见该按钮），更换后地图保留原终点虚线并持续预警；'
-  +'④TT-20261127-0004 待提货可【更换车辆】：任务毛重 3400kg，选 8 吨车（沪AD23456）通过；沪AD56789 无司机、沪AJ88888 停用、沪AG33333 维修均不出现在下拉（R-TM24/R-TM38）；含危险品任务（锂电池=第9类）换车下拉仅列类别覆盖的资质车辆——沪AD34567（3/8/9类）可选，沪AD23456 有资质但仅第3类被类别过滤，非资质车辆亦阻断（R-MD103）；'
-  +'⑤TT-20261127-0002 最新定位 11-27 22:10，列表与详情显示「信号异常」（R-TM36）；TT-20261126-0011 车辆未绑定 GPS，GPS 页签降级提示但不阻断流转；'
+  +'④TT-20261127-0004 待提货可【更换车辆】：任务毛重 3400kg，选 8 吨车（沪AD23456）通过；沪AD56789 无司机、沪AJ88888 停用、沪AG33333 维修均不出现在下拉；含危险品任务（锂电池=第9类）换车下拉仅列类别覆盖的资质车辆——沪AD34567（3/8/9类）可选，沪AD23456 有资质但仅第3类被类别过滤，非资质车辆亦阻断；'
+  +'⑤TT-20261127-0002 最新定位 11-27 22:10，列表与详情显示「信号异常」；TT-20261126-0011 车辆未绑定 GPS，GPS 页签降级提示但不阻断流转；'
   +'⑥TT-20261124-0006（已签收）可【回单】【结案】；TT-20261126-0008 签收异常（危险品破损）示例；TT-20261123-0007 已完成任务可补传回单；'
-  +'⑦TT-20261123-0009 已取消任务仅可查看，节点含取消原因（取消动作在配载工作台，R-TM30/R-TM33）。';
+  +'⑦TT-20261123-0009 已取消任务仅可查看，节点含取消原因（取消动作在配载工作台）。';
 </script>
 </body>
 </html>

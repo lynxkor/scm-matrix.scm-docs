@@ -67,7 +67,7 @@
   .body{flex:1;overflow-y:auto;padding:12px 16px 16px}
   .body::-webkit-scrollbar{width:0}
 
-  /* ================= P1 任务详情 ================= */
+  /* ================= 任务详情 ================= */
   .t-head{background:var(--lc-color-bg-primary);border-radius:var(--lc-radius-lg);padding:12px 14px;margin-bottom:10px}
   .t-row1{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
   .t-no{font-weight:600;font-size:15px}
@@ -106,7 +106,7 @@
   .noact{flex:1;text-align:center;font-size:13px;color:var(--lc-color-text-tertiary);padding:12px 0;
     border:1px dashed var(--lc-color-gray-3);border-radius:10px}
 
-  /* ================= 全屏弹层 P2/P3 ================= */
+  /* ================= 全屏弹层/P3 ================= */
   .sheet{position:absolute;inset:0;z-index:20;background:var(--lc-color-bg-secondary);display:flex;flex-direction:column;
     transform:translateX(100%);transition:transform var(--lc-duration-normal) var(--lc-ease-standard)}
   .sheet.open{transform:translateX(0)}
@@ -160,7 +160,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-APP-003 司机端运输任务 · 高保真交互原型</div>
-    <div class="pb-sub">司机端 APP · 运输管理-司机端-运输任务 · V1.0（草稿） · P1 + P2/P3 弹层 + D1~D3 · 模拟数据 · 司机张建国（宏图物流 · 沪AD12345）</div>
+    <div class="pb-sub">司机端 APP · 运输管理-司机端-运输任务 · V1.0（草稿） · 模拟数据 · 司机张建国（宏图物流 · 沪AD12345）</div>
   </div>
 </div>
 
@@ -177,20 +177,20 @@
         <span class="nav-title">任务详情</span>
       </div>
 
-      <!-- P1 详情 -->
+      <!-- 详情 -->
       <div class="body" id="p1-body"></div>
 
       <!-- 底部动作区 -->
       <div class="actbar" id="actbar"></div>
 
-      <!-- ═══════ P2 提货确认 ═════════ -->
+      <!-- ═══════ 提货确认 ═════════ -->
       <div class="sheet" id="sheet-pick">
         <div class="navbar"><button class="nav-back" onclick="tryClose('sheet-pick')">‹</button><span class="nav-title">提货确认</span></div>
         <div class="body">
           <div class="card">
             <div class="step"><div class="no">1</div>
               <div style="flex:1"><b>扫描单据号</b>
-                <div class="hintbar">扫描装车单据二维码（内容=运输任务号），系统双重校验：①单据＝当前任务 ②任务车辆＝本次出车车辆（R-APP25）</div>
+                <div class="hintbar">扫描装车单据二维码（内容=运输任务号），系统双重校验：①单据＝当前任务 ②任务车辆＝本次出车车辆</div>
                 <div class="scan-box" style="margin-top:8px">
                   <input id="pick-code" class="mono" placeholder="扫码自动回填，或手动输入">
                   <button class="btn-scan" onclick="simulateScan('ok')">扫一扫</button>
@@ -203,17 +203,17 @@
                 <div class="scan-res" id="pick-res" hidden></div>
               </div></div>
             <div class="step"><div class="no off" id="pick-no2">2</div>
-              <div style="flex:1"><b>装车照片</b><span style="font-size:11px;color:var(--lc-color-text-tertiary)">（必传，R-APP26）</span>
+              <div style="flex:1"><b>装车照片</b><span style="font-size:11px;color:var(--lc-color-text-tertiary)">（必传）</span>
                 <div class="photos" id="pick-photos"></div>
                 <div class="hintbar">1~6 张，单张 ≤10MB，jpg/png；拍摄自动附加时间与 GPS 水印；写入「提货发车」节点附件。</div>
               </div></div>
           </div>
-          <div class="hintbar">【确认提货】提交后：任务→运输中、车辆→运输中、回写运输计划「已发运」与 OMS「执行中」（R-APP27/R-TM40）；提交时上报 GPS 定位。</div>
+          <div class="hintbar">【确认提货】提交后：任务→运输中、车辆→运输中、回写运输计划「已发运」与 OMS「执行中」；提交时上报 GPS 定位。</div>
         </div>
         <div class="actbar"><button class="btn-big primary" id="btn-pick" disabled onclick="submitPick()">确认提货</button></div>
       </div>
 
-      <!-- ═══════ P3 送达确认 ═════════ -->
+      <!-- ═══════ 送达确认 ═════════ -->
       <div class="sheet" id="sheet-sign">
         <div class="navbar"><button class="nav-back" onclick="tryClose('sheet-sign')">‹</button><span class="nav-title">送达确认</span></div>
         <div class="body">
@@ -223,7 +223,7 @@
             <div class="kv"><div class="k">签收人</div><div class="v">张建国（当前司机，不可修改）</div></div>
           </div>
           <div class="card">
-            <div class="card-t">签收结果<span class="sub">（R-APP28，对齐 R-TM41）</span></div>
+            <div class="card-t">签收结果<span class="sub">（对齐）</span></div>
             <div class="radio-row">
               <label id="rr-normal" class="on" onclick="setSign('normal')">✓ 正常</label>
               <label id="rr-abnormal" onclick="setSign('abnormal')">✕ 异常</label>
@@ -233,17 +233,17 @@
             </div>
           </div>
           <div class="card">
-            <div class="card-t">回单照片<span class="sub">（必传，1~9 张，R-APP29）</span></div>
+            <div class="card-t">回单照片<span class="sub">（必传，1~9 张）</span></div>
             <div class="photos" id="sign-photos"></div>
-            <div class="hintbar">jpg/png/pdf，单张 ≤10MB；写入回单附件并同步任务回单状态=已上传（R-TM42/R-TM06）；异常说明随签收节点留痕。</div>
+            <div class="hintbar">jpg/png/pdf，单张 ≤10MB；写入回单附件并同步任务回单状态=已上传；异常说明随签收节点留痕。</div>
           </div>
-          <div class="hintbar" id="sign-danger" hidden style="color:var(--lc-color-status-danger)">本车含危险品物料，请按规范交付（R-TM31）。</div>
-          <div class="hintbar">【确认送达】提交后：任务→已签收、车辆→空闲、回写运输计划与 OMS（R-APP30/R-TM41）。</div>
+          <div class="hintbar" id="sign-danger" hidden style="color:var(--lc-color-status-danger)">本车含危险品物料，请按规范交付。</div>
+          <div class="hintbar">【确认送达】提交后：任务→已签收、车辆→空闲、回写运输计划与 OMS。</div>
         </div>
         <div class="actbar"><button class="btn-big primary" id="btn-sign" disabled onclick="submitSign()">确认送达</button></div>
       </div>
 
-      <!-- ═══════ D1/D2/D3 ═════════ -->
+      <!-- ═══════/D2/D3 ═════════ -->
       <div class="mask" id="dlg-d1" hidden>
         <div class="dlg">
           <div class="ic">⚠️</div>
@@ -278,23 +278,23 @@
   <div class="console">
     <h4>演示控制台</h4>
     <div class="grp">
-      <div class="cap">切换演示任务（验证 R-APP24 按状态显示动作）</div>
+      <div class="cap">切换演示任务（验证按状态显示动作）</div>
       <button onclick="loadTask('TT-20261129-0002')">TT-…-0002 · 运输中 → 应显示【送达】</button>
       <button onclick="loadTask('TT-20261129-0005')">TT-…-0005 · 待提货 → 应显示【提货】</button>
       <button onclick="loadTask('TT-20261129-0008')">TT-…-0008 · 待提货 → 应显示【提货】</button>
     </div>
     <div class="grp">
-      <div class="cap">提货扫码三态（P2 内，R-APP25 双重校验）</div>
+      <div class="cap">提货扫码三态（内， 双重校验）</div>
       <div class="note">①扫对：单据=当前任务且车辆=沪AD12345 → ✓ 通过并锁定<br>
-        ②别车单据 TT-…-0099 → D1「单据与当前任务不一致」<br>
-        ③人车不符：单据=当前任务但任务车辆被更换为 沪B·88888 → D1「单据车辆与出车车辆不一致」</div>
+        ②别车单据 TT-…-0099 →「单据与当前任务不一致」<br>
+        ③人车不符：单据=当前任务但任务车辆被更换为沪B·88888 →「单据车辆与出车车辆不一致」</div>
     </div>
     <div class="grp">
       <div class="cap">其他演示点</div>
       <div class="note">· 装车/回单照片为占位模拟，点击＋添加、可删除<br>
-        · 送达切「异常」须填说明方可提交（R-APP28）<br>
+        · 送达切「异常」须填说明方可提交<br>
         · 提交成功后动作区按钮随状态切换/消失<br>
-        · 0002 任务含危险品计划，送达时出红色提示（R-TM31）</div>
+        · 0002 任务含危险品计划，送达时出红色提示</div>
     </div>
   </div>
 </div>
@@ -303,7 +303,7 @@
 /* ================= 工具与数据 ================= */
 var $=function(s){return document.querySelector(s)};
 var DRIVER={name:'张建国',carrier:'宏图物流',plate:'沪AD12345'};
-/* 模拟任务（口径对齐 PRD-TM-004 / PRD-TM-003 演示数据） */
+/* 模拟任务（口径对齐 / 演示数据） */
 var TASKS={
  'TT-20261129-0002':{id:'TT-20261129-0002',status:'运输中',from:'宁波北仑仓',to:'金华金东一厂',
    pick:'11-29 08:00~10:00',arrive:'11-29 16:00~18:00',overdue:true,plate:'沪AD12345',driver:'张建国',
@@ -333,7 +333,7 @@ function toast(m){var t=$('#toast');t.textContent=m;t.hidden=false;
 function show(id){$('#'+id).hidden=false}
 function hide(id){$('#'+id).hidden=true}
 
-/* ================= P1 渲染 ================= */
+/* ================= 渲染 ================= */
 function badge(s){var m={'待提货':'wait','运输中':'run'};return '<span class="badge '+(m[s]||'done')+'">'+s+'</span>'}
 function loadTask(id){
   cur=JSON.parse(JSON.stringify(TASKS[id]));
@@ -368,12 +368,12 @@ function renderAct(){
   else if(s==='运输中')
     bar.innerHTML='<button class="btn-big primary" onclick="openSign()">📦 送达</button>';
   else
-    bar.innerHTML='<div class="noact">当前状态：'+s+'，无待执行动作（结案/撤销由 Web 端承接，R-APP24）</div>';
+    bar.innerHTML='<div class="noact">当前状态：'+s+'，无待执行动作（结案/撤销由 Web 端承接）</div>';
 }
 
-/* ================= P2 提货 ================= */
+/* ================= 提货 ================= */
 function openPick(){
-  if(cur.status!=='待提货'){toast('仅任务状态=待提货可提货（R-APP24）');return}
+  if(cur.status!=='待提货'){toast('仅任务状态=待提货可提货');return}
   pickOk=false;signRes='normal';
   $('#pick-code').value='';$('#pick-res').hidden=true;
   $('#pick-photos').innerHTML='';addPh('pick-photos',true);
@@ -384,19 +384,19 @@ function openPick(){
 function simulateScan(kind){
   var code=SCAN[kind],res=$('#pick-res'),override=null;
   if(kind==='ok'&&code!==cur.id) code=cur.id;      // 当前任务即正确单据
-  if(kind==='car'){ code=cur.id; override='沪B·88888'; } // 单据号对，但任务执行车辆被调度更换为别车（R-TM38）
+  if(kind==='car'){ code=cur.id; override='沪B·88888'; } // 单据号对，但任务执行车辆被调度更换为别车
   $('#pick-code').value=code;
   if(code!==cur.id){
     res.hidden=false;res.className='scan-res bad';
     res.textContent='✕ 校验未通过：单据与当前任务不一致';
-    show('dlg-d1');$('#d1-msg').textContent='单据 '+code+' 与当前任务 '+cur.id+' 不一致，请核对是否提错单（R-APP25）';
+    show('dlg-d1');$('#d1-msg').textContent='单据 '+code+' 与当前任务 '+cur.id+' 不一致，请核对是否提错单';
     pickOk=false;$('#btn-pick').disabled=true;return;
   }
   var plate=override||SCAN_PLATE[code]||cur.plate;
   if(plate!==DRIVER.plate){
     res.hidden=false;res.className='scan-res bad';
     res.textContent='✕ 校验未通过：该单据车辆为 '+plate+'，与本次出车车辆不一致';
-    show('dlg-d1');$('#d1-msg').textContent='单据 '+code+' 的执行车辆为 '+plate+'，与本次出车车辆 '+DRIVER.plate+' 不一致，请核对（R-APP25）';
+    show('dlg-d1');$('#d1-msg').textContent='单据 '+code+' 的执行车辆为 '+plate+'，与本次出车车辆 '+DRIVER.plate+' 不一致，请核对';
     pickOk=false;$('#btn-pick').disabled=true;return;
   }
   res.hidden=false;res.className='scan-res ok';
@@ -432,12 +432,12 @@ function submitPick(){
   if(!pickOk||$('#pick-photos').querySelectorAll('.ph.n').length<1){toast('请完成校验并拍摄装车照片');return}
   TASKS[cur.id].status='运输中';TASKS[cur.id].overdue=false;
   $('#d3-title').textContent='提货成功';
-  $('#d3-msg').innerHTML='任务 '+cur.id+'：待提货 → 运输中<br>装车照片已写入「提货发车」节点；已回写运输计划「已发运」与 OMS「执行中」（R-APP27/R-TM40）';
+  $('#d3-msg').innerHTML='任务 '+cur.id+'：待提货 → 运输中<br>装车照片已写入「提货发车」节点；已回写运输计划「已发运」与 OMS「执行中」';
   show('dlg-d3');
 }
-/* ================= P3 送达 ================= */
+/* ================= 送达 ================= */
 function openSign(){
-  if(cur.status!=='运输中'){toast('仅任务状态=运输中可送达（R-APP24）');return}
+  if(cur.status!=='运输中'){toast('仅任务状态=运输中可送达');return}
   signRes='normal';
   $('#sign-task').textContent=cur.id;
   $('#sign-dest').textContent=cur.to;
@@ -471,7 +471,7 @@ function submitSign(){
   TASKS[cur.id].status='已签收';
   $('#d3-title').textContent='送达成功';
   $('#d3-msg').innerHTML='任务 '+cur.id+'：运输中 → 已签收（'+(signRes==='normal'?'正常':'异常')+'）<br>'
-    +'回单照片已上传；车辆回「空闲」；已回写运输计划与 OMS（R-APP30/R-TM41）';
+    +'回单照片已上传；车辆回「空闲」；已回写运输计划与 OMS';
   show('dlg-d3');
 }
 function afterSubmit(){

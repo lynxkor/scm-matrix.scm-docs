@@ -136,7 +136,7 @@
                  font-size: 12px; color: var(--brand); background: var(--brand-weak); border: 1px solid var(--brand-edge); }
   .tag-sub { color: var(--muted); font-size: 12px; }
 
-  /* ===== 装载率（R-TM11） ===== */
+  /* ===== 装载率 ===== */
   .lrate { min-width: 96px; }
   .lrate .lr-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .lrate .lr-top .mono { font-size: 12px; }
@@ -189,7 +189,7 @@
               text-align: center; color: var(--sub); background: #fff; outline: none; }
   .pg-input:focus { border-color: var(--brand); }
 
-  /* ===== 演示控制台（运输任务事件模拟 R-TM02） ===== */
+  /* ===== 演示控制台（运输任务事件模拟） ===== */
   .demo-strip { border: 1px dashed var(--brand-edge); background: #F6FBF6; border-radius: var(--radius);
                 padding: 12px 16px; margin-bottom: 16px; font-size: 13px; color: var(--sub); }
   .demo-strip b { color: var(--ink); }
@@ -225,7 +225,7 @@
   .warn-ic.red { background: var(--red-weak); color: var(--red); }
   .radio-line { display: flex; align-items: center; gap: 6px; margin: 8px 0; cursor: pointer; }
 
-  /* ===== D3 详情弹窗 ===== */
+  /* ===== 详情弹窗 ===== */
   .dcard { border: 1px solid var(--line); border-radius: var(--radius-sm); margin-bottom: 12px; overflow: hidden; }
   .dcard-t { min-height: 40px; padding: 0 14px; background: var(--line-soft); border-bottom: 1px solid var(--line-soft);
              font-weight: 600; font-size: 13.5px; color: var(--ink); display: flex; gap: 8px; align-items: center; }
@@ -269,10 +269,10 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-001 运力池管理 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运力管理-运力池 · V1.3（草稿） · 依据 3.1 原型规划实现 P1 + D1~D4，按钮 B01~B08 与业务规则 R-TM01~R-TM11 以模拟数据实现，可点击体验</div>
+    <div class="pb-sub">运输管理 TMS · 运力管理-运力池 · V1.4（草稿） · 模拟数据</div>
   </div>
   <div class="ptabs">
-    <button class="ptab active" data-k="p1">P1 运力池列表</button>
+    <button class="ptab active" data-k="p1">运力池列表</button>
   </div>
 </div>
 
@@ -288,11 +288,6 @@
       <div class="sb-item nav" onclick="navTo('PRD-MD-002-承运商主数据-原型.html')">承运商</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-004-供应商主数据-原型.html')">供应商</div>
     </div>
-    <div class="sb-group"><span class="arr">▶</span>运力资源</div>
-    <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-MD-005-司机主数据-原型.html')">司机</div>
-      <div class="sb-item nav" onclick="navTo('PRD-MD-006-车辆主数据-原型.html')">车辆</div>
-    </div>
     <div class="sb-group"><span class="arr">▶</span>货物与包装</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-MD-003-物料主数据-原型.html')">物料</div>
@@ -305,10 +300,6 @@
       <div class="sb-item nav" onclick="navTo('PRD-MD-008-月台主数据-原型.html')">月台</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-010-区域主数据-原型.html')">区域</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-013-工厂主数据-原型.html')">工厂</div>
-    </div>
-    <div class="sb-group"><span class="arr">▶</span>运输网络</div>
-    <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-MD-011-路线主数据-原型.html')">路线</div>
     </div>
   </div>
   <div class="sb-mod"><span class="arr">▶</span>订单管理 OMS</div>
@@ -370,15 +361,15 @@
 
     <div class="content">
 
-      <!-- ═══════════ P1 运力池列表 ═══════════ -->
+      <!-- ═══════════ 运力池列表 ═══════════ -->
       <section id="screen-p1">
 
-        <!-- 状态统计卡（按车辆去重，点击联动过滤 R-TM08） -->
+        <!-- 状态统计卡（按车辆去重，点击联动过滤） -->
         <div class="stat-row" id="stat-row"></div>
 
-        <!-- 运输任务事件演示控制台（R-TM02 自动流转体验） -->
+        <!-- 运输任务事件演示控制台（自动流转体验） -->
         <div class="demo-strip">
-          <b>运输任务事件演示控制台</b>——运力池状态由运输任务事件自动驱动（R-TM02），本控制台模拟下游事件触发状态流转：
+          <b>运输任务事件演示控制台</b>——运力池状态由运输任务事件自动驱动，本控制台模拟下游事件触发状态流转：
           <div class="demo-acts" id="demo-acts">
             <span class="demo-lbl">（暂无可演示事件：空闲车辆已被全部指派或维修）</span>
           </div>
@@ -402,20 +393,20 @@
               <div class="qitem"><div class="qlabel">是否主驾</div>
                 <select class="sel" id="q-primary"><option>全部</option><option>是</option><option>否</option></select></div>
               <div class="qact" style="margin-top:8px">
-                <button class="btn primary" onclick="renderAll()">查 询</button>
-                <button class="btn" onclick="resetQuery()">重 置</button>
+                <button class="btn primary" onclick="renderAll()">查询</button>
+                <button class="btn" onclick="resetQuery()">重置</button>
               </div>
             </div>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-h">运力池列表 <span class="muted" style="font-weight:400;font-size:11px">P1 主界面 · 按司机展开多行，车辆信息合并展示（R-TM01）· 装载率按当前运输任务计算（R-TM11）</span></div>
+          <div class="card-h">运力池列表 <span class="muted" style="font-weight:400;font-size:11px">主界面 · 按司机展开多行，车辆信息合并展示· 装载率按当前运输任务计算</span></div>
           <div class="toolbar">
             <button class="btn" onclick="manualRefresh()">⟳ 刷新</button>
             <button class="btn" onclick="openExport()">导出</button>
             <div class="auto-refresh">
-              <span>自动刷新（30s）</span>
+              <span>自动刷新（参数默认 30s）</span>
               <label class="switch"><input type="checkbox" id="auto-refresh" checked onchange="toggleAutoRefresh(this)"><span class="switch__core"></span></label>
               <span class="muted" id="refresh-countdown" style="font-size:12px"></span>
             </div>
@@ -443,7 +434,7 @@
         </div>
 
         <div class="note-strip">
-          <b>规则演示数据：</b>①R-TM02 自动流转——演示控制台点击「配载指派」V-70002 变装载中、「提货」V-70003 变运输中、「签收」V-70004 回空闲；②R-TM03 维修标记——V-70001（空闲）行内【标记维修】需填维修原因，V-70004（运输中）标记被拦截（需先处理运输任务）；③R-TM04 解除维修——V-70007（维修中）解除后回空闲；④R-TM05 停用——V-70005/V-70008 标灰展示、统计卡计入总数不计可调度；⑤R-TM06 运输任务跳转——装载中/运输中行运输任务号可点击跳转（PRD-TM-004）；⑥R-TM08 统计卡——点击卡片联动过滤（V-70001 两名司机只计 1 辆车）；⑦R-TM09 自动刷新——30 秒倒计时开关；⑧R-TM11 装载率——V-70003（装载中）载重 85.0%／容积 75.7%，V-70004（运输中）容积 101.6% 标橙「超容」、V-70008 未维护容积展示"—"；空闲/维修/停用展示"—"，点击 D3 查看装载率明细。
+          <b>规则演示数据：</b>① 自动流转——演示控制台点击「配载指派」V-70002 变装载中、「提货」V-70003 变运输中、「签收」V-70004 回空闲；② 维修标记——V-70001（空闲）行内【标记维修】需填维修原因，V-70004（运输中）标记被拦截（需先处理运输任务）；③ 解除维修——V-70007（维修中）解除后回空闲；④ 停用——V-70005/V-70008 标灰展示、统计卡计入总数不计可调度；⑤ 运输任务跳转——装载中/运输中行运输任务号可点击跳转；⑥ 统计卡——点击卡片联动过滤（V-70001 两名司机只计 1 辆车）；⑦ 自动刷新——按系统参数（默认 30 秒）倒计时开关；⑧ 装载率——V-70003（装载中）载重 85.0%／容积 75.7%，V-70004（运输中）容积 101.6% 标橙「超容」、V-70008 未维护容积展示"—"；空闲/维修/停用展示"—"，点击查看装载率明细。
         </div>
       </section>
 
@@ -451,46 +442,46 @@
   </main>
 </div>
 
-<!-- ═══════════ D1 标记维修弹窗 ═══════════ -->
+<!-- ═══════════ 标记维修弹窗 ═══════════ -->
 <div class="mask hidden" id="dlg-d1">
   <div class="modal" style="width:460px">
-    <div class="modal-h">标记维修 <span class="dlg-tag">B04→D1</span>
+    <div class="modal-h">标记维修 
       <button class="modal-x" onclick="closeModal('dlg-d1')">✕</button></div>
     <div class="modal-b">
       <div class="modal-warn">
         <div class="warn-ic">!</div>
-        <div>车辆 <b class="mono" id="d1-plate"></b> 标记维修后<b>不可被配载指派</b>，确认标记？</div>
+        <div>车辆 <b class="mono" id="d1-plate"></b> 标记维修后<b>不可被配载指派</b>确认标记？</div>
       </div>
       <div style="margin-top:14px">
         <div style="margin-bottom:6px"><span style="color:var(--red)">*</span> 维修原因（必填，≤200 字）：</div>
         <textarea class="ta" id="d1-reason" maxlength="200" placeholder="如：发动机检修 / 年检保养 / 事故维修"></textarea>
       </div>
-      <div class="hint" style="font-size:12px;color:var(--muted);margin-top:8px">仅空闲状态车辆可标记维修（R-TM03）；操作留痕可追溯</div>
+      <div class="hint" style="font-size:12px;color:var(--muted);margin-top:8px">仅空闲状态车辆可标记维修；操作留痕可追溯</div>
     </div>
     <div class="modal-f">
-      <button class="btn" onclick="closeModal('dlg-d1')">取 消</button>
+      <button class="btn" onclick="closeModal('dlg-d1')">取消</button>
       <button class="btn primary" onclick="repairConfirm()">确认标记</button>
     </div>
   </div>
 </div>
 
-<!-- ═══════════ D2 解除维修确认框 ═══════════ -->
+<!-- ═══════════ 解除维修确认框 ═══════════ -->
 <div class="mask hidden" id="dlg-d2">
   <div class="modal" style="width:440px">
-    <div class="modal-h">解除维修 <span class="dlg-tag">B05→D2</span>
+    <div class="modal-h">解除维修 
       <button class="modal-x" onclick="closeModal('dlg-d2')">✕</button></div>
     <div class="modal-b"><div class="modal-warn">
       <div class="warn-ic">!</div>
-      <div>车辆 <b class="mono" id="d2-plate"></b> 解除维修后状态回<b>空闲</b>，恢复可调度，确认解除？</div></div>
-      <div class="hint" style="font-size:12px;color:var(--muted);margin-top:8px">维修原因：<span id="d2-reason"></span>（R-TM04，操作留痕）</div></div>
+      <div>车辆 <b class="mono" id="d2-plate"></b> 解除维修后状态回<b>空闲</b>恢复可调度，确认解除？</div></div>
+      <div class="hint" style="font-size:12px;color:var(--muted);margin-top:8px">维修原因：<span id="d2-reason"></span>（操作留痕）</div></div>
     <div class="modal-f">
-      <button class="btn" onclick="closeModal('dlg-d2')">取 消</button>
+      <button class="btn" onclick="closeModal('dlg-d2')">取消</button>
       <button class="btn primary" onclick="unrepairConfirm()">确认解除</button>
     </div>
   </div>
 </div>
 
-<!-- ═══════════ D3 车辆详情弹窗 ═══════════ -->
+<!-- ═══════════ 车辆详情弹窗 ═══════════ -->
 <div class="mask hidden" id="dlg-d3" style="padding-top:7vh">
   <div class="modal lg">
     <div class="modal-h"><span id="d3-title">车辆详情</span>
@@ -499,7 +490,7 @@
       <button class="modal-x" onclick="closeModal('dlg-d3')">✕</button></div>
     <div class="modal-b">
       <div class="dcard">
-        <div class="dcard-t">车辆信息（引用车辆主数据 PRD-MD-006，只读）</div>
+        <div class="dcard-t">车辆信息（引用车辆主数据，只读）</div>
         <div class="dcard-b"><div class="detail-grid" id="d3-vehicle"></div></div>
       </div>
       <div class="dcard">
@@ -513,7 +504,7 @@
         <div class="dcard-b" id="d3-waybill"></div>
       </div>
       <div class="dcard">
-        <div class="dcard-t">装载率（当前运输任务，R-TM11）</div>
+        <div class="dcard-t">装载率（当前运输任务）</div>
         <div class="dcard-b" id="d3-load"></div>
       </div>
       <div class="dcard">
@@ -524,25 +515,25 @@
       </div>
     </div>
     <div class="modal-f">
-      <button class="btn" onclick="closeModal('dlg-d3')">关 闭</button>
+      <button class="btn" onclick="closeModal('dlg-d3')">关闭</button>
     </div>
   </div>
 </div>
 
-<!-- ═══════════ D4 导出弹窗 ═══════════ -->
+<!-- ═══════════ 导出弹窗 ═══════════ -->
 <div class="mask hidden" id="dlg-d4">
   <div class="modal" style="width:460px">
-    <div class="modal-h">导出运力池 <span class="dlg-tag">B02→D4</span>
+    <div class="modal-h">导出运力池 
       <button class="modal-x" onclick="closeModal('dlg-d4')">✕</button></div>
     <div class="modal-b">
       <div style="margin-bottom:8px">导出范围：</div>
       <label class="radio-line"><input type="radio" name="d4-scope" value="query" checked>当前查询条件（<b id="d4-querycnt">0</b> 行）</label>
       <label class="radio-line"><input type="radio" name="d4-scope" value="all">全部车辆（<b id="d4-allcnt">0</b> 辆）</label>
-      <div class="hint" style="margin-top:12px;font-size:12px;color:var(--muted)">导出内容含车辆信息、装载率（载重/容积利用率）与司机展开明细（R-TM10），异步任务完成后在下载中心获取</div>
+      <div class="hint" style="margin-top:12px;font-size:12px;color:var(--muted)">导出内容含车辆信息、装载率（载重/容积利用率）与司机展开明细，异步任务完成后在下载中心获取</div>
     </div>
     <div class="modal-f">
-      <button class="btn" onclick="closeModal('dlg-d4')">取 消</button>
-      <button class="btn primary" onclick="doExport()">导 出</button>
+      <button class="btn" onclick="closeModal('dlg-d4')">取消</button>
+      <button class="btn primary" onclick="doExport()">导出</button>
     </div>
   </div>
 </div>
@@ -571,7 +562,7 @@ const CARRIERS = {
   'PC-20003': { name:'顺捷车队' },
   'PC-20004': { name:'鑫远供应链有限公司' }
 };
-/* 司机主数据（引用 PRD-MD-005：编码/姓名/手机号一致） */
+/* 司机主数据（引用 ：编码/姓名/手机号一致） */
 const DRIVERS = {
   'D-60001': { name:'王志强', phone:'13800138001', license:'A2' },
   'D-60002': { name:'李国庆', phone:'13800138002', license:'B2' },
@@ -581,7 +572,7 @@ const DRIVERS = {
   'D-60008': { name:'周文斌', phone:'13800138008', license:'B2' }
 };
 
-/* ================= 模拟运力池（车辆主数据 PRD-MD-006 带出 + 运行状态） ================= */
+/* ================= 模拟运力池（车辆主数据带出 + 运行状态） ================= */
 /* task: none=无任务 loading=已指派未提货 transit=在途；repair: {reason, at}；enabled 来自主数据 */
 let vehicles = [
   { id:'V-70001', plate:'沪A88231', type:'厢式货车', carrier:'PC-20001', load:4500, volume:25.5, gps:'GPS-SH-10001',
@@ -617,7 +608,7 @@ let vehicles = [
     drivers:[], history:[ { t:'2026-11-08 09:15:00', from:'空闲', to:'停用', by:'主数据停用' } ] }
 ];
 
-/* ================= 状态推导（R-TM02/R-TM03/R-TM05） ================= */
+/* ================= 状态推导 ================= */
 function statusOf(v){
   if (!v.enabled) return '停用';
   if (v.repair) return '维修';
@@ -630,7 +621,7 @@ function statusTag(s){
   return `<span class="status ${cls}">${esc(s)}</span>`;
 }
 
-/* ================= 装载率（R-TM11：当前运输任务口径） ================= */
+/* ================= 装载率（当前运输任务口径） ================= */
 function loadRateOf(v){
   if (!v.waybill || v.taskWeight == null) return null;
   return v.load ? (v.taskWeight / v.load * 100) : null;
@@ -650,7 +641,7 @@ function rateBar(rate, kind){
     `<div class="lr-bar"><div class="lr-fill ${fill}" style="width:${pct}%"></div></div></div>`;
 }
 
-/* ================= 状态统计卡（R-TM08：按车辆去重） ================= */
+/* ================= 状态统计卡（按车辆去重） ================= */
 function renderStats(){
   const defs = [
     { key:'全部', label:'总车辆', cls:'', dot:'#3B3E3B', sub:'全部监控车辆' },
@@ -674,7 +665,7 @@ function statFilter(k){
   renderAll();
 }
 
-/* ================= 演示控制台（R-TM02 事件模拟） ================= */
+/* ================= 演示控制台（事件模拟） ================= */
 function renderDemo(){
   const acts = [];
   /* 空闲车 → 模拟配载指派 */
@@ -708,31 +699,31 @@ function demoEvent(kind, vid){
   if (kind === 'assign') {
     v.task = 'loading';
     v.waybill = `WB-${t.slice(0,10).replace(/-/g,'')}-${String(Math.floor(Math.random()*9000)+1000)}`;
-    /* 模拟配载明细汇总：载重 60%~95%、体积 60%~95%（R-TM11） */
+    /* 模拟配载明细汇总：载重 60%~95%、体积 60%~95% */
     v.taskWeight = Math.round(v.load * (0.6 + Math.random() * 0.35));
     v.taskVolume = (v.volume === '' || v.volume == null) ? null : +(v.volume * (0.6 + Math.random() * 0.35)).toFixed(2);
     v.history.unshift({ t, from, to:'装载中', by:`事件：${v.waybill} 配载指派` });
-    toast(`${v.plate} 已配载指派运输任务 ${v.waybill}，状态：装载中（R-TM02）`, 'success');
+    toast(`${v.plate} 已配载指派运输任务 ${v.waybill}，状态：装载中`, 'success');
   } else if (kind === 'pickup') {
     v.task = 'transit';
     v.history.unshift({ t, from, to:'运输中', by:`事件：${v.waybill} 提货` });
-    toast(`${v.plate} 运输任务 ${v.waybill} 已提货，状态：运输中（R-TM02）`, 'success');
+    toast(`${v.plate} 运输任务 ${v.waybill} 已提货，状态：运输中`, 'success');
   } else if (kind === 'cancel') {
     const wb = v.waybill;
     v.task = 'none'; v.waybill = null; v.taskWeight = null; v.taskVolume = null;
     v.history.unshift({ t, from, to:'空闲', by:`事件：${wb} 取消配载` });
-    toast(`${v.plate} 运输任务 ${wb} 已取消配载，状态回空闲（R-TM02）`, 'info');
+    toast(`${v.plate} 运输任务 ${wb} 已取消配载，状态回空闲`, 'info');
   } else if (kind === 'deliver') {
     const wb = v.waybill;
     v.task = 'none'; v.waybill = null; v.taskWeight = null; v.taskVolume = null;
     v.history.unshift({ t, from, to:'空闲', by:`事件：${wb} 签收` });
-    toast(`${v.plate} 运输任务 ${wb} 已签收，状态回空闲（R-TM02）`, 'success');
+    toast(`${v.plate} 运输任务 ${wb} 已签收，状态回空闲`, 'success');
   }
   v.statusTime = t;
   renderAll();
 }
 
-/* ================= 列表（按司机展开多行，车辆信息 rowspan 合并 R-TM01） ================= */
+/* ================= 列表（按司机展开多行，车辆信息 rowspan 合并） ================= */
 function getFilteredVehicles(){
   const q = { plate: $('#q-plate').value.trim().toLowerCase(), carr: $('#q-carr').value.trim(),
               type: $('#q-type').value, status: $('#q-status').value,
@@ -814,7 +805,7 @@ let repairTarget = null;
 function actRepair(vid){
   const v = vehicles.find(x => x.id === vid); if (!v) return;
   const st = statusOf(v);
-  if (st !== '空闲') { toast(`车辆当前为「${st}」，请先处理运输任务或解除维修（R-TM03）`, 'error'); return; }
+  if (st !== '空闲') { toast(`车辆当前为「${st}」，请先处理运输任务或解除维修`, 'error'); return; }
   repairTarget = vid;
   $('#d1-plate').textContent = v.plate;
   $('#d1-reason').value = '';
@@ -823,7 +814,7 @@ function actRepair(vid){
 function repairConfirm(){
   const v = vehicles.find(x => x.id === repairTarget); if (!v) return;
   const reason = $('#d1-reason').value.trim();
-  if (!reason) { toast('请填写维修原因（R-TM03）', 'error'); return; }
+  if (!reason) { toast('请填写维修原因', 'error'); return; }
   const t = now(), from = statusOf(v);
   v.repair = { reason, at:t, by:'孙调度' };
   v.statusTime = t;
@@ -833,7 +824,7 @@ function repairConfirm(){
 }
 function actUnrepair(vid){
   const v = vehicles.find(x => x.id === vid); if (!v) return;
-  if (statusOf(v) !== '维修') { toast('仅维修状态车辆可解除维修（R-TM04）', 'error'); return; }
+  if (statusOf(v) !== '维修') { toast('仅维修状态车辆可解除维修', 'error'); return; }
   repairTarget = vid;
   $('#d2-plate').textContent = v.plate;
   $('#d2-reason').textContent = v.repair ? v.repair.reason : '—';
@@ -844,13 +835,13 @@ function unrepairConfirm(){
   const t = now(), from = statusOf(v);
   v.repair = null; v.statusTime = t;
   v.history.unshift({ t, from, to:'空闲', by:'人工解除维修' });
-  toast(`${v.plate} 已解除维修，状态回空闲、恢复可调度（R-TM04）`, 'success');
+  toast(`${v.plate} 已解除维修，状态回空闲、恢复可调度`, 'success');
   repairTarget = null; closeModal('dlg-d2'); renderAll();
 }
-/* 当前运输任务跳转（R-TM06）：运输任务界面属运输任务模块 PRD-TM-004 */
-function jumpWaybill(wb){ toast(`跳转至运输任务详情：${wb}（PRD-TM-004 运输任务，R-TM06）`, 'info'); }
+/* 当前运输任务跳转：运输任务界面属运输任务模块 PRD-TM-004 */
+function jumpWaybill(wb){ toast(`跳转至运输任务详情：${wb}（运输任务）`, 'info'); }
 
-/* ================= D3 车辆详情 ================= */
+/* ================= 车辆详情 ================= */
 function openDetail(vid){
   const v = vehicles.find(x => x.id === vid); if (!v) return;
   const st = statusOf(v);
@@ -869,7 +860,7 @@ function openDetail(vid){
     F('车辆状态', statusTag(st)) +
     F('状态更新时间', `<span class="mono">${esc(v.statusTime)}</span>`) +
     (v.repair ? `<div class="detail-field" style="grid-column:1/-1"><span>维修原因</span><strong>${esc(v.repair.reason)}（${esc(v.repair.by)} · ${esc(v.repair.at)}）</strong></div>` : '');
-  $('#d3-driver-cnt').textContent = `（${v.drivers.length} 名，引用司机主数据 PRD-MD-005 只读）`;
+  $('#d3-driver-cnt').textContent = `（${v.drivers.length} 名，引用司机主数据只读）`;
   $('#d3-drivers').innerHTML = `
     <thead><tr><th>司机编码</th><th>司机名称</th><th>司机电话</th><th>是否主驾</th><th>驾照类型</th></tr></thead>
     <tbody>` + (v.drivers.map(d => {
@@ -901,8 +892,8 @@ function openDetail(vid){
          ${F('剩余容积', (v.taskVolume == null || v.volume === '' || v.volume == null || (v.volume - v.taskVolume) < 0)
             ? '<span class="tag-sub">—</span>' : `<span class="mono">${(v.volume - v.taskVolume).toFixed(2)} m³</span>`)}
        </div>
-       <div class="hint" style="font-size:12px;color:var(--muted);margin-top:8px">载重利用率＝任务累计毛重÷核定载质量，容积利用率＝任务累计体积÷车厢容积（R-TM11）；装载中随配载明细实时汇总，运输中取提货时点快照</div>`
-    : `<div style="color:var(--muted);font-size:13px">当前无执行运输任务（${esc(st)}），装载率展示"—"（R-TM11）</div>`;
+       <div class="hint" style="font-size:12px;color:var(--muted);margin-top:8px">载重利用率＝任务累计毛重÷核定载质量，容积利用率＝任务累计体积÷车厢容积；装载中随配载明细实时汇总，运输中取提货时点快照</div>`
+    : `<div style="color:var(--muted);font-size:13px">当前无执行运输任务（${esc(st)}），装载率展示"—"</div>`;
   $('#d3-history').innerHTML = `
     <thead><tr><th style="width:160px">时间</th><th style="width:90px">状态变化</th><th>来源</th></tr></thead>
     <tbody>` + v.history.map(h => `<tr>
@@ -913,22 +904,23 @@ function openDetail(vid){
 }
 
 /* ================= 刷新 / 导出 ================= */
-function manualRefresh(){ toast('已刷新运力池数据（R-TM09）', 'success'); renderAll(); }
-let refreshTimer = null, countdown = 30;
+function manualRefresh(){ toast('已刷新运力池数据', 'success'); renderAll(); }
+const AUTO_REFRESH_SECONDS = 30; /* PRD-TM-007 TM_CAPACITY_REFRESH_SECONDS 默认值，演示用 */
+let refreshTimer = null, countdown = AUTO_REFRESH_SECONDS;
 function toggleAutoRefresh(cb){
   clearInterval(refreshTimer); refreshTimer = null;
   if (cb.checked) {
-    countdown = 30;
+    countdown = AUTO_REFRESH_SECONDS;
     refreshTimer = setInterval(() => {
       countdown--;
-      if (countdown <= 0) { countdown = 30; renderAll(); toast('运力池已自动刷新（30s，R-TM09）', 'info'); }
+      if (countdown <= 0) { countdown = AUTO_REFRESH_SECONDS; renderAll(); toast('运力池已自动刷新（参数默认 30s）', 'info'); }
       const el = $('#refresh-countdown');
       if (el) el.textContent = `${countdown}s 后刷新`;
     }, 1000);
-    toast('自动刷新已开启（30 秒，R-TM09）', 'info');
+    toast('自动刷新已开启（参数默认 30 秒）', 'info');
   } else {
     const el = $('#refresh-countdown'); if (el) el.textContent = '';
-    toast('自动刷新已关闭（R-TM09）', 'info');
+    toast('自动刷新已关闭', 'info');
   }
 }
 function openExport(){
@@ -940,7 +932,7 @@ function doExport(){
   const scope = getRadio('d4-scope');
   const label = scope === 'query' ? '当前查询条件' : '全部车辆';
   closeModal('dlg-d4');
-  toast(`已按「${label}」创建导出任务，完成后在下载中心获取（R-TM10）`, 'success');
+  toast(`已按「${label}」创建导出任务，完成后在下载中心获取`, 'success');
 }
 
 /* ================= 顶部页签切换 ================= */
@@ -965,7 +957,7 @@ toggleAutoRefresh($('#auto-refresh'));
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-MD-001-客户主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-005-司机主数据-原型.html": "../01-基础资料MDM/运力资源/PRD-MD-005-司机主数据-原型.html", "PRD-MD-006-车辆主数据-原型.html": "../01-基础资料MDM/运力资源/PRD-MD-006-车辆主数据-原型.html", "PRD-MD-011-路线主数据-原型.html": "../01-基础资料MDM/运输网络/PRD-MD-011-路线主数据-原型.html", "PRD-OM-001-订单管理-原型.html": "../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "../02-订单管理OMS/策略管理/PRD-OM-002-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-TM-001-运力池管理-原型.html": "PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "PRD-TM-006-回单管理-原型.html", "PRD-APP-001-司机端登录-原型.html": "TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html"};
+  var REL={"PRD-MD-001-客户主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-TM-008-司机主数据-原型.html": "基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-OM-001-订单管理-原型.html": "../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "../02-订单管理OMS/策略管理/PRD-OM-002-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-TM-001-运力池管理-原型.html": "PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "PRD-TM-006-回单管理-原型.html", "PRD-APP-001-司机端登录-原型.html": "TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

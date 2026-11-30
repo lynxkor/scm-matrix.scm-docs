@@ -294,11 +294,6 @@
       <div class="sb-item nav" onclick="navTo('PRD-MD-002-承运商主数据-原型.html')">承运商</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-004-供应商主数据-原型.html')">供应商</div>
     </div>
-    <div class="sb-group"><span class="arr">▶</span>运力资源</div>
-    <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-MD-005-司机主数据-原型.html')">司机</div>
-      <div class="sb-item nav" onclick="navTo('PRD-MD-006-车辆主数据-原型.html')">车辆</div>
-    </div>
     <div class="sb-group open"><span class="arr">▶</span>货物与包装</div>
     <div class="sb-items">
       <div class="sb-item nav active" onclick="navTo('PRD-MD-003-物料主数据-原型.html')">物料</div>
@@ -311,10 +306,6 @@
       <div class="sb-item nav" onclick="navTo('PRD-MD-008-月台主数据-原型.html')">月台</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-010-区域主数据-原型.html')">区域</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-013-工厂主数据-原型.html')">工厂</div>
-    </div>
-    <div class="sb-group"><span class="arr">▶</span>运输网络</div>
-    <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-MD-011-路线主数据-原型.html')">路线</div>
     </div>
   </div>
   <div class="sb-mod"><span class="arr">▶</span>订单管理 OMS</div>
@@ -333,6 +324,12 @@
   </div>
   <div class="sb-mod"><span class="arr">▶</span>运输管理 TMS</div>
   <div class="sb-modbody collapsed">
+    <div class="sb-group"><span class="arr">▶</span>基础资料</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-009-车辆主数据-原型.html')">车辆</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
+    </div>
     <div class="sb-group"><span class="arr">▶</span>运力管理</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
@@ -522,7 +519,7 @@
                   <div class="hint">=是时，单据、配载与运单全程展示危险品标识（R-MD31）</div></div></div>
               <div class="fitem"><div class="flabel">危险品类别</div>
                 <div class="fctrl"><select class="sel" id="f-danger-cls" disabled onchange="markDirty()"></select>
-                  <div class="hint">是否危险品=是时必填（R-MD31）；配载按类别匹配车辆危化品运输类别（PRD-MD-006 R-MD103）</div></div></div>
+                  <div class="hint">是否危险品=是时必填（R-MD31）；配载按类别匹配车辆危化品运输类别（PRD-TM-009 R-MD103）</div></div></div>
             </div>
             <div class="result-box hidden" id="danger-warn" style="margin-top:12px">
               <b>危险品物料：</b>须维护危险品类别；配载与运输任务按类别校验车辆危化品运输资质与类别覆盖（R-MD31、R-MD103）。
@@ -1274,7 +1271,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-MD-003-物料主数据-原型.html": "PRD-MD-003-物料主数据-原型.html", "PRD-MD-006-车辆主数据-原型.html": "PRD-MD-006-车辆主数据-原型.html", "PRD-MD-001-客户主数据-原型.html": "PRD-MD-001-客户主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "PRD-MD-008-月台主数据-原型.html", "PRD-TM-002-运输计划-原型.html": "PRD-TM-002-运输计划-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-005-司机主数据-原型.html": "PRD-MD-005-司机主数据-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-TM-003-配载管理-原型.html": "PRD-TM-003-配载管理-原型.html", "PRD-MD-004-供应商主数据-原型.html": "PRD-MD-004-供应商主数据-原型.html", "PRD-TM-004-运输任务-原型.html": "PRD-TM-004-运输任务-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-MD-010-区域主数据-原型.html": "PRD-MD-010-区域主数据-原型.html", "PRD-OM-001-订单管理-原型.html": "PRD-OM-001-订单管理-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "PRD-APP-003-司机端运输任务-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-TM-006-回单管理-原型.html": "PRD-TM-006-回单管理-原型.html", "PRD-APP-002-司机端工作台-原型.html": "PRD-APP-002-司机端工作台-原型.html", "PRD-MD-012-包装物料关系-原型.html": "PRD-MD-012-包装物料关系-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "PRD-OM-002-承运商分配规则-原型.html", "PRD-APP-001-司机端登录-原型.html": "PRD-APP-001-司机端登录-原型.html", "PRD-MD-011-路线主数据-原型.html": "PRD-MD-011-路线主数据-原型.html", "PRD-BM-001-计费规则配置-原型.html": "PRD-BM-001-计费规则配置-原型.html", "PRD-TM-001-运力池管理-原型.html": "PRD-TM-001-运力池管理-原型.html", "PRD-MD-013-工厂主数据-原型.html": "PRD-MD-013-工厂主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "PRD-MD-007-地址主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "PRD-MD-002-承运商主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "PRD-TM-005-路线匹配规则-原型.html"};
+  var REL={"PRD-TM-010-路线主数据-原型.html": "PRD-TM-010-路线主数据-原型.html", "PRD-APP-001-司机端登录-原型.html": "PRD-APP-001-司机端登录-原型.html", "PRD-TM-006-回单管理-原型.html": "PRD-TM-006-回单管理-原型.html", "PRD-TM-003-配载管理-原型.html": "PRD-TM-003-配载管理-原型.html", "PRD-BM-001-计费规则配置-原型.html": "PRD-BM-001-计费规则配置-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "PRD-APP-003-司机端运输任务-原型.html", "PRD-MD-004-供应商主数据-原型.html": "PRD-MD-004-供应商主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "PRD-TM-005-路线匹配规则-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "PRD-MD-009-物料供应商地址映射-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-TM-008-司机主数据-原型.html": "PRD-TM-008-司机主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "PRD-MD-007-地址主数据-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-MD-013-工厂主数据-原型.html": "PRD-MD-013-工厂主数据-原型.html", "PRD-TM-004-运输任务-原型.html": "PRD-TM-004-运输任务-原型.html", "PRD-MD-012-包装物料关系-原型.html": "PRD-MD-012-包装物料关系-原型.html", "PRD-MD-001-客户主数据-原型.html": "PRD-MD-001-客户主数据-原型.html", "PRD-OM-001-订单管理-原型.html": "PRD-OM-001-订单管理-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "PRD-OM-002-承运商分配规则-原型.html", "PRD-MD-010-区域主数据-原型.html": "PRD-MD-010-区域主数据-原型.html", "PRD-APP-002-司机端工作台-原型.html": "PRD-APP-002-司机端工作台-原型.html", "PRD-TM-002-运输计划-原型.html": "PRD-TM-002-运输计划-原型.html", "PRD-MD-003-物料主数据-原型.html": "PRD-MD-003-物料主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "PRD-TM-009-车辆主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "PRD-MD-002-承运商主数据-原型.html", "PRD-TM-001-运力池管理-原型.html": "PRD-TM-001-运力池管理-原型.html", "PRD-MD-008-月台主数据-原型.html": "PRD-MD-008-月台主数据-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

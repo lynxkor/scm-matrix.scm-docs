@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>集团物流 OTWB · 统一登录</title>
+<style>
+  /* ============================================================
+     设计令牌 — LC Design 基线 + 零跑登录页品牌色
+     登录页为品牌门面，绿色取参考稿按钮绿（比系统 --brand 更亮）
+     ============================================================ */
+  :root {
+    --ink: #0A0E0A; --sub: #3B3E3B; --muted: #8A93A0;
+    --line: #DDE3EA; --line-soft: #EEF1F5;
+    --brand: #009100; --brand-hover: #00A800; --brand-dark: #007400;
+    --brand-weak: #E9FAEB; --brand-edge: #B7E0B9;
+    --lp-green: #0AA30A; --lp-green-hover: #089108;
+    --red: #B91919;
+    --field: #EDF1F8; --field-line: #E3E8F1;
+    --radius: 28px; --radius-sm: 6px;
+    --shadow-card: 0 30px 80px rgba(26, 58, 98, .16), 0 2px 6px rgba(26, 58, 98, .06);
+    --t: .18s ease;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; overflow: hidden; color: var(--ink); background: #7FB6E6;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  ::selection { background: rgba(10, 163, 10, .18); }
+
+  /* ============================================================
+     场景：天空 / 玻璃幕墙氛围 / 地平线 / 车阵（纯 CSS + SVG，零外部资源）
+     ============================================================ */
+  .scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .sky {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, #3E8FD2 0%, #57A1DE 24%, #8CC2E9 50%, #CBE2F1 74%, #F1F5F7 100%);
+  }
+  .sky::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(58% 52% at 50% 40%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 72%);
+  }
+  .band {
+    position: absolute; top: -12%; height: 92%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0));
+    filter: blur(3px);
+  }
+  .band.b1 { left: 6%;  width: 20%; transform: rotate(-1.2deg); opacity: .28; border-radius: 30px; }
+  .band.b2 { left: 38%; width: 24%; transform: rotate(-1.6deg); opacity: .20; border-radius: 30px; }
+  .band.b3 { left: 70%; width: 22%; transform: rotate(-1.1deg); opacity: .24; border-radius: 30px; }
+  .haze {
+    position: absolute; left: -10%; right: -10%; bottom: 32%; height: 20%;
+    background: radial-gradient(60% 100% at 50% 100%, rgba(255, 255, 255, .88), rgba(255, 255, 255, 0) 76%);
+    filter: blur(28px);
+  }
+  .ground {
+    position: absolute; left: -8%; right: -8%; bottom: -3%; height: 46%;
+    background: linear-gradient(180deg, #C9D3E0 0%, #D3DCE7 26%, #DFE7EF 52%, #EEF3F7 76%, #FAFCFD 94%, #FDFEFE 100%);
+    transform: rotate(-1.2deg); transform-origin: 0 100%;
+  }
+  .ground::before {
+    content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 36px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0));
+  }
+
+  .cars {
+    position: absolute; left: 50%; bottom: 1.2vh; z-index: 2;
+    display: flex; align-items: flex-end; width: max-content;
+    transform: translateX(-50%);
+    animation: carsIn .45s ease both;
+  }
+  .car-slot {
+    position: relative; flex-shrink: 0;
+    filter: drop-shadow(0 20px 26px rgba(28, 50, 82, .18));
+  }
+  .car-slot + .car-slot { margin-left: clamp(-26px, -2vw, -10px); }
+  .car { display: block; width: 100%; height: auto; transform: scaleY(1.1); transform-origin: 50% 100%; }
+  .c-body  { fill: var(--body);  stroke: rgba(72, 92, 112, .16); stroke-width: .8; }
+  .c-body2 { fill: var(--body-2); }
+  .c-glass { fill: var(--glass); }
+  .c-trim  { fill: var(--trim); }
+  .car-plate {
+    position: absolute; left: 50%; bottom: 17%; transform: translateX(-50%);
+    padding: 2px 5px; border: 1px solid rgba(86, 106, 128, .16); border-radius: 2px;
+    background: rgba(255, 255, 255, .84); color: #4A5563;
+    font-size: clamp(7px, .55vw, 10px); line-height: 1; letter-spacing: .4px; white-space: nowrap;
+  }
+  .slot-1 { width: clamp(156px, 15.5vw, 238px); z-index: 2; transform: translateY(-2px); }
+  .slot-2 { width: clamp(198px, 20.5vw, 312px); z-index: 4; }
+  .slot-3 { width: clamp(134px, 13.5vw, 204px); z-index: 1; transform: translateY(-12px); }
+  .slot-4 { width: clamp(168px, 17.5vw, 266px); z-index: 3; }
+
+  /* ============================================================
+     登录卡片
+     ============================================================ */
+  .login-wrap {
+    position: relative; z-index: 5; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 28px 20px clamp(16px, 3vh, 48px);
+  }
+  .login-card {
+    position: relative; width: min(620px, 100%);
+    padding: clamp(36px, 4.6vw, 54px) clamp(28px, 6.4vw, 84px) clamp(22px, 3.2vw, 32px);
+    border: 1px solid rgba(255, 255, 255, .9); border-radius: var(--radius);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .94) 0%, rgba(246, 249, 252, .90) 100%);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(20px) saturate(1.15);
+    -webkit-backdrop-filter: blur(20px) saturate(1.15);
+    animation: cardIn .45s ease both;
+  }
+
+  /* 语言切换 */
+  .lang { position: absolute; top: 18px; right: 22px; }
+  .lang-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 2px;
+    border: 0; border-radius: 5px; background: none; color: #5B6473; font-size: 13px;
+    transition: color var(--t);
+  }
+  .lang-btn:hover { color: var(--ink); }
+  .lang-btn .chev { font-size: 10px; line-height: 1; transition: transform var(--t); }
+  .lang.open .chev { transform: rotate(180deg); }
+  .lang-menu {
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 30;
+    display: none; min-width: 136px; padding: 4px;
+    border: 1px solid var(--line); border-radius: 8px; background: #fff;
+    box-shadow: 0 10px 28px rgba(20, 40, 70, .16);
+  }
+  .lang.open .lang-menu { display: block; }
+  .lang-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    width: 100%; padding: 7px 10px; border: 0; border-radius: 5px;
+    background: none; color: #3B4553; font-size: 13px; text-align: left;
+  }
+  .lang-item:hover { background: #F2F5F9; }
+  .lang-item.active { color: var(--lp-green); font-weight: 600; }
+  .lang-item .check { visibility: hidden; }
+  .lang-item.active .check { visibility: visible; }
+
+  /* 品牌标识 */
+  .logo { display: flex; align-items: center; justify-content: center; gap: 10px; color: #0A0E0A; }
+  .logo-mark { width: clamp(42px, 3.4vw, 50px); height: auto; display: block; }
+  .logo-word { font-size: clamp(26px, 2.3vw, 32px); font-weight: 900; letter-spacing: 3px; margin-right: -3px; line-height: 1; }
+
+  .login-title {
+    margin: clamp(20px, 2.4vh, 28px) 0 0; text-align: center;
+    font-size: clamp(19px, 1.65vw, 24px); font-weight: 500; letter-spacing: 1px; color: #172230;
+  }
+
+  /* 表单 */
+  .login-form { margin-top: clamp(22px, 2.8vh, 30px); }
+  .field { margin-top: 14px; }
+  .field:first-child { margin-top: 0; }
+  .control { position: relative; }
+  .input {
+    width: 100%; height: 46px; padding: 0 46px 0 14px;
+    border: 1px solid var(--field-line); border-radius: var(--radius-sm);
+    background: var(--field); color: #1D2836; font-size: 15px; outline: none;
+    transition: border-color var(--t), background var(--t), box-shadow var(--t);
+  }
+  .input.no-icon { padding-right: 14px; }
+  .input::placeholder { color: #9AA4B2; }
+  .input:hover { border-color: #CFD8E5; }
+  .input:focus {
+    border-color: #7BC47B; background: #fff;
+    box-shadow: 0 0 0 3px rgba(10, 163, 10, .10);
+  }
+  .eye {
+    position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+    display: grid; place-items: center; width: 34px; height: 34px;
+    border: 0; border-radius: 5px; background: none; color: #95A0AE;
+  }
+  .eye:hover { color: #5B6674; background: rgba(255, 255, 255, .6); }
+  .eye svg { width: 18px; height: 18px; }
+  .eye .eye-off { display: none; }
+  .eye.on .eye-off { display: block; }
+
+  .err { display: none; margin: 6px 2px 0; font-size: 12px; line-height: 1.35; color: var(--red); }
+  .field.invalid .input { border-color: #D98A8A; background: #fff; }
+  .field.invalid .err { display: block; }
+
+  .submit {
+    width: 100%; height: 50px; margin-top: 22px;
+    border: 0; border-radius: 9px; background: var(--lp-green); color: #fff;
+    font-size: 17px; font-weight: 500; letter-spacing: 4px; text-indent: 4px;
+    box-shadow: 0 8px 18px rgba(10, 163, 10, .22);
+    transition: background var(--t), box-shadow var(--t), transform .1s ease;
+  }
+  .submit:hover { background: var(--lp-green-hover); box-shadow: 0 10px 22px rgba(10, 163, 10, .28); }
+  .submit:active { transform: translateY(1px); }
+  .submit:disabled { cursor: default; opacity: .85; box-shadow: none; }
+  .submit.loading { letter-spacing: 1px; text-indent: 0; }
+
+  /* 辅助链接 */
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; margin-top: 20px; }
+  .link {
+    padding: 2px 0; border: 0; background: none;
+    color: #0E9B0E; font-size: 13px; transition: color var(--t);
+  }
+  .link:hover { color: #087508; text-decoration: underline; }
+  .demo-note { margin: 16px 0 0; text-align: center; font-size: 12px; color: #9AA4B2; letter-spacing: .2px; }
+
+  /* ============================================================
+     Toast / 弹窗
+     ============================================================ */
+  .toast {
+    position: fixed; left: 50%; bottom: 30px; z-index: 100;
+    max-width: 80vw; padding: 10px 16px; border-radius: 8px;
+    background: rgba(16, 22, 30, .92); color: #fff; font-size: 13px; text-align: center;
+    transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  .modal-mask {
+    position: fixed; inset: 0; z-index: 90; display: none;
+    align-items: center; justify-content: center; padding: 20px;
+    background: rgba(8, 16, 28, .42);
+    backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    width: min(460px, 100%); overflow: hidden;
+    border-radius: 14px; background: #fff;
+    box-shadow: 0 24px 70px rgba(10, 25, 45, .28);
+    animation: pop .2s ease both;
+  }
+  .modal-h {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px; border-bottom: 1px solid var(--line-soft);
+  }
+  .modal-h h3 { margin: 0; font-size: 16px; color: #16202C; }
+  .modal-x {
+    padding: 4px; border: 0; background: none; color: #8A93A0; font-size: 18px; line-height: 1;
+  }
+  .modal-x:hover { color: #3B4553; }
+  .modal-b { max-height: 54vh; overflow: auto; padding: 18px 20px; font-size: 13.5px; line-height: 1.8; color: #3B4553; }
+  .modal-b p { margin: 0 0 10px; }
+  .modal-b h4 { margin: 14px 0 6px; font-size: 13.5px; color: #16202C; }
+  .modal-b .muted { color: var(--muted); font-size: 12.5px; }
+  .modal-f { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 16px; }
+  .mbtn {
+    height: 34px; padding: 0 16px; border: 1px solid var(--line); border-radius: 6px;
+    background: #fff; color: #3B4553; font-size: 13.5px; transition: all var(--t);
+  }
+  .mbtn:hover { border-color: #B9C4D2; }
+  .mbtn.primary { border-color: var(--lp-green); background: var(--lp-green); color: #fff; }
+  .mbtn.primary:hover { border-color: var(--lp-green-hover); background: var(--lp-green-hover); }
+  .mbtn:disabled { cursor: default; opacity: .55; }
+
+  .mini-field { margin: 12px 0; }
+  .mini-input {
+    width: 100%; height: 38px; padding: 0 12px;
+    border: 1px solid var(--line); border-radius: 6px;
+    background: #F7F9FC; color: #1D2836; font-size: 14px; outline: none;
+  }
+  .mini-input::placeholder { color: #9AA4B2; }
+  .mini-input:focus { border-color: var(--lp-green); background: #fff; }
+  .mini-row { display: flex; gap: 8px; margin-top: 10px; }
+  .mini-row .mini-input { flex: 1; }
+  .mini-tip { margin-top: 10px; font-size: 12px; color: #9AA4B2; }
+
+  /* ============================================================
+     动效与适配
+     ============================================================ */
+  @keyframes cardIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes carsIn { from { opacity: 0; transform: translate(-50%, 18px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  @keyframes pop { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 900px) {
+    .band { display: none; }
+    .login-wrap { padding-bottom: 40px; }
+  }
+  @media (max-width: 620px) {
+    .login-card { padding: 36px 24px 26px; border-radius: 20px; }
+    .lang { top: 12px; right: 14px; }
+    .links { gap: 16px; }
+    .login-wrap { padding-bottom: 140px; }
+    .cars { bottom: 0; transform: translateX(-50%); }
+    .slot-1 { width: 23vw; }
+    .slot-2 { width: 30vw; }
+    .slot-3 { width: 20vw; }
+    .slot-4 { width: 25vw; }
+    .car-slot + .car-slot { margin-left: -3vw; }
+    .car-plate { display: none; }
+  }
+  @media (max-height: 720px) {
+    .login-wrap { padding-bottom: 100px; }
+    .cars { transform: translateX(-50%) scale(.78); transform-origin: bottom center; }
+  }
+  @media (max-height: 620px) {
+    body { overflow: auto; }
+    .cars { display: none; }
+    .login-wrap { padding-bottom: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== 背景场景 ===================== -->
+<div class="scene" aria-hidden="true">
+  <div class="sky"></div>
+  <div class="band b1"></div>
+  <div class="band b2"></div>
+  <div class="band b3"></div>
+  <div class="haze"></div>
+  <div class="ground"></div>
+  <div class="cars" id="cars"></div>
+</div>
+
+<!-- ===================== 登录卡片 ===================== -->
+<main class="login-wrap">
+  <section class="login-card" aria-labelledby="loginTitle">
+
+    <div class="lang" id="lang">
+      <button class="lang-btn" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+        简体中文 <span class="chev">⌄</span>
+      </button>
+      <div class="lang-menu" role="listbox" aria-label="选择语言">
+        <button class="lang-item active" type="button" data-lang="zh" role="option" aria-selected="true">
+          简体中文 <span class="check">✓</span>
+        </button>
+        <button class="lang-item" type="button" data-lang="en" role="option" aria-selected="false">
+          English
+        </button>
+      </div>
+    </div>
+
+    <div class="logo">
+      <svg class="logo-mark" viewBox="14 27 54 58" fill="currentColor" aria-hidden="true">
+        <path d="M25 37 L18 42 L18 62 L30 76 L31 69 L31 63 L25 60 Z"/>
+        <path d="M39 30 C42 29.5 47 30 50 31 C54 33 58 36 60 39 L63 44 L63 68 L51 75
+                 L50 68 L50 61 L55 61 L55 46 L50 42 L45 42 L44 42 L44 76
+                 C44 79 42 80 40 80 C38 80 37 79 37 77 L37 38 C37 34 38 31 39 30 Z"/>
+      </svg>
+      <span class="logo-word">零跑汽车</span>
+    </div>
+
+    <h1 class="login-title" id="loginTitle">欢迎登录集团物流OTWB</h1>
+
+    <form class="login-form" id="loginForm" novalidate>
+      <div class="field" id="phoneField">
+        <div class="control">
+          <input class="input no-icon" id="phone" name="phone" type="tel" inputmode="numeric"
+                 maxlength="11" autocomplete="username" aria-label="手机号"
+                 placeholder="请输入手机号" value="19999999999">
+        </div>
+        <div class="err" id="phoneErr" role="alert"></div>
+      </div>
+
+      <div class="field" id="pwdField">
+        <div class="control">
+          <input class="input" id="password" name="password" type="password"
+                 autocomplete="current-password" aria-label="密码"
+                 placeholder="请输入密码" value="Leapmotor@123">
+          <button class="eye" id="eyeBtn" type="button" aria-label="显示密码" title="显示密码">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.2 12S5.6 5.8 12 5.8 21.8 12 21.8 12 18.4 18.2 12 18.2 2.2 12 2.2 12Z"/>
+              <circle cx="12" cy="12" r="3.1"/>
+              <path class="eye-off" d="M4 4 20 20"/>
+            </svg>
+          </button>
+        </div>
+        <div class="err" id="pwdErr" role="alert"></div>
+      </div>
+
+      <button class="submit" id="submitBtn" type="submit">登录</button>
+    </form>
+
+    <div class="links">
+      <button class="link" type="button" data-help="help">遇到问题</button>
+      <button class="link" type="button" data-help="forgot">忘记密码</button>
+      <button class="link" type="button" data-help="terms">用户协议</button>
+      <button class="link" type="button" data-help="privacy">隐私政策</button>
+    </div>
+    <p class="demo-note">原型演示 · 任意 11 位手机号 + 密码均可登录</p>
+
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal-mask" id="modalMask">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-h">
+      <h3 id="modalTitle"></h3>
+      <button class="modal-x" id="modalX" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-b" id="modalBody"></div>
+    <div class="modal-f" id="modalFoot"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   演示配置
+   next：登录成功后的目标页。
+   源码内指向演示包总览；build-demo.py 打包时改写为 app.html。
+   ============================================================ */
+const LOGIN_CFG = {
+  next: '../../04.演示包/OTWB原型演示/app.html'
+};
+
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+let fpTimer = null;
+let fpLeft = 0;
+
+/* ==================== 车阵（内联 SVG，四款车型） ==================== */
+const CAR_SVG = `
+<svg class="car" viewBox="0 0 360 200" aria-hidden="true" focusable="false">
+  <ellipse cx="180" cy="191" rx="150" ry="8" fill="#1C3350" opacity=".10"/>
+  <ellipse cx="180" cy="188" rx="118" ry="6" fill="#1C3350" opacity=".10"/>
+  <rect x="50" y="150" width="46" height="44" rx="13" fill="#141A21"/>
+  <rect x="264" y="150" width="46" height="44" rx="13" fill="#141A21"/>
+  <path class="c-body" d="M62 176 C60 162 56 148 56 132 C56 116 64 106 82 102 L92 70 C96 56 108 46 128 42 C144 38 162 36 180 36 C198 36 216 38 232 42 C252 46 264 56 268 70 L278 102 C296 106 304 116 304 132 C304 148 300 162 298 176 C298 183 291 187 282 187 L78 187 C69 187 62 183 62 176 Z"/>
+  <path class="c-body2" d="M98 100 C108 76 140 58 180 58 C220 58 252 76 262 100 L252 106 C238 84 212 72 180 72 C148 72 122 84 108 106 Z" opacity=".55"/>
+  <path d="M112 100 C142 92 218 92 248 100" fill="none" stroke="#FFFFFF" stroke-width="2" opacity=".30"/>
+  <path class="c-glass" d="M116 98 L128 56 C136 49 156 46 180 46 C204 46 224 49 232 56 L244 98 Z"/>
+  <path d="M136 92 L145 62 C154 57 166 55 180 55 L180 92 Z" fill="#FFFFFF" opacity=".10"/>
+  <path d="M180 55 L180 92 L226 92 L215 62 C206 57 194 55 180 55 Z" fill="#FFFFFF" opacity=".04"/>
+  <path d="M180 102 L146 112 M180 102 L214 112" fill="none" stroke="var(--body-2)" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>
+  <rect x="62" y="108" width="66" height="15" rx="7.5" fill="#1E242B" opacity=".92"/>
+  <rect x="232" y="108" width="66" height="15" rx="7.5" fill="#1E242B" opacity=".92"/>
+  <rect x="68" y="111" width="55" height="7" rx="3.5" fill="#E9F3FB"/>
+  <rect x="237" y="111" width="55" height="7" rx="3.5" fill="#E9F3FB"/>
+  <rect x="68" y="111" width="27" height="7" rx="3.5" fill="#FFFFFF"/>
+  <rect x="265" y="111" width="27" height="7" rx="3.5" fill="#FFFFFF"/>
+  <rect class="c-body2" x="126" y="126" width="108" height="22" rx="10" opacity=".92"/>
+  <rect x="134" y="132" width="92" height="2" rx="1" fill="#FFFFFF" opacity=".40"/>
+  <rect x="134" y="138" width="92" height="2" rx="1" fill="#FFFFFF" opacity=".22"/>
+  <circle class="c-trim" cx="180" cy="104" r="4.6"/>
+  <rect x="84" y="156" width="192" height="15" rx="7" fill="#242B33" opacity=".92"/>
+  <rect x="96" y="159" width="168" height="3" rx="1.5" fill="#FFFFFF" opacity=".12"/>
+  <rect class="c-body2" x="46" y="99" width="16" height="10" rx="5"/>
+  <rect class="c-body2" x="298" y="99" width="16" height="10" rx="5"/>
+  <path d="M70 187 L290 187 L296 194 L64 194 Z" fill="#1C3350" opacity=".05"/>
+</svg>`;
+
+const CARS = [
+  { cls: 'slot-1', plate: 'C11', style: '--body:#6E7781;--body-2:#59626C;--glass:#1B2530;--trim:#C7CFD7' },
+  { cls: 'slot-2', plate: 'C11', style: '--body:#F7F9FB;--body-2:#DDE4EA;--glass:#26333F;--trim:#9AA4AD' },
+  { cls: 'slot-3', plate: 'T03', style: '--body:#D6D0C5;--body-2:#C1BAAD;--glass:#2A3138;--trim:#8F877A' },
+  { cls: 'slot-4', plate: 'C10', style: '--body:#EEF2F5;--body-2:#D4DBE2;--glass:#222C36;--trim:#8E98A2' }
+];
+
+$('cars').innerHTML = CARS.map(c => (
+  '<div class="car-slot ' + c.cls + '" style="' + c.style + '">' +
+  CAR_SVG +
+  '<span class="car-plate">' + c.plate + '</span>' +
+  '</div>'
+)).join('');
+
+/* ==================== Toast ==================== */
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ==================== 语言切换 ==================== */
+const lang = $('lang');
+const langBtn = $('langBtn');
+
+langBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  const open = lang.classList.toggle('open');
+  langBtn.setAttribute('aria-expanded', String(open));
+});
+
+lang.querySelector('.lang-menu').addEventListener('click', e => {
+  const item = e.target.closest('.lang-item');
+  if (!item) return;
+  e.stopPropagation();
+  if (item.dataset.lang === 'en') {
+    lang.classList.remove('open');
+    langBtn.setAttribute('aria-expanded', 'false');
+    toast('English 界面建设中，敬请期待');
+    return;
+  }
+  lang.querySelectorAll('.lang-item').forEach(el => {
+    const active = el === item;
+    el.classList.toggle('active', active);
+    el.setAttribute('aria-selected', String(active));
+  });
+  lang.classList.remove('open');
+  langBtn.setAttribute('aria-expanded', 'false');
+});
+
+document.addEventListener('click', () => {
+  lang.classList.remove('open');
+  langBtn.setAttribute('aria-expanded', 'false');
+});
+
+/* ==================== 表单校验与登录 ==================== */
+const phoneInput = $('phone');
+const pwdInput = $('password');
+
+function fieldError(fieldId, errId, msg) {
+  $(fieldId).classList.add('invalid');
+  $(errId).textContent = msg;
+}
+function clearFieldError(fieldId, errId) {
+  $(fieldId).classList.remove('invalid');
+  $(errId).textContent = '';
+}
+
+phoneInput.addEventListener('input', () => {
+  phoneInput.value = phoneInput.value.replace(/\D/g, '').slice(0, 11);
+  clearFieldError('phoneField', 'phoneErr');
+});
+pwdInput.addEventListener('input', () => clearFieldError('pwdField', 'pwdErr'));
+
+$('eyeBtn').addEventListener('click', () => {
+  const show = pwdInput.type === 'password';
+  pwdInput.type = show ? 'text' : 'password';
+  $('eyeBtn').classList.toggle('on', show);
+  $('eyeBtn').setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+  $('eyeBtn').setAttribute('title', show ? '隐藏密码' : '显示密码');
+  pwdInput.focus();
+});
+
+$('loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const phone = phoneInput.value.trim();
+  const pwd = pwdInput.value;
+  let ok = true;
+
+  if (!/^1\d{10}$/.test(phone)) {
+    fieldError('phoneField', 'phoneErr', '请输入 11 位有效手机号');
+    ok = false;
+  }
+  if (!pwd) {
+    fieldError('pwdField', 'pwdErr', '请输入登录密码');
+    ok = false;
+  }
+  if (!ok) return;
+
+  const btn = $('submitBtn');
+  btn.disabled = true;
+  btn.classList.add('loading');
+  btn.textContent = '登录中…';
+
+  setTimeout(() => {
+    try { localStorage.setItem('otwb_demo_user', phone); } catch (err) {}
+    const hash = /^#PRD-/i.test(location.hash) ? location.hash : '';
+    location.href = LOGIN_CFG.next + hash;
+  }, 600);
+});
+
+/* ==================== 弹窗 ==================== */
+const mask = $('modalMask');
+
+const MODALS = {
+  help: {
+    title: '遇到问题',
+    body: () => `
+      <p>如无法登录，请先确认：</p>
+      <p>1. 手机号是否为集团物流平台已开通的账号；<br>
+         2. 密码是否区分大小写；<br>
+         3. 当前网络是否可访问集团内网。</p>
+      <h4>联系集团物流 IT 服务台</h4>
+      <p>电话：400-000-0000（工作日 9:00–18:00）<br>
+         邮箱：logistics-it@leapmotor.com</p>
+      <p class="muted">以上联系方式为原型示例，正式上线前替换为真实服务台信息。</p>`,
+    footer: '<button class="mbtn primary" type="button" data-close>知道了</button>'
+  },
+  forgot: {
+    title: '找回密码',
+    body: () => {
+      const p = phoneInput.value.trim().replace(/"/g, '&quot;');
+      return `
+        <p>请输入账号绑定的手机号，获取短信验证码后重置登录密码。</p>
+        <div class="mini-field">
+          <input class="mini-input" id="fpPhone" type="tel" inputmode="numeric" maxlength="11"
+                 placeholder="请输入手机号" value="${p}">
+        </div>
+        <div class="mini-row">
+          <input class="mini-input" id="fpCode" type="text" inputmode="numeric" maxlength="6"
+                 placeholder="请输入短信验证码">
+          <button class="mbtn" id="fpSend" type="button">获取验证码</button>
+        </div>
+        <p class="mini-tip">演示环境：验证码固定为 123456，不发送真实短信。</p>`;
+    },
+    footer: '<button class="mbtn" type="button" data-close>取消</button>' +
+            '<button class="mbtn primary" type="button" id="fpNext">下一步</button>'
+  },
+  terms: {
+    title: '用户协议',
+    body: () => `
+      <p class="muted">示例文本，仅用于原型演示，正式上线前由法务提供正式版本。</p>
+      <h4>一、服务说明</h4>
+      <p>集团物流 OTWB 平台为集团及授权合作伙伴提供订单、运输、仓储协同与结算等供应链执行服务。</p>
+      <h4>二、账号使用</h4>
+      <p>账号仅限本人使用，不得转借、共享或用于与业务无关的用途。因账号保管不当造成的损失由账号使用人承担。</p>
+      <h4>三、数据与保密</h4>
+      <p>平台内业务数据、客户信息与运价信息属于商业秘密，未经授权不得导出、转发或对外披露。</p>
+      <h4>四、操作留痕</h4>
+      <p>平台对登录、查询、修改、导出等操作留存审计日志，用于安全审计与问题追溯。</p>
+      <h4>五、协议变更</h4>
+      <p>平台可根据业务与法规要求更新本协议，更新后在登录页公示，继续使用即视为接受。</p>`
+  },
+  privacy: {
+    title: '隐私政策',
+    body: () => `
+      <p class="muted">示例文本，仅用于原型演示，正式上线前由法务与信息安全团队提供正式版本。</p>
+      <h4>一、收集的信息</h4>
+      <p>为完成登录与业务操作，平台会处理手机号、姓名、所属组织、角色权限及操作日志等信息。</p>
+      <h4>二、使用目的</h4>
+      <p>上述信息仅用于身份认证、权限控制、业务协同、安全审计与服务改进，不用于与业务无关的营销用途。</p>
+      <h4>三、共享与披露</h4>
+      <p>除法律法规要求或业务协同必需（如向承运商传递必要的收发货信息）外，不向第三方提供个人信息。</p>
+      <h4>四、保存与保护</h4>
+      <p>信息在集团内网环境存储，采取访问控制、传输加密与操作审计等措施；超出保存期限后按制度销毁。</p>
+      <h4>五、您的权利</h4>
+      <p>您可通过 IT 服务台查询、更正个人信息，或申请注销账号（法律法规要求留存的记录除外）。`
+  }
+};
+
+function closeModal() {
+  mask.classList.remove('show');
+  clearInterval(fpTimer);
+  fpTimer = null;
+  fpLeft = 0;
+}
+
+function bindForgot() {
+  const send = $('fpSend');
+  const next = $('fpNext');
+
+  send.addEventListener('click', () => {
+    const v = $('fpPhone').value.trim();
+    if (!/^1\d{10}$/.test(v)) { toast('请输入 11 位有效手机号'); return; }
+    if (fpLeft > 0) return;
+    fpLeft = 60;
+    send.disabled = true;
+    send.textContent = '重新获取(' + fpLeft + 's)';
+    toast('验证码已发送（演示验证码 123456）');
+    fpTimer = setInterval(() => {
+      fpLeft -= 1;
+      if (fpLeft <= 0) {
+        clearInterval(fpTimer);
+        fpTimer = null;
+        send.disabled = false;
+        send.textContent = '获取验证码';
+        return;
+      }
+      send.textContent = '重新获取(' + fpLeft + 's)';
+    }, 1000);
+  });
+
+  next.addEventListener('click', () => {
+    const code = $('fpCode').value.trim();
+    if (code !== '123456') { toast('演示环境请输入验证码 123456'); return; }
+    closeModal();
+    toast('密码已重置为 Leapmotor@123（演示）');
+  });
+}
+
+function openModal(key) {
+  const conf = MODALS[key];
+  if (!conf) return;
+  $('modalTitle').textContent = conf.title;
+  $('modalBody').innerHTML = typeof conf.body === 'function' ? conf.body() : conf.body;
+  $('modalFoot').innerHTML = conf.footer || '<button class="mbtn primary" type="button" data-close>知道了</button>';
+  mask.classList.add('show');
+  if (key === 'forgot') bindForgot();
+  const first = $('modalBody').querySelector('input, button');
+  if (first) setTimeout(() => first.focus(), 60);
+}
+
+document.querySelectorAll('[data-help]').forEach(btn => {
+  btn.addEventListener('click', () => openModal(btn.dataset.help));
+});
+
+$('modalX').addEventListener('click', closeModal);
+mask.addEventListener('click', e => {
+  if (e.target === mask || e.target.closest('[data-close]')) closeModal();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModal();
+    lang.classList.remove('open');
+    langBtn.setAttribute('aria-expanded', 'false');
+  }
+});
+
+/* 上次登录手机号回填（演示环境） */
+try {
+  const saved = localStorage.getItem('otwb_demo_user');
+  if (saved && /^1\d{10}$/.test(saved)) phoneInput.value = saved;
+} catch (e) {}
+</script>
+</body>
+</html>

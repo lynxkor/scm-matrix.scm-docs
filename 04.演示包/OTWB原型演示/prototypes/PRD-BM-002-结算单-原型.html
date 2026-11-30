@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD-BM-002 结算单 · 高保真交互原型</title>
+<style>
+  :root{
+    --bg:#F8F8F8;--panel:#fff;--ink:#0A0E0A;--sub:#3B3E3B;--muted:#9D9F9D;
+    --line:#E6E6E5;--line-soft:#F8F7F7;--brand:#009100;--brand-hover:#00A800;
+    --brand-weak:#E9FAEB;--brand-edge:#B7E0B9;--red:#B91919;--red-weak:#F8E8E8;
+    --yellow:#C8A12B;--yellow-weak:#FAF6EA;--blue:#2261DD;--blue-weak:#E9EEF9;
+    --shadow:0 4px 10px rgba(10,14,10,.12);--shadow-lg:0 10px 24px rgba(10,14,10,.15);
+    --radius:8px;--radius-sm:4px;--radius-pill:999px;--t-fast:.15s ease;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  body{color:var(--sub);background:var(--bg);line-height:1.5;font-size:14px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
+  button,select,textarea,input{font:inherit}button{cursor:pointer}
+  .mono{font-family:"SF Mono",Consolas,monospace;font-size:13px}
+  .muted{color:var(--muted)}
+  .req{color:var(--red);margin-right:2px}
+  .right{text-align:right}
+  .nowrap{white-space:nowrap}
+
+  .proto-bar{position:sticky;top:0;z-index:95;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    min-height:64px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line)}
+  .pb-t{font-size:16px;font-weight:600;color:var(--ink)}
+  .pb-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .ptabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+  .ptab{height:32px;padding:0 12px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--sub);font-size:14px}
+  .ptab:hover{background:var(--line-soft);color:var(--brand)}
+  .ptab.active{background:var(--brand-weak);color:var(--brand);font-weight:600}
+  .ptab:disabled{color:var(--muted);cursor:not-allowed}
+
+  .demo-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 20px;background:#FCFCF7;
+    border-bottom:1px solid var(--line);font-size:12px;color:var(--sub)}
+  .demo-bar select{height:28px;border:1px solid var(--line);border-radius:var(--radius-sm);padding:0 8px;background:#fff;color:var(--sub)}
+  .demo-bar .hint{color:var(--muted)}
+
+  .wrap{max-width:1620px;margin:0 auto;padding:16px 20px 40px}
+  .page-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .page-title{font-size:18px;font-weight:600;color:var(--ink)}
+  .page-sub{font-size:13px;color:var(--muted)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+  .card-h{min-height:46px;padding:0 16px;border-bottom:1px solid var(--line-soft);font-weight:600;font-size:14px;
+    color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card-b{padding:14px 16px}
+  .card-b.flush{padding:0}
+
+  .stat-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:11px 14px;cursor:pointer;transition:var(--t-fast)}
+  .stat:hover{border-color:var(--brand-edge)}
+  .stat.active{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-weak)}
+  .stat .l{font-size:12px;color:var(--muted)}
+  .stat .n{font-size:22px;font-weight:600;color:var(--ink);margin-top:2px}
+  .stat .a{font-size:12px;color:var(--sub);margin-top:2px}
+
+  .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;align-items:end}
+  .fitem{display:flex;flex-direction:column;gap:5px}
+  .flabel{font-size:12px;color:var(--sub)}
+  .fctrl{display:flex;align-items:center;gap:6px}
+  .txt,.sel{height:32px;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;color:var(--sub);padding:0 10px;width:100%}
+  .txt:focus,.sel:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-weak)}
+  textarea.txt{height:76px;padding:8px 10px;resize:vertical}
+  .btn{height:32px;padding:0 14px;border:1px solid var(--line);border-radius:var(--radius-sm);color:var(--sub);
+    background:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;line-height:1}
+  .btn:hover{border-color:var(--brand);color:var(--brand)}
+  .btn.primary{color:#fff;border-color:var(--brand);background:var(--brand)}
+  .btn.primary:hover{background:var(--brand-hover);border-color:var(--brand-hover);color:#fff}
+  .btn.sm{height:28px;padding:0 10px;font-size:13px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.primary:disabled{background:#C6D9C6;border-color:#C6D9C6;color:#fff;opacity:1}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;color:var(--sub)}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:middle}
+  th{color:var(--sub);background:var(--line-soft);font-weight:600;white-space:nowrap;border-bottom:1px solid var(--line)}
+  tbody tr:hover{background:#F5FAF5}
+  tfoot td{background:#FCFCFC;font-weight:600;color:var(--ink);border-top:1px solid var(--line)}
+  td.empty{text-align:center;color:var(--muted);padding:34px 12px}
+  .scroll-x{overflow:auto}
+  .tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:var(--radius-pill);font-size:12px;white-space:nowrap}
+  .tag.green{color:var(--brand);background:var(--brand-weak)}
+  .tag.blue{color:var(--blue);background:var(--blue-weak)}
+  .tag.yellow{color:#8A6D0B;background:var(--yellow-weak)}
+  .tag.gray{color:var(--muted);background:#F1F1F1}
+  .tag.red{color:var(--red);background:var(--red-weak)}
+  .tag.dark{color:#1B5E20;background:#E8F5E9}
+  .act{border:0;background:none;padding:0;color:var(--brand);font-size:13px;line-height:20px}
+  .act:hover{text-decoration:underline}
+  .act.danger{color:var(--red)}
+  .act:disabled{color:var(--muted);cursor:not-allowed;text-decoration:none}
+  .ops{display:flex;gap:10px;white-space:nowrap;flex-wrap:wrap}
+  .link{color:var(--brand);text-decoration:none}
+  .link:hover{text-decoration:underline}
+  .two-line{display:flex;flex-direction:column;gap:2px;line-height:1.35}
+  .two-line small,.small{font-size:12px;color:var(--muted)}
+  .amount{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .amount.big{font-size:26px;font-weight:800;color:var(--brand)}
+  .note{font-size:12px;color:var(--muted);line-height:1.8;margin-top:8px}
+
+  .banner{padding:10px 14px;border-radius:var(--radius-sm);font-size:13px;line-height:1.7;margin-bottom:12px}
+  .banner.warn{background:var(--yellow-weak);border:1px solid #EFE3C2;color:#8A6D0B}
+  .banner.danger{background:var(--red-weak);border:1px solid #EFCECE;color:var(--red)}
+  .banner.info{background:var(--blue-weak);border:1px solid #D5DFF5;color:var(--blue)}
+
+  /* 向导 */
+  .wizard-steps{display:flex;gap:0;margin-bottom:14px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .step{flex:1;display:flex;align-items:center;gap:10px;padding:12px 16px;border-right:1px solid var(--line);color:var(--muted);font-size:13px}
+  .step:last-child{border-right:0}
+  .step .no{width:24px;height:24px;border-radius:50%;background:#F1F1F1;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+  .step.active{color:var(--ink);font-weight:600;background:var(--brand-weak)}
+  .step.active .no{background:var(--brand);color:#fff}
+  .step.done{color:var(--brand)}
+  .step.done .no{background:var(--brand-weak);color:var(--brand);border:1px solid var(--brand-edge)}
+  .step small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px}
+  .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 16px}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field.full{grid-column:1 / -1}
+  .field > label{font-size:12px;color:var(--sub)}
+  .hint{font-size:11px;color:var(--muted);line-height:1.6}
+  .err{font-size:12px;color:var(--red);min-height:18px;line-height:1.6}
+  .wiz-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line-soft);background:#FCFDFC;font-size:13px}
+  .wiz-head b{color:var(--ink)}
+  .wiz-filter{display:grid;grid-template-columns:1.4fr .9fr .8fr auto;gap:10px;padding:12px 16px;align-items:end;border-bottom:1px solid var(--line-soft)}
+  .inline-tabs{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .itab{height:42px;padding:0 14px;border:0;background:none;color:var(--sub);font-size:14px;border-bottom:2px solid transparent}
+  .itab:hover{color:var(--brand)}
+  .itab.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  .tab-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid var(--line-soft);font-size:12px;color:var(--muted)}
+  .tab-toolbar .spacer{flex:1}
+  .sel-foot{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line);background:#FCFCFC;font-size:13px}
+  .sel-foot .spacer{flex:1}
+  .sel-foot b{color:var(--ink)}
+  .wiz-bar{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding:12px 0 0}
+  .wiz-bar .spacer{flex:1}
+  .chk{width:15px;height:15px;accent-color:var(--brand);cursor:pointer}
+  .chk:disabled{cursor:not-allowed}
+  .group-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+  .sum-card{border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;background:#fff}
+  .sum-card .l{font-size:12px;color:var(--muted)}
+  .sum-card .n{font-size:20px;font-weight:600;color:var(--ink);margin-top:2px}
+  .sum-card .s{font-size:12px;color:var(--sub);margin-top:2px}
+
+  /* 详情 */
+  .p2-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .p2-head .ttl{font-size:19px;font-weight:600;color:var(--ink)}
+  .p2-head .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .detail-top{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:0;border-bottom:1px solid var(--line-soft)}
+  .detail-top .left{padding:16px;border-right:1px solid var(--line-soft)}
+  .detail-top .right-panel{padding:16px;background:#FCFDFC}
+  .kv{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed #EFEFEF;font-size:13px}
+  .kv:last-child{border-bottom:0}
+  .kv .k{width:104px;flex-shrink:0;color:var(--muted)}
+  .kv .v{color:var(--ink);min-width:0;word-break:break-all}
+  .kv-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+  .detail-stats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:12px 16px;border-bottom:1px solid var(--line-soft);background:#fff}
+  .mini{border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 10px;background:#fff}
+  .mini .l{font-size:11px;color:var(--muted)}
+  .mini .n{font-size:15px;font-weight:600;color:var(--ink);margin-top:1px}
+  .amt-panel .l{font-size:12px;color:var(--muted)}
+  .amt-panel .a{font-size:30px;font-weight:800;color:var(--brand);margin:4px 0 8px;font-variant-numeric:tabular-nums}
+  .amt-panel .sub{font-size:12px;color:var(--sub);line-height:1.8}
+  .timeline{list-style:none;padding:16px}
+  .timeline li{position:relative;padding:0 0 16px 18px;border-left:1px dashed var(--line);margin-left:6px}
+  .timeline li:last-child{border-left-color:transparent;padding-bottom:0}
+  .timeline li::before{content:"";position:absolute;left:-4px;top:5px;width:7px;height:7px;border-radius:50%;background:var(--brand-edge)}
+  .timeline b{font-weight:600;color:var(--ink);font-size:13px}
+  .timeline .meta{font-size:12px;color:var(--muted);margin-top:2px}
+  .timeline .txt2{font-size:12px;color:var(--sub);margin-top:3px}
+
+  /* 弹窗 */
+  .mask{position:fixed;inset:0;z-index:120;background:rgba(10,14,10,.42);display:flex;align-items:flex-start;justify-content:center;padding-top:70px;overflow:auto}
+  .modal{width:min(560px,calc(100vw - 32px));background:#fff;border-radius:var(--radius);box-shadow:var(--shadow-lg);overflow:hidden;margin-bottom:40px}
+  .modal.wide{width:min(860px,calc(100vw - 32px))}
+  .modal-h{min-height:52px;padding:0 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);font-weight:600;color:var(--ink)}
+  .modal-x{margin-left:auto;border:0;background:none;font-size:18px;color:var(--muted);line-height:1}
+  .modal-b{padding:16px;max-height:70vh;overflow:auto}
+  .modal-f{padding:12px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;background:#FCFCFC}
+  .form-row{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+  .form-row:last-child{margin-bottom:0}
+  .form-row label{font-size:13px;color:var(--sub)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .read-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;margin-bottom:12px;padding:10px 12px;background:var(--line-soft);border-radius:var(--radius-sm)}
+  .file-chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 8px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:12px;margin:4px 6px 0 0}
+  .toast{position:fixed;right:20px;bottom:20px;z-index:200;display:flex;flex-direction:column;gap:8px}
+  .toast .t{background:#0A0E0A;color:#fff;padding:9px 14px;border-radius:6px;font-size:13px;box-shadow:var(--shadow);max-width:360px}
+  .toast .t.ok{background:#1B5E20}
+  .toast .t.err{background:#B91919}
+
+  @media(max-width:1200px){
+    .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .stat-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grid3,.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .detail-top{grid-template-columns:1fr}
+    .detail-top .left{border-right:0;border-bottom:1px solid var(--line-soft)}
+    .detail-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .kv-grid{grid-template-columns:1fr}
+    .group-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media(max-width:760px){
+    .filters,.grid2,.grid3,.grid4,.wiz-filter{grid-template-columns:1fr}
+    .stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .detail-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .row2{grid-template-columns:1fr}
+    .wizard-steps{flex-direction:column}
+    .step{border-right:0;border-bottom:1px solid var(--line)}
+  }
+  @media print{
+    .proto-bar,.demo-bar,.p2-head .acts,.inner-tabs,.wiz-bar,.wiz-bar *,.note,#screen-p1,#screen-p2{display:none!important}
+    body{background:#fff}
+    .wrap{max-width:none;padding:0}
+    .card{border:0;box-shadow:none;margin:0}
+    tbody tr:hover{background:transparent}
+  }
+</style>
+</head>
+<body>
+
+<div class="proto-bar">
+  <div>
+    <div class="pb-t">PRD-BM-002 结算单 · 高保真交互原型</div>
+    <div class="pb-sub">OTWB 结算管理 BMS · 按运输任务 / 运输计划 / 订单三维核对运费 · V1.1</div>
+  </div>
+  <div class="ptabs">
+    <button class="ptab active" id="tab-p1" onclick="go('p1')">P1 结算单列表</button>
+    <button class="ptab" id="tab-p2" onclick="go('p2')">P2 新建结算单</button>
+    <button class="ptab" id="tab-p3" onclick="go('p3')">P3 结算单详情</button>
+  </div>
+</div>
+
+<div class="demo-bar">
+  <b>演示控制台</b>
+  <span>当前角色</span>
+  <select id="role" onchange="switchRole(this.value)">
+    <option value="fin">财务 / 结算员（李结算）</option>
+    <option value="supervisor">结算主管（王主管）</option>
+    <option value="carrier">承运商操作员（宏图物流 · 王操作员）</option>
+    <option value="customer">客户（零跑汽车 · 赵客户）</option>
+  </select>
+  <span class="hint" id="role-hint"></span>
+  <span style="flex:1"></span>
+  <button class="btn sm" onclick="location.reload()">重置演示数据</button>
+</div>
+
+<div class="wrap">
+
+  <!-- ==================== P1 列表 ==================== -->
+  <section id="screen-p1">
+    <div class="page-head">
+      <span class="page-title">结算单</span>
+      <span class="page-sub">结算管理 → 结算 → 结算单 · 按结算对象与周期归集 TMS 运输任务运费</span>
+    </div>
+
+    <div class="stat-row" id="p1-stats"></div>
+
+    <div class="card">
+      <div class="card-b filters">
+        <div class="fitem"><span class="flabel">结算单号</span><input class="txt" id="q-id" placeholder="模糊匹配"></div>
+        <div class="fitem"><span class="flabel">结算方向</span>
+          <select class="sel" id="q-dir"><option value="">全部</option><option>应付</option><option>应收</option></select>
+        </div>
+        <div class="fitem"><span class="flabel">结算对象</span><input class="txt" id="q-party" placeholder="客户 / 承运商代码或名称"></div>
+        <div class="fitem"><span class="flabel">状态</span>
+          <select class="sel" id="q-status"><option value="">全部</option><option>草稿</option><option>待确认</option><option>已确认</option><option>已结算</option><option>已作废</option></select>
+        </div>
+        <div class="fitem"><span class="flabel">结算周期起</span><input class="txt" id="q-from" type="date"></div>
+        <div class="fitem"><span class="flabel">结算周期止</span><input class="txt" id="q-to" type="date"></div>
+        <div class="fitem filter-actions" style="grid-column:span 2">
+          <div class="fctrl"><button class="btn primary" onclick="applyP1Filter()">查询</button><button class="btn" onclick="resetP1Filter()">重置</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <span>结算单</span><span class="muted" style="font-weight:400;font-size:12px" id="p1-count"></span>
+        <span style="flex:1"></span>
+        <div class="toolbar">
+          <button class="btn primary" id="btn-new" onclick="startWizard()">新建结算单</button>
+          <button class="btn" onclick="renderAll()">刷新</button>
+          <button class="btn" onclick="openExport('')">导出</button>
+        </div>
+      </div>
+      <div class="card-b flush scroll-x">
+        <table>
+          <thead><tr>
+            <th>结算单号</th><th>方向</th><th>结算对象</th><th>结算周期</th>
+            <th>任务 / 计划 / 订单</th><th class="right">运费合计</th><th>状态</th><th>异常</th>
+            <th>创建人 / 时间</th><th style="min-width:250px">操作</th>
+          </tr></thead>
+          <tbody id="p1-body"></tbody>
+        </table>
+      </div>
+      <div style="padding:10px 16px;border-top:1px solid var(--line-soft);font-size:12px;color:var(--muted);text-align:right" id="p1-pager"></div>
+    </div>
+
+    <div class="note">
+      <b>演示数据：</b>BM-ST-000001 已结算（宏图物流 · 10 月应付）；BM-ST-000002 待确认（宏图物流 · 8 月应付，可切换承运商角色线上确认）；BM-ST-000003 已确认且存在异常任务（誉鼎物流 · 11 月应付，结算禁用，演示“撤销确认→撤回”后自动剔除异常任务）；BM-ST-000004 草稿（零跑汽车 · 11 月应收）；BM-ST-000005 已作废；BM-ST-000006 已结算（浙江金开 · 11 月应收）。<br>
+      <b>新建演示：</b>【新建结算单】默认“应付 · 宏图物流 · 2026-11”，可结算 9 条任务，含一车多计划、一计划多车、多订单合单；E6（TMS-202611-0006）为待核价，需先【核价】才能勾选。计划/订单视图按当前分摊方式（默认毛重）实时计算，三视图合计勾稽一致。<br>
+      <b>权限演示：</b>承运商仅见本承运商应付单并可线上确认；客户仅见本结算客户应收单；结算主管增加撤销确认、作废。<br>
+      <b>规则演示：</b>提交后明细与分摊方式锁定并生成快照；结算完成模拟回写 TMS 回单结算状态；已结算终态不可逆；作废释放任务占用。
+    </div>
+  </section>
+
+  <!-- ==================== P2 新建向导 ==================== -->
+  <section id="screen-p2" hidden>
+    <div class="page-head">
+      <span class="page-title">新建结算单</span>
+      <span class="page-sub">基本信息 → 选择可结算运输任务 → 汇总确认 · 支持任务 / 计划 / 订单三视图勾选</span>
+    </div>
+
+    <div class="wizard-steps" id="wiz-steps">
+      <div class="step active" data-step="1"><span class="no">1</span><span>基本信息<small>方向 / 对象 / 周期 / 分摊方式</small></span></div>
+      <div class="step" data-step="2"><span class="no">2</span><span>选择任务<small>任务 / 计划 / 订单视图</small></span></div>
+      <div class="step" data-step="3"><span class="no">3</span><span>汇总确认<small>保存草稿或保存并提交</small></span></div>
+    </div>
+
+    <div class="card" id="wiz-step-1">
+      <div class="card-h">基本信息</div>
+      <div class="card-b">
+        <div class="grid3">
+          <div class="field">
+            <label><span class="req">*</span>结算方向</label>
+            <select class="sel" id="wiz-dir" onchange="onWizDirChange()"><option>应付</option><option>应收</option></select>
+            <span class="hint">应付=向承运商支付；应收=向结算客户收取</span>
+          </div>
+          <div class="field">
+            <label><span class="req">*</span>结算对象</label>
+            <select class="sel" id="wiz-party" onchange="wizSelectionChanged()"></select>
+            <span class="hint" id="wiz-party-hint">应付引用承运商主数据，应收引用客户主数据</span>
+          </div>
+          <div class="field">
+            <label><span class="req">*</span>币种</label>
+            <input class="txt" value="CNY" disabled>
+            <span class="hint">本期单币种，默认 CNY</span>
+          </div>
+          <div class="field">
+            <label><span class="req">*</span>结算周期开始</label>
+            <input class="txt" id="wiz-start" type="date" value="2026-11-01" onchange="wizSelectionChanged()">
+            <span class="hint">以回单实际签收时间为准</span>
+          </div>
+          <div class="field">
+            <label><span class="req">*</span>结算周期结束</label>
+            <input class="txt" id="wiz-end" type="date" value="2026-11-30" onchange="wizSelectionChanged()">
+          </div>
+          <div class="field">
+            <label><span class="req">*</span>分摊方式</label>
+            <select class="sel" id="wiz-method" onchange="wizSelectionChanged()"><option>按毛重</option><option>按体积</option><option>按件数</option></select>
+            <span class="hint">计划 / 订单视图的分摊基数，默认毛重</span>
+          </div>
+          <div class="field full">
+            <label>备注</label>
+            <input class="txt" id="wiz-remark" maxlength="200" placeholder="选填，≤200 字">
+          </div>
+        </div>
+        <div class="err" id="wiz-err1" style="margin-top:10px"></div>
+      </div>
+    </div>
+
+    <div class="card" id="wiz-step-2" hidden>
+      <div class="wiz-head" id="wiz-head"></div>
+      <div id="wiz-pending"></div>
+      <div class="wiz-filter">
+        <div class="field"><label>任务 / 计划 / 订单号</label><input class="txt" id="wiz-kw" placeholder="模糊匹配" oninput="renderWizardTable()"></div>
+        <div class="field"><label>车牌号</label><input class="txt" id="wiz-plate" placeholder="模糊匹配" oninput="renderWizardTable()"></div>
+        <div class="field"><label>运费状态</label>
+          <select class="sel" id="wiz-fstatus" onchange="renderWizardTable()"><option value="">全部</option><option>已计价</option><option>待核价</option><option>人工核价</option></select>
+        </div>
+        <div class="field"><label>&nbsp;</label><button class="btn" onclick="clearWizFilter()">重置筛选</button></div>
+      </div>
+      <div class="inline-tabs" id="wiz-tabs">
+        <button class="itab active" data-view="task" onclick="wizView('task')">按运输任务</button>
+        <button class="itab" data-view="plan" onclick="wizView('plan')">按运输计划</button>
+        <button class="itab" data-view="order" onclick="wizView('order')">按订单</button>
+      </div>
+      <div class="tab-toolbar">
+        <span id="wiz-count"></span>
+        <span class="spacer"></span>
+        <button class="btn sm" onclick="wizSelectAll()">全选本页</button>
+      </div>
+      <div class="scroll-x" id="wiz-table"></div>
+      <div class="sel-foot" id="wiz-foot"></div>
+      <div class="err" id="wiz-err2" style="padding:0 16px 12px"></div>
+    </div>
+
+    <div class="card" id="wiz-step-3" hidden>
+      <div class="card-h">汇总确认</div>
+      <div class="card-b" id="wiz-summary"></div>
+      <div class="card-h" style="border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)">任务明细预览（金额唯一来源）</div>
+      <div class="card-b flush scroll-x" id="wiz-preview"></div>
+      <div class="err" id="wiz-err3" style="padding:0 16px 12px"></div>
+    </div>
+
+    <div class="wiz-bar" id="wiz-bar"></div>
+  </section>
+
+  <!-- ==================== P3 详情 ==================== -->
+  <section id="screen-p3" hidden>
+    <div class="p2-head">
+      <span class="ttl mono" id="p3-title">结算单详情</span>
+      <span id="p3-tags"></span>
+      <div class="acts" id="p3-actions"></div>
+    </div>
+    <div id="p3-banner"></div>
+    <div class="card">
+      <div id="p3-summary"></div>
+      <div class="inner-tabs" id="p3-tabs">
+        <button class="itab active" data-p3tab="task" onclick="p3Tab('task')">按运输任务</button>
+        <button class="itab" data-p3tab="plan" onclick="p3Tab('plan')">按运输计划</button>
+        <button class="itab" data-p3tab="order" onclick="p3Tab('order')">按订单</button>
+        <button class="itab" data-p3tab="log" onclick="p3Tab('log')">操作记录</button>
+      </div>
+      <div id="p3-pane"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ==================== D1 提交确认 ==================== -->
+<div class="mask" id="dlg-submit" hidden>
+  <div class="modal">
+    <div class="modal-h">提交结算单<button class="modal-x" onclick="closeDlg('dlg-submit')">✕</button></div>
+    <div class="modal-b">
+      <div class="read-grid" id="d1-body"></div>
+      <div class="banner warn">提交后明细、金额与分摊方式锁定，任务保持占用；需撤回后才能调整。</div>
+      <div class="err" id="d1-err"></div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-submit')">取消</button><button class="btn primary" id="d1-ok" onclick="confirmSubmit()">确认提交</button></div>
+  </div>
+</div>
+
+<!-- ==================== D2 撤回 ==================== -->
+<div class="mask" id="dlg-withdraw" hidden>
+  <div class="modal sm">
+    <div class="modal-h">撤回结算单<button class="modal-x" onclick="closeDlg('dlg-withdraw')">✕</button></div>
+    <div class="modal-b">
+      <div class="kv"><span class="k">结算单号</span><span class="v mono" id="d2-id"></span></div>
+      <div class="form-row" style="margin-top:12px"><label><span class="req">*</span>撤回原因</label><textarea class="txt" id="d2-reason" maxlength="200" placeholder="必填，≤200 字"></textarea></div>
+      <div class="hint">撤回后回到草稿，解除明细锁定，任务占用保留。</div>
+      <div class="err" id="d2-err"></div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-withdraw')">取消</button><button class="btn primary" onclick="confirmWithdraw()">确认撤回</button></div>
+  </div>
+</div>
+
+<!-- ==================== D3 确认 ==================== -->
+<div class="mask" id="dlg-confirm" hidden>
+  <div class="modal">
+    <div class="modal-h">结算单确认<button class="modal-x" onclick="closeDlg('dlg-confirm')">✕</button></div>
+    <div class="modal-b">
+      <div class="read-grid" id="d3-info"></div>
+      <div class="row2">
+        <div class="form-row"><label><span class="req">*</span>确认方式</label><select class="sel" id="d3-method" disabled><option>线上确认</option><option>线下代录</option></select></div>
+        <div class="form-row"><label><span class="req">*</span>确认人</label><input class="txt" id="d3-person" maxlength="30"></div>
+      </div>
+      <div class="row2">
+        <div class="form-row"><label><span class="req">*</span>确认时间</label><input class="txt" id="d3-time" type="datetime-local"></div>
+        <div class="form-row"><label>确认意见</label><input class="txt" id="d3-opinion" maxlength="200" placeholder="选填，≤200 字"></div>
+      </div>
+      <div class="form-row" id="d3-file-row"><label><span class="req">*</span>确认凭证（线下代录）</label>
+        <div><button class="btn sm" onclick="addD3File()">上传确认凭证</button><span class="hint" style="margin-left:8px">≤5 个、单个≤10MB、jpg/png/pdf</span></div>
+        <div id="d3-files"></div>
+      </div>
+      <div class="hint" id="d3-hint"></div>
+      <div class="err" id="d3-err"></div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-confirm')">取消</button><button class="btn primary" onclick="confirmConfirm()">确认</button></div>
+  </div>
+</div>
+
+<!-- ==================== D4 撤销确认 ==================== -->
+<div class="mask" id="dlg-revoke" hidden>
+  <div class="modal sm">
+    <div class="modal-h">撤销确认<button class="modal-x" onclick="closeDlg('dlg-revoke')">✕</button></div>
+    <div class="modal-b">
+      <div class="kv"><span class="k">结算单号</span><span class="v mono" id="d4-id"></span></div>
+      <div class="form-row" style="margin-top:12px"><label><span class="req">*</span>撤销原因</label><textarea class="txt" id="d4-reason" maxlength="200" placeholder="必填，≤200 字"></textarea></div>
+      <div class="hint">撤销后回到待确认，金额与明细仍锁定；可再撤回回草稿调整。</div>
+      <div class="err" id="d4-err"></div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-revoke')">取消</button><button class="btn primary" onclick="confirmRevokeConfirm()">确认撤销</button></div>
+  </div>
+</div>
+
+<!-- ==================== D5 结算 ==================== -->
+<div class="mask" id="dlg-settle" hidden>
+  <div class="modal">
+    <div class="modal-h">结算完成<button class="modal-x" onclick="closeDlg('dlg-settle')">✕</button></div>
+    <div class="modal-b">
+      <div class="read-grid" id="d5-info"></div>
+      <div class="row2">
+        <div class="form-row"><label><span class="req">*</span>结算日期</label><input class="txt" id="d5-date" type="date" value="2026-11-30"></div>
+        <div class="form-row"><label>结算备注</label><input class="txt" id="d5-remark" maxlength="200" placeholder="选填"></div>
+      </div>
+      <div class="banner info">确认后结算单置“已结算”（终态），回写 TMS 回单“结算状态=已结算”与结算单号，锁定撤销签收。回写失败进入重试队列，不影响结算状态。</div>
+      <div class="err" id="d5-err"></div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-settle')">取消</button><button class="btn primary" onclick="confirmSettle()">确认结算</button></div>
+  </div>
+</div>
+
+<!-- ==================== D6 作废 ==================== -->
+<div class="mask" id="dlg-void" hidden>
+  <div class="modal sm">
+    <div class="modal-h">作废结算单<button class="modal-x" onclick="closeDlg('dlg-void')">✕</button></div>
+    <div class="modal-b">
+      <div class="kv"><span class="k">结算单号</span><span class="v mono" id="d6-id"></span></div>
+      <div class="form-row" style="margin-top:12px"><label><span class="req">*</span>作废原因</label><textarea class="txt" id="d6-reason" maxlength="200" placeholder="必填，≤200 字"></textarea></div>
+      <div class="banner warn">作废后释放全部任务占用，任务可被其他结算单选取；结算单号保留不复用，回单结算状态不作回写。</div>
+      <div class="err" id="d6-err"></div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-void')">取消</button><button class="btn primary" onclick="confirmVoid()">确认作废</button></div>
+  </div>
+</div>
+
+<!-- ==================== D7 核价 ==================== -->
+<div class="mask" id="dlg-price" hidden>
+  <div class="modal sm">
+    <div class="modal-h">任务运费核价<button class="modal-x" onclick="closeDlg('dlg-price')">✕</button></div>
+    <div class="modal-b">
+      <div class="read-grid" id="d7-info" style="grid-template-columns:1fr"></div>
+      <div class="form-row"><label><span class="req">*</span>核价金额（元）</label><input class="txt" id="d7-amount" type="number" step="0.01" min="0.01" placeholder="0.00"></div>
+      <div class="form-row"><label><span class="req">*</span>核价原因</label><textarea class="txt" id="d7-reason" maxlength="200" placeholder="必填，≤200 字"></textarea></div>
+      <div class="hint">核价仅作用于该任务本方向，不新增/修改计费规则；提交后不可再核价。</div>
+      <div class="err" id="d7-err"></div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-price')">取消</button><button class="btn primary" onclick="confirmPrice()">确认核价</button></div>
+  </div>
+</div>
+
+<!-- ==================== D8 关联明细 ==================== -->
+<div class="mask" id="dlg-related" hidden>
+  <div class="modal wide">
+    <div class="modal-h"><span id="d8-title">关联明细</span><button class="modal-x" onclick="closeDlg('dlg-related')">✕</button></div>
+    <div class="modal-b flush scroll-x" id="d8-body"></div>
+    <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-related')">关闭</button></div>
+  </div>
+</div>
+
+<!-- ==================== D9 导出 ==================== -->
+<div class="mask" id="dlg-export" hidden>
+  <div class="modal sm">
+    <div class="modal-h">导出<button class="modal-x" onclick="closeDlg('dlg-export')">✕</button></div>
+    <div class="modal-b">
+      <div class="form-row"><label>导出范围</label><select class="sel" id="d9-scope"><option>当前查询条件结果</option><option>当前页勾选</option></select></div>
+      <div class="form-row"><label>导出视图</label><select class="sel" id="d9-view"><option>按运输任务</option><option>按运输计划</option><option>按订单</option></select></div>
+      <div class="form-row"><label>导出格式</label><select class="sel" id="d9-format"><option>Excel</option></select></div>
+      <div class="hint">异步导出至下载中心；导出文件含操作人与导出时间水印。</div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-export')">取消</button><button class="btn primary" onclick="confirmExport()">导出</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toasts"></div>
+
+<script>
+/*__APP_SCRIPT__*/
+</script>
+</body>
+</html>

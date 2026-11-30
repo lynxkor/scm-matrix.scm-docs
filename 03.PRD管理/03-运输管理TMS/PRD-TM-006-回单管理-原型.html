@@ -126,11 +126,11 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-006 回单管理 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运输管理-运输执行（回单管理） · V1.0（草稿） · P1/P2 + D1~D6 · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 运输管理-运输执行（回单管理） · V1.0（草稿） · 模拟数据</div>
   </div>
   <div class="ptabs">
-    <button class="ptab active" id="tab-p1" onclick="showTab('p1')">P1 回单列表</button>
-    <button class="ptab" id="tab-p2" onclick="showTab('p2')">P2 回单详情</button>
+    <button class="ptab active" id="tab-p1" onclick="showTab('p1')">回单列表</button>
+    <button class="ptab" id="tab-p2" onclick="showTab('p2')">回单详情</button>
   </div>
 </div>
 
@@ -147,7 +147,7 @@
 </div>
 
 <div class="wrap">
-  <!-- P1 -->
+  <!-- -->
   <section id="screen-p1">
     <div class="page-head">
       <div class="page-title">回单列表</div>
@@ -208,11 +208,11 @@
 
     <div class="note">
       演示数据覆盖全部签收状态：POD-…0001 已签收（2 计划 / 3 订单，里程取路线标准里程）、POD-…0002 待签收（可签收，含异常校验）、POD-…0003 签收异常（2 条异常记录）、POD-…0004 已签收且已结算且任务已结案（锁定撤销/异常/附件增删）、POD-…0005 已撤销（可凭原回单号重新签收）、POD-…0006 已作废（任务取消）、POD-…0008/0009 属誉鼎物流（切换角色为承运商操作员验证数据权限）。<br>
-      规则演示：①R-TM57 签收——签收时间须 ≥ 实际到货时间且 ≤ 当前时间，签收结果=异常时异常类型/件数/说明必填且件数合计不得超过签收件数；②R-TM58 撤销签收——已结算或任务已结案时按钮置灰并提示"该回单已结算，不可撤销签收"；撤销后任务回运输中、车辆不回占、沿用原回单号可重新签收；③R-TM59 异常录入——异常记录只增不删，累计件数受限；④R-TM60 附件——最多 9 个、单个 ≤10MB、仅 jpg/png/pdf，已结算仅可预览下载；⑤R-TM61 里程——按"路线标准里程→轨迹里程→人工录入"取值并标识来源，取不到标「待补」、由调度【里程修正】（D6）；Q13 计费口径未定，原型只演示取数与来源标识，不涉及计费规则。
+      规则演示：① 签收——签收时间须 ≥ 实际到货时间且 ≤ 当前时间，签收结果=异常时异常类型/件数/说明必填且件数合计不得超过签收件数；② 撤销签收——已结算或任务已结案时按钮置灰并提示"该回单已结算，不可撤销签收"；撤销后任务回运输中、车辆不回占、沿用原回单号可重新签收；③ 异常录入——异常记录只增不删，累计件数受限；④ 附件——最多 9 个、单个 ≤10MB、仅 jpg/png/pdf，已结算仅可预览下载；⑤ 里程——按"路线标准里程→轨迹里程→人工录入"取值并标识来源，取不到标「待补」、由调度【里程修正】；Q13 计费口径未定，原型只演示取数与来源标识，不涉及计费规则。
     </div>
   </section>
 
-  <!-- P2 -->
+  <!-- -->
   <section id="screen-p2" class="hidden">
     <div class="p2-head">
       <span class="ttl mono" id="p2-title">回单详情</span>
@@ -244,7 +244,7 @@
   </section>
 </div>
 
-<!-- D1 签收 -->
+<!-- 签收 -->
 <div class="mask hidden" id="dlg-sign">
   <div class="modal">
     <div class="modal-h">签收 <span class="muted mono" id="d1-id" style="font-weight:400"></span>
@@ -267,7 +267,7 @@
             <select class="sel" id="d1-etype"></select></div>
           <div class="form-row"><label><span class="req">*</span>异常件数</label><input class="txt" id="d1-epcs" type="number" min="1" step="1"></div>
         </div>
-        <div class="form-row"><label><span class="req">*</span>异常说明</label><textarea class="txt" id="d1-edesc" maxlength="200" placeholder="必填，≤200 字；明细见异常记录（R-TM59）"></textarea></div>
+        <div class="form-row"><label><span class="req">*</span>异常说明</label><textarea class="txt" id="d1-edesc" maxlength="200" placeholder="必填，≤200 字；明细见异常记录"></textarea></div>
         <div class="form-row"><label>责任方（初判）</label>
           <select class="sel" id="d1-eresp"><option>待定</option><option>承运商</option><option>收货方</option><option>发货方</option></select></div>
       </div>
@@ -278,14 +278,14 @@
         <div class="filelist" id="d1-files"></div>
       </div>
       <div class="form-row"><label>签收备注</label><input class="txt" id="d1-remark" maxlength="200" placeholder="选填"></div>
-      <div class="hint">R-TM57：与运输任务【签收确认】共用同一实现。确认后回单→已签收（异常→签收异常）、任务→已签收、车辆→空闲，并发布「回单签收」事件供 BMS。</div>
+      <div class="hint">与运输任务【签收确认】共用同一实现。确认后回单→已签收（异常→签收异常）、任务→已签收、车辆→空闲，并发布「回单签收」事件供 BMS。</div>
     </div>
     <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-sign')">取消</button>
       <button class="btn primary" onclick="saveSign()">确认签收</button></div>
   </div>
 </div>
 
-<!-- D2 撤销签收 -->
+<!-- 撤销签收 -->
 <div class="mask hidden" id="dlg-revoke">
   <div class="modal">
     <div class="modal-h">撤销签收 <span class="muted mono" id="d2-id" style="font-weight:400"></span>
@@ -295,14 +295,14 @@
       <div class="warn">撤销后：任务回「运输中」、关联计划与 OMS 订单状态回退、可凭原回单号重新签收；车辆已回空闲，不随撤销回占；原签收信息、异常记录与附件全部保留，并发布「回单撤销」事件供 BMS 冲销。</div>
       <div class="form-row" style="margin-top:12px"><label><span class="req">*</span>撤销原因</label>
         <textarea class="txt" id="d2-reason" maxlength="200" placeholder="必填，≤200 字；记录操作人、时间与原因"></textarea></div>
-      <div class="hint">R-TM58：仅任务已签收（未结案）且回单未结算可撤销；已结算须联系结算员冲销（Q10）。</div>
+      <div class="hint">仅任务已签收（未结案）且回单未结算可撤销；已结算须联系结算员冲销（Q10）。</div>
     </div>
     <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-revoke')">取消</button>
       <button class="btn primary" onclick="saveRevoke()">确认撤销</button></div>
   </div>
 </div>
 
-<!-- D3 异常录入 -->
+<!-- 异常录入 -->
 <div class="mask hidden" id="dlg-except">
   <div class="modal">
     <div class="modal-h">签收异常录入 <span class="muted mono" id="d3-id" style="font-weight:400"></span>
@@ -323,14 +323,14 @@
             <button class="btn sm" onclick="document.getElementById('d3-file').click()">选择文件</button></div></div>
       </div>
       <div class="filelist" id="d3-files"></div>
-      <div class="hint">R-TM59：异常记录只增不删、提交后只读；货差单生成与定责索赔由货差管理另册承接（Q12）。</div>
+      <div class="hint">异常记录只增不删、提交后只读；货差单生成与定责索赔由货差管理另册承接（Q12）。</div>
     </div>
     <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-except')">取消</button>
       <button class="btn primary" onclick="saveExcept()">保存异常</button></div>
   </div>
 </div>
 
-<!-- D4 附件管理 -->
+<!-- 附件管理 -->
 <div class="mask hidden" id="dlg-att">
   <div class="modal wide">
     <div class="modal-h">附件管理 <span class="muted mono" id="d4-id" style="font-weight:400"></span>
@@ -353,7 +353,7 @@
   </div>
 </div>
 
-<!-- D5 导出 -->
+<!-- 导出 -->
 <div class="mask hidden" id="dlg-export">
   <div class="modal">
     <div class="modal-h">导出回单 <button class="modal-x" onclick="closeDlg('dlg-export')">✕</button></div>
@@ -361,14 +361,14 @@
       <div class="form-row"><label><span class="req">*</span>导出范围</label>
         <select class="sel" id="d5-scope"><option>当前查询条件结果</option><option>当前页勾选（演示取全部）</option></select></div>
       <div class="form-row"><label>导出格式</label><select class="sel" id="d5-fmt"><option>Excel（.xlsx）</option></select></div>
-      <div class="hint">R-TM65：异步导出至下载中心获取；导出列与列表一致，另附关联计划号、订单号、异常件数、里程来源、结算单号，文件含操作人与导出时间水印。</div>
+      <div class="hint">异步导出至下载中心获取；导出列与列表一致，另附关联计划号、订单号、异常件数、里程来源、结算单号，文件含操作人与导出时间水印。</div>
     </div>
     <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-export')">取消</button>
       <button class="btn primary" onclick="saveExport()">确认导出</button></div>
   </div>
 </div>
 
-<!-- D6 里程修正 -->
+<!-- 里程修正 -->
 <div class="mask hidden" id="dlg-mile">
   <div class="modal">
     <div class="modal-h">里程修正 <span class="muted mono" id="d6-id" style="font-weight:400"></span>
@@ -379,7 +379,7 @@
         <input class="txt" id="d6-value" type="number" min="0" step="0.1" placeholder="≥0，保留 1 位小数"></div>
       <div class="form-row"><label><span class="req">*</span>修正原因</label>
         <textarea class="txt" id="d6-reason" maxlength="200" placeholder="必填，≤200 字"></textarea></div>
-      <div class="warn">R-TM61：修正后「里程来源」置为人工录入并留痕；Q13（里程按路线还是轨迹计费）尚未确定，本操作仅维护 TMS 侧取数值，不替代 BMS 费率合同的计费口径。</div>
+      <div class="warn">修正后「里程来源」置为人工录入并留痕；Q13（里程按路线还是轨迹计费）尚未确定，本操作仅维护 TMS 侧取数值，不替代 BMS 费率合同的计费口径。</div>
     </div>
     <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-mile')">取消</button>
       <button class="btn primary" onclick="saveMileage()">确认修正</button></div>
@@ -436,7 +436,7 @@ let records=[
     logs:[
       {t:'回单创建（随运输任务生成）', m:'2026-11-27 18:40 · 系统 · 配载确认生成任务 TT-20261128-0101', hl:false},
       {t:'到达卸货点', m:'2026-11-28 09:55 · GPS识别 · 金华金东一厂电子围栏', hl:false},
-      {t:'签收完成', m:'2026-11-28 10:20 · 王操作员 · 签收人 李仓管；签收结果 正常', hl:false},
+      {t:'签收完成', m:'2026-11-28 10:20 · 王操作员 · 签收人李仓管；签收结果正常', hl:false},
       {t:'附件上传', m:'2026-11-28 10:23 · 王操作员 · 3 个附件，回单齐备=是', hl:true}
     ]
   },
@@ -483,7 +483,7 @@ let records=[
     logs:[
       {t:'回单创建（随运输任务生成）', m:'2026-11-27 20:10 · 系统 · 配载确认生成任务 TT-20261128-0103', hl:false},
       {t:'到达卸货点', m:'2026-11-28 10:40 · GPS识别 · 金华金东二厂电子围栏', hl:false},
-      {t:'签收完成（异常）', m:'2026-11-28 11:02 · 王操作员 · 签收人 周主管；结果异常', hl:false},
+      {t:'签收完成（异常）', m:'2026-11-28 11:02 · 王操作员 · 签收人周主管；结果异常', hl:false},
       {t:'异常录入', m:'2026-11-28 11:05 · 王操作员 · 外包装破损 2 件', hl:false},
       {t:'异常录入', m:'2026-11-28 11:08 · 王操作员 · 货物短少 1 件', hl:true}
     ]
@@ -494,7 +494,7 @@ let records=[
     from:'杭州萧山仓', to:'金华备件仓', fromCode:'ADDR-12007', toCode:'ADDR-20088',
     route:'RT-004 萧山→金华备件线', mileage:210.0, mileSrc:'路线标准里程', mRoute:210.0, mTrack:209.2,
     settle:'已结算', settleNo:'BX-20261128-0031', arriveTime:'2026-11-27 14:50', signTime:'2026-11-27 15:10',
-    signBy:'备件仓 沈', signPhone:'137-0000-9900', signCount:1, revokeCount:0, revokeReason:'', remark:'',
+    signBy:'备件仓沈', signPhone:'137-0000-9900', signCount:1, revokeCount:0, revokeReason:'', remark:'',
     plans:[{id:'TP-20261126-0004', oms:'OM-20261125-0088', status:'已完成', ps:'2026-11-27 07:00 ~ 09:00', ds:'2026-11-27 13:00 ~ 15:00', pcs:50}],
     orders:[{oms:'OM-20261125-0088', oln:1, plan:'TP-20261126-0004', line:1, mat:'MAT-40008 螺旋弹簧', danger:'否', pkg:'PKG-030 编织袋', pcs:50, vol:12.5, gw:900, exPcs:0}],
     exceptions:[],
@@ -504,7 +504,7 @@ let records=[
     ],
     logs:[
       {t:'回单创建（随运输任务生成）', m:'2026-11-26 07:30 · 系统 · 配载确认生成任务 TT-20261127-0015', hl:false},
-      {t:'签收完成', m:'2026-11-27 15:10 · 赵师傅 · 签收人 沈；结果正常', hl:false},
+      {t:'签收完成', m:'2026-11-27 15:10 · 赵师傅 · 签收人沈；结果正常', hl:false},
       {t:'任务结案', m:'2026-11-27 15:40 · 李调度 · 任务已完成', hl:false},
       {t:'结算回写', m:'2026-11-28 09:20 · BMS · 凭证 BX-20261128-0031，结算状态=已结算', hl:true}
     ]
@@ -523,7 +523,7 @@ let records=[
     atts:[{name:'回单原件-金东一厂-20261127.pdf', type:'回单原件', size:'1.7MB', src:'签收上传', by:'王操作员', at:'2026-11-27 09:12'}],
     logs:[
       {t:'回单创建（随运输任务生成）', m:'2026-11-26 18:10 · 系统 · 配载确认生成任务 TT-20261127-0018', hl:false},
-      {t:'签收完成', m:'2026-11-27 09:10 · 王操作员 · 签收人 李仓管', hl:false},
+      {t:'签收完成', m:'2026-11-27 09:10 · 王操作员 · 签收人李仓管', hl:false},
       {t:'撤销签收', m:'2026-11-27 09:35 · 张调度 · 原因：签收日期录入错误；任务回运输中', hl:true}
     ]
   },
@@ -539,7 +539,7 @@ let records=[
     exceptions:[],atts:[],
     logs:[
       {t:'回单创建（随运输任务生成）', m:'2026-11-26 20:00 · 系统', hl:false},
-      {t:'回单作废', m:'2026-11-27 08:15 · 系统 · 配载工作台取消配载（R-TM30），任务已取消', hl:true}
+      {t:'回单作废', m:'2026-11-27 08:15 · 系统 · 配载工作台取消配载，任务已取消', hl:true}
     ]
   },
   {
@@ -563,14 +563,14 @@ let records=[
     from:'杭州萧山仓', to:'金华备件仓', fromCode:'ADDR-12007', toCode:'ADDR-20088',
     route:'RT-004 萧山→金华备件线', mileage:212.0, mileSrc:'轨迹里程', mRoute:210.0, mTrack:212.0,
     settle:'未结算', settleNo:'', arriveTime:'2026-11-28 09:30', signTime:'2026-11-28 09:48',
-    signBy:'备件仓 沈', signPhone:'137-0000-9900', signCount:1, revokeCount:0, revokeReason:'', remark:'',
+    signBy:'备件仓沈', signPhone:'137-0000-9900', signCount:1, revokeCount:0, revokeReason:'', remark:'',
     plans:[{id:'TP-20261127-0028', oms:'OM-20261127-0090', status:'已完成', ps:'2026-11-28 07:00 ~ 09:00', ds:'2026-11-28 12:00 ~ 14:00', pcs:45}],
     orders:[{oms:'OM-20261127-0090', oln:1, plan:'TP-20261127-0028', line:1, mat:'MAT-40008 螺旋弹簧', danger:'否', pkg:'PKG-030 编织袋', pcs:45, vol:11.2, gw:810, exPcs:0}],
     exceptions:[],
     atts:[{name:'回单原件-备件仓-20261128.pdf', type:'回单原件', size:'1.4MB', src:'签收上传', by:'赵师傅', at:'2026-11-28 09:50'}],
     logs:[
       {t:'回单创建（随运输任务生成）', m:'2026-11-27 21:00 · 系统', hl:false},
-      {t:'签收完成', m:'2026-11-28 09:48 · 赵师傅 · 签收人 沈；结果正常', hl:true}
+      {t:'签收完成', m:'2026-11-28 09:48 · 赵师傅 · 签收人沈；结果正常', hl:true}
     ]
   }
 ];
@@ -628,7 +628,7 @@ function p2tab(t){
   });
 }
 
-/* ========== P1 列表 ========== */
+/* ========== 列表 ========== */
 function renderStats(){
   const base=scoped();
   const keys=['总计','待签收','已签收','签收异常','已撤销','已作废'];
@@ -696,11 +696,11 @@ function renderList(){
       <td>${settleTag(r.settle)}${r.taskStatus==='已完成'?'<div class="muted" style="font-size:11px;margin-top:2px">任务已结案</div>':''}</td>
       <td><div class="c-act">
         <button class="act" onclick="openDetail('${r.id}')">详情</button>
-        <button class="act" onclick="openSign('${r.id}')" ${canSign(r)?'':'disabled'} title="${canSign(r)?'签收（R-TM57）':'仅待签收且任务运输中可签收'}">签收</button>
-        <button class="act" onclick="openRevoke('${r.id}')" ${canRevoke(r)?'':'disabled'} title="${canRevoke(r)?'撤销签收（R-TM58）':r.settle==='已结算'?'该回单已结算，不可撤销签收':'仅已签收/签收异常、任务已签收未结案且未结算可撤销'}">撤销</button>
-        <button class="act" onclick="openExcept('${r.id}')" ${canExcept(r)?'':'disabled'} title="${canExcept(r)?'签收异常录入（R-TM59）':r.settle==='已结算'?'该回单已结算，不可录入异常':'仅已签收/签收异常且未结算可录入'}">异常</button>
+        <button class="act" onclick="openSign('${r.id}')" ${canSign(r)?'':'disabled'} title="${canSign(r)?'签收':'仅待签收且任务运输中可签收'}">签收</button>
+        <button class="act" onclick="openRevoke('${r.id}')" ${canRevoke(r)?'':'disabled'} title="${canRevoke(r)?'撤销签收':r.settle==='已结算'?'该回单已结算，不可撤销签收':'仅已签收/签收异常、任务已签收未结案且未结算可撤销'}">撤销</button>
+        <button class="act" onclick="openExcept('${r.id}')" ${canExcept(r)?'':'disabled'} title="${canExcept(r)?'签收异常录入':r.settle==='已结算'?'该回单已结算，不可录入异常':'仅已签收/签收异常且未结算可录入'}">异常</button>
         <button class="act" onclick="openAttach('${r.id}')">附件</button>
-        <button class="act" onclick="openMileage('${r.id}')" ${canMileage(r)?'':'disabled'} title="${role!=='sched'?'仅调度可修正里程':r.settle==='已结算'?'该回单已结算，不可修正里程':'里程修正（R-TM61）'}">里程</button>
+        <button class="act" onclick="openMileage('${r.id}')" ${canMileage(r)?'':'disabled'} title="${role!=='sched'?'仅调度可修正里程':r.settle==='已结算'?'该回单已结算，不可修正里程':'里程修正'}">里程</button>
       </div></td>
     </tr>`;
   }).join('');
@@ -716,7 +716,7 @@ function switchRole(v){
   role=v;
   document.getElementById('role-hint').innerHTML=(
     v==='sched'?'· 可见全部承运商，可代承运商签收/撤销/异常，可修正里程':
-    v==='carrier'?'· 仅见宏图物流回单（R-TM63），无【里程修正】':
+    v==='carrier'?'· 仅见宏图物流回单，无【里程修正】':
     v==='fin'?'· 只读，可下载附件，不可导出/签收/撤销': '· 只读，可按基地范围查看与导出'
   );
   document.getElementById('btn-export').disabled=!canExport();
@@ -724,11 +724,11 @@ function switchRole(v){
   if(currentId&&!document.getElementById('screen-p2').classList.contains('hidden'))openDetail(currentId);
 }
 
-/* ========== P2 详情 ========== */
+/* ========== 详情 ========== */
 function openDetail(id){
   currentId=id;
   const r=cur(); if(!r){toast('无数据权限或回单不存在','err');return;}
-  if(!own(r)){toast('无数据权限（R-TM63）','err');return;}
+  if(!own(r)){toast('无数据权限','err');return;}
   document.getElementById('p2-title').textContent=r.id;
   document.getElementById('p2-tags').innerHTML=
     statusTag(r.status)+' '+resultTag(r.result)+' '+settleTag(r.settle)+
@@ -781,7 +781,7 @@ function openDetail(id){
   /* 关联单据 */
   document.getElementById('pane-docs').innerHTML=`
     <div class="card-h" style="border-bottom:1px solid var(--line-soft)">关联订单明细
-      <span class="muted" style="font-weight:400">以配载明细为唯一来源（PRD-TM-002 3.2.5）</span></div>
+      <span class="muted" style="font-weight:400">以配载明细为唯一来源（3.2.5）</span></div>
     <div style="overflow:auto">
       <table><thead><tr><th>OMS订单号</th><th>行号</th><th>运输计划号</th><th>计划行</th><th>物料</th><th>危险品</th>
         <th>包装</th><th>配载件数</th><th>体积(m³)</th><th>毛重(kg)</th><th>异常件数</th></tr></thead>
@@ -808,16 +808,16 @@ function openDetail(id){
   /* 日志 */
   document.getElementById('pane-log').innerHTML=`<ul class="timeline">${r.logs.map(l=>
     `<li class="${l.hl?'hl':''}"><b>${esc(l.t)}</b><div class="meta">${esc(l.m)}</div></li>`).join('')}</ul>
-    <div class="note" style="margin-top:6px">操作日志只读、不可删除，保留≥3 年（R-TM64 / N02）。</div>`;
+    <div class="note" style="margin-top:6px">操作日志只读、不可删除，保留≥3 年（N02）。</div>`;
 
   /* 按钮态 */
   const setBtn=(id,ok,title)=>{
     const b=document.getElementById(id); b.disabled=!ok; b.title=title||'';
   };
-  setBtn('p2-sign-btn',canSign(r),canSign(r)?'签收（R-TM57）':'仅待签收且任务运输中可签收');
-  setBtn('p2-revoke-btn',canRevoke(r),canRevoke(r)?'撤销签收（R-TM58）':r.settle==='已结算'?'该回单已结算，不可撤销签收':'仅任务已签收未结案且回单未结算可撤销');
-  setBtn('p2-except-btn',canExcept(r),canExcept(r)?'签收异常录入（R-TM59）':'仅已签收/签收异常且未结算可录入');
-  setBtn('p2-mile-btn',canMileage(r),role!=='sched'?'仅调度可修正里程':r.settle==='已结算'?'该回单已结算，不可修正里程':'里程修正（R-TM61）');
+  setBtn('p2-sign-btn',canSign(r),canSign(r)?'签收':'仅待签收且任务运输中可签收');
+  setBtn('p2-revoke-btn',canRevoke(r),canRevoke(r)?'撤销签收':r.settle==='已结算'?'该回单已结算，不可撤销签收':'仅任务已签收未结案且回单未结算可撤销');
+  setBtn('p2-except-btn',canExcept(r),canExcept(r)?'签收异常录入':'仅已签收/签收异常且未结算可录入');
+  setBtn('p2-mile-btn',canMileage(r),role!=='sched'?'仅调度可修正里程':r.settle==='已结算'?'该回单已结算，不可修正里程':'里程修正');
   p2tab('info');
   showTab('p2');
 }
@@ -829,7 +829,7 @@ function renderAttPane(r){
       <div>回单原件、异常凭证集中管理 · 最多 9 个、单个 ≤10MB、jpg/png/pdf</div>
       <div style="margin-top:8px"><input type="file" id="att-file2" multiple accept=".jpg,.jpeg,.png,.pdf" class="hidden" onchange="uploadAtt(this)">
         <button class="btn sm" onclick="document.getElementById('att-file2').click()">上传附件</button></div>
-    </div>`:`<div class="hint" style="margin-bottom:10px">${r.settle==='已结算'?'该回单已结算，附件仅可预览/下载，不可上传或删除（R-TM60）':'当前状态不可上传附件（仅已签收/签收异常且未结算可上传）'}</div>`}
+    </div>`:`<div class="hint" style="margin-bottom:10px">${r.settle==='已结算'?'该回单已结算，附件仅可预览/下载，不可上传或删除':'当前状态不可上传附件（仅已签收/签收异常且未结算可上传）'}</div>`}
     <div style="overflow:auto"><table><thead><tr><th>#</th><th>文件名</th><th>类型</th><th>大小</th><th>来源</th><th>上传人/时间</th><th style="width:170px">操作</th></tr></thead>
     <tbody>${r.atts.length?r.atts.map((a,i)=>{
       const del=canUp&&(role==='sched'||a.by===ME[role]);
@@ -844,7 +844,7 @@ function renderAttPane(r){
       :'<tr><td class="empty" colspan="7">暂无附件（回单未上传）</td></tr>'}</tbody></table></div>`;
 }
 
-/* ========== D1 签收 ========== */
+/* ========== 签收 ========== */
 function openSign(id){
   if(id) currentId=id;
   const r=cur(); if(!r) return;
@@ -930,11 +930,11 @@ function saveSign(){
   if(d1Files.length) r.logs.push({t:'附件上传',m:`${sign} · ${ME[role]} · ${d1Files.length} 个附件`,hl:true});
   r.logs.forEach(l=>l.hl=false); r.logs[r.logs.length-1].hl=true;
   closeDlg('dlg-sign');
-  toast(`签收成功：任务→已签收、车辆→空闲；已发布「回单签收」事件（R-TM57）`,'ok');
+  toast(`签收成功：任务→已签收、车辆→空闲；已发布「回单签收」事件`,'ok');
   renderList(); openDetail(r.id);
 }
 
-/* ========== D2 撤销 ========== */
+/* ========== 撤销 ========== */
 function openRevoke(id){
   if(id) currentId=id;
   const r=cur(); if(!r) return;
@@ -961,11 +961,11 @@ function saveRevoke(){
   r.logs.push({t:'撤销签收',m:`${NOW} · ${ME[role]} · 原因：${reason}；任务回运输中、计划/OMS 状态回退、车辆不回占`,hl:true});
   r.logs.forEach(l=>l.hl=false); r.logs[r.logs.length-1].hl=true;
   closeDlg('dlg-revoke');
-  toast('已撤销签收：任务回运输中，可凭原回单号重新签收（R-TM58）','ok');
+  toast('已撤销签收：任务回运输中，可凭原回单号重新签收','ok');
   renderList(); openDetail(r.id);
 }
 
-/* ========== D3 异常录入 ========== */
+/* ========== 异常录入 ========== */
 function openExcept(id){
   if(id) currentId=id;
   const r=cur(); if(!r) return;
@@ -1012,11 +1012,11 @@ function saveExcept(){
   r.logs.push({t:'异常录入',m:`${NOW} · ${ME[role]} · ${type} ${pcs} 件；回单置签收异常`,hl:true});
   r.logs.forEach(l=>l.hl=false); r.logs[r.logs.length-1].hl=true;
   closeDlg('dlg-except');
-  toast('异常已记录（只增不删）；货差单由货差管理承接（R-TM59）','ok');
+  toast('异常已记录（只增不删）；货差单由货差管理承接','ok');
   renderList(); openDetail(r.id);
 }
 
-/* ========== D4 附件 ========== */
+/* ========== 附件 ========== */
 function openAttach(id){
   if(id) currentId=id;
   const r=cur(); if(!r) return;
@@ -1025,7 +1025,7 @@ function openAttach(id){
   document.getElementById('d4-upload-btn').disabled=!canUp;
   document.getElementById('d4-upzone').style.opacity=canUp?'1':'.55';
   document.getElementById('d4-tip').textContent=r.settle==='已结算'
-    ?'已结算：附件仅可预览/下载，不可上传或删除（R-TM60）。'
+    ?'已结算：附件仅可预览/下载，不可上传或删除。'
     :canUp?'上传后附件数≥1 即回单齐备=是；删除需二次确认并留痕。':'当前状态不可上传附件。';
   renderD4(r);
   openDlg('dlg-att');
@@ -1059,7 +1059,7 @@ function uploadAtt(input){
   });
   input.value='';
   renderD4(r); renderAttPane(r); renderList();
-  if(added) toast(`附件已更新：${r.atts.length} 个，回单齐备=${r.atts.length?'是':'否'}（R-TM60）`,'ok');
+  if(added) toast(`附件已更新：${r.atts.length} 个，回单齐备=${r.atts.length?'是':'否'}`,'ok');
   else if(!picked) toast('未选择文件','err');
 }
 function delAtt(i){
@@ -1079,7 +1079,7 @@ function previewAtt(name){
   openDlg('dlg-prev');
 }
 
-/* ========== D6 里程 ========== */
+/* ========== 里程 ========== */
 function openMileage(id){
   if(id) currentId=id;
   const r=cur(); if(!r) return;
@@ -1107,18 +1107,18 @@ function saveMileage(){
   r.logs.push({t:'里程修正',m:`${NOW} · ${ME[role]} · ${old} → ${r.mileage.toFixed(1)} km；来源→人工录入；原因：${reason}`,hl:true});
   r.logs.forEach(l=>l.hl=false); r.logs[r.logs.length-1].hl=true;
   closeDlg('dlg-mile');
-  toast('里程已修正并留痕（R-TM61）；计费口径待 Q13 确定','ok');
+  toast('里程已修正并留痕；计费口径待 Q13 确定','ok');
   renderList(); openDetail(r.id);
 }
 
-/* ========== D5 导出 ========== */
+/* ========== 导出 ========== */
 function openExport(){
   if(!canExport()){toast('无导出权限','err');return;}
   openDlg('dlg-export');
 }
 function saveExport(){
   closeDlg('dlg-export');
-  toast('已提交异步导出，请到下载中心获取（R-TM65）','ok');
+  toast('已提交异步导出，请到下载中心获取','ok');
 }
 
 /* ========== 初始化 ========== */

@@ -6,53 +6,57 @@
 <title>PRD-MD-002 承运商主数据 · 高保真交互原型</title>
 <style>
   /* ============================================================
-     设计令牌 — 遵循《产品原型设计规范》通用视觉基线 V1.1
+     设计令牌 — 对齐 lcdesign-web（LC Design）视觉基线
+     主色 #009100 · 正文 14px · 表头 #F8F7F7 · 圆角 4/8px
      ============================================================ */
   :root {
-    --bg: #f3f7f3; --panel: #ffffff; --sidebar-bg: #f8fbf8;
-    --ink: #1f2329; --sub: #646a73; --muted: #8f959e;
-    --line: #dee0e3; --line-soft: #eff0f1;
-    --brand: #009100; --brand-dark: #094828; --brand-weak: #e7f5e7; --brand-edge: #c8e2c8;
-    --red: #d83931; --red-weak: #fdebea;
-    --yellow: #d98300; --yellow-weak: #fff3d6;
-    --blue: #246bfd; --blue-weak: #eaf1ff;
-    --shadow: 0 8px 24px rgba(31, 35, 41, .08);
-    --radius: 8px; --radius-sm: 6px; --radius-pill: 999px;
+    --bg: #F8F8F8; --panel: #FFFFFF; --sidebar-bg: #FFFFFF;
+    --ink: #0A0E0A; --sub: #3B3E3B; --muted: #9D9F9D;
+    --line: #E6E6E5; --line-soft: #F8F7F7;
+    --brand: #009100; --brand-hover: #00A800; --brand-dark: #007400;
+    --brand-weak: #E9FAEB; --brand-edge: #B7E0B9;
+    --red: #B91919; --red-weak: #F8E8E8;
+    --yellow: #C8A12B; --yellow-weak: #FAF6EA;
+    --blue: #2261DD; --blue-weak: #E9EEF9;
+    --shadow: 0 4px 10px rgba(10, 14, 10, .12);
+    --shadow-lg: 0 10px 24px rgba(10, 14, 10, .15);
+    --radius: 8px; --radius-sm: 4px; --radius-pill: 999px;
     --t-fast: .15s ease;
   }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body { color: var(--ink); background: var(--bg); line-height: 1.6;
-         font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif; font-size: 12.5px; }
+  body { color: var(--sub); background: var(--bg); line-height: 1.5;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+         font-size: 14px; }
   button, select, textarea, input { font: inherit; }
   button { cursor: pointer; }
   .hidden { display: none !important; }
-  .mono { font-family: "SF Mono", Consolas, monospace; font-size: 11.5px; }
+  .mono { font-family: "SF Mono", Consolas, monospace; font-size: 13px; }
   .muted { color: var(--muted); }
 
   /* ===== 原型导航条（文档信息 + 界面切换） ===== */
-  .proto-bar { position: sticky; top: 0; z-index: 200; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-               padding: 8px 16px; color: #fff; background: linear-gradient(135deg, var(--brand-dark), #0b5c35); }
-  .proto-bar .pb-t { font-size: 13.5px; font-weight: 800; }
-  .proto-bar .pb-sub { font-size: 11px; color: #bfe3c6; }
+  .proto-bar { position: sticky; top: 0; z-index: 95; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+               min-height: 64px; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+  .proto-bar .pb-t { font-size: 16px; font-weight: 600; color: var(--ink); }
+  .proto-bar .pb-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
   .ptabs { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
-  .ptab { border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #e8f4ea;
-          border-radius: 15px; padding: 3px 12px; font-size: 12px; transition: all var(--t-fast); }
-  .ptab:hover { background: rgba(255,255,255,.18); }
-  .ptab.active { background: #fff; color: var(--brand-dark); font-weight: 700; border-color: #fff; }
+  .ptab { height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-sm); background: transparent;
+          color: var(--sub); font-size: 14px; transition: all var(--t-fast); }
+  .ptab:hover { background: var(--line-soft); color: var(--brand); }
+  .ptab.active { background: var(--brand-weak); color: var(--brand); font-weight: 600; }
 
   /* ===== 平台框架：左侧菜单 + 顶栏 + 内容 ===== */
-  .app { display: flex; min-height: calc(100vh - 42px); }
-  .sidebar { width: 196px; flex-shrink: 0; background: var(--sidebar-bg); border-right: 1px solid var(--line);
-             padding: 12px 10px; position: sticky; top: 42px; height: calc(100vh - 42px); overflow-y: auto; }
-  .sb-brand { display: flex; gap: 8px; align-items: center; padding: 4px 6px 14px; }
+  .app { display: flex; min-height: calc(100vh - 64px); }
+  .sidebar { width: 200px; flex-shrink: 0; background: var(--sidebar-bg); border-right: 1px solid var(--line);
+             padding: 12px 8px; position: sticky; top: 64px; height: calc(100vh - 64px); overflow-y: auto; }
+  .sb-brand { display: flex; gap: 8px; align-items: center; height: 40px; padding: 0 8px 8px; }
   .sb-mark { width: 28px; height: 28px; border-radius: var(--radius-sm); display: grid; place-items: center;
-             color: #fff; font-weight: 900; font-size: 11px; background: linear-gradient(135deg, var(--brand-dark), var(--brand)); }
-  .sb-brand strong { font-size: 13px; color: var(--brand-dark); }
-  .sb-group { color: var(--muted); font-size: 10.5px; padding: 10px 8px 4px; }
+             color: #fff; font-weight: 600; font-size: 12px; background: var(--brand); }
+  .sb-brand strong { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .sb-group { color: var(--muted); font-size: 12px; padding: 8px 8px 2px; }
   .sb-item { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px;
-             border-radius: var(--radius-sm); font-size: 12px; color: #3f464f; transition: all var(--t-fast); }
-  .sb-item:hover { background: var(--brand-weak); color: var(--brand-dark); }
-  .sb-item.active { background: var(--brand-weak); color: var(--brand-dark); font-weight: 700; }
+             border-radius: var(--radius-sm); font-size: 14px; color: var(--sub); transition: all var(--t-fast); }
+  .sb-item:hover { background: var(--line-soft); color: var(--brand); }
+  .sb-item.active { background: var(--brand-weak); color: var(--brand); font-weight: 500; }
   .sb-group { display: flex; align-items: center; justify-content: space-between; cursor: pointer;
               user-select: none; border-radius: var(--radius-sm); }
   .sb-group:hover { color: var(--brand); }
@@ -64,147 +68,180 @@
   .sb-item.nav.active { background: var(--brand-weak); color: var(--brand); font-weight: 500; }
 
   .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .topbar { height: 46px; background: rgba(255,255,255,.94); border-bottom: 1px solid var(--line);
-            display: flex; align-items: center; justify-content: space-between; padding: 0 16px; position: sticky; top: 42px; z-index: 90;
-            backdrop-filter: blur(10px); }
-  .crumb { font-size: 12.5px; color: var(--sub); }
-  .crumb b { color: var(--ink); }
-  .user-chip { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--sub); }
-  .user-chip .ava { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
-                    color: #fff; font-size: 11px; font-weight: 700; background: linear-gradient(135deg, var(--brand-dark), var(--brand)); }
-  .content { flex: 1; padding: 14px 16px 46px; min-width: 0; }
+  .topbar { min-height: 56px; background: #fff; border-bottom: 1px solid var(--line);
+            display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 16px;
+            position: sticky; top: 64px; z-index: 90; }
+  .page-head { display: flex; align-items: baseline; gap: 16px; min-width: 0; flex-wrap: wrap; }
+  .page-title { font-size: 16px; font-weight: 500; color: var(--ink); }
+  .page-sub { font-size: 14px; color: var(--sub); }
+  .user-chip { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--sub); }
+  .user-chip .ava { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+                    color: #fff; font-size: 12px; font-weight: 600; background: var(--brand); }
+  .content { flex: 1; padding: 16px 16px 24px; min-width: 0; }
 
   /* ===== 卡片 ===== */
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
-  .card-h { padding: 12px 16px; border-bottom: 1px solid var(--line-soft); font-weight: 800; font-size: 13.5px;
-            display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .card-b { padding: 14px 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
+  .card-h { min-height: 48px; padding: 0 16px; border-bottom: 1px solid var(--line-soft); font-weight: 600; font-size: 14px;
+            color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-b { padding: 16px; }
 
-  /* ===== 按钮（规范基线） ===== */
-  .btn { min-height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius);
-         color: #2b2f36; background: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-         font-size: 13px; transition: all var(--t-fast); }
-  .btn:hover { border-color: #78bd78; color: var(--brand); }
+  /* ===== 按钮（LC Design 基线：32px / 14px / 4px 圆角） ===== */
+  .btn { height: 32px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+         color: var(--sub); background: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+         font-size: 14px; line-height: 1; transition: all var(--t-fast); }
+  .btn:hover { border-color: var(--brand); color: var(--brand); }
+  .btn:focus-visible { outline: 2px solid var(--brand-weak); outline-offset: 1px; }
   .btn.primary { color: #fff; border-color: var(--brand); background: var(--brand); }
-  .btn.primary:hover { opacity: .9; }
+  .btn.primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); color: #fff; }
   .btn.danger { color: #fff; border-color: var(--red); background: var(--red); }
-  .btn.danger:hover { opacity: .9; }
-  .btn.sm { min-height: 28px; padding: 0 10px; font-size: 12px; border-radius: var(--radius-sm); }
+  .btn.danger:hover { opacity: .9; color: #fff; }
+  .btn.sm { height: 28px; padding: 0 10px; font-size: 13px; }
 
-  /* ===== 表格（规范基线） ===== */
-  table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  th, td { padding: 9px 10px; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: middle; }
-  th { color: var(--sub); background: #fafbfa; font-weight: 700; white-space: nowrap; }
+  /* ===== 表格（14px / #F8F7F7 表头 / stripe） ===== */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--sub); }
+  th, td { padding: 12px; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: middle; }
+  th { color: var(--sub); background: var(--line-soft); font-weight: 600; white-space: nowrap; border-bottom: 1px solid var(--line); }
   tbody tr { transition: background var(--t-fast); }
-  tbody tr:hover { background: #f5faf5; }
-  tbody tr.selected { background: var(--brand-weak); }
-  .c-check { text-align: center; width: 38px; }
-  td.empty { text-align: center; color: var(--muted); padding: 26px 10px; }
+  tbody tr:hover { background: var(--line-soft); }
+  table.stripe tbody tr:nth-child(even) { background: #FCFBFB; }
+  tbody tr.selected, tbody tr.selected:hover { background: var(--brand-weak); }
+  .c-check { text-align: center; width: 40px; }
 
-  /* ===== 状态胶囊 ===== */
-  .status { display: inline-flex; align-items: center; gap: 4px; border-radius: var(--radius-pill); padding: 2px 9px;
-            font-size: 11px; font-weight: 700; white-space: nowrap; }
-  .status.green { color: var(--brand); background: var(--brand-weak); }
-  .status.gray { color: #646a73; background: #f0f1f2; }
-  .status.blue { color: var(--blue); background: var(--blue-weak); }
-  .status.yellow { color: #9f6200; background: var(--yellow-weak); }
-  .status.red { color: var(--red); background: var(--red-weak); }
+  /* ===== 行内操作列（与工具栏同编号按钮共用逻辑） ===== */
+  .c-act { white-space: nowrap; }
+  .act { border: 0; background: none; padding: 0; height: auto; font-size: 13px; line-height: 20px;
+         color: var(--brand); text-decoration: none; transition: color var(--t-fast); }
+  .act:hover { color: var(--brand-hover); text-decoration: underline; }
+  .act:focus-visible { outline: 2px solid var(--brand-weak); outline-offset: 2px; border-radius: 2px; }
+  .act.danger { color: var(--red); }
+  .act.danger:hover { color: #D32020; text-decoration: underline; }
+  .act-sep { color: var(--line); margin: 0 6px; font-size: 12px; }
+  td.empty { text-align: center; color: var(--muted); padding: 32px 12px; }
+
+  /* ===== 标签（tag effect="light"） ===== */
+  .status { display: inline-flex; align-items: center; gap: 4px; height: 22px; border-radius: var(--radius-sm);
+            padding: 0 10px; border: 1px solid transparent; font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .status.green { color: var(--brand); background: var(--brand-weak); border-color: var(--brand-edge); }
+  .status.gray { color: var(--sub); background: var(--line-soft); border-color: var(--line); }
+  .status.blue { color: var(--blue); background: var(--blue-weak); border-color: #D6E0F5; }
+  .status.yellow { color: #8C6D12; background: var(--yellow-weak); border-color: #EFE3BF; }
+  .status.red { color: var(--red); background: var(--red-weak); border-color: #F0D0D0; }
 
   /* ===== 查询区 ===== */
-  .qgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 16px; }
+  .qgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 24px; }
   .qitem { display: flex; align-items: center; gap: 8px; }
-  .qlabel { width: 92px; text-align: right; font-size: 12.5px; color: var(--sub); flex-shrink: 0; }
-  .qact { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+  .qlabel { width: 96px; text-align: right; font-size: 14px; color: var(--sub); flex-shrink: 0; }
+  .qact { display: flex; gap: 8px; align-items: center; justify-content: flex-start; }
 
-  /* ===== 输入控件 ===== */
-  .txt, .sel { width: 100%; min-height: 32px; padding: 0 10px; border: 1px solid var(--line);
-               border-radius: var(--radius-sm); font-size: 12.5px; color: var(--ink); background: #fff; outline: none;
+  /* ===== 输入控件（32px / 14px / 4px 圆角） ===== */
+  .txt, .sel { width: 100%; height: 32px; padding: 0 12px; border: 1px solid var(--line);
+               border-radius: var(--radius-sm); font-size: 14px; color: var(--sub); background: #fff; outline: none;
                transition: border-color var(--t-fast); }
-  .txt:focus, .sel:focus { border-color: var(--brand); }
-  .txt:disabled { background: #f0f1f2; color: var(--muted); cursor: not-allowed; }
-  .ta { width: 100%; min-height: 64px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm);
-        font-size: 12.5px; color: var(--ink); background: #fff; outline: none; resize: vertical; transition: border-color var(--t-fast); }
-  .ta:focus { border-color: var(--brand); }
+  .txt::placeholder, .ta::placeholder { color: var(--muted); }
+  .txt:focus, .sel:focus, .ta:focus { border-color: var(--brand); }
+  .txt:disabled { background: var(--bg); color: var(--muted); cursor: not-allowed; }
+  .ta { width: 100%; min-height: 72px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+        font-size: 14px; color: var(--sub); background: #fff; outline: none; resize: vertical; transition: border-color var(--t-fast); }
   input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); margin: 0; }
-  input[type="date"].txt { padding: 0 6px; }
+  .switch { position: relative; display: inline-flex; width: 40px; height: 20px; cursor: pointer; vertical-align: middle; }
+  .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .switch__core { position: relative; width: 40px; height: 20px; border-radius: 10px; background: var(--line);
+                  transition: background var(--t-fast); }
+  .switch__core::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+                         border-radius: 50%; background: #fff; transition: transform var(--t-fast); }
+  .switch input:checked + .switch__core { background: var(--brand); }
+  .switch input:checked + .switch__core::after { transform: translateX(20px); }
+  .switch input:focus-visible + .switch__core { outline: 2px solid var(--brand-weak); outline-offset: 1px; }
 
-  /* ===== 工具栏 / 分页 ===== */
+  /* ===== 工具栏 / 分页（total/sizes/prev/pager/next/jumper，右对齐） ===== */
   .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line-soft); }
-  .toolbar .sep { width: 1px; height: 18px; background: var(--line-soft); margin: 0 2px; }
-  .pager { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; color: var(--sub); font-size: 12px; flex-wrap: wrap; gap: 8px; }
-  .pg-btn { min-width: 24px; height: 24px; border: 1px solid var(--line); background: #fff; border-radius: 4px;
-            margin-left: 4px; font-size: 12px; color: var(--sub); }
-  .pg-btn.active { border-color: var(--brand); color: var(--brand); font-weight: 700; }
-  .pg-sel { min-height: 26px; padding: 0 6px; width: auto; }
+  .toolbar .sep { width: 1px; height: 16px; background: var(--line); margin: 0 4px; }
+  .pager { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 12px 16px;
+           color: var(--sub); font-size: 14px; flex-wrap: wrap; }
+  .pager b { color: var(--ink); font-weight: 600; }
+  .pg-btn { min-width: 24px; height: 24px; padding: 0 6px; border: 1px solid var(--line); background: #fff; border-radius: var(--radius-sm);
+            font-size: 13px; color: var(--sub); }
+  .pg-btn:hover { border-color: var(--brand); color: var(--brand); }
+  .pg-btn.active { border-color: var(--brand); color: var(--brand); font-weight: 600; }
+  .pg-sel { height: 28px; width: auto; padding: 0 8px; font-size: 13px; }
+  .pg-jump { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  .pg-input { width: 44px; height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+              text-align: center; color: var(--sub); background: #fff; outline: none; }
+  .pg-input:focus { border-color: var(--brand); }
 
   /* ===== P2 表单弹窗（分区纵向折叠） ===== */
-  .modal.lg { width: 960px; max-width: 96vw; max-height: 86vh; display: flex; flex-direction: column; }
-  .modal.lg .modal-b { flex: 1; overflow-y: auto; padding: 12px 14px; }
-  .sec { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 10px; background: #fff; overflow: hidden; }
-  .sec-h { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #f8fbf8;
-           font-weight: 800; font-size: 13px; cursor: pointer; user-select: none; transition: background var(--t-fast); }
+  .modal.lg { width: 900px; max-width: 96vw; max-height: 86vh; display: flex; flex-direction: column; }
+  .modal.lg .modal-b { flex: 1; overflow-y: auto; padding: 16px; }
+  .sec { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; background: #fff; overflow: hidden; }
+  .sec-h { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; background: var(--line-soft);
+           font-weight: 600; font-size: 14px; color: var(--ink); cursor: pointer; user-select: none; transition: background var(--t-fast); }
   .sec-h:hover { background: var(--brand-weak); }
   .sec-h .arrow { font-size: 10px; color: var(--brand); transition: transform var(--t-fast); display: inline-block; }
   .sec.closed .arrow { transform: rotate(-90deg); }
-  .sec-h .cnt { margin-left: auto; font-size: 11px; color: var(--muted); font-weight: 400; }
-  .sec-b { padding: 14px 16px; border-top: 1px solid var(--line-soft); }
+  .sec-h .cnt { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 400; }
+  .sec-b { padding: 16px; border-top: 1px solid var(--line-soft); }
   .sec.closed .sec-b { display: none; }
-  .fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; }
+  .fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
   .fitem { display: flex; align-items: flex-start; }
-  .flabel { width: 128px; text-align: right; padding-right: 10px; color: var(--sub); font-size: 12.5px;
+  .flabel { width: 112px; text-align: right; padding-right: 12px; color: var(--sub); font-size: 14px;
             flex-shrink: 0; line-height: 32px; }
-  .flabel .req { color: var(--red); margin-right: 2px; }
+  .flabel .req { color: var(--red); margin-right: 4px; }
   .fctrl { flex: 1; min-width: 0; }
   .span2 { grid-column: 1 / -1; }
-  .hint { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
-  .radio { display: inline-flex; align-items: center; gap: 5px; margin-right: 16px; line-height: 32px; cursor: pointer; font-size: 12.5px; color: var(--ink); }
-  .form-f { padding: 12px 16px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; background: #fbfdfb; }
-  .sub-tb-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+  .radio { display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; line-height: 32px; cursor: pointer; font-size: 14px; color: var(--sub); }
+  .chk-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+              min-height: 28px; padding: 0 10px; font-size: 13px; color: var(--sub); cursor: pointer; background: #fff;
+              margin: 3px 8px 3px 0; transition: all var(--t-fast); }
+  .chk-chip:hover { border-color: var(--brand); color: var(--brand); }
+  .chk-chip:has(input:checked) { border-color: var(--brand); background: var(--brand-weak); color: var(--brand); font-weight: 500; }
+  .form-f { min-height: 56px; padding: 0 16px; border-top: 1px solid var(--line); display: flex; align-items: center;
+            justify-content: flex-end; gap: 8px; background: #fff; }
+  .sub-tb-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
   .sub-tb-bar .hint { margin: 0 0 0 auto; }
 
   /* ===== P3 详情页 ===== */
-  .dcard { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
-  .dcard-t { padding: 10px 14px; background: #f8fbf8; border-bottom: 1px solid var(--line-soft);
-             font-weight: 800; font-size: 13px; display: flex; gap: 8px; align-items: center; }
-  .dcard-b { padding: 14px; }
-  .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .detail-field { padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); background: #fbfdfb; }
-  .detail-field span { display: block; color: var(--muted); font-size: 11px; }
-  .detail-field strong { display: block; margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--ink); word-break: break-all; }
-  .detail-field .rule { font-size: 10.5px; color: var(--muted); font-weight: 400; font-family: "SF Mono", Consolas, monospace; }
-  .empty-box { border: 1px dashed var(--line); border-radius: var(--radius); padding: 20px; text-align: center;
-               color: var(--muted); font-size: 12px; background: #fbfdfb; }
+  .dcard { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
+  .dcard-t { min-height: 44px; padding: 0 16px; background: var(--line-soft); border-bottom: 1px solid var(--line-soft);
+             font-weight: 600; font-size: 14px; color: var(--ink); display: flex; gap: 8px; align-items: center; }
+  .dcard-b { padding: 16px; }
+  .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .detail-field { padding: 12px; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); background: #FCFBFB; }
+  .detail-field span { display: block; color: var(--muted); font-size: 12px; }
+  .detail-field strong { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--ink); word-break: break-all; }
+  .detail-field .rule { font-size: 12px; color: var(--muted); font-weight: 400; font-family: "SF Mono", Consolas, monospace; }
+  .empty-box { border: 1px dashed var(--line); border-radius: var(--radius); padding: 24px; text-align: center;
+               color: var(--muted); font-size: 14px; background: #FCFBFB; }
 
-  /* ===== 弹窗 ===== */
-  .mask { position: fixed; inset: 0; background: rgba(31, 35, 41, .38); display: flex; align-items: flex-start;
-          justify-content: center; padding-top: 12vh; z-index: 100; }
-  .modal { width: 500px; max-width: 92vw; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow);
+  /* ===== 弹窗（header 52 / footer 56 / 8px 圆角） ===== */
+  .mask { position: fixed; inset: 0; background: rgba(10, 14, 10, .4); display: flex; align-items: flex-start;
+          justify-content: center; padding-top: 10vh; z-index: 100; }
+  .modal { width: 500px; max-width: 92vw; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-lg);
            animation: pop .18s ease; }
-  @keyframes pop { from { transform: scale(.95); opacity: 0; } }
-  .modal-h { padding: 13px 18px; font-weight: 800; font-size: 14px; border-bottom: 1px solid var(--line-soft);
-             display: flex; justify-content: space-between; align-items: center; }
-  .dlg-tag { font-size: 11px; font-weight: 700; font-family: "SF Mono", Consolas, monospace;
-             background: var(--brand-weak); color: var(--brand-dark); border-radius: 4px; padding: 2px 8px; }
-  .modal-x { border: 0; background: none; color: var(--muted); font-size: 15px; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } }
+  .modal-h { min-height: 52px; padding: 0 20px; font-weight: 600; font-size: 16px; color: var(--ink);
+             border-bottom: 1px solid var(--line-soft); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .dlg-tag { font-size: 12px; font-weight: 500; font-family: "SF Mono", Consolas, monospace;
+             background: var(--brand-weak); color: var(--brand); border-radius: var(--radius-sm); padding: 2px 8px; }
+  .modal-x { border: 0; background: none; color: var(--muted); font-size: 16px; line-height: 1; }
   .modal-x:hover { color: var(--ink); }
-  .modal-b { padding: 18px; font-size: 12.5px; color: var(--sub); line-height: 1.8; }
-  .modal-f { padding: 12px 18px; border-top: 1px solid var(--line-soft); display: flex; justify-content: flex-end; gap: 8px; }
+  .modal-b { padding: 20px; font-size: 14px; color: var(--sub); line-height: 1.6; }
+  .modal-f { min-height: 56px; padding: 0 20px; border-top: 1px solid var(--line-soft); display: flex;
+             align-items: center; justify-content: flex-end; gap: 8px; }
   .modal-warn { display: flex; gap: 12px; align-items: flex-start; }
   .warn-ic { width: 26px; height: 26px; border-radius: 50%; background: var(--yellow-weak); color: var(--yellow);
-             font-weight: 900; display: grid; place-items: center; flex-shrink: 0; font-size: 15px; }
+             font-weight: 600; display: grid; place-items: center; flex-shrink: 0; font-size: 14px; }
   .warn-ic.red { background: var(--red-weak); color: var(--red); }
-  .result-box { margin-top: 12px; background: var(--yellow-weak); border: 1px solid #f0d9a8; border-radius: var(--radius-sm); padding: 10px 12px; }
+  .result-box { margin-top: 12px; background: var(--yellow-weak); border: 1px solid #EFE3BF; border-radius: var(--radius-sm); padding: 12px; }
   .result-box a { color: var(--blue); }
-  .upl-line { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px dashed var(--line-soft); font-size: 12px; }
-  .upl-line:last-child { border-bottom: 0; }
 
-  /* ===== Toast ===== */
-  #toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 300;
+  /* ===== Toast（顶部居中，LC message 风格） ===== */
+  #toast { position: fixed; left: 50%; top: 80px; transform: translateX(-50%); z-index: 300;
            display: flex; flex-direction: column; gap: 8px; align-items: center; }
-  .toast-item { padding: 9px 16px; border-radius: var(--radius); color: #fff; font-size: 12.5px;
+  .toast-item { padding: 10px 16px; border-radius: var(--radius-sm); color: #fff; font-size: 14px;
                 box-shadow: var(--shadow); animation: tin .2s ease; max-width: 80vw; }
-  @keyframes tin { from { opacity: 0; transform: translateY(8px); } }
-  .toast-info { background: #25282e; }
+  @keyframes tin { from { opacity: 0; transform: translateY(-8px); } }
+  .toast-info { background: var(--sub); }
   .toast-success { background: var(--brand); }
   .toast-error { background: var(--red); }
   .toast-warn { background: var(--yellow); }
@@ -212,8 +249,8 @@
   /* ===== P9 关系图 ===== */
   .p9-svg { width: 100%; height: auto; display: block; min-width: 900px; }
   .p9-wrap { overflow-x: auto; }
-  .note-strip { border: 1px solid var(--brand-edge); background: #f6fbf6; border-radius: var(--radius);
-                padding: 10px 14px; font-size: 12px; color: var(--sub); line-height: 1.8; }
+  .note-strip { border: 1px solid var(--brand-edge); background: #F6FBF6; border-radius: var(--radius);
+                padding: 12px 16px; font-size: 14px; color: var(--sub); line-height: 1.6; }
 
   /* ===== 侧栏三级导航（模块→组→项，可折叠＋可跳转；演示导航） ===== */
   .sb-mod { display:flex; align-items:center; gap:6px; padding:8px; margin-top:6px; font-size:13px; font-weight:600;
@@ -227,6 +264,15 @@
   .sb-item { min-height:30px; font-size:13.5px; }
   .sb-item.nav { cursor:pointer; }
   .sb-item.nav:hover { background:var(--line-soft); color:var(--brand); }
+
+  /* ===== 本页补充（沿用同组令牌） ===== */
+  .crumb { font-size: 14px; color: var(--sub); }
+  .crumb b { color: var(--ink); }
+  .upl-line { display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+              border-bottom: 1px dashed var(--line-soft); font-size: 13px; }
+  .upl-line:last-child { border-bottom: 0; }
+  .qrange { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+  .qrange .txt { min-width: 0; }
 </style>
 </head>
 <body>
@@ -257,11 +303,6 @@
       <div class="sb-item nav active" onclick="navTo('PRD-MD-002-承运商主数据-原型.html')">承运商</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-004-供应商主数据-原型.html')">供应商</div>
     </div>
-    <div class="sb-group"><span class="arr">▶</span>运力资源</div>
-    <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-MD-005-司机主数据-原型.html')">司机</div>
-      <div class="sb-item nav" onclick="navTo('PRD-MD-006-车辆主数据-原型.html')">车辆</div>
-    </div>
     <div class="sb-group"><span class="arr">▶</span>货物与包装</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-MD-003-物料主数据-原型.html')">物料</div>
@@ -274,10 +315,6 @@
       <div class="sb-item nav" onclick="navTo('PRD-MD-008-月台主数据-原型.html')">月台</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-010-区域主数据-原型.html')">区域</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-013-工厂主数据-原型.html')">工厂</div>
-    </div>
-    <div class="sb-group"><span class="arr">▶</span>运输网络</div>
-    <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-MD-011-路线主数据-原型.html')">路线</div>
     </div>
   </div>
   <div class="sb-mod"><span class="arr">▶</span>订单管理 OMS</div>
@@ -296,6 +333,12 @@
   </div>
   <div class="sb-mod"><span class="arr">▶</span>运输管理 TMS</div>
   <div class="sb-modbody collapsed">
+    <div class="sb-group"><span class="arr">▶</span>基础资料</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-009-车辆主数据-原型.html')">车辆</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
+    </div>
     <div class="sb-group"><span class="arr">▶</span>运力管理</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
@@ -339,7 +382,6 @@
       <!-- ═══════════ P1 承运商列表 ═══════════ -->
       <section id="screen-p1">
         <div class="card">
-          <div class="card-h">查询条件</div>
           <div class="card-b">
             <div class="qgrid">
               <div class="qitem"><div class="qlabel">承运商编码</div><input class="txt" id="q-code" placeholder="支持模糊匹配"></div>
@@ -349,15 +391,15 @@
               <div class="qitem"><div class="qlabel">是否启用</div>
                 <select class="sel" id="q-enabled"><option>全部</option><option>是</option><option>否</option></select></div>
               <div class="qitem"><div class="qlabel">创建时间</div>
-                <div style="display:flex;align-items:center;gap:6px;flex:1">
+                <div class="qrange">
                   <input class="txt" type="date" id="q-date1">
                   <span class="muted">~</span>
                   <input class="txt" type="date" id="q-date2">
                 </div></div>
-            </div>
-            <div class="qact">
-              <button class="btn primary" onclick="renderList()">查 询</button>
-              <button class="btn" onclick="resetQuery()">重 置</button>
+              <div class="qact">
+                <button class="btn primary" onclick="renderList()">查 询</button>
+                <button class="btn" onclick="resetQuery()">重 置</button>
+              </div>
             </div>
           </div>
         </div>
@@ -402,7 +444,7 @@
         </div>
       </section>
       <!-- ═══════════ P2 新增/编辑承运商（弹窗表单 · 分区折叠） ═══════════ -->
-      <div class="mask hidden" id="dlg-p2" style="padding-top:5vh">
+      <div class="mask hidden" id="dlg-p2" style="padding-top:80px">
         <div class="modal lg">
           <div class="modal-h"><span id="p2-title">新增承运商</span>
             <span class="dlg-tag" id="p2-tag">P2 新增模式</span>
@@ -486,7 +528,7 @@
                 <button class="btn primary" onclick="linkTenant()">关 联</button>
               </div>
             </div>
-            <div class="hint" style="margin:6px 0 0 138px">一个承运商仅可授权关联一个启用状态的协同租户（R-MD21）；关联后可将订单委托给该第三方物流运输；输入租户ID后点击【关联】校验并保存</div>
+            <div class="hint" style="margin:6px 0 0 122px">一个承运商仅可授权关联一个启用状态的协同租户（R-MD21）；关联后可将订单委托给该第三方物流运输；输入租户ID后点击【关联】校验并保存</div>
             <div id="tenant-card" style="margin-top:14px"></div>
             </div>
           </div>
@@ -555,7 +597,7 @@
           <div class="card-h">P9 按钮—弹窗/页面跳转关系总览
             <span class="muted" style="font-weight:400;font-size:11px">对应 3.1.1 按钮—弹窗/页面映射表</span></div>
           <div class="card-b p9-wrap">
-            <svg class="p9-svg" viewBox="0 0 1120 670" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+            <svg class="p9-svg" viewBox="0 0 1120 700" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
               <defs>
                 <marker id="ah" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
                   <path d="M0,0 L9,4.5 L0,9 z" fill="#009100"/>
@@ -588,7 +630,8 @@
               <!-- P2 / P3 -->
               <rect x="720" y="36" width="370" height="78" rx="10" fill="#fff8e6" stroke="#e6c069"/>
               <text x="740" y="64" font-size="14" font-weight="800" fill="#1f2329">P2 新增/编辑承运商（弹窗表单）</text>
-              <text x="740" y="88" font-size="11" fill="#646a73">折叠区：基本信息 / 结算信息 / 集成快递接口配置（快递时显示）/ 授权租户 / 合同附件</text>
+              <text x="740" y="86" font-size="11" fill="#646a73">折叠区：基本信息 / 结算信息 / 授权租户 / 合同附件</text>
+              <text x="740" y="102" font-size="11" fill="#646a73">集成快递接口配置（承运商类型=快递时显示）</text>
               <text x="1070" y="64" font-size="11" fill="#8f959e" text-anchor="end">← 新增 B01 / 编辑 B02</text>
 
               <rect x="720" y="132" width="370" height="62" rx="10" fill="#f0f7ee" stroke="#79b879"/>
@@ -633,10 +676,11 @@
               </g>
 
               <!-- 底部说明 -->
-              <rect x="30" y="580" width="1060" height="74" rx="8" fill="#f7f9fc" stroke="#dee0e3"/>
+              <rect x="30" y="580" width="1060" height="96" rx="8" fill="#f7f9fc" stroke="#dee0e3"/>
               <line x1="50" y1="609" x2="88" y2="609" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4"/>
               <text x="96" y="613" font-size="11.5" fill="#646a73">虚线箭头 = 单击按钮后打开目标弹窗/页面（本原型中均可实际点击体验）</text>
-              <text x="50" y="638" font-size="11.5" fill="#646a73">直接执行、无弹窗的按钮：P1【启用 B07】【批量附件下载 B11】；P2【保存 B12 / 取消 B13 / 关联 B14】；P3【编辑 B15 / 返回 B16】；弹窗内【确认 B17~B19】【下载模板 B20】【上传附件 B21】【导出 B22】【批量上传 B23】</text>
+              <text x="50" y="638" font-size="11.5" fill="#646a73">直接执行、无弹窗的按钮：P1【启用 B07】【批量附件下载 B11】；P2【保存 B12 / 取消 B13 / 关联 B14】</text>
+              <text x="50" y="660" font-size="11.5" fill="#646a73">P3【编辑 B15 / 返回 B16】；弹窗内【确认 B17~B19】【下载模板 B20】【上传附件 B21】【导出 B22】【批量上传 B23】</text>
             </svg>
           </div>
         </div>
@@ -1116,8 +1160,8 @@ function renderAtt(){
 }
 /* ================= P3 承运商详情（B15/B16） ================= */
 function dl(pairs){
-  return `<div class="detail-grid">${pairs.map(([k, v, r]) =>
-    `<div class="detail-field"><span>${k}${r ? ` <i class="rule">${r}</i>` : ''}</span><strong>${v}</strong></div>`).join('')}</div>`;
+  return `${pairs.map(([k, v, r]) =>
+    `<div class="detail-field"><span>${k}${r ? ` <i class="rule">${r}</i>` : ''}</span><strong>${v}</strong></div>`).join('')}`;
 }
 function openDetail(code){
   currentDetailCode = code;
@@ -1145,10 +1189,10 @@ function openDetail(code){
     ['扩展参数', ex.extParams ? `<span class="mono" style="font-size:11px">${esc(ex.extParams)}</span>` : '—', 'R-MD20']
   ]);
   const t = TENANTS[c.tenant];
-  $('#p3-tenant').innerHTML = t ? dl([
+  $('#p3-tenant').innerHTML = t ? `<div class="detail-grid">${dl([
     ['租户ID', `<span class="mono">${esc(c.tenant)}</span>`, 'R-MD21'], ['租户名称', esc(t.name)],
     ['租户状态', t.status], ['协同能力', '委托第三方物流运输（该租户作为协同方执行运输）']
-  ]) : `<div class="empty-box">未授权关联租户</div>`;
+  ])}</div>` : `<div class="empty-box">未授权关联租户</div>`;
   $('#p3-att').innerHTML = `<thead><tr><th style="width:44px">序号</th><th>文件名</th><th style="width:110px">上传人</th><th style="width:170px">上传时间</th></tr></thead><tbody>` +
     (c.attachments.map((a, i) => `<tr><td class="mono">${i + 1}</td><td class="mono">${esc(a.name)}</td>
       <td>${esc(a.by)}</td><td class="muted mono">${esc(a.time)}</td></tr>`).join('') ||
@@ -1180,7 +1224,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-MD-001-客户主数据-原型.html": "PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-005-司机主数据-原型.html": "../运力资源/PRD-MD-005-司机主数据-原型.html", "PRD-MD-006-车辆主数据-原型.html": "../运力资源/PRD-MD-006-车辆主数据-原型.html", "PRD-MD-011-路线主数据-原型.html": "../运输网络/PRD-MD-011-路线主数据-原型.html", "PRD-OM-001-订单管理-原型.html": "../../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-002-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html"};
+  var REL={"PRD-MD-001-客户主数据-原型.html": "PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-OM-001-订单管理-原型.html": "../../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-002-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

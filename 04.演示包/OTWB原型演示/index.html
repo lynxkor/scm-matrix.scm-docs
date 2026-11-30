@@ -3,912 +3,702 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OTWB 业务中台 · 原型演示</title>
+<title>集团物流 OTWB · 统一登录</title>
 <style>
+  /* ============================================================
+     设计令牌 — LC Design 基线 + 零跑登录页品牌色
+     登录页为品牌门面，绿色取参考稿按钮绿（比系统 --brand 更亮）
+     ============================================================ */
   :root {
-    --bg: #F5F6F5; --panel: #FFFFFF;
-    --ink: #0A0E0A; --sub: #3B3E3B; --muted: #9D9F9D;
-    --line: #E6E6E5; --line-soft: #F6F6F5;
+    --ink: #0A0E0A; --sub: #3B3E3B; --muted: #8A93A0;
+    --line: #DDE3EA; --line-soft: #EEF1F5;
     --brand: #009100; --brand-hover: #00A800; --brand-dark: #007400;
     --brand-weak: #E9FAEB; --brand-edge: #B7E0B9;
-    --blue: #2261DD; --blue-weak: #E9EEF9;
-    --yellow-weak: #FAF6EA;
-    --shadow-sm: 0 1px 2px rgba(10, 14, 10, .06);
-    --shadow-md: 0 8px 22px rgba(10, 14, 10, .10);
-    --radius: 8px; --radius-sm: 4px; --radius-pill: 999px;
-    --t-fast: .15s ease;
+    --lp-green: #0AA30A; --lp-green-hover: #089108;
+    --red: #B91919;
+    --field: #EDF1F8; --field-line: #E3E8F1;
+    --radius: 28px; --radius-sm: 6px;
+    --shadow-card: 0 30px 80px rgba(26, 58, 98, .16), 0 2px 6px rgba(26, 58, 98, .06);
+    --t: .18s ease;
   }
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  [hidden] { display: none !important; }
+  *, *::before, *::after { box-sizing: border-box; }
   html, body { height: 100%; }
-  body { color: var(--sub); background: var(--bg); line-height: 1.5; overflow: hidden;
-         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
-         font-size: 14px; }
+  body {
+    margin: 0; overflow: hidden; color: var(--ink); background: #7FB6E6;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
   button, input { font: inherit; color: inherit; }
   button { cursor: pointer; }
-  button:disabled { cursor: not-allowed; opacity: .42; }
+  ::selection { background: rgba(10, 163, 10, .18); }
 
-  /* ===== 顶栏 ===== */
-  .topbar { height: 60px; flex-shrink: 0; background: var(--panel); border-bottom: 1px solid var(--line);
-            display: flex; align-items: center; gap: 14px; padding: 0 16px; position: relative; z-index: 10; }
-  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; border: 0; background: none; padding: 0; text-align: left; }
-  .brand-mark { width: 34px; height: 34px; border-radius: var(--radius); display: grid; place-items: center;
-                color: #fff; font-weight: 700; font-size: 13px; letter-spacing: .5px;
-                background: linear-gradient(135deg, var(--brand), #00B512); flex-shrink: 0; box-shadow: var(--shadow-sm); }
-  .brand-t { display: block; font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.2; white-space: nowrap; }
-  .brand-s { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
-  .divider { width: 1px; height: 26px; background: var(--line); flex-shrink: 0; }
-  .current { min-width: 0; flex: 1; }
-  .current-t { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.3;
-               white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .current-m { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .actions { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-  .btn { height: 30px; padding: 0 11px; border: 1px solid var(--line); border-radius: 6px;
-         color: var(--sub); background: #fff; display: inline-flex; align-items: center; gap: 5px;
-         font-size: 12.5px; line-height: 1; transition: all var(--t-fast); white-space: nowrap; }
-  .btn:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); }
-  .btn.primary { color: #fff; border-color: var(--brand); background: var(--brand); }
-  .btn.primary:hover:not(:disabled) { background: var(--brand-hover); border-color: var(--brand-hover); color: #fff; }
-  .btn.icon { padding: 0; width: 30px; justify-content: center; font-size: 16px; }
-  .stepper { display: inline-flex; }
-  .stepper .btn:first-child { border-radius: 6px 0 0 6px; }
-  .stepper .btn:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
-
-  /* ===== 主体布局 ===== */
-  .layout { height: calc(100vh - 60px); display: grid; grid-template-columns: 276px minmax(0, 1fr);
-            transition: grid-template-columns .2s ease; }
-  .layout.nav-hidden { grid-template-columns: 0 minmax(0, 1fr); }
-  .layout.nav-hidden .sidebar { opacity: 0; pointer-events: none; }
-
-  /* ===== 左侧导航 ===== */
-  .sidebar { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column;
-             min-width: 0; overflow: hidden; opacity: 1; transition: opacity .15s ease; }
-  .side-top { padding: 12px 12px 0; flex-shrink: 0; }
-  .mods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--line-soft);
-          border: 1px solid var(--line); border-radius: 8px; padding: 4px; margin-bottom: 8px; }
-  .mod { height: 26px; border: 0; background: none; border-radius: 5px; font-size: 11.5px; color: var(--sub);
-         display: inline-flex; align-items: center; justify-content: center; gap: 3px; padding: 0 2px; }
-  .mod b { font-size: 10px; color: var(--muted); font-weight: 600; }
-  .mod:hover { color: var(--brand-dark); }
-  .mod.active { background: #fff; color: var(--ink); font-weight: 600; box-shadow: var(--shadow-sm); }
-  .mod.active b { color: var(--brand-dark); }
-  .side-search input { width: 100%; height: 32px; padding: 0 12px; border: 1px solid var(--line);
-                       border-radius: 6px; font-size: 13px; color: var(--ink); background: #fff;
-                       outline: none; transition: border-color var(--t-fast); }
-  .side-search input:focus { border-color: var(--brand); }
-  .side-search input::placeholder { color: var(--muted); }
-  .nav { flex: 1; overflow-y: auto; padding: 0 8px 12px; }
-  .nav-group { margin-top: 12px; }
-  .nav-group-t { padding: 0 8px 4px; font-size: 12px; color: var(--muted); font-weight: 700;
-                 display: flex; align-items: center; justify-content: space-between; }
-  .nav-group-t span { font-weight: 400; }
-  .nav-sub { padding: 6px 8px 3px; font-size: 10.5px; color: var(--muted); letter-spacing: .3px;
-             display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; border-radius: 4px; }
-  .nav-sub:hover { color: var(--brand); background: var(--line-soft); }
-  .nav-sub .arr { font-size: 9px; display: inline-block; transition: transform var(--t-fast); }
-  .nav-sub.open .arr { transform: rotate(90deg); }
-  .nav-sub .cnt { margin-left: auto; font-weight: 400; }
-  .nav-subs.collapsed { display: none; }
-  .nav-item { width: 100%; text-align: left; background: none; border: 0; border-radius: 6px;
-              padding: 8px 10px; display: block; transition: background var(--t-fast); margin-bottom: 2px; }
-  .nav-item:hover { background: var(--line-soft); }
-  .nav-item.active { background: var(--brand-weak); }
-  .nav-row1 { display: flex; align-items: center; gap: 6px; min-width: 0; }
-  .nav-name { font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap;
-              overflow: hidden; text-overflow: ellipsis; }
-  .nav-item.active .nav-name { color: var(--brand-dark); }
-  .nav-id { font-size: 10.5px; font-family: "SF Mono", Consolas, monospace; color: var(--muted); margin-left: auto; white-space: nowrap; }
-  .nav-desc { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.45;
-              display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .ver { display: inline-flex; align-items: center; height: 17px; padding: 0 6px; border-radius: var(--radius-pill);
-         font-size: 10.5px; font-weight: 600; color: var(--brand-dark); background: var(--brand-weak);
-         border: 1px solid var(--brand-edge); flex-shrink: 0; }
-  .side-foot { padding: 10px 12px 12px; border-top: 1px solid var(--line-soft); font-size: 11.5px; color: var(--muted); line-height: 1.6; flex-shrink: 0; }
-  .side-foot b { color: var(--sub); font-weight: 600; }
-
-  /* ===== 预览区 ===== */
-  .viewer { min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
-  .hint { flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 7px 12px;
-          background: var(--yellow-weak); border-bottom: 1px solid #EFE3BF; color: #8C6D12; font-size: 12px; }
-  .hint a { color: var(--blue); text-decoration: none; }
-  .hint a:hover { text-decoration: underline; }
-  .hint .close { margin-left: auto; border: 0; background: none; color: #8C6D12; font-size: 15px; line-height: 1; }
-  .hint .kbd { font-family: "SF Mono", Consolas, monospace; background: #fff; border: 1px solid #E5D6AE;
-               border-radius: 3px; padding: 0 4px; font-size: 10.5px; }
-  #frameWrap { flex: 1; min-height: 0; background: var(--bg); position: relative; overflow: auto; }
-  #frameWrap.viewing { overflow: hidden; background: #fff; }
-  #frameWrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #fff; }
-
-  /* ===== 总览页 ===== */
-  .overview { max-width: 1200px; margin: 0 auto; padding: 24px 28px 60px; }
-  .hero { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 14px;
-          padding: 26px 30px 24px; background: linear-gradient(120deg, #fff 0%, #F2FAF3 52%, #EDF3FC 100%); }
-  .hero::after { content: ""; position: absolute; right: -50px; top: -70px; width: 240px; height: 240px;
-                 border-radius: 50%; background: radial-gradient(circle, rgba(0,145,0,.12), transparent 68%); }
-  .hero-eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: 1.5px; color: var(--brand-dark); }
-  .hero h1 { font-size: 24px; line-height: 1.32; color: var(--ink); font-weight: 700; margin: 8px 0 6px; }
-  .hero-sub { font-size: 13px; color: var(--sub); max-width: 800px; }
-  .hero-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-  .stat { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-pill);
-          padding: 5px 12px; font-size: 12px; color: var(--sub); }
-  .stat b { color: var(--ink); font-weight: 700; margin-right: 3px; }
-  .mod-sec { margin-top: 28px; }
-  .mod-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-  .mod-badge { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center;
-               color: #fff; font-weight: 700; font-size: 12px; letter-spacing: .5px; flex-shrink: 0; }
-  .mod-info { min-width: 0; }
-  .mod-title { font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.3; }
-  .mod-en { font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 5px; }
-  .mod-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .mod-count { margin-left: auto; flex-shrink: 0; font-size: 12px; color: var(--muted); background: #fff;
-               border: 1px solid var(--line); padding: 2px 10px; border-radius: var(--radius-pill); }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 12px; }
-  .tile { text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 10px;
-          padding: 13px 14px 12px; display: flex; flex-direction: column; gap: 6px;
-          transition: border-color var(--t-fast), box-shadow var(--t-fast), transform var(--t-fast); }
-  .tile:hover { border-color: var(--c); box-shadow: var(--shadow-md); transform: translateY(-1px); }
-  .tile-top { display: flex; align-items: center; gap: 8px; }
-  .tile-id { font-family: "SF Mono", Consolas, monospace; font-size: 10.5px; color: var(--muted); }
-  .tile-top .ver { margin-left: auto; }
-  .tile-name { font-size: 14px; font-weight: 700; color: var(--ink); }
-  .tile-desc { font-size: 12px; color: var(--muted); line-height: 1.55; min-height: 37px;
-               display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .tile-foot { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
-  .tile-group { font-size: 10.5px; color: var(--muted); background: var(--line-soft); border-radius: 4px; padding: 1px 6px; }
-  .tile-go { margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--c); }
-  .overview-tip { margin-top: 30px; padding: 14px 18px; background: #fff; border: 1px dashed var(--line);
-                  border-radius: 10px; font-size: 12.5px; color: var(--muted); line-height: 1.8; }
-  .overview-tip b { color: var(--sub); }
-  .overview-tip .kbd { font-family: "SF Mono", Consolas, monospace; background: var(--line-soft);
-                       border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; font-size: 11px; color: var(--sub); }
-
-  /* ===== 空状态 ===== */
-  .empty { display: grid; place-items: center; text-align: center; padding: 48px 24px; }
-  .empty h3 { font-size: 14px; color: var(--sub); margin-bottom: 4px; }
-  .empty p { font-size: 12.5px; color: var(--muted); }
-
-  /* ===== 窄屏 ===== */
-  @media (max-width: 1180px) {
-    .brand-s { display: none; }
-    .btn { padding: 0 8px; }
+  /* ============================================================
+     场景：天空 / 玻璃幕墙氛围 / 地平线 / 车阵（纯 CSS + SVG，零外部资源）
+     ============================================================ */
+  .scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .sky {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, #3E8FD2 0%, #57A1DE 24%, #8CC2E9 50%, #CBE2F1 74%, #F1F5F7 100%);
   }
-  @media (max-width: 980px) {
-    .layout { grid-template-columns: 230px minmax(0, 1fr); }
-    .current { display: none; }
-    .divider { display: none; }
+  .sky::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(58% 52% at 50% 40%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 72%);
+  }
+  .band {
+    position: absolute; top: -12%; height: 92%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0));
+    filter: blur(3px);
+  }
+  .band.b1 { left: 6%;  width: 20%; transform: rotate(-1.2deg); opacity: .28; border-radius: 30px; }
+  .band.b2 { left: 38%; width: 24%; transform: rotate(-1.6deg); opacity: .20; border-radius: 30px; }
+  .band.b3 { left: 70%; width: 22%; transform: rotate(-1.1deg); opacity: .24; border-radius: 30px; }
+  .haze {
+    position: absolute; left: -10%; right: -10%; bottom: 32%; height: 20%;
+    background: radial-gradient(60% 100% at 50% 100%, rgba(255, 255, 255, .88), rgba(255, 255, 255, 0) 76%);
+    filter: blur(28px);
+  }
+  .ground {
+    position: absolute; left: -8%; right: -8%; bottom: -3%; height: 46%;
+    background: linear-gradient(180deg, #C9D3E0 0%, #D3DCE7 26%, #DFE7EF 52%, #EEF3F7 76%, #FAFCFD 94%, #FDFEFE 100%);
+    transform: rotate(-1.2deg); transform-origin: 0 100%;
+  }
+  .ground::before {
+    content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 36px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0));
+  }
+
+  .cars {
+    position: absolute; left: 50%; bottom: 1.2vh; z-index: 2;
+    display: flex; align-items: flex-end; width: max-content;
+    transform: translateX(-50%);
+    animation: carsIn .45s ease both;
+  }
+  .car-slot {
+    position: relative; flex-shrink: 0;
+    filter: drop-shadow(0 20px 26px rgba(28, 50, 82, .18));
+  }
+  .car-slot + .car-slot { margin-left: clamp(-26px, -2vw, -10px); }
+  .car { display: block; width: 100%; height: auto; transform: scaleY(1.1); transform-origin: 50% 100%; }
+  .c-body  { fill: var(--body);  stroke: rgba(72, 92, 112, .16); stroke-width: .8; }
+  .c-body2 { fill: var(--body-2); }
+  .c-glass { fill: var(--glass); }
+  .c-trim  { fill: var(--trim); }
+  .car-plate {
+    position: absolute; left: 50%; bottom: 17%; transform: translateX(-50%);
+    padding: 2px 5px; border: 1px solid rgba(86, 106, 128, .16); border-radius: 2px;
+    background: rgba(255, 255, 255, .84); color: #4A5563;
+    font-size: clamp(7px, .55vw, 10px); line-height: 1; letter-spacing: .4px; white-space: nowrap;
+  }
+  .slot-1 { width: clamp(156px, 15.5vw, 238px); z-index: 2; transform: translateY(-2px); }
+  .slot-2 { width: clamp(198px, 20.5vw, 312px); z-index: 4; }
+  .slot-3 { width: clamp(134px, 13.5vw, 204px); z-index: 1; transform: translateY(-12px); }
+  .slot-4 { width: clamp(168px, 17.5vw, 266px); z-index: 3; }
+
+  /* ============================================================
+     登录卡片
+     ============================================================ */
+  .login-wrap {
+    position: relative; z-index: 5; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 28px 20px clamp(16px, 3vh, 48px);
+  }
+  .login-card {
+    position: relative; width: min(620px, 100%);
+    padding: clamp(36px, 4.6vw, 54px) clamp(28px, 6.4vw, 84px) clamp(22px, 3.2vw, 32px);
+    border: 1px solid rgba(255, 255, 255, .9); border-radius: var(--radius);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .94) 0%, rgba(246, 249, 252, .90) 100%);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(20px) saturate(1.15);
+    -webkit-backdrop-filter: blur(20px) saturate(1.15);
+    animation: cardIn .45s ease both;
+  }
+
+  /* 语言切换 */
+  .lang { position: absolute; top: 18px; right: 22px; }
+  .lang-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 2px;
+    border: 0; border-radius: 5px; background: none; color: #5B6473; font-size: 13px;
+    transition: color var(--t);
+  }
+  .lang-btn:hover { color: var(--ink); }
+  .lang-btn .chev { font-size: 10px; line-height: 1; transition: transform var(--t); }
+  .lang.open .chev { transform: rotate(180deg); }
+  .lang-menu {
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 30;
+    display: none; min-width: 136px; padding: 4px;
+    border: 1px solid var(--line); border-radius: 8px; background: #fff;
+    box-shadow: 0 10px 28px rgba(20, 40, 70, .16);
+  }
+  .lang.open .lang-menu { display: block; }
+  .lang-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    width: 100%; padding: 7px 10px; border: 0; border-radius: 5px;
+    background: none; color: #3B4553; font-size: 13px; text-align: left;
+  }
+  .lang-item:hover { background: #F2F5F9; }
+  .lang-item.active { color: var(--lp-green); font-weight: 600; }
+  .lang-item .check { visibility: hidden; }
+  .lang-item.active .check { visibility: visible; }
+
+  /* 品牌标识 */
+  .logo { display: flex; align-items: center; justify-content: center; gap: 10px; color: #0A0E0A; }
+  .logo-mark { width: clamp(42px, 3.4vw, 50px); height: auto; display: block; }
+  .logo-word { font-size: clamp(26px, 2.3vw, 32px); font-weight: 900; letter-spacing: 3px; margin-right: -3px; line-height: 1; }
+
+  .login-title {
+    margin: clamp(20px, 2.4vh, 28px) 0 0; text-align: center;
+    font-size: clamp(19px, 1.65vw, 24px); font-weight: 500; letter-spacing: 1px; color: #172230;
+  }
+
+  /* 表单 */
+  .login-form { margin-top: clamp(22px, 2.8vh, 30px); }
+  .field { margin-top: 14px; }
+  .field:first-child { margin-top: 0; }
+  .control { position: relative; }
+  .input {
+    width: 100%; height: 46px; padding: 0 46px 0 14px;
+    border: 1px solid var(--field-line); border-radius: var(--radius-sm);
+    background: var(--field); color: #1D2836; font-size: 15px; outline: none;
+    transition: border-color var(--t), background var(--t), box-shadow var(--t);
+  }
+  .input.no-icon { padding-right: 14px; }
+  .input::placeholder { color: #9AA4B2; }
+  .input:hover { border-color: #CFD8E5; }
+  .input:focus {
+    border-color: #7BC47B; background: #fff;
+    box-shadow: 0 0 0 3px rgba(10, 163, 10, .10);
+  }
+  .eye {
+    position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+    display: grid; place-items: center; width: 34px; height: 34px;
+    border: 0; border-radius: 5px; background: none; color: #95A0AE;
+  }
+  .eye:hover { color: #5B6674; background: rgba(255, 255, 255, .6); }
+  .eye svg { width: 18px; height: 18px; }
+  .eye .eye-off { display: none; }
+  .eye.on .eye-off { display: block; }
+
+  .err { display: none; margin: 6px 2px 0; font-size: 12px; line-height: 1.35; color: var(--red); }
+  .field.invalid .input { border-color: #D98A8A; background: #fff; }
+  .field.invalid .err { display: block; }
+
+  .submit {
+    width: 100%; height: 50px; margin-top: 22px;
+    border: 0; border-radius: 9px; background: var(--lp-green); color: #fff;
+    font-size: 17px; font-weight: 500; letter-spacing: 4px; text-indent: 4px;
+    box-shadow: 0 8px 18px rgba(10, 163, 10, .22);
+    transition: background var(--t), box-shadow var(--t), transform .1s ease;
+  }
+  .submit:hover { background: var(--lp-green-hover); box-shadow: 0 10px 22px rgba(10, 163, 10, .28); }
+  .submit:active { transform: translateY(1px); }
+  .submit:disabled { cursor: default; opacity: .85; box-shadow: none; }
+  .submit.loading { letter-spacing: 1px; text-indent: 0; }
+
+  /* 辅助链接 */
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; margin-top: 20px; }
+  .link {
+    padding: 2px 0; border: 0; background: none;
+    color: #0E9B0E; font-size: 13px; transition: color var(--t);
+  }
+  .link:hover { color: #087508; text-decoration: underline; }
+  .demo-note { margin: 16px 0 0; text-align: center; font-size: 12px; color: #9AA4B2; letter-spacing: .2px; }
+
+  /* ============================================================
+     Toast / 弹窗
+     ============================================================ */
+  .toast {
+    position: fixed; left: 50%; bottom: 30px; z-index: 100;
+    max-width: 80vw; padding: 10px 16px; border-radius: 8px;
+    background: rgba(16, 22, 30, .92); color: #fff; font-size: 13px; text-align: center;
+    transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  .modal-mask {
+    position: fixed; inset: 0; z-index: 90; display: none;
+    align-items: center; justify-content: center; padding: 20px;
+    background: rgba(8, 16, 28, .42);
+    backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    width: min(460px, 100%); overflow: hidden;
+    border-radius: 14px; background: #fff;
+    box-shadow: 0 24px 70px rgba(10, 25, 45, .28);
+    animation: pop .2s ease both;
+  }
+  .modal-h {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px; border-bottom: 1px solid var(--line-soft);
+  }
+  .modal-h h3 { margin: 0; font-size: 16px; color: #16202C; }
+  .modal-x {
+    padding: 4px; border: 0; background: none; color: #8A93A0; font-size: 18px; line-height: 1;
+  }
+  .modal-x:hover { color: #3B4553; }
+  .modal-b { max-height: 54vh; overflow: auto; padding: 18px 20px; font-size: 13.5px; line-height: 1.8; color: #3B4553; }
+  .modal-b p { margin: 0 0 10px; }
+  .modal-b h4 { margin: 14px 0 6px; font-size: 13.5px; color: #16202C; }
+  .modal-b .muted { color: var(--muted); font-size: 12.5px; }
+  .modal-f { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 16px; }
+  .mbtn {
+    height: 34px; padding: 0 16px; border: 1px solid var(--line); border-radius: 6px;
+    background: #fff; color: #3B4553; font-size: 13.5px; transition: all var(--t);
+  }
+  .mbtn:hover { border-color: #B9C4D2; }
+  .mbtn.primary { border-color: var(--lp-green); background: var(--lp-green); color: #fff; }
+  .mbtn.primary:hover { border-color: var(--lp-green-hover); background: var(--lp-green-hover); }
+  .mbtn:disabled { cursor: default; opacity: .55; }
+
+  .mini-field { margin: 12px 0; }
+  .mini-input {
+    width: 100%; height: 38px; padding: 0 12px;
+    border: 1px solid var(--line); border-radius: 6px;
+    background: #F7F9FC; color: #1D2836; font-size: 14px; outline: none;
+  }
+  .mini-input::placeholder { color: #9AA4B2; }
+  .mini-input:focus { border-color: var(--lp-green); background: #fff; }
+  .mini-row { display: flex; gap: 8px; margin-top: 10px; }
+  .mini-row .mini-input { flex: 1; }
+  .mini-tip { margin-top: 10px; font-size: 12px; color: #9AA4B2; }
+
+  /* ============================================================
+     动效与适配
+     ============================================================ */
+  @keyframes cardIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes carsIn { from { opacity: 0; transform: translate(-50%, 18px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  @keyframes pop { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 900px) {
+    .band { display: none; }
+    .login-wrap { padding-bottom: 40px; }
+  }
+  @media (max-width: 620px) {
+    .login-card { padding: 36px 24px 26px; border-radius: 20px; }
+    .lang { top: 12px; right: 14px; }
+    .links { gap: 16px; }
+    .login-wrap { padding-bottom: 140px; }
+    .cars { bottom: 0; transform: translateX(-50%); }
+    .slot-1 { width: 23vw; }
+    .slot-2 { width: 30vw; }
+    .slot-3 { width: 20vw; }
+    .slot-4 { width: 25vw; }
+    .car-slot + .car-slot { margin-left: -3vw; }
+    .car-plate { display: none; }
+  }
+  @media (max-height: 720px) {
+    .login-wrap { padding-bottom: 100px; }
+    .cars { transform: translateX(-50%) scale(.78); transform-origin: bottom center; }
+  }
+  @media (max-height: 620px) {
+    body { overflow: auto; }
+    .cars { display: none; }
+    .login-wrap { padding-bottom: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <button class="brand" id="brandBtn" title="返回总览">
-    <span class="brand-mark">OT</span>
-    <span>
-      <span class="brand-t">OTWB 业务中台 · 原型演示</span>
-      <span class="brand-s" id="brandSub">统一演示入口</span>
-    </span>
-  </button>
-  <div class="divider"></div>
-  <div class="current">
-    <div class="current-t" id="currentTitle">原型总览</div>
-    <div class="current-m" id="currentMeta"></div>
-  </div>
-  <div class="actions">
-    <button class="btn" id="btnHome" title="返回原型总览">⌂ 总览</button>
-    <div class="stepper">
-      <button class="btn icon" id="btnPrev" title="上一个原型（←）" disabled>‹</button>
-      <button class="btn icon" id="btnNext" title="下一个原型（→）" disabled>›</button>
-    </div>
-    <button class="btn" id="btnToggle" title="显示 / 隐藏左侧导航">☰ 导航</button>
-    <button class="btn" id="btnFull" title="全屏演示">⛶ 全屏</button>
-    <button class="btn" id="btnRefresh" title="重新加载当前原型" disabled>⟳ 刷新</button>
-    <button class="btn" id="btnDoc" title="打开对应 PRD 文档（Markdown）" disabled>文档</button>
-    <button class="btn primary" id="btnNew" title="在新标签页打开当前原型" disabled>新窗口打开</button>
-  </div>
+<!-- ===================== 背景场景 ===================== -->
+<div class="scene" aria-hidden="true">
+  <div class="sky"></div>
+  <div class="band b1"></div>
+  <div class="band b2"></div>
+  <div class="band b3"></div>
+  <div class="haze"></div>
+  <div class="ground"></div>
+  <div class="cars" id="cars"></div>
 </div>
 
-<div class="layout" id="layout">
-  <aside class="sidebar">
-    <div class="side-top">
-      <div class="mods" id="mods"></div>
-      <div class="side-search">
-        <input type="text" id="search" placeholder="搜索编号 / 名称 / 说明…" autocomplete="off">
+<!-- ===================== 登录卡片 ===================== -->
+<main class="login-wrap">
+  <section class="login-card" aria-labelledby="loginTitle">
+
+    <div class="lang" id="lang">
+      <button class="lang-btn" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+        简体中文 <span class="chev">⌄</span>
+      </button>
+      <div class="lang-menu" role="listbox" aria-label="选择语言">
+        <button class="lang-item active" type="button" data-lang="zh" role="option" aria-selected="true">
+          简体中文 <span class="check">✓</span>
+        </button>
+        <button class="lang-item" type="button" data-lang="en" role="option" aria-selected="false">
+          English
+        </button>
       </div>
     </div>
-    <nav class="nav" id="nav"></nav>
-    <div class="side-foot" id="sideFoot"></div>
-  </aside>
 
-  <section class="viewer">
-    <div class="hint" id="hint" hidden>
-      <span>正在内嵌预览，部分浏览器可能限制本地文件内嵌；如右侧空白请点【新窗口打开】。</span>
-      <a href="javascript:;" id="hintOpen">新窗口打开</a>
-      <span><span class="kbd">←</span> <span class="kbd">→</span> 切换原型</span>
-      <button class="close" id="hintClose" title="关闭提示">✕</button>
+    <div class="logo">
+      <svg class="logo-mark" viewBox="14 27 54 58" fill="currentColor" aria-hidden="true">
+        <path d="M25 37 L18 42 L18 62 L30 76 L31 69 L31 63 L25 60 Z"/>
+        <path d="M39 30 C42 29.5 47 30 50 31 C54 33 58 36 60 39 L63 44 L63 68 L51 75
+                 L50 68 L50 61 L55 61 L55 46 L50 42 L45 42 L44 42 L44 76
+                 C44 79 42 80 40 80 C38 80 37 79 37 77 L37 38 C37 34 38 31 39 30 Z"/>
+      </svg>
+      <span class="logo-word">零跑汽车</span>
     </div>
-    <div id="frameWrap">
-      <div class="overview" id="overview"></div>
+
+    <h1 class="login-title" id="loginTitle">欢迎登录集团物流OTWB</h1>
+
+    <form class="login-form" id="loginForm" novalidate>
+      <div class="field" id="phoneField">
+        <div class="control">
+          <input class="input no-icon" id="phone" name="phone" type="tel" inputmode="numeric"
+                 maxlength="11" autocomplete="username" aria-label="手机号"
+                 placeholder="请输入手机号" value="19999999999">
+        </div>
+        <div class="err" id="phoneErr" role="alert"></div>
+      </div>
+
+      <div class="field" id="pwdField">
+        <div class="control">
+          <input class="input" id="password" name="password" type="password"
+                 autocomplete="current-password" aria-label="密码"
+                 placeholder="请输入密码" value="Leapmotor@123">
+          <button class="eye" id="eyeBtn" type="button" aria-label="显示密码" title="显示密码">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.2 12S5.6 5.8 12 5.8 21.8 12 21.8 12 18.4 18.2 12 18.2 2.2 12 2.2 12Z"/>
+              <circle cx="12" cy="12" r="3.1"/>
+              <path class="eye-off" d="M4 4 20 20"/>
+            </svg>
+          </button>
+        </div>
+        <div class="err" id="pwdErr" role="alert"></div>
+      </div>
+
+      <button class="submit" id="submitBtn" type="submit">登录</button>
+    </form>
+
+    <div class="links">
+      <button class="link" type="button" data-help="help">遇到问题</button>
+      <button class="link" type="button" data-help="forgot">忘记密码</button>
+      <button class="link" type="button" data-help="terms">用户协议</button>
+      <button class="link" type="button" data-help="privacy">隐私政策</button>
     </div>
+    <p class="demo-note">原型演示 · 任意 11 位手机号 + 密码均可登录</p>
+
   </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal-mask" id="modalMask">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-h">
+      <h3 id="modalTitle"></h3>
+      <button class="modal-x" id="modalX" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-b" id="modalBody"></div>
+    <div class="modal-f" id="modalFoot"></div>
+  </div>
 </div>
 
 <script>
-/* ================= 数据（由 build-demo.py 生成） ================= */
-const DATA = {
-  "package": {
-    "name": "OTWB 业务中台 · 原型演示",
-    "version": "V1.2",
-    "built": "2026-11-30"
-  },
-  "modules": [
-    {
-      "code": "MDM",
-      "short": "基础",
-      "name": "基础资料 MDM",
-      "en": "Master Data Management",
-      "accent": "#009100",
-      "weak": "#E9FAEB",
-      "desc": "客户、供应商、承运商、地址、物料、路线等 13 类主数据统一管理，一处维护、全服务共用"
-    },
-    {
-      "code": "OMS",
-      "short": "订单",
-      "name": "订单管理 OMS",
-      "en": "Order Management",
-      "accent": "#2261DD",
-      "weak": "#E9EEF9",
-      "desc": "订单中心与策略管理：全渠道统一接单、承运商自动匹配、订单流程编排"
-    },
-    {
-      "code": "TMS",
-      "short": "运输",
-      "name": "运输管理 TMS",
-      "en": "Transportation Management",
-      "accent": "#B7791F",
-      "weak": "#FAF3E6",
-      "desc": "运力实时监控与运输计划执行：从 OMS 合单计划到配载发运"
-    },
-    {
-      "code": "BMS",
-      "short": "结算",
-      "name": "结算管理 BMS",
-      "en": "Billing Management",
-      "accent": "#008C8C",
-      "weak": "#E1F5F3",
-      "desc": "计费规则配置：按重量 / 体积 / 里程 / 趟次计费，车型定价与阶梯计价"
-    },
-    {
-      "code": "APP",
-      "short": "移动端",
-      "name": "司机端 APP",
-      "en": "Driver App",
-      "accent": "#094828",
-      "weak": "#E7F5E7",
-      "desc": "司机移动端业务入口：登录与工作台、任务执行移动端承接"
-    }
-  ],
-  "protos": [
-    {
-      "id": "PRD-MD-001",
-      "name": "客户主数据",
-      "module": "MDM",
-      "group": "合作伙伴",
-      "desc": "客户档案、客户地址、授权租户；增删改查 / 启用停用 / 分仓同步 / 导入导出",
-      "rules": "R-MD02~05、16~17",
-      "version": "V1.2",
-      "file": "PRD-MD-001-客户主数据-原型.html",
-      "doc": "PRD-MD-001-客户主数据.md"
-    },
-    {
-      "id": "PRD-MD-002",
-      "name": "承运商主数据",
-      "module": "MDM",
-      "group": "合作伙伴",
-      "desc": "承运商档案、结算信息、快递接口配置、授权租户、合同附件",
-      "rules": "R-MD18~26",
-      "version": "V1.2",
-      "file": "PRD-MD-002-承运商主数据-原型.html",
-      "doc": "PRD-MD-002-承运商主数据.md"
-    },
-    {
-      "id": "PRD-MD-004",
-      "name": "供应商主数据",
-      "module": "MDM",
-      "group": "合作伙伴",
-      "desc": "供应商档案、地址列表（引用地址主数据）、联系方式、授权租户",
-      "rules": "R-MD36~41、75",
-      "version": "V1.3",
-      "file": "PRD-MD-004-供应商主数据-原型.html",
-      "doc": "PRD-MD-004-供应商主数据.md"
-    },
-    {
-      "id": "PRD-MD-006",
-      "name": "车辆主数据",
-      "module": "MDM",
-      "group": "运力资源",
-      "desc": "车辆档案、VIN / 车牌 / GPS、核定载质量与容积、证照与危化品资质、司机列表与主驾",
-      "rules": "R-MD48~56、100~102",
-      "version": "V1.5",
-      "file": "PRD-MD-006-车辆主数据-原型.html",
-      "doc": "PRD-MD-006-车辆主数据.md"
-    },
-    {
-      "id": "PRD-MD-005",
-      "name": "司机主数据",
-      "module": "MDM",
-      "group": "运力资源",
-      "desc": "司机档案、证件信息、所属承运商",
-      "rules": "R-MD42~47",
-      "version": "V1.1",
-      "file": "PRD-MD-005-司机主数据-原型.html",
-      "doc": "PRD-MD-005-司机主数据.md"
-    },
-    {
-      "id": "PRD-MD-003",
-      "name": "物料主数据",
-      "module": "MDM",
-      "group": "货物与包装",
-      "desc": "物料档案、规格净重、包装、SN 管理、危险品标识与类别、授权租户",
-      "rules": "R-MD27~35",
-      "version": "V1.3",
-      "file": "PRD-MD-003-物料主数据-原型.html",
-      "doc": "PRD-MD-003-物料主数据.md"
-    },
-    {
-      "id": "PRD-MD-012",
-      "name": "包装物料关系",
-      "module": "MDM",
-      "group": "货物与包装",
-      "desc": "工厂 + 物料的包装器具与托盘规格：装箱数量、包装长宽高与净重、单托收容箱数、托盘长宽高",
-      "rules": "R-MD90~95",
-      "version": "V1.2",
-      "file": "PRD-MD-012-包装物料关系-原型.html",
-      "doc": "PRD-MD-012-包装物料关系.md"
-    },
-    {
-      "id": "PRD-MD-009",
-      "name": "物料供应商地址映射",
-      "module": "MDM",
-      "group": "货物与包装",
-      "desc": "物料 + 供应商唯一映射一个取货地址，用于采购带出",
-      "rules": "R-MD71~74",
-      "version": "V1.1",
-      "file": "PRD-MD-009-物料供应商地址映射-原型.html",
-      "doc": "PRD-MD-009-物料供应商地址映射.md"
-    },
-    {
-      "id": "PRD-MD-007",
-      "name": "地址主数据",
-      "module": "MDM",
-      "group": "地点与设施",
-      "desc": "地址、联系信息、电子围栏与经纬度自动定位、提货指引、授权租户",
-      "rules": "R-MD57~65",
-      "version": "V1.2",
-      "file": "PRD-MD-007-地址主数据-原型.html",
-      "doc": "PRD-MD-007-地址主数据.md"
-    },
-    {
-      "id": "PRD-MD-010",
-      "name": "区域主数据",
-      "module": "MDM",
-      "group": "地点与设施",
-      "desc": "区域定义、优先级、地址划分与适用租户；一个地址在一个租户下仅属一个区域",
-      "rules": "R-MD76~81",
-      "version": "V1.1",
-      "file": "PRD-MD-010-区域主数据-原型.html",
-      "doc": "PRD-MD-010-区域主数据.md"
-    },
-    {
-      "id": "PRD-MD-008",
-      "name": "月台主数据",
-      "module": "MDM",
-      "group": "地点与设施",
-      "desc": "月台档案、所属地址、可预约时间段明细（星期 / 时段 / 容量）",
-      "rules": "R-MD66~70",
-      "version": "V1.1",
-      "file": "PRD-MD-008-月台主数据-原型.html",
-      "doc": "PRD-MD-008-月台主数据.md"
-    },
-    {
-      "id": "PRD-MD-013",
-      "name": "工厂主数据",
-      "module": "MDM",
-      "group": "地点与设施",
-      "desc": "工厂编码与地址信息；地址引用地址主数据，工厂编码唯一、保存后不可修改",
-      "rules": "R-MD96~99",
-      "version": "V1.1",
-      "file": "PRD-MD-013-工厂主数据-原型.html",
-      "doc": "PRD-MD-013-工厂主数据.md"
-    },
-    {
-      "id": "PRD-MD-011",
-      "name": "路线主数据",
-      "module": "MDM",
-      "group": "运输网络",
-      "desc": "路线定义（分段 / 循环取货）、环线途经地多地址配置、起讫地、运输时效与优先级",
-      "rules": "R-MD82~89",
-      "version": "V1.4",
-      "file": "PRD-MD-011-路线主数据-原型.html",
-      "doc": "PRD-MD-011-路线主数据.md"
-    },
-    {
-      "id": "PRD-OM-001",
-      "name": "订单管理",
-      "module": "OMS",
-      "group": "订单中心",
-      "desc": "全渠道接单：主子表订单、多场景 / 多类型、审核发布、承运商匹配、发布失败重推、导入导出",
-      "rules": "",
-      "version": "V1.6",
-      "file": "PRD-OM-001-订单管理-原型.html",
-      "doc": "PRD-OM-001-订单管理.md"
-    },
-    {
-      "id": "PRD-OM-002",
-      "name": "承运商分配规则",
-      "module": "OMS",
-      "group": "策略管理",
-      "desc": "规则优先级与首个命中；区域 / 地址 / 运输方式 / 客户 / 紧急度条件式匹配；唯一指定 / 轮询 / 按比例分配",
-      "rules": "",
-      "version": "V1.2",
-      "file": "PRD-OM-002-承运商分配规则-原型.html",
-      "doc": "PRD-OM-002-承运商分配规则.md"
-    },
-    {
-      "id": "PRD-OM-003",
-      "name": "订单流程配置",
-      "module": "OMS",
-      "group": "策略管理",
-      "desc": "按订单场景 / 类型 / 运输方式配置节点链路；固定起点、可跳过不可逆序；默认流程与快照",
-      "rules": "",
-      "version": "V1.2",
-      "file": "PRD-OM-003-订单流程配置-原型.html",
-      "doc": "PRD-OM-003-订单流程配置.md"
-    },
-    {
-      "id": "PRD-OM-004",
-      "name": "合单规则",
-      "module": "OMS",
-      "group": "策略管理",
-      "desc": "订单合单策略：合单条件与执行方式（定时/周期/发布时/手动）、装载率口径、合单监控异常处理",
-      "rules": "",
-      "version": "V1.4",
-      "file": "PRD-OM-004-合单规则-原型.html",
-      "doc": "PRD-OM-004-合单规则.md"
-    },
-    {
-      "id": "PRD-OM-005",
-      "name": "合单监控",
-      "module": "OMS",
-      "group": "策略管理",
-      "desc": "合单引擎执行监控：监控类型、异常级别与处理状态、检查器与动作、重推闭环",
-      "rules": "",
-      "version": "V1.0",
-      "file": "PRD-OM-005-合单监控-原型.html",
-      "doc": "PRD-OM-005-合单监控.md"
-    },
-    {
-      "id": "PRD-TM-001",
-      "name": "运力池管理",
-      "module": "TMS",
-      "group": "运力管理",
-      "desc": "按车辆 + 司机展开的实时运力监控；五态状态机；当前运单追溯；标记 / 解除维修",
-      "rules": "",
-      "version": "V1.3",
-      "file": "PRD-TM-001-运力池管理-原型.html",
-      "doc": "PRD-TM-001-运力池管理.md"
-    },
-    {
-      "id": "PRD-TM-002",
-      "name": "运输计划",
-      "module": "TMS",
-      "group": "运输管理",
-      "desc": "OMS 合单生成计划；承运商指派 / 变更、时间窗维护、路线匹配与人工变更、部分配载、配载明细、导出",
-      "rules": "",
-      "version": "V1.1",
-      "file": "PRD-TM-002-运输计划-原型.html",
-      "doc": "PRD-TM-002-运输计划.md"
-    },
-    {
-      "id": "PRD-TM-003",
-      "name": "配载管理",
-      "module": "TMS",
-      "group": "运输管理",
-      "desc": "承运商配载工作台（待配载计划／配载中任务双子页签）；行×件数配载、超载阻断、混装与危险品校验、继续配载与取消回退",
-      "rules": "R-TM23~R-TM32",
-      "version": "V1.8",
-      "file": "PRD-TM-003-配载管理-原型.html",
-      "doc": "PRD-TM-003-配载管理.md"
-    },
-    {
-      "id": "PRD-TM-004",
-      "name": "运输任务",
-      "module": "TMS",
-      "group": "运输管理",
-      "desc": "运输任务列表与四页签详情；提货/签收/回单/结案；更换司机/车辆/目的地；GPS 轨迹与回放",
-      "rules": "R-TM33~R-TM44",
-      "version": "V1.5",
-      "file": "PRD-TM-004-运输任务-原型.html",
-      "doc": "PRD-TM-004-运输任务.md"
-    },
-    {
-      "id": "PRD-TM-005",
-      "name": "路线匹配规则",
-      "module": "TMS",
-      "group": "策略管理",
-      "desc": "路线匹配策略：显式规则→内置自动匹配（起讫地精确/区域兜底）→未命中处理；全局配置与匹配测试",
-      "rules": "R-TM47~R-TM54",
-      "version": "V1.0",
-      "file": "PRD-TM-005-路线匹配规则-原型.html",
-      "doc": "PRD-TM-005-路线匹配规则.md"
-    },
-    {
-      "id": "PRD-TM-006",
-      "name": "回单管理",
-      "module": "TMS",
-      "group": "运输管理",
-      "desc": "回单凭证管理：回单上传/补传/审核、签收状态与关联单据、附件与里程明细、超期未回单提醒",
-      "rules": "",
-      "version": "V1.0",
-      "file": "PRD-TM-006-回单管理-原型.html",
-      "doc": "PRD-TM-006-回单管理.md"
-    },
-    {
-      "id": "PRD-BM-001",
-      "name": "计费规则配置",
-      "module": "BMS",
-      "group": "计费管理",
-      "desc": "费率合同下的计费规则：按重量 / 体积 / 里程 / 趟次，车型单价与阶梯计价，指定路线往返价，运费试算",
-      "rules": "R-BM01~R-BM12",
-      "version": "V1.0",
-      "file": "PRD-BM-001-计费规则配置-原型.html",
-      "doc": "PRD-BM-001-计费规则配置.md"
-    },
-    {
-      "id": "PRD-APP-001",
-      "name": "司机端登录",
-      "module": "APP",
-      "group": "司机端",
-      "desc": "账号密码/短信验证码双登录、首次强制改密、协议确认",
-      "rules": "R-APP01~R-APP10",
-      "version": "V1.3",
-      "file": "PRD-APP-001-司机端登录-原型.html",
-      "doc": "PRD-APP-001-司机端登录.md"
-    },
-    {
-      "id": "PRD-APP-002",
-      "name": "司机端工作台",
-      "module": "APP",
-      "group": "司机端",
-      "desc": "登录后底部导航主框架：任务（当前/待执行）、消息（超时提醒等）、我的（个人信息维护）",
-      "rules": "R-APP11~R-APP21",
-      "version": "V1.3",
-      "file": "PRD-APP-002-司机端工作台-原型.html",
-      "doc": "PRD-APP-002-司机端工作台.md"
-    },
-    {
-      "id": "PRD-APP-003",
-      "name": "司机端运输任务",
-      "module": "APP",
-      "group": "司机端",
-      "desc": "任务详情（任务号/计划/起止地/时间窗/客户联系人）；待提货→扫码双重校验+装车照片提货；运输中→签收结果+回单照片送达",
-      "rules": "R-APP22~R-APP32",
-      "version": "V1.1",
-      "file": "PRD-APP-003-司机端运输任务-原型.html",
-      "doc": "PRD-APP-003-司机端运输任务.md"
-    }
-  ]
+/* ============================================================
+   演示配置
+   next：登录成功后的目标页。
+   源码内指向演示包总览；build-demo.py 打包时改写为 app.html。
+   ============================================================ */
+const LOGIN_CFG = {
+  next: 'app.html'
 };
-
-const PROTOS = DATA.protos;
-
-/* 原型内左侧菜单跳转：演示包为扁平目录，原型内的相对路径不可用，
-   由父窗口按文件名匹配后切换 iframe（原型内 navTo() 调此函数） */
-window.navFromProto = function (file) {
-  const i = PROTOS.findIndex(p => p.file === file);
-  if (i >= 0) load(i);
-  else console.warn('[演示包] 未找到原型：' + file);
-};
-
-/* 跨 iframe（file:// 下父窗口不可直连）时由原型内 navTo 发 postMessage 通知切换 */
-window.addEventListener('message', function (ev) {
-  const d = ev.data || {};
-  if (d && d.otwbNav) window.navFromProto(d.otwbNav);
-});
-const MODULES = DATA.modules;
-const MOD = Object.fromEntries(MODULES.map(m => [m.code, m]));
 
 const $ = id => document.getElementById(id);
-let current = -1;
-let moduleFilter = 'all';
-let keyword = '';
-const collapsedGroups = new Set();   /* 折叠的分组：key = 模块码|分组名 */
+let toastTimer = null;
+let fpTimer = null;
+let fpLeft = 0;
 
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-}[c]));
+/* ==================== 车阵（内联 SVG，四款车型） ==================== */
+const CAR_SVG = `
+<svg class="car" viewBox="0 0 360 200" aria-hidden="true" focusable="false">
+  <ellipse cx="180" cy="191" rx="150" ry="8" fill="#1C3350" opacity=".10"/>
+  <ellipse cx="180" cy="188" rx="118" ry="6" fill="#1C3350" opacity=".10"/>
+  <rect x="50" y="150" width="46" height="44" rx="13" fill="#141A21"/>
+  <rect x="264" y="150" width="46" height="44" rx="13" fill="#141A21"/>
+  <path class="c-body" d="M62 176 C60 162 56 148 56 132 C56 116 64 106 82 102 L92 70 C96 56 108 46 128 42 C144 38 162 36 180 36 C198 36 216 38 232 42 C252 46 264 56 268 70 L278 102 C296 106 304 116 304 132 C304 148 300 162 298 176 C298 183 291 187 282 187 L78 187 C69 187 62 183 62 176 Z"/>
+  <path class="c-body2" d="M98 100 C108 76 140 58 180 58 C220 58 252 76 262 100 L252 106 C238 84 212 72 180 72 C148 72 122 84 108 106 Z" opacity=".55"/>
+  <path d="M112 100 C142 92 218 92 248 100" fill="none" stroke="#FFFFFF" stroke-width="2" opacity=".30"/>
+  <path class="c-glass" d="M116 98 L128 56 C136 49 156 46 180 46 C204 46 224 49 232 56 L244 98 Z"/>
+  <path d="M136 92 L145 62 C154 57 166 55 180 55 L180 92 Z" fill="#FFFFFF" opacity=".10"/>
+  <path d="M180 55 L180 92 L226 92 L215 62 C206 57 194 55 180 55 Z" fill="#FFFFFF" opacity=".04"/>
+  <path d="M180 102 L146 112 M180 102 L214 112" fill="none" stroke="var(--body-2)" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>
+  <rect x="62" y="108" width="66" height="15" rx="7.5" fill="#1E242B" opacity=".92"/>
+  <rect x="232" y="108" width="66" height="15" rx="7.5" fill="#1E242B" opacity=".92"/>
+  <rect x="68" y="111" width="55" height="7" rx="3.5" fill="#E9F3FB"/>
+  <rect x="237" y="111" width="55" height="7" rx="3.5" fill="#E9F3FB"/>
+  <rect x="68" y="111" width="27" height="7" rx="3.5" fill="#FFFFFF"/>
+  <rect x="265" y="111" width="27" height="7" rx="3.5" fill="#FFFFFF"/>
+  <rect class="c-body2" x="126" y="126" width="108" height="22" rx="10" opacity=".92"/>
+  <rect x="134" y="132" width="92" height="2" rx="1" fill="#FFFFFF" opacity=".40"/>
+  <rect x="134" y="138" width="92" height="2" rx="1" fill="#FFFFFF" opacity=".22"/>
+  <circle class="c-trim" cx="180" cy="104" r="4.6"/>
+  <rect x="84" y="156" width="192" height="15" rx="7" fill="#242B33" opacity=".92"/>
+  <rect x="96" y="159" width="168" height="3" rx="1.5" fill="#FFFFFF" opacity=".12"/>
+  <rect class="c-body2" x="46" y="99" width="16" height="10" rx="5"/>
+  <rect class="c-body2" x="298" y="99" width="16" height="10" rx="5"/>
+  <path d="M70 187 L290 187 L296 194 L64 194 Z" fill="#1C3350" opacity=".05"/>
+</svg>`;
 
-function match(p, kw) {
-  if (!kw) return true;
-  return (p.id + ' ' + p.name + ' ' + p.desc + ' ' + p.group).toLowerCase().includes(kw);
+const CARS = [
+  { cls: 'slot-1', plate: 'C11', style: '--body:#6E7781;--body-2:#59626C;--glass:#1B2530;--trim:#C7CFD7' },
+  { cls: 'slot-2', plate: 'C11', style: '--body:#F7F9FB;--body-2:#DDE4EA;--glass:#26333F;--trim:#9AA4AD' },
+  { cls: 'slot-3', plate: 'T03', style: '--body:#D6D0C5;--body-2:#C1BAAD;--glass:#2A3138;--trim:#8F877A' },
+  { cls: 'slot-4', plate: 'C10', style: '--body:#EEF2F5;--body-2:#D4DBE2;--glass:#222C36;--trim:#8E98A2' }
+];
+
+$('cars').innerHTML = CARS.map(c => (
+  '<div class="car-slot ' + c.cls + '" style="' + c.style + '">' +
+  CAR_SVG +
+  '<span class="car-plate">' + c.plate + '</span>' +
+  '</div>'
+)).join('');
+
+/* ==================== Toast ==================== */
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-function groupsOf(list) {
-  const out = [];
-  list.forEach(p => { if (!out.includes(p.group)) out.push(p.group); });
-  return out;
-}
+/* ==================== 语言切换 ==================== */
+const lang = $('lang');
+const langBtn = $('langBtn');
 
-/* ================= 模块切换 ================= */
-function renderTabs() {
-  const wrap = $('mods');
-  const tabs = [{ code: 'all', short: '全部' }].concat(MODULES);
-  wrap.innerHTML = tabs.map(m => {
-    const count = m.code === 'all' ? PROTOS.length : PROTOS.filter(p => p.module === m.code).length;
-    return `<button class="mod ${moduleFilter === m.code ? 'active' : ''}" data-mod="${esc(m.code)}">${esc(m.short)}<b>${count}</b></button>`;
-  }).join('');
-  wrap.querySelectorAll('.mod').forEach(btn => btn.addEventListener('click', () => {
-    moduleFilter = btn.dataset.mod;
-    renderTabs();
-    renderNav();
-    renderOverview();
-  }));
-}
+langBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  const open = lang.classList.toggle('open');
+  langBtn.setAttribute('aria-expanded', String(open));
+});
 
-/* ================= 左侧导航 ================= */
-function renderNav() {
-  const nav = $('nav');
-  const kw = keyword.trim().toLowerCase();
-  const mods = moduleFilter === 'all' ? MODULES : MODULES.filter(m => m.code === moduleFilter);
-  let html = '';
-  let total = 0;
-
-  mods.forEach(m => {
-    const list = PROTOS.map((p, i) => ({ p, i }))
-      .filter(x => x.p.module === m.code && match(x.p, kw));
-    if (!list.length) return;
-    total += list.length;
-    html += `<div class="nav-group"><div class="nav-group-t">${esc(m.name)}<span>${list.length}</span></div>`;
-    groupsOf(list.map(x => x.p)).forEach(g => {
-      const items = list.filter(x => x.p.group === g);
-      const key = m.code + '|' + g;
-      const hasActive = items.some(x => x.i === current);
-      /* 搜索时全部展开；正在浏览原型时仅当前分组展开；总览时按用户手动折叠状态 */
-      const isCollapsed = kw ? false
-        : (current >= 0 ? !hasActive : collapsedGroups.has(key));
-      html += `<div class="nav-sub${isCollapsed ? '' : ' open'}" data-key="${esc(key)}">
-                 <span class="arr">▶</span>${esc(g)}<span class="cnt">${items.length}</span></div>`;
-      html += `<div class="nav-subs${isCollapsed ? ' collapsed' : ''}">` + items.map(({ p, i }) => `
-        <button class="nav-item ${i === current ? 'active' : ''}" data-idx="${i}" title="${esc(p.id)} ${esc(p.name)}">
-          <div class="nav-row1">
-            <span class="nav-name">${esc(p.name)}</span>
-            <span class="ver">${esc(p.version)}</span>
-            <span class="nav-id">${esc(p.id.replace(/^PRD-/, ''))}</span>
-          </div>
-          <div class="nav-desc">${esc(p.desc)}</div>
-        </button>`).join('') + `</div>`;
-    });
-    html += '</div>';
+lang.querySelector('.lang-menu').addEventListener('click', e => {
+  const item = e.target.closest('.lang-item');
+  if (!item) return;
+  e.stopPropagation();
+  if (item.dataset.lang === 'en') {
+    lang.classList.remove('open');
+    langBtn.setAttribute('aria-expanded', 'false');
+    toast('English 界面建设中，敬请期待');
+    return;
+  }
+  lang.querySelectorAll('.lang-item').forEach(el => {
+    const active = el === item;
+    el.classList.toggle('active', active);
+    el.setAttribute('aria-selected', String(active));
   });
+  lang.classList.remove('open');
+  langBtn.setAttribute('aria-expanded', 'false');
+});
 
-  if (!total) {
-    html = `<div class="empty"><div><h3>未找到匹配的原型</h3><p>请调整搜索关键词或模块筛选</p></div></div>`;
-  }
-  nav.innerHTML = html;
-  nav.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => load(+btn.dataset.idx)));
-  nav.querySelectorAll('.nav-sub').forEach(h => h.addEventListener('click', () => {
-    const wrap = h.nextElementSibling;
-    if (!wrap || !wrap.classList.contains('nav-subs')) return;
-    const key = h.dataset.key;
-    const willCollapse = !wrap.classList.contains('collapsed');
-    wrap.classList.toggle('collapsed', willCollapse);
-    h.classList.toggle('open', !willCollapse);
-    willCollapse ? collapsedGroups.add(key) : collapsedGroups.delete(key);
-  }));
-  const active = nav.querySelector('.nav-item.active');
-  if (active) active.scrollIntoView({ block: 'nearest' });
+document.addEventListener('click', () => {
+  lang.classList.remove('open');
+  langBtn.setAttribute('aria-expanded', 'false');
+});
+
+/* ==================== 表单校验与登录 ==================== */
+const phoneInput = $('phone');
+const pwdInput = $('password');
+
+function fieldError(fieldId, errId, msg) {
+  $(fieldId).classList.add('invalid');
+  $(errId).textContent = msg;
+}
+function clearFieldError(fieldId, errId) {
+  $(fieldId).classList.remove('invalid');
+  $(errId).textContent = '';
 }
 
-/* ================= 总览页 ================= */
-function renderOverview() {
-  const ov = $('overview');
-  if (current >= 0) return; /* 正在看原型时不重建总览 */
-  const kw = keyword.trim().toLowerCase();
-  const mods = moduleFilter === 'all' ? MODULES : MODULES.filter(m => m.code === moduleFilter);
-  let html = `
-    <div class="hero">
-      <div class="hero-eyebrow">OTWB 业务中台 · 产品原型</div>
-      <h1>一体化物流业务中台 · 高保真原型演示</h1>
-      <p class="hero-sub">覆盖基础资料、订单、运输三大服务；${PROTOS.length} 个交互原型全部为单文件 HTML，CSS / JS 内联、零外部依赖，可完全离线演示。</p>
-      <div class="hero-stats">
-        <span class="stat"><b>${MODULES.length}</b>个业务模块</span>
-        <span class="stat"><b>${PROTOS.length}</b>个高保真原型</span>
-        <span class="stat"><b>100%</b>离线可运行</span>
-        <span class="stat"><b>${esc(DATA.package.version)}</b>演示包 · ${esc(DATA.package.built)} 构建</span>
-      </div>
-    </div>`;
+phoneInput.addEventListener('input', () => {
+  phoneInput.value = phoneInput.value.replace(/\D/g, '').slice(0, 11);
+  clearFieldError('phoneField', 'phoneErr');
+});
+pwdInput.addEventListener('input', () => clearFieldError('pwdField', 'pwdErr'));
 
-  let shown = 0;
-  mods.forEach(m => {
-    const list = PROTOS.map((p, i) => ({ p, i }))
-      .filter(x => x.p.module === m.code && match(x.p, kw));
-    if (!list.length) return;
-    shown += list.length;
-    html += `
-      <section class="mod-sec">
-        <div class="mod-head">
-          <span class="mod-badge" style="background:${esc(m.accent)}">${esc(m.code)}</span>
-          <div class="mod-info">
-            <div class="mod-title">${esc(m.name)}<span class="mod-en">${esc(m.en)}</span></div>
-            <div class="mod-desc">${esc(m.desc)}</div>
-          </div>
-          <span class="mod-count">${list.length} 个原型</span>
+$('eyeBtn').addEventListener('click', () => {
+  const show = pwdInput.type === 'password';
+  pwdInput.type = show ? 'text' : 'password';
+  $('eyeBtn').classList.toggle('on', show);
+  $('eyeBtn').setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+  $('eyeBtn').setAttribute('title', show ? '隐藏密码' : '显示密码');
+  pwdInput.focus();
+});
+
+$('loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const phone = phoneInput.value.trim();
+  const pwd = pwdInput.value;
+  let ok = true;
+
+  if (!/^1\d{10}$/.test(phone)) {
+    fieldError('phoneField', 'phoneErr', '请输入 11 位有效手机号');
+    ok = false;
+  }
+  if (!pwd) {
+    fieldError('pwdField', 'pwdErr', '请输入登录密码');
+    ok = false;
+  }
+  if (!ok) return;
+
+  const btn = $('submitBtn');
+  btn.disabled = true;
+  btn.classList.add('loading');
+  btn.textContent = '登录中…';
+
+  setTimeout(() => {
+    try { localStorage.setItem('otwb_demo_user', phone); } catch (err) {}
+    const hash = /^#PRD-/i.test(location.hash) ? location.hash : '';
+    location.href = LOGIN_CFG.next + hash;
+  }, 600);
+});
+
+/* ==================== 弹窗 ==================== */
+const mask = $('modalMask');
+
+const MODALS = {
+  help: {
+    title: '遇到问题',
+    body: () => `
+      <p>如无法登录，请先确认：</p>
+      <p>1. 手机号是否为集团物流平台已开通的账号；<br>
+         2. 密码是否区分大小写；<br>
+         3. 当前网络是否可访问集团内网。</p>
+      <h4>联系集团物流 IT 服务台</h4>
+      <p>电话：400-000-0000（工作日 9:00–18:00）<br>
+         邮箱：logistics-it@leapmotor.com</p>
+      <p class="muted">以上联系方式为原型示例，正式上线前替换为真实服务台信息。</p>`,
+    footer: '<button class="mbtn primary" type="button" data-close>知道了</button>'
+  },
+  forgot: {
+    title: '找回密码',
+    body: () => {
+      const p = phoneInput.value.trim().replace(/"/g, '&quot;');
+      return `
+        <p>请输入账号绑定的手机号，获取短信验证码后重置登录密码。</p>
+        <div class="mini-field">
+          <input class="mini-input" id="fpPhone" type="tel" inputmode="numeric" maxlength="11"
+                 placeholder="请输入手机号" value="${p}">
         </div>
-        <div class="tiles">
-          ${list.map(({ p, i }) => `
-            <button class="tile" data-idx="${i}" style="--c:${esc(m.accent)}">
-              <div class="tile-top"><span class="tile-id">${esc(p.id)}</span><span class="ver">${esc(p.version)}</span></div>
-              <div class="tile-name">${esc(p.name)}</div>
-              <div class="tile-desc">${esc(p.desc)}</div>
-              <div class="tile-foot"><span class="tile-group">${esc(p.group)}</span><span class="tile-go">打开原型 →</span></div>
-            </button>`).join('')}
+        <div class="mini-row">
+          <input class="mini-input" id="fpCode" type="text" inputmode="numeric" maxlength="6"
+                 placeholder="请输入短信验证码">
+          <button class="mbtn" id="fpSend" type="button">获取验证码</button>
         </div>
-      </section>`;
-  });
-
-  if (!shown) {
-    html = `<div class="empty" style="padding-top:120px"><div><h3>未找到匹配的原型</h3><p>请调整搜索关键词或模块筛选</p></div></div>`;
-  } else if (!kw && moduleFilter === 'all') {
-    html += `
-      <div class="overview-tip">
-        <b>演示提示：</b>点击任意卡片进入原型；左侧可切换模块与搜索。投影演示建议使用 <span class="kbd">⛶ 全屏</span>，
-        并用 <span class="kbd">←</span> <span class="kbd">→</span> 按顺序切换原型。原型均为静态 Mock 数据，无需后台服务。
-      </div>`;
+        <p class="mini-tip">演示环境：验证码固定为 123456，不发送真实短信。</p>`;
+    },
+    footer: '<button class="mbtn" type="button" data-close>取消</button>' +
+            '<button class="mbtn primary" type="button" id="fpNext">下一步</button>'
+  },
+  terms: {
+    title: '用户协议',
+    body: () => `
+      <p class="muted">示例文本，仅用于原型演示，正式上线前由法务提供正式版本。</p>
+      <h4>一、服务说明</h4>
+      <p>集团物流 OTWB 平台为集团及授权合作伙伴提供订单、运输、仓储协同与结算等供应链执行服务。</p>
+      <h4>二、账号使用</h4>
+      <p>账号仅限本人使用，不得转借、共享或用于与业务无关的用途。因账号保管不当造成的损失由账号使用人承担。</p>
+      <h4>三、数据与保密</h4>
+      <p>平台内业务数据、客户信息与运价信息属于商业秘密，未经授权不得导出、转发或对外披露。</p>
+      <h4>四、操作留痕</h4>
+      <p>平台对登录、查询、修改、导出等操作留存审计日志，用于安全审计与问题追溯。</p>
+      <h4>五、协议变更</h4>
+      <p>平台可根据业务与法规要求更新本协议，更新后在登录页公示，继续使用即视为接受。</p>`
+  },
+  privacy: {
+    title: '隐私政策',
+    body: () => `
+      <p class="muted">示例文本，仅用于原型演示，正式上线前由法务与信息安全团队提供正式版本。</p>
+      <h4>一、收集的信息</h4>
+      <p>为完成登录与业务操作，平台会处理手机号、姓名、所属组织、角色权限及操作日志等信息。</p>
+      <h4>二、使用目的</h4>
+      <p>上述信息仅用于身份认证、权限控制、业务协同、安全审计与服务改进，不用于与业务无关的营销用途。</p>
+      <h4>三、共享与披露</h4>
+      <p>除法律法规要求或业务协同必需（如向承运商传递必要的收发货信息）外，不向第三方提供个人信息。</p>
+      <h4>四、保存与保护</h4>
+      <p>信息在集团内网环境存储，采取访问控制、传输加密与操作审计等措施；超出保存期限后按制度销毁。</p>
+      <h4>五、您的权利</h4>
+      <p>您可通过 IT 服务台查询、更正个人信息，或申请注销账号（法律法规要求留存的记录除外）。`
   }
-  ov.innerHTML = html;
-  ov.querySelectorAll('.tile').forEach(t => t.addEventListener('click', () => load(+t.dataset.idx)));
+};
+
+function closeModal() {
+  mask.classList.remove('show');
+  clearInterval(fpTimer);
+  fpTimer = null;
+  fpLeft = 0;
 }
 
-/* ================= 打开 / 返回 ================= */
-function setProtoButtons(on) {
-  ['btnPrev', 'btnNext', 'btnRefresh', 'btnDoc', 'btnNew'].forEach(id => { $(id).disabled = !on; });
-  if (on) {
-    $('btnDoc').disabled = !PROTOS[current].doc;
-  }
-}
+function bindForgot() {
+  const send = $('fpSend');
+  const next = $('fpNext');
 
-function load(idx, pushHash) {
-  const p = PROTOS[idx];
-  if (!p) return;
-  current = idx;
-
-  const ov = $('overview');
-  ov.hidden = true;
-  ov.innerHTML = '';
-  const wrap = $('frameWrap');
-  wrap.classList.add('viewing');
-  wrap.querySelectorAll('iframe').forEach(f => f.remove());
-
-  const f = document.createElement('iframe');
-  f.src = 'prototypes/' + p.file;
-  f.title = p.id + ' ' + p.name;
-  f.setAttribute('allowfullscreen', 'true');
-  wrap.appendChild(f);
-
-  $('currentTitle').textContent = p.name;
-  $('currentMeta').textContent = [p.id, p.version, p.rules || p.group].filter(Boolean).join(' · ');
-  document.title = p.name + ' · OTWB 原型演示';
-  $('hint').hidden = false;
-  setProtoButtons(true);
-  renderNav();
-
-  if (pushHash !== false) {
-    try { history.replaceState(null, '', '#' + p.id); } catch (e) {}
-  }
-}
-
-function showHome(pushHash) {
-  current = -1;
-  const wrap = $('frameWrap');
-  wrap.classList.remove('viewing');
-  wrap.querySelectorAll('iframe').forEach(f => f.remove());
-  const ov = $('overview');
-  ov.hidden = false;
-  renderOverview();
-
-  $('currentTitle').textContent = '原型总览';
-  $('currentMeta').textContent = MODULES.length + ' 个模块 · ' + PROTOS.length + ' 个原型';
-  document.title = 'OTWB 业务中台 · 原型演示';
-  $('hint').hidden = true;
-  setProtoButtons(false);
-  renderNav();
-
-  if (pushHash !== false) {
-    try { history.replaceState(null, '', '#home'); } catch (e) {}
-  }
-}
-
-/* ================= 顶部操作 ================= */
-$('brandBtn').addEventListener('click', () => showHome());
-$('btnHome').addEventListener('click', () => showHome());
-$('btnPrev').addEventListener('click', () => {
-  if (current < 0) return;
-  load((current - 1 + PROTOS.length) % PROTOS.length);
-});
-$('btnNext').addEventListener('click', () => {
-  if (current < 0) return;
-  load((current + 1) % PROTOS.length);
-});
-$('btnRefresh').addEventListener('click', () => { if (current >= 0) load(current, false); });
-$('btnDoc').addEventListener('click', () => {
-  const p = PROTOS[current];
-  if (p && p.doc) window.open('docs/' + p.doc, '_blank');
-});
-$('btnNew').addEventListener('click', () => {
-  const p = PROTOS[current];
-  if (p) window.open('prototypes/' + p.file, '_blank');
-});
-$('hintOpen').addEventListener('click', () => {
-  const p = PROTOS[current];
-  if (p) window.open('prototypes/' + p.file, '_blank');
-});
-$('hintClose').addEventListener('click', () => { $('hint').hidden = true; });
-$('btnToggle').addEventListener('click', () => {
-  $('layout').classList.toggle('nav-hidden');
-});
-$('btnFull').addEventListener('click', () => {
-  try {
-    if (!document.fullscreenElement) {
-      if (document.documentElement.requestFullscreen) {
-        const p = document.documentElement.requestFullscreen();
-        if (p && p.catch) p.catch(function(){});
+  send.addEventListener('click', () => {
+    const v = $('fpPhone').value.trim();
+    if (!/^1\d{10}$/.test(v)) { toast('请输入 11 位有效手机号'); return; }
+    if (fpLeft > 0) return;
+    fpLeft = 60;
+    send.disabled = true;
+    send.textContent = '重新获取(' + fpLeft + 's)';
+    toast('验证码已发送（演示验证码 123456）');
+    fpTimer = setInterval(() => {
+      fpLeft -= 1;
+      if (fpLeft <= 0) {
+        clearInterval(fpTimer);
+        fpTimer = null;
+        send.disabled = false;
+        send.textContent = '获取验证码';
+        return;
       }
-    } else if (document.exitFullscreen) {
-      const p = document.exitFullscreen();
-      if (p && p.catch) p.catch(function(){});
-    }
-  } catch (e) {}
-});
-document.addEventListener('fullscreenchange', () => {
-  $('btnFull').textContent = document.fullscreenElement ? '⛶ 退出全屏' : '⛶ 全屏';
-});
-$('search').addEventListener('input', function () {
-  keyword = this.value;
-  renderNav();
-  renderOverview();
+      send.textContent = '重新获取(' + fpLeft + 's)';
+    }, 1000);
+  });
+
+  next.addEventListener('click', () => {
+    const code = $('fpCode').value.trim();
+    if (code !== '123456') { toast('演示环境请输入验证码 123456'); return; }
+    closeModal();
+    toast('密码已重置为 Leapmotor@123（演示）');
+  });
+}
+
+function openModal(key) {
+  const conf = MODALS[key];
+  if (!conf) return;
+  $('modalTitle').textContent = conf.title;
+  $('modalBody').innerHTML = typeof conf.body === 'function' ? conf.body() : conf.body;
+  $('modalFoot').innerHTML = conf.footer || '<button class="mbtn primary" type="button" data-close>知道了</button>';
+  mask.classList.add('show');
+  if (key === 'forgot') bindForgot();
+  const first = $('modalBody').querySelector('input, button');
+  if (first) setTimeout(() => first.focus(), 60);
+}
+
+document.querySelectorAll('[data-help]').forEach(btn => {
+  btn.addEventListener('click', () => openModal(btn.dataset.help));
 });
 
-/* 键盘：← / → 切换原型 */
+$('modalX').addEventListener('click', closeModal);
+mask.addEventListener('click', e => {
+  if (e.target === mask || e.target.closest('[data-close]')) closeModal();
+});
 document.addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
-  if (e.target.closest('input, textarea, select')) return;
-  if (e.key === 'ArrowRight') {
-    e.preventDefault();
-    if (!PROTOS.length) return;
-    load(current < 0 ? 0 : (current + 1) % PROTOS.length);
-  } else if (e.key === 'ArrowLeft') {
-    e.preventDefault();
-    if (current < 0) return;
-    load((current - 1 + PROTOS.length) % PROTOS.length);
-  } else if (e.key === 'Escape' && current >= 0) {
-    showHome();
+  if (e.key === 'Escape') {
+    closeModal();
+    lang.classList.remove('open');
+    langBtn.setAttribute('aria-expanded', 'false');
   }
 });
 
-/* ================= 初始化（支持 #PRD-xx-xxx 深链） ================= */
-(function init() {
-  $('brandSub').textContent = '统一演示入口 · ' + PROTOS.length + ' 个原型 · 离线可运行';
-  $('sideFoot').innerHTML = `<b>演示提示：</b>左侧切换原型，右侧内嵌预览；投影演示请用【⛶ 全屏】。<br>` +
-    `<span style="white-space:nowrap">${esc(DATA.package.name)} ${esc(DATA.package.version)}</span> · ${esc(DATA.package.built)}`;
-  renderTabs();
-  const hash = decodeURIComponent((location.hash || '').replace(/^#/, '').toLowerCase());
-  const found = PROTOS.findIndex(p => p.id.toLowerCase() === hash);
-  if (found >= 0) {
-    load(found, false);
-  } else {
-    showHome(false);
-  }
-})();
+/* 上次登录手机号回填（演示环境） */
+try {
+  const saved = localStorage.getItem('otwb_demo_user');
+  if (saved && /^1\d{10}$/.test(saved)) phoneInput.value = saved;
+} catch (e) {}
 </script>
 </body>
 </html>

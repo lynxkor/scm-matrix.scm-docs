@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PRD-MD-006 车辆主数据 · 高保真交互原型</title>
+<title>PRD-TM-009 车辆主数据 · 高保真交互原型</title>
 <style>
   /* ============================================================
      设计令牌 — 对齐 lcdesign-web（LC Design）视觉基线
@@ -177,7 +177,7 @@
               text-align: center; color: var(--sub); background: #fff; outline: none; }
   .pg-input:focus { border-color: var(--brand); }
 
-  /* ===== P2 表单弹窗 ===== */
+  /* ===== 表单弹窗 ===== */
   .modal.lg { width: 900px; max-width: 96vw; max-height: 86vh; display: flex; flex-direction: column; }
   .modal.lg .modal-b { flex: 1; overflow-y: auto; padding: 16px; }
   .sec { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; background: #fff; overflow: hidden; }
@@ -204,7 +204,7 @@
   .sub-tb-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
   .sub-tb-bar .hint { margin: 0 0 0 auto; }
 
-  /* ===== P3 详情页 ===== */
+  /* ===== 详情页 ===== */
   .dcard { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
   .dcard-t { min-height: 44px; padding: 0 16px; background: var(--line-soft); border-bottom: 1px solid var(--line-soft);
              font-weight: 600; font-size: 14px; color: var(--ink); display: flex; gap: 8px; align-items: center; }
@@ -247,7 +247,7 @@
   .toast-error { background: var(--red); }
   .toast-warn { background: var(--yellow); }
 
-  /* ===== P9 关系图 ===== */
+  /* ===== 关系图 ===== */
   .p9-svg { width: 100%; height: auto; display: block; min-width: 900px; }
   .p9-wrap { overflow-x: auto; }
   .note-strip { border: 1px solid var(--brand-edge); background: #F6FBF6; border-radius: var(--radius);
@@ -272,14 +272,14 @@
 <!-- ═══════════ 原型导航条 ═══════════ -->
 <div class="proto-bar">
   <div>
-    <div class="pb-t">PRD-MD-006 车辆主数据 · 高保真交互原型</div>
-    <div class="pb-sub">基础资料 MDM · 运力资源-车辆 · V1.5（草稿） · 依据 3.1 原型规划实现 P1/P2/P3/P9 + D1~D4，按钮 B01~B20（P1 含行内操作列）与业务规则 R-MD48~R-MD56、R-MD100~R-MD103 以模拟数据实现，可点击体验</div>
+    <div class="pb-t">PRD-TM-009 车辆主数据 · 高保真交互原型</div>
+    <div class="pb-sub">运输管理 TMS · 基础资料-车辆 · V1.6（草稿） · 模拟数据</div>
   </div>
   <div class="ptabs">
-    <button class="ptab active" data-k="p1">P1 车辆列表</button>
-    <button class="ptab" data-k="p2">P2 表单弹窗</button>
-    <button class="ptab" data-k="p3">P3 车辆详情</button>
-    <button class="ptab" data-k="p9">P9 按钮关系总览</button>
+    <button class="ptab active" data-k="p1">车辆列表</button>
+    <button class="ptab" data-k="p2">表单弹窗</button>
+    <button class="ptab" data-k="p3">车辆详情</button>
+    <button class="ptab" data-k="p9">按钮关系总览</button>
   </div>
 </div>
 
@@ -287,18 +287,13 @@
   <!-- ═══════════ 左侧菜单 ═══════════ -->
   <aside class="sidebar">
   <div class="sb-brand"><div class="sb-mark">OT</div><strong>OTWB 平台</strong></div>
-  <div class="sb-mod open"><span class="arr">▶</span>基础资料</div>
-  <div class="sb-modbody">
+  <div class="sb-mod"><span class="arr">▶</span>基础资料</div>
+  <div class="sb-modbody collapsed">
     <div class="sb-group"><span class="arr">▶</span>合作伙伴</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-MD-001-客户主数据-原型.html')">客户</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-002-承运商主数据-原型.html')">承运商</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-004-供应商主数据-原型.html')">供应商</div>
-    </div>
-    <div class="sb-group open"><span class="arr">▶</span>运力资源</div>
-    <div class="sb-items">
-      <div class="sb-item nav" onclick="navTo('PRD-MD-005-司机主数据-原型.html')">司机</div>
-      <div class="sb-item nav active" onclick="navTo('PRD-MD-006-车辆主数据-原型.html')">车辆</div>
     </div>
     <div class="sb-group"><span class="arr">▶</span>货物与包装</div>
     <div class="sb-items collapsed">
@@ -312,10 +307,6 @@
       <div class="sb-item nav" onclick="navTo('PRD-MD-008-月台主数据-原型.html')">月台</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-010-区域主数据-原型.html')">区域</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-013-工厂主数据-原型.html')">工厂</div>
-    </div>
-    <div class="sb-group"><span class="arr">▶</span>运输网络</div>
-    <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-MD-011-路线主数据-原型.html')">路线</div>
     </div>
   </div>
   <div class="sb-mod"><span class="arr">▶</span>订单管理 OMS</div>
@@ -332,8 +323,14 @@
       <div class="sb-item nav" onclick="navTo('PRD-OM-005-合单监控-原型.html')">合单监控</div>
     </div>
   </div>
-  <div class="sb-mod"><span class="arr">▶</span>运输管理 TMS</div>
-  <div class="sb-modbody collapsed">
+  <div class="sb-mod open"><span class="arr">▶</span>运输管理 TMS</div>
+  <div class="sb-modbody">
+    <div class="sb-group open"><span class="arr">▶</span>基础资料</div>
+    <div class="sb-items">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
+      <div class="sb-item nav active" onclick="navTo('PRD-TM-009-车辆主数据-原型.html')">车辆</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
+    </div>
     <div class="sb-group"><span class="arr">▶</span>运力管理</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
@@ -370,14 +367,14 @@
     <div class="topbar">
       <div class="page-head">
         <span class="page-title">车辆主数据</span>
-        <span class="page-sub">基础资料 / 运力资源 / 车辆 · 维护车辆档案、所属承运商与司机列表</span>
+        <span class="page-sub">运输管理 / 基础资料 / 车辆 · 维护车辆档案、所属承运商与司机列表</span>
       </div>
       <div class="user-chip"><div class="ava">张</div>主数据管理员 · 张三</div>
     </div>
 
     <div class="content">
 
-      <!-- ═══════════ P1 车辆列表 ═══════════ -->
+      <!-- ═══════════ 车辆列表 ═══════════ -->
       <section id="screen-p1">
         <div class="card">
           <div class="card-b">
@@ -393,15 +390,15 @@
               <div class="qitem"><div class="qlabel">创建时间</div>
                 <div class="qrange"><input class="txt" type="date" id="q-date1" title="开始日期"><span class="muted">~</span><input class="txt" type="date" id="q-date2" title="结束日期"></div></div>
               <div class="qact" style="margin-top:8px">
-                <button class="btn primary" onclick="renderList()">查 询</button>
-                <button class="btn" onclick="resetQuery()">重 置</button>
+                <button class="btn primary" onclick="renderList()">查询</button>
+                <button class="btn" onclick="resetQuery()">重置</button>
               </div>
             </div>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-h">车辆列表 <span class="muted" style="font-weight:400;font-size:11px">P1 主界面</span></div>
+          <div class="card-h">车辆列表 <span class="muted" style="font-weight:400;font-size:11px">主界面</span></div>
           <div class="toolbar">
             <button class="btn primary" onclick="tb('add')">＋ 新增</button>
             <button class="btn" onclick="tb('delete')">删除</button>
@@ -442,11 +439,11 @@
         </div>
       </section>
 
-      <!-- ═══════════ P2 新增/编辑车辆（弹窗表单 · 分区折叠） ═══════════ -->
+      <!-- ═══════════ 新增/编辑车辆（弹窗表单 · 分区折叠） ═══════════ -->
       <div class="mask hidden" id="dlg-p2" style="padding-top:80px">
         <div class="modal lg">
           <div class="modal-h"><span id="p2-title">新增车辆</span>
-            <span class="dlg-tag" id="p2-tag">P2 新增模式</span>
+            <span class="dlg-tag" id="p2-tag">新增模式</span>
             <span style="flex:1"></span>
             <span class="muted" style="font-weight:400;font-size:11px;margin-right:10px">分区纵向展示 · 点击标题栏折叠/展开</span>
             <button class="modal-x" onclick="cancelForm()">✕</button>
@@ -460,7 +457,7 @@
             <div class="fgrid">
               <div class="fitem"><div class="flabel"><span class="req">*</span>车辆编码</div>
                 <div class="fctrl"><input class="txt mono" id="f-id" maxlength="30" placeholder="仅字母、数字、-、_" oninput="markDirty()">
-                <div class="hint">车辆唯一编码，手工录入；域内唯一（R-MD48），保存后不可修改</div></div></div>
+                <div class="hint">车辆唯一编码，手工录入；域内唯一，保存后不可修改</div></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>车辆名称</div>
                 <div class="fctrl"><input class="txt" id="f-name" maxlength="60" oninput="markDirty()"></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>车辆类型</div>
@@ -471,49 +468,49 @@
                 </select><div class="hint">数据字典：车辆类型</div></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>车辆识别代码</div>
                 <div class="fctrl"><input class="txt mono" id="f-vin" maxlength="17" placeholder="VIN，17 位" oninput="markDirty()">
-                <div class="hint">17 位字母数字（不含 I/O/Q），域内唯一（R-MD50）</div></div></div>
+                <div class="hint">17 位字母数字（不含 I/O/Q），域内唯一</div></div></div>
               <div class="fitem"><div class="flabel">发动机型号</div>
                 <div class="fctrl"><input class="txt" id="f-engine-model" maxlength="50" oninput="markDirty()"></div></div>
               <div class="fitem"><div class="flabel">发动机号</div>
                 <div class="fctrl"><input class="txt mono" id="f-engine-no" maxlength="50" oninput="markDirty()"></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>核定载质量</div>
                 <div class="fctrl"><input class="txt" id="f-load" type="number" min="1" placeholder="正整数，单位 kg" oninput="markDirty()">
-                <div class="hint">单位 kg；配载载重校验引用（R-MD53）</div></div></div>
+                <div class="hint">单位 kg；配载载重校验引用</div></div></div>
               <div class="fitem"><div class="flabel">车厢容积</div>
                 <div class="fctrl"><input class="txt" id="f-volume" type="number" step="0.001" min="0" placeholder="如 45，单位 m³" oninput="markDirty()">
-                <div class="hint">非必填，单位 m³、最多 3 位小数；配载体积校验引用（R-MD100），未维护时校验跳过</div></div></div>
+                <div class="hint">非必填，单位 m³、最多 3 位小数；配载体积校验引用，未维护时校验跳过</div></div></div>
               <div class="fitem"><div class="flabel">车身颜色</div>
                 <div class="fctrl"><input class="txt" id="f-color" maxlength="20" oninput="markDirty()"></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>车牌号</div>
-                <div class="fctrl"><input class="txt mono" id="f-plate" maxlength="10" placeholder="如 沪A88231" oninput="markDirty()">
-                <div class="hint">域内唯一（R-MD49）；省份简称+字母+5~6 位（R-MD56）</div></div></div>
+                <div class="fctrl"><input class="txt mono" id="f-plate" maxlength="10" placeholder="如沪A88231" oninput="markDirty()">
+                <div class="hint">域内唯一；省份简称+字母+5~6 位</div></div></div>
               <div class="fitem"><div class="flabel">GPS设备代码</div>
                 <div class="fctrl"><input class="txt mono" id="f-gps" maxlength="30" oninput="markDirty()">
                 <div class="hint">车载 GPS 设备编号，供在途跟踪对接</div></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>承运商ID</div>
                 <div class="fctrl"><select class="sel" id="f-carrier" onchange="onCarrierChange()"></select>
-                <div class="hint">须为启用状态的承运商（R-MD51）</div></div></div>
+                <div class="hint">须为启用状态的承运商</div></div></div>
               <div class="fitem"><div class="flabel">承运商名称</div>
                 <div class="fctrl"><input class="txt" id="f-carrier-name" readonly placeholder="选择承运商后自动带出"></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>是否启用</div>
                 <div class="fctrl">
                   <label class="radio"><input type="radio" name="f-enabled" value="是" checked onchange="markDirty()">是</label>
                   <label class="radio"><input type="radio" name="f-enabled" value="否" onchange="markDirty()">否</label>
-                  <div class="hint">停用后配载/运输任务新指派不可选择该车辆（R-MD54）；维修属运力运行状态（DICT-010），维修中车辆在此保持启用</div></div></div>
+                  <div class="hint">停用后配载/运输任务新指派不可选择该车辆；维修属运力运行状态（DICT-010），维修中车辆在此保持启用</div></div></div>
             </div>
             </div>
           </div>
 
           <!-- 分区2 证照与合规 -->
           <div class="sec">
-            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>证照与合规<span class="cnt">危化品资质按 R-MD103 校验；其余证照仅展示不提醒</span></div>
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>证照与合规<span class="cnt">危化品资质按校验；其余证照仅展示不提醒</span></div>
             <div class="sec-b">
             <div class="fgrid">
               <div class="fitem"><div class="flabel"><span class="req">*</span>危化品运输资质</div>
                 <div class="fctrl">
                   <label class="radio"><input type="radio" name="f-hazmat" value="是" onchange="onHazmatChange()">是</label>
                   <label class="radio"><input type="radio" name="f-hazmat" value="否" checked onchange="onHazmatChange()">否</label>
-                  <div class="hint">=是时须填写许可证号、有效期与运输类别；含危险品的配载只能选择资质有效且类别覆盖的车辆（R-MD103）</div></div></div>
+                  <div class="hint">=是时须填写许可证号、有效期与运输类别；含危险品的配载只能选择资质有效且类别覆盖的车辆</div></div></div>
               <div class="fitem"><div class="flabel">危化品运输许可证号</div>
                 <div class="fctrl"><input class="txt mono" id="f-hazmat-no" maxlength="30" disabled oninput="markDirty()"></div></div>
               <div class="fitem"><div class="flabel">资质有效期至</div>
@@ -521,8 +518,8 @@
                 <div class="hint">不得早于当前日期；过期视为不具备资质</div></div></div>
               <div class="fitem span2"><div class="flabel">危化品运输类别</div>
                 <div class="fctrl" id="f-hazmat-cls">
-                  <label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第1类 爆炸品">第1类 爆炸品</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第2类 气体">第2类 气体</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第3类 易燃液体">第3类 易燃液体</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第4类 易燃固体等">第4类 易燃固体等</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第5类 氧化性物质">第5类 氧化性物质</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第6类 毒性/感染性物质">第6类 毒性/感染性物质</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第7类 放射性物质">第7类 放射性物质</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第8类 腐蚀性物质">第8类 腐蚀性物质</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第9类 杂项危险物质">第9类 杂项危险物质</label>
-                  <div class="hint">资质=是时必选至少 1 个（DICT-039，第1~9类）；配载按类别匹配货物危险品类别（R-MD103）</div>
+                  <label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第1类爆炸品">第1类爆炸品</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第2类气体">第2类气体</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第3类易燃液体">第3类易燃液体</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第4类易燃固体等">第4类易燃固体等</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第5类氧化性物质">第5类氧化性物质</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第6类毒性/感染性物质">第6类毒性/感染性物质</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第7类放射性物质">第7类放射性物质</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第8类腐蚀性物质">第8类腐蚀性物质</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第9类杂项危险物质">第9类杂项危险物质</label>
+                  <div class="hint">资质=是时必选至少 1 个（DICT-039，第1~9类）；配载按类别匹配货物危险品类别</div>
                 </div></div>
               <div class="fitem"><div class="flabel">行驶证号</div>
                 <div class="fctrl"><input class="txt mono" id="f-license" maxlength="30" oninput="markDirty()"></div></div>
@@ -543,8 +540,8 @@
             <div class="sub-tb-bar">
               <button class="btn sm primary" onclick="drvAdd()">＋ 新增行</button>
               <button class="btn sm" onclick="drvDel()">删除行</button>
-              <button class="btn sm" onclick="linkDrivers()">关 联</button>
-              <span class="hint">一个车辆可关联多个司机，同一司机不可重复（R-MD52）；同一车辆最多一名主驾；已停用的存量关联保留展示，仅禁止新增</span>
+              <button class="btn sm" onclick="linkDrivers()">关联</button>
+              <span class="hint">一个车辆可关联多个司机，同一司机不可重复；同一车辆最多一名主驾；已停用的存量关联保留展示，仅禁止新增</span>
             </div>
             <table>
               <thead><tr>
@@ -559,21 +556,21 @@
 
           </div><!-- /modal-b -->
           <div class="modal-f">
-            <button class="btn" onclick="cancelForm()">取 消</button>
-            <button class="btn primary" onclick="saveForm()">保 存</button>
+            <button class="btn" onclick="cancelForm()">取消</button>
+            <button class="btn primary" onclick="saveForm()">保存</button>
           </div>
         </div>
       </div>
 
-      <!-- ═══════════ P3 车辆详情 ═══════════ -->
+      <!-- ═══════════ 车辆详情 ═══════════ -->
       <section id="screen-p3" class="hidden">
         <div class="card">
           <div class="card-h">
             <span id="p3-title">车辆详情</span>
             <span id="p3-tags"></span>
             <span style="flex:1"></span>
-            <button class="btn primary sm" onclick="p3Edit()">编 辑</button>
-            <button class="btn sm" onclick="switchScreen('p1')">返 回</button>
+            <button class="btn primary sm" onclick="p3Edit()">编辑</button>
+            <button class="btn sm" onclick="switchScreen('p1')">返回</button>
           </div>
           <div class="card-b">
             <div class="dcard">
@@ -588,10 +585,10 @@
         </div>
       </section>
 
-      <!-- ═══════════ P9 按钮—弹窗关系总览 ═══════════ -->
+      <!-- ═══════════ 按钮—弹窗关系总览 ═══════════ -->
       <section id="screen-p9" class="hidden">
         <div class="card">
-          <div class="card-h">P9 按钮—弹窗/页面跳转关系总览
+          <div class="card-h">按钮—弹窗/页面跳转关系总览
             <span class="muted" style="font-weight:400;font-size:11px">对应 3.1.1 按钮—弹窗/页面映射表</span></div>
           <div class="card-b p9-wrap">
             <svg class="p9-svg" viewBox="0 0 1120 700" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
@@ -601,59 +598,59 @@
                 </marker>
               </defs>
 
-              <!-- P1 主界面 -->
+              <!-- 主界面 -->
               <rect x="30" y="70" width="330" height="440" rx="10" fill="#ffffff" stroke="#E6E6E5"/>
-              <text x="50" y="102" font-size="15" font-weight="800" fill="#0A0E0A">P1 车辆列表（主界面）</text>
+              <text x="50" y="102" font-size="15" font-weight="800" fill="#0A0E0A">车辆列表（主界面）</text>
               <text x="50" y="122" font-size="11" fill="#9D9F9D">查询条件区 + 工具栏 + 列表（含行内操作列）+ 分页</text>
               <line x1="30" y1="136" x2="360" y2="136" stroke="#F8F7F7"/>
 
-              <!-- 工具栏按钮（编辑 B02 / 查看详情 B04 仅行内提供，不在工具栏） -->
+              <!-- 工具栏按钮（编辑 / 查看详情仅行内提供，不在工具栏） -->
               <text x="50" y="156" font-size="11" fill="#9D9F9D">工具栏</text>
               <g font-size="12" text-anchor="middle">
-                <rect x="50" y="164" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="181" fill="#007400" font-weight="700">新增 B01</text>
-                <rect x="50" y="194" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="211" fill="#007400" font-weight="700">删除 B03</text>
-                <rect x="50" y="224" width="118" height="26" rx="5" fill="#F8F8F8" stroke="#E6E6E5"/><text x="109" y="241" fill="#9D9F9D" font-weight="700">启用 B07</text>
-                <rect x="50" y="254" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="271" fill="#007400" font-weight="700">停用 B08</text>
-                <rect x="50" y="284" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="301" fill="#007400" font-weight="700">导入 B05</text>
-                <rect x="50" y="314" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="331" fill="#007400" font-weight="700">导出 B06</text>
+                <rect x="50" y="164" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="181" fill="#007400" font-weight="700">新增</text>
+                <rect x="50" y="194" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="211" fill="#007400" font-weight="700">删除</text>
+                <rect x="50" y="224" width="118" height="26" rx="5" fill="#F8F8F8" stroke="#E6E6E5"/><text x="109" y="241" fill="#9D9F9D" font-weight="700">启用</text>
+                <rect x="50" y="254" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="271" fill="#007400" font-weight="700">停用</text>
+                <rect x="50" y="284" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="301" fill="#007400" font-weight="700">导入</text>
+                <rect x="50" y="314" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="331" fill="#007400" font-weight="700">导出</text>
               </g>
-              <text x="180" y="241" font-size="11.5" fill="#9D9F9D">直接执行，无弹窗（B07）</text>
+              <text x="180" y="241" font-size="11.5" fill="#9D9F9D">直接执行，无弹窗</text>
 
               <!-- 列表行内操作列（每行，单列排列，避免连线穿框） -->
               <text x="50" y="366" font-size="11" fill="#9D9F9D">列表行内操作列（每行）</text>
               <g text-anchor="middle">
-                <rect x="50" y="374" width="130" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="115" y="391" font-size="12" fill="#2261DD" font-weight="700">详情 B04</text>
-                <rect x="50" y="404" width="130" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="115" y="421" font-size="12" fill="#2261DD" font-weight="700">编辑 B02</text>
-                <rect x="50" y="434" width="130" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="115" y="451" font-size="12" fill="#007400" font-weight="700">删除 B03</text>
-                <rect x="50" y="464" width="130" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="115" y="481" font-size="11" fill="#007400" font-weight="700">停用/启用 B07·B08</text>
+                <rect x="50" y="374" width="130" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="115" y="391" font-size="12" fill="#2261DD" font-weight="700">详情</text>
+                <rect x="50" y="404" width="130" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="115" y="421" font-size="12" fill="#2261DD" font-weight="700">编辑</text>
+                <rect x="50" y="434" width="130" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="115" y="451" font-size="12" fill="#007400" font-weight="700">删除</text>
+                <rect x="50" y="464" width="130" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="115" y="481" font-size="11" fill="#007400" font-weight="700">停用/启用</text>
               </g>
 
-              <!-- P2 / P3 -->
+              <!-- / -->
               <rect x="720" y="36" width="370" height="78" rx="10" fill="#FAF6EA" stroke="#E0C98F"/>
-              <text x="740" y="64" font-size="14" font-weight="800" fill="#0A0E0A">P2 新增/编辑车辆（弹窗表单）</text>
+              <text x="740" y="64" font-size="14" font-weight="800" fill="#0A0E0A">新增/编辑车辆（弹窗表单）</text>
               <text x="740" y="88" font-size="11" fill="#3B3E3B">纵向折叠区：基本信息 / 证照与合规 / 司机列表</text>
-              <text x="1070" y="64" font-size="11" fill="#9D9F9D" text-anchor="end">← 新增 B01 / 行内编辑 B02</text>
+              <text x="1070" y="64" font-size="11" fill="#9D9F9D" text-anchor="end">← 新增 / 行内编辑</text>
 
               <rect x="720" y="132" width="370" height="62" rx="10" fill="#E9FAEB" stroke="#009100"/>
-              <text x="740" y="157" font-size="14" font-weight="800" fill="#007400">P3 车辆详情（只读页）</text>
+              <text x="740" y="157" font-size="14" font-weight="800" fill="#007400">车辆详情（只读页）</text>
               <text x="740" y="178" font-size="11" fill="#3B3E3B">分组卡片展示全部字段 + 司机列表</text>
 
-              <!-- D1~D4 -->
+              <!--~D4 -->
               <g font-size="13">
                 <rect x="720" y="212" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
-                <text x="740" y="241" font-weight="800" fill="#0A0E0A">D1 删除确认框</text>
+                <text x="740" y="241" font-weight="800" fill="#0A0E0A">删除确认框</text>
                 <rect x="720" y="272" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
-                <text x="740" y="301" font-weight="800" fill="#0A0E0A">D2 停用确认框</text>
+                <text x="740" y="301" font-weight="800" fill="#0A0E0A">停用确认框</text>
                 <rect x="720" y="332" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
-                <text x="740" y="361" font-weight="800" fill="#0A0E0A">D3 导入弹窗</text>
+                <text x="740" y="361" font-weight="800" fill="#0A0E0A">导入弹窗</text>
                 <rect x="720" y="392" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
-                <text x="740" y="421" font-weight="800" fill="#0A0E0A">D4 导出弹窗</text>
+                <text x="740" y="421" font-weight="800" fill="#0A0E0A">导出弹窗</text>
               </g>
               <g font-size="11" fill="#9D9F9D" text-anchor="end">
-                <text x="1070" y="241">← 删除 B03（工具栏/行内）</text>
-                <text x="1070" y="301">← 停用 B08（工具栏/行内）</text>
-                <text x="1070" y="361">← 导入 B05</text>
-                <text x="1070" y="421">← 导出 B06</text>
+                <text x="1070" y="241">← 删除（工具栏/行内）</text>
+                <text x="1070" y="301">← 停用（工具栏/行内）</text>
+                <text x="1070" y="361">← 导入</text>
+                <text x="1070" y="421">← 导出</text>
               </g>
 
               <!-- 虚线箭头 -->
@@ -673,15 +670,15 @@
               <rect x="30" y="540" width="1060" height="120" rx="8" fill="#F8F8F8" stroke="#E6E6E5"/>
               <line x1="50" y1="565" x2="88" y2="565" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4"/>
               <text x="96" y="569" font-size="11.5" fill="#3B3E3B">虚线箭头 = 单击按钮后打开目标弹窗/页面（本原型中均可实际点击体验）</text>
-              <text x="50" y="592" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗的按钮：P1【启用 B07】；P2【保存 B09 / 取消 B10 / 新增行·删除行 B11·B12 / 关联 B13】</text>
-              <text x="50" y="611" font-size="11.5" fill="#3B3E3B">P3【编辑 B14 / 返回 B15】；弹窗内【确认 B16/B17】【下载模板 B18】【上传附件 B19】【导出 B20】</text>
-              <text x="50" y="630" font-size="11.5" fill="#3B3E3B">P1 列表每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】（图中蓝色）；编辑 B02 与详情 B04 仅行内提供、工具栏不设</text>
-              <text x="50" y="649" font-size="11.5" fill="#3B3E3B">车辆归属承运商（R-MD51）；VIN/车牌/GPS 设备代码唯一（R-MD50/R-MD49/R-MD101）；司机不可重复、同车一名主驾（R-MD52）；危化品资质与运输类别匹配（R-MD103）；证照选填不提醒（R-MD56）</text>
+              <text x="50" y="592" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗的按钮：【启用】；【保存 / 取消 / 新增行·删除行 / 关联】</text>
+              <text x="50" y="611" font-size="11.5" fill="#3B3E3B">【编辑 / 返回】；弹窗内【确认】【下载模板】【上传附件】【导出】</text>
+              <text x="50" y="630" font-size="11.5" fill="#3B3E3B">列表每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】（图中蓝色）；编辑与详情仅行内提供、工具栏不设</text>
+              <text x="50" y="649" font-size="11.5" fill="#3B3E3B">车辆归属承运商；VIN/车牌/GPS 设备代码唯一；司机不可重复、同车一名主驾；危化品资质与运输类别匹配；证照选填不提醒</text>
             </svg>
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、导入、导出，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2 表单弹窗（基本信息 / 司机列表两分区，点击标题栏可折叠/展开），保存校验：车辆编码唯一（R-MD48）、车牌号唯一（R-MD49）、VIN 17 位且唯一（R-MD50）、承运商须启用（R-MD51）、核定载质量正整数/车牌与容积格式（R-MD56）、GPS 设备代码唯一（R-MD101）、危化品资质=是时类别必选（R-MD103）、证照字段选填（R-MD56）、司机不可重复且主驾唯一（R-MD52，已停用的存量关联保留）。规则演示数据：V-70001/V-70003/V-70007 已被业务单据引用（删除触发 R-MD55）；承运商 PC-20005 为停用状态，不出现在下拉中（R-MD51）；V-70001 已关联 2 名司机（其中 1 名主驾），可体验重复关联与主驾唯一校验。
+          <b>体验路径：</b>每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、导入、导出，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出表单弹窗（基本信息 / 司机列表两分区，点击标题栏可折叠/展开），保存校验：车辆编码唯一、车牌号唯一、VIN 17 位且唯一、承运商须启用、核定载质量正整数/车牌与容积格式、GPS 设备代码唯一、危化品资质=是时类别必选、证照字段选填、司机不可重复且主驾唯一（已停用的存量关联保留）。规则演示数据：V-70001/V-70003/V-70007 已被业务单据引用（删除触发）；承运商 PC-20005 为停用状态，不出现在下拉中；V-70001 已关联 2 名司机（其中 1 名主驾），可体验重复关联与主驾唯一校验。
         </div>
       </section>
 
@@ -689,46 +686,46 @@
   </main>
 </div>
 
-<!-- ═══════════ D1 删除确认框 ═══════════ -->
+<!-- ═══════════ 删除确认框 ═══════════ -->
 <div class="mask hidden" id="dlg-d1">
   <div class="modal">
-    <div class="modal-h">删除确认 <span class="dlg-tag">D1 · B16</span>
+    <div class="modal-h">删除确认 
       <button class="modal-x" onclick="closeModal('dlg-d1')">✕</button></div>
     <div class="modal-b"><div class="modal-warn">
       <div class="warn-ic red">!</div>
       <div>确认删除选中的 <b id="d1-count">0</b> 条车辆记录？<br>
-        <span style="color:var(--muted);font-size:11.5px">车辆未被任何业务单据（配载计划/运输任务/在途跟踪）引用时方可删除，否则仅可停用（R-MD55）；批量删除时被引用行自动跳过、其余正常删除；删除为逻辑删除，保留档案供历史单据追溯。</span>
+        <span style="color:var(--muted);font-size:11.5px">车辆未被任何业务单据（配载计划/运输任务/在途跟踪）引用时方可删除，否则仅可停用；批量删除时被引用行自动跳过、其余正常删除；删除为逻辑删除，保留档案供历史单据追溯。</span>
         <div id="d1-ids" class="mono" style="margin-top:6px;color:var(--muted)"></div>
       </div></div></div>
     <div class="modal-f">
       <button class="btn" onclick="closeModal('dlg-d1')">取消</button>
-      <button class="btn danger" onclick="doDelete()">确 认</button>
+      <button class="btn danger" onclick="doDelete()">确认</button>
     </div>
   </div>
 </div>
 
-<!-- ═══════════ D2 停用确认框 ═══════════ -->
+<!-- ═══════════ 停用确认框 ═══════════ -->
 <div class="mask hidden" id="dlg-d2">
   <div class="modal">
-    <div class="modal-h">停用确认 <span class="dlg-tag">D2 · B17</span>
+    <div class="modal-h">停用确认 
       <button class="modal-x" onclick="closeModal('dlg-d2')">✕</button></div>
     <div class="modal-b"><div class="modal-warn">
       <div class="warn-ic">!</div>
       <div>确认停用选中的 <b id="d2-count">0</b> 条车辆记录？<br>
-        <span style="color:var(--muted);font-size:11.5px">停用后配载计划、运输任务指派不可选择该车辆，历史单据不受影响（R-MD54）；维修属运力运行状态（DICT-010），不改变此处启用状态。</span>
+        <span style="color:var(--muted);font-size:11.5px">停用后配载计划、运输任务指派不可选择该车辆，历史单据不受影响；维修属运力运行状态（DICT-010），不改变此处启用状态。</span>
         <div id="d2-ids" class="mono" style="margin-top:6px;color:var(--muted)"></div>
       </div></div></div>
     <div class="modal-f">
       <button class="btn" onclick="closeModal('dlg-d2')">取消</button>
-      <button class="btn primary" onclick="doDisable()">确 认</button>
+      <button class="btn primary" onclick="doDisable()">确认</button>
     </div>
   </div>
 </div>
 
-<!-- ═══════════ D3 导入弹窗 ═══════════ -->
+<!-- ═══════════ 导入弹窗 ═══════════ -->
 <div class="mask hidden" id="dlg-d3">
   <div class="modal">
-    <div class="modal-h">导入车辆 <span class="dlg-tag">D3 · B18/B19</span>
+    <div class="modal-h">导入车辆 
       <button class="modal-x" onclick="closeModal('dlg-d3')">✕</button></div>
     <div class="modal-b">
       <div class="fitem"><div class="flabel" style="width:80px">导入模式</div>
@@ -743,7 +740,7 @@
       <div id="d3-result" class="result-box hidden">
         导入完成：成功 <b style="color:var(--brand)">8</b> 行，失败 <b style="color:var(--red)">2</b> 行。
         <a href="javascript:;" onclick="toast('失败数据文件下载中…','info')">下载失败数据（含行号与原因）</a>
-        <div class="hint">逐行校验（R-MD102）：编码/名称/类型/VIN/载质量/车牌号/承运商必输；编码、车牌号、VIN、GPS 设备代码唯一（R-MD48~R-MD50、R-MD101）；失败行不入库、其余行正常导入，失败明细含行号与原因</div>
+        <div class="hint">逐行校验：编码/名称/类型/VIN/载质量/车牌号/承运商必输；编码、车牌号、VIN、GPS 设备代码唯一；失败行不入库、其余行正常导入，失败明细含行号与原因</div>
       </div>
     </div>
     <div class="modal-f">
@@ -753,10 +750,10 @@
   </div>
 </div>
 
-<!-- ═══════════ D4 导出弹窗 ═══════════ -->
+<!-- ═══════════ 导出弹窗 ═══════════ -->
 <div class="mask hidden" id="dlg-d4">
   <div class="modal">
-    <div class="modal-h">导出车辆 <span class="dlg-tag">D4 · B20</span>
+    <div class="modal-h">导出车辆 
       <button class="modal-x" onclick="closeModal('dlg-d4')">✕</button></div>
     <div class="modal-b">
       <div class="fitem"><div class="flabel" style="width:80px">导出范围</div>
@@ -768,15 +765,15 @@
     </div>
     <div class="modal-f">
       <button class="btn" onclick="closeModal('dlg-d4')">取消</button>
-      <button class="btn primary" onclick="doExport()">导 出</button>
+      <button class="btn primary" onclick="doExport()">导出</button>
     </div>
   </div>
 </div>
 
-<!-- ═══════════ 离开确认（B10） ═══════════ -->
+<!-- ═══════════ 离开确认 ═══════════ -->
 <div class="mask hidden" id="dlg-leave">
   <div class="modal" style="width:420px">
-    <div class="modal-h">离开确认 <span class="dlg-tag">B10</span>
+    <div class="modal-h">离开确认 
       <button class="modal-x" onclick="closeModal('dlg-leave')">✕</button></div>
     <div class="modal-b"><div class="modal-warn">
       <div class="warn-ic">!</div><div id="leave-msg">存在未保存的修改，确定离开？</div></div></div>
@@ -807,7 +804,7 @@ function getRadio(name){ const r = document.querySelector(`input[name="${name}"]
 function setRadio(name, v){ $$(`input[name="${name}"]`).forEach(r => r.checked = r.value === v); }
 function toggleAll(src, tbodySel){ $$(tbodySel + ' .row-check').forEach(c => c.checked = src.checked); }
 
-/* ================= 模拟数据：承运商（PRD-MD-002） ================= */
+/* ================= 模拟数据：承运商 ================= */
 const CARRIERS = {
   'PC-20001': { name:'华通运输有限公司', enabled:true },
   'PC-20002': { name:'恒达物流有限公司', enabled:true },
@@ -816,7 +813,7 @@ const CARRIERS = {
   'PC-20005': { name:'鹏程货运有限公司', enabled:false }
 };
 
-/* ================= 模拟数据：司机（PRD-MD-005） ================= */
+/* ================= 模拟数据：司机 ================= */
 const DRIVERS = {
   'D-60001': { name:'王志强', phone:'13800138001', enabled:true },
   'D-60002': { name:'李国庆', phone:'13800138002', enabled:true },
@@ -845,7 +842,7 @@ let vehicles = [
     engineModel:'WP4.1Q160E50', engineNo:'E202203003', load:8000, volume:32, color:'白色', plate:'沪C56788',
     gps:'GPS-SH-10003', carrier:'PC-20002', enabled:true, referenced:true, updateTime:'2026-11-10 16:44:03',
     license:'沪C3344556', road:'沪交运管3102-3344556', inspect:'2027-08-31', insure:'2027-01-31',
-    hazmat:true, hazmatNo:'沪危运3102-20260003', hazmatExpire:'2027-06-30', cls:['第9类 杂项危险物质'],
+    hazmat:true, hazmatNo:'沪危运3102-20260003', hazmatExpire:'2027-06-30', cls:['第9类杂项危险物质'],
     drivers:[ { id:'D-60003', primary:true, linkedAt:'2026-04-15 11:02:45' } ] },
   { id:'V-70004', name:'牵引车-6×4', type:'牵引车', vin:'LGBH52E09CY123456',
     engineModel:'WP13.500E50', engineNo:'E202003004', load:25000, volume:'', color:'黑色', plate:'沪D22876',
@@ -859,7 +856,7 @@ let vehicles = [
     engineModel:'4KH1CN5HS', engineNo:'E202105006', load:4500, volume:18, color:'白色', plate:'苏E77821',
     gps:'GPS-SZ-10006', carrier:'PC-20003', enabled:true, referenced:false, updateTime:'2026-11-17 15:02:57',
     license:'苏E1122334', road:'苏交运管3205-1122334', inspect:'2027-05-31', insure:'2026-11-30',
-    hazmat:true, hazmatNo:'苏危运3205-20260006', hazmatExpire:'2026-12-31', cls:['第3类 易燃液体','第8类 腐蚀性物质'],
+    hazmat:true, hazmatNo:'苏危运3205-20260006', hazmatExpire:'2026-12-31', cls:['第3类易燃液体','第8类腐蚀性物质'],
     drivers:[ { id:'D-60008', primary:true, linkedAt:'2026-08-14 11:26:07' } ] },
   { id:'V-70007', name:'挂车-16米', type:'挂车', vin:'LZSHDMZ00E0123456',
     engineModel:'', engineNo:'', load:30000, volume:75, color:'灰色', plate:'沪F99012',
@@ -888,7 +885,7 @@ let editingId = null;
 let draft = null;
 let formDirty = false;
 let currentDetailId = null;
-let origDrivers = new Set();   /* 编辑前已关联的司机：停用后保留，不阻断保存（R-MD52） */
+let origDrivers = new Set();   /* 编辑前已关联的司机：停用后保留，不阻断保存 */
 
 /* ================= 界面切换 ================= */
 function switchScreen(k){
@@ -904,7 +901,7 @@ function ensureSec(i){
   s.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
-/* ================= P1 列表 ================= */
+/* ================= 列表 ================= */
 function getFiltered(){
   const q = { code: $('#q-code').value.trim().toLowerCase(), name: $('#q-name').value.trim(),
               plate: $('#q-plate').value.trim().toUpperCase(), carrier: $('#q-carrier').value.trim(),
@@ -966,7 +963,7 @@ $('#ck-all').addEventListener('change', function(){
   renderList();
 });
 
-/* ================= P1 工具栏 ================= */
+/* ================= 工具栏 ================= */
 function tb(action){
   const arr = [...sel].map(id => vehicles.find(c => c.id === id)).filter(Boolean);
   if (action === 'add') { openForm('new'); return; }
@@ -995,7 +992,7 @@ function tb(action){
   }
 }
 
-/* ---- P1 行内操作列 ---- */
+/* ---- 行内操作列 ---- */
 function rowAct(action, id){
   const c = vehicles.find(x => x.id === id); if (!c) return;
   switch (action) {
@@ -1020,13 +1017,13 @@ function doDelete(){
   const bad = arr.filter(c => c.referenced);
   closeModal('dlg-d1'); pending = [];
   if (!ok.length) {
-    toast(`车辆 ${bad.map(c => c.id).join('、')} 已被业务数据引用，不可删除，请使用停用（R-MD55）`, 'error');
+    toast(`车辆 ${bad.map(c => c.id).join('、')} 已被业务数据引用，不可删除，请使用停用`, 'error');
     return;
   }
   vehicles = vehicles.filter(c => !ok.some(x => x.id === c.id));
   ok.forEach(c => sel.delete(c.id));
   renderList();
-  if (bad.length) toast(`已删除 ${ok.length} 条，跳过 ${bad.length} 条（${bad.map(c => c.id).join('、')} 已被业务引用，R-MD55）`, 'warn');
+  if (bad.length) toast(`已删除 ${ok.length} 条，跳过 ${bad.length} 条（${bad.map(c => c.id).join('、')} 已被业务引用）`, 'warn');
   else toast(`已删除 ${ok.length} 条车辆记录（逻辑删除，保留档案供历史单据追溯）`, 'success');
 }
 function doDisable(){
@@ -1039,7 +1036,7 @@ function doImport(){
   if (!$('#d3-file').value) { toast('请先选择要导入的文件', 'error'); return; }
   const mode = getRadio('d3-mode');
   $('#d3-result').classList.remove('hidden');
-  toast(`导入完成（${mode}模式）：成功 8 行，失败 2 行，失败行不入库（R-MD102）`, 'warn');
+  toast(`导入完成（${mode}模式）：成功 8 行，失败 2 行，失败行不入库`, 'warn');
 }
 function doExport(){
   const scope = getRadio('d4-scope');
@@ -1048,7 +1045,7 @@ function doExport(){
   toast(`已按【${label}】范围生成 Excel 文件并开始下载`, 'success');
 }
 
-/* ================= P2 表单 ================= */
+/* ================= 表单 ================= */
 function markDirty(){ formDirty = true; }
 function openForm(mode, id){
   editingId = mode === 'edit' ? id : null;
@@ -1060,7 +1057,7 @@ function openForm(mode, id){
                   hazmat:false, hazmatNo:'', hazmatExpire:'', cls:[] };
   origDrivers = new Set((src ? src.drivers : []).map(d => d.id));
   $('#p2-title').textContent = mode === 'edit' ? `编辑车辆 · ${draft.id}` : '新增车辆';
-  $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
+  $('#p2-tag').textContent = mode === 'edit' ? '编辑模式' : '新增模式';
   $('#f-id').disabled = mode === 'edit';
   const enabledCodes = Object.keys(CARRIERS).filter(k => CARRIERS[k].enabled);
   let opts = enabledCodes.map(code =>
@@ -1116,38 +1113,38 @@ function saveForm(){
   const load = $('#f-load').value.trim(), volume = $('#f-volume').value.trim(), carrier = $('#f-carrier').value;
   if (!id) { ensureSec(0); $('#f-id').focus(); toast('请填写车辆编码', 'error'); return; }
   if (!/^[A-Za-z0-9_-]+$/.test(id)) { ensureSec(0); toast('车辆编码仅允许字母、数字、-、_', 'error'); return; }
-  if (!editingId && vehicles.some(c => c.id === id)) { ensureSec(0); toast('车辆编码已存在（R-MD48）', 'error'); return; }
+  if (!editingId && vehicles.some(c => c.id === id)) { ensureSec(0); toast('车辆编码已存在', 'error'); return; }
   if (!name) { ensureSec(0); $('#f-name').focus(); toast('请填写车辆名称', 'error'); return; }
   if (!type) { ensureSec(0); toast('请选择车辆类型', 'error'); return; }
   if (!vin) { ensureSec(0); $('#f-vin').focus(); toast('请填写车辆识别代码（VIN）', 'error'); return; }
-  if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) { ensureSec(0); toast('车辆识别代码须为 17 位字母数字（不含 I/O/Q，R-MD50）', 'error'); return; }
-  if (vehicles.some(c => c.vin.toUpperCase() === vin && c.id !== editingId)) { ensureSec(0); toast('车辆识别代码已存在（R-MD50）', 'error'); return; }
-  if (!/^[1-9]\d*$/.test(load)) { ensureSec(0); toast('核定载质量须为正整数（kg，R-MD56）', 'error'); return; }
-  if (volume !== '' && !/^\d+(\.\d{1,3})?$/.test(volume)) { ensureSec(0); toast('车厢容积须为非负数值，最多 3 位小数（m³，R-MD100）', 'error'); return; }
+  if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) { ensureSec(0); toast('车辆识别代码须为 17 位字母数字（不含 I/O/Q）', 'error'); return; }
+  if (vehicles.some(c => c.vin.toUpperCase() === vin && c.id !== editingId)) { ensureSec(0); toast('车辆识别代码已存在', 'error'); return; }
+  if (!/^[1-9]\d*$/.test(load)) { ensureSec(0); toast('核定载质量须为正整数（kg）', 'error'); return; }
+  if (volume !== '' && !/^\d+(\.\d{1,3})?$/.test(volume)) { ensureSec(0); toast('车厢容积须为非负数值，最多 3 位小数（m³）', 'error'); return; }
   const gps = $('#f-gps').value.trim();
-  if (gps && vehicles.some(c => c.gps && c.gps.toUpperCase() === gps.toUpperCase() && c.id !== editingId)) { ensureSec(0); toast('GPS 设备代码已存在（R-MD101）', 'error'); return; }
+  if (gps && vehicles.some(c => c.gps && c.gps.toUpperCase() === gps.toUpperCase() && c.id !== editingId)) { ensureSec(0); toast('GPS 设备代码已存在', 'error'); return; }
   const hz = getRadio('f-hazmat') === '是';
   const hzNo = $('#f-hazmat-no').value.trim();
   const hzExp = $('#f-hazmat-expire').value;
   if (hz) {
-    if (!hzNo) { ensureSec(1); toast('请填写危化品运输许可证号（R-MD103）', 'error'); return; }
-    if (!hzExp) { ensureSec(1); toast('请填写危化品资质有效期（R-MD103）', 'error'); return; }
-    if (hzExp < todayISO()) { ensureSec(1); toast('危化品运输资质已过期，请填写有效期内日期（R-MD103）', 'error'); return; }
+    if (!hzNo) { ensureSec(1); toast('请填写危化品运输许可证号', 'error'); return; }
+    if (!hzExp) { ensureSec(1); toast('请填写危化品资质有效期', 'error'); return; }
+    if (hzExp < todayISO()) { ensureSec(1); toast('危化品运输资质已过期，请填写有效期内日期', 'error'); return; }
     const hzCls = $$('#f-hazmat-cls .hz-cls:checked').map(c => c.value);
-    if (!hzCls.length) { ensureSec(1); toast('请勾选危化品运输类别（至少 1 个，R-MD103）', 'error'); return; }
+    if (!hzCls.length) { ensureSec(1); toast('请勾选危化品运输类别（至少 1 个）', 'error'); return; }
     draft.cls = hzCls;
   } else draft.cls = [];
   if (!plate) { ensureSec(0); $('#f-plate').focus(); toast('请填写车牌号', 'error'); return; }
-  if (!/^[一-龥][A-Z][A-Z0-9]{5,6}$/.test(plate)) { ensureSec(0); toast('车牌号格式不正确（省份简称+字母+5~6位，R-MD56）', 'error'); return; }
-  if (vehicles.some(c => c.plate.toUpperCase() === plate && c.id !== editingId)) { ensureSec(0); toast('车牌号已存在（R-MD49）', 'error'); return; }
+  if (!/^[一-龥][A-Z][A-Z0-9]{5,6}$/.test(plate)) { ensureSec(0); toast('车牌号格式不正确（省份简称+字母+5~6位）', 'error'); return; }
+  if (vehicles.some(c => c.plate.toUpperCase() === plate && c.id !== editingId)) { ensureSec(0); toast('车牌号已存在', 'error'); return; }
   if (!carrier) { ensureSec(0); toast('请选择承运商', 'error'); return; }
-  if (!CARRIERS[carrier] || !CARRIERS[carrier].enabled) { ensureSec(0); toast('承运商未启用，不可选择（R-MD51）', 'error'); return; }
+  if (!CARRIERS[carrier] || !CARRIERS[carrier].enabled) { ensureSec(0); toast('承运商未启用，不可选择', 'error'); return; }
   const dids = draft.drivers.map(d => (d.id || '').trim());
   if (dids.some(v => !v)) { ensureSec(2); toast('司机编码不能为空，请选择或删除该行', 'error'); return; }
   const unknown = dids.filter(v => !DRIVERS[v] || (!DRIVERS[v].enabled && !origDrivers.has(v)));
-  if (unknown.length) { ensureSec(2); toast(`司机 ${unknown.join('、')} 不存在或未启用，不可新增关联（R-MD52）`, 'error'); return; }
-  if (new Set(dids).size !== dids.length) { ensureSec(2); toast('同一司机不可重复关联（R-MD52）', 'error'); return; }
-  if (draft.drivers.filter(d => d.primary).length > 1) { ensureSec(2); toast('同一车辆仅允许一名主驾（R-MD52）', 'error'); return; }
+  if (unknown.length) { ensureSec(2); toast(`司机 ${unknown.join('、')} 不存在或未启用，不可新增关联`, 'error'); return; }
+  if (new Set(dids).size !== dids.length) { ensureSec(2); toast('同一司机不可重复关联', 'error'); return; }
+  if (draft.drivers.filter(d => d.primary).length > 1) { ensureSec(2); toast('同一车辆仅允许一名主驾', 'error'); return; }
   draft.id = id; draft.name = name; draft.type = type; draft.vin = vin;
   draft.load = Number(load); draft.volume = volume === '' ? '' : Number(volume); draft.plate = plate;
   draft.engineModel = $('#f-engine-model').value.trim();
@@ -1175,7 +1172,7 @@ function cancelForm(){
 }
 function leaveConfirm(){ closeModal('dlg-leave'); closeModal('dlg-p2'); editingId = null; formDirty = false; }
 
-/* ---- P2 分区2：司机列表（B11/B12/B13，R-MD52） ---- */
+/* ---- 分区2：司机列表 ---- */
 function driverSelect(i, selected){
   const enabled = Object.keys(DRIVERS).filter(k => DRIVERS[k].enabled);
   let opts = '<option value="">请选择司机</option>' + enabled.map(code =>
@@ -1228,15 +1225,15 @@ function linkDrivers(){
   const unknown = ids.filter(v => !DRIVERS[v]);
   if (unknown.length) { toast(`司机 ${unknown.join('、')} 不存在，请检查`, 'error'); return; }
   const disabled = ids.filter(v => !DRIVERS[v].enabled && !origDrivers.has(v));
-  if (disabled.length) { toast(`司机 ${disabled.join('、')} 未启用，不可新增关联（R-MD52）`, 'error'); return; }
-  if (new Set(ids).size !== ids.length) { toast('同一司机不可重复关联（R-MD52）', 'error'); return; }
-  if (draft.drivers.filter(d => d.primary).length > 1) { toast('同一车辆仅允许一名主驾（R-MD52）', 'error'); return; }
+  if (disabled.length) { toast(`司机 ${disabled.join('、')} 未启用，不可新增关联`, 'error'); return; }
+  if (new Set(ids).size !== ids.length) { toast('同一司机不可重复关联', 'error'); return; }
+  if (draft.drivers.filter(d => d.primary).length > 1) { toast('同一车辆仅允许一名主驾', 'error'); return; }
   draft.drivers.forEach((d, i) => { d.id = ids[i]; if (!d.linkedAt) d.linkedAt = now(); });
   formDirty = true; renderDrivers();
   toast(`关联成功，本车已关联 ${draft.drivers.length} 名司机`, 'success');
 }
 
-/* ================= P3 详情 ================= */
+/* ================= 详情 ================= */
 function openDetail(id){
   currentDetailId = id;
   const c = vehicles.find(x => x.id === id); if (!c) return;
@@ -1303,7 +1300,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-MD-001-客户主数据-原型.html": "../合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-005-司机主数据-原型.html": "PRD-MD-005-司机主数据-原型.html", "PRD-MD-006-车辆主数据-原型.html": "PRD-MD-006-车辆主数据-原型.html", "PRD-MD-011-路线主数据-原型.html": "../运输网络/PRD-MD-011-路线主数据-原型.html", "PRD-OM-001-订单管理-原型.html": "../../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-002-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html"};
+  var REL={"PRD-TM-010-路线主数据-原型.html": "PRD-TM-010-路线主数据-原型.html", "PRD-APP-001-司机端登录-原型.html": "PRD-APP-001-司机端登录-原型.html", "PRD-TM-006-回单管理-原型.html": "PRD-TM-006-回单管理-原型.html", "PRD-TM-003-配载管理-原型.html": "PRD-TM-003-配载管理-原型.html", "PRD-BM-001-计费规则配置-原型.html": "PRD-BM-001-计费规则配置-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "PRD-APP-003-司机端运输任务-原型.html", "PRD-MD-004-供应商主数据-原型.html": "PRD-MD-004-供应商主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "PRD-TM-005-路线匹配规则-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "PRD-MD-009-物料供应商地址映射-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-TM-008-司机主数据-原型.html": "PRD-TM-008-司机主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "PRD-MD-007-地址主数据-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-MD-013-工厂主数据-原型.html": "PRD-MD-013-工厂主数据-原型.html", "PRD-TM-004-运输任务-原型.html": "PRD-TM-004-运输任务-原型.html", "PRD-MD-012-包装物料关系-原型.html": "PRD-MD-012-包装物料关系-原型.html", "PRD-MD-001-客户主数据-原型.html": "PRD-MD-001-客户主数据-原型.html", "PRD-OM-001-订单管理-原型.html": "PRD-OM-001-订单管理-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "PRD-OM-002-承运商分配规则-原型.html", "PRD-MD-010-区域主数据-原型.html": "PRD-MD-010-区域主数据-原型.html", "PRD-APP-002-司机端工作台-原型.html": "PRD-APP-002-司机端工作台-原型.html", "PRD-TM-002-运输计划-原型.html": "PRD-TM-002-运输计划-原型.html", "PRD-MD-003-物料主数据-原型.html": "PRD-MD-003-物料主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "PRD-TM-009-车辆主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "PRD-MD-002-承运商主数据-原型.html", "PRD-TM-001-运力池管理-原型.html": "PRD-TM-001-运力池管理-原型.html", "PRD-MD-008-月台主数据-原型.html": "PRD-MD-008-月台主数据-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}
