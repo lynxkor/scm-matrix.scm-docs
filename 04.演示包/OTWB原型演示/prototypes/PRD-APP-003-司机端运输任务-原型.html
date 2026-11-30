@@ -160,7 +160,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-APP-003 司机端运输任务 · 高保真交互原型</div>
-    <div class="pb-sub">司机端 APP · 运输管理-司机端-运输任务 · V1.0（草稿） · 模拟数据 · 司机张建国（宏图物流 · 沪AD12345）</div>
+    <div class="pb-sub">司机端 APP · 运输管理-司机端-运输任务 · V1.2（草稿） · 直送 / 循环取货 · 模拟数据 · 司机张建国（宏图物流 · 沪AD12345）</div>
   </div>
 </div>
 
@@ -185,8 +185,12 @@
 
       <!-- ═══════ 提货确认 ═════════ -->
       <div class="sheet" id="sheet-pick">
-        <div class="navbar"><button class="nav-back" onclick="tryClose('sheet-pick')">‹</button><span class="nav-title">提货确认</span></div>
+        <div class="navbar"><button class="nav-back" onclick="tryClose('sheet-pick')">‹</button><span class="nav-title" id="pick-title">提货确认</span></div>
         <div class="body">
+          <div class="card" id="pick-stop-card" hidden>
+            <div class="kv"><div class="k">当前停靠点</div><div class="v" id="pick-stop-name"></div></div>
+            <div class="kv"><div class="k">停靠点地址</div><div class="v" id="pick-stop-addr"></div></div>
+          </div>
           <div class="card">
             <div class="step"><div class="no">1</div>
               <div style="flex:1"><b>扫描单据号</b>
@@ -282,6 +286,7 @@
       <button onclick="loadTask('TT-20261129-0002')">TT-…-0002 · 运输中 → 应显示【送达】</button>
       <button onclick="loadTask('TT-20261129-0005')">TT-…-0005 · 待提货 → 应显示【提货】</button>
       <button onclick="loadTask('TT-20261129-0008')">TT-…-0008 · 待提货 → 应显示【提货】</button>
+      <button onclick="loadTask('TT-20261129-0012')">TT-…-0012 · 循环取货 → 停靠点逐点提货</button>
     </div>
     <div class="grp">
       <div class="cap">提货扫码三态（内， 双重校验）</div>
@@ -319,6 +324,18 @@ var TASKS={
    cust:'零跑汽车（售后备件仓）',contact:'赵主管',tel:'0571-86007788',
    plans:[{no:'TP-20261129-0031',supp:'杭州弹簧厂',cust:'零跑汽车（售后备件仓）',qty:60,danger:false}]}
 };
+Object.keys(TASKS).forEach(function(k){TASKS[k].transportType='直送';});
+TASKS['TT-20261129-0012']={id:'TT-20261129-0012',status:'待提货',transportType:'循环取货',
+  from:'合肥·智造基地一工厂',to:'合肥·智造基地一工厂',
+  pick:'11-29 07:00~07:30',arrive:'11-29 16:00~18:00',overdue:false,plate:'沪AD12345',driver:'张建国',
+  cust:'零跑汽车（合肥一厂）',contact:'刘主管',tel:'0551-65102200',
+  plans:[{no:'TP-20261129-0040',supp:'循环取货批次（2 家供应商）',cust:'零跑汽车（合肥一厂）',qty:100,danger:false}],
+  stops:[
+    {seq:1,name:'合肥·智造基地一工厂',type:'起点',addr:'安徽省合肥市经开区智造大道 1 号',status:'已完成',pcs:0},
+    {seq:2,name:'杭州湾·宁波华翔工厂',type:'取货',addr:'浙江省宁波市杭州湾新区华翔路 1 号',status:'待提货',pcs:40},
+    {seq:3,name:'宁波北仑仓',type:'取货',addr:'浙江省宁波市北仑区港区仓库 3 号库',status:'待提货',pcs:60},
+    {seq:4,name:'合肥·智造基地一工厂',type:'卸货',addr:'安徽省合肥市经开区智造大道 1 号',status:'待送达',pcs:100}
+  ],nextPick:1};
 /* 扫码模拟库：正确单据 / 别车任务 / 人车不符（任务车辆非本人出车车辆） */
 var SCAN={'ok':'TT-20261128-0008','wrong':'TT-20261128-0099','car':'TT-20261128-0009'};
 var SCAN_PLATE={'TT-20261128-0009':'沪B·88888'};
@@ -335,14 +352,24 @@ function hide(id){$('#'+id).hidden=true}
 
 /* ================= 渲染 ================= */
 function badge(s){var m={'待提货':'wait','运输中':'run'};return '<span class="badge '+(m[s]||'done')+'">'+s+'</span>'}
+function currentPickStop(t){ if(!t.stops) return null; return t.stops[t.nextPick]||null; }
+function pickStops(t){ return (t.stops||[]).filter(function(s){return s.type==='取货'}); }
+function pickDone(t){ return pickStops(t).filter(function(s){return s.status==='已完成'}).length; }
+function stopBadge(st){
+  var m={'已完成':'done','待提货':'wait','待送达':'run'};
+  return '<span class="badge '+(m[st]||'done')+'">'+st+'</span>';
+}
 function loadTask(id){
   cur=JSON.parse(JSON.stringify(TASKS[id]));
   var t=cur, danger=t.plans.some(function(p){return p.danger});
   $('#p1-body').innerHTML=
     '<div class="t-head">'
     +'<div class="t-row1"><span class="t-no mono">'+t.id+'</span>'+badge(t.status)+'</div>'
-    +'<div class="t-route">'+t.from+'<span class="arr">→</span>'+t.to+'</div>'
+    +'<div class="t-route">'+(t.transportType==='循环取货'
+        ? t.stops.map(function(x){return x.name}).join('<span class="arr">→</span>')
+        : t.from+'<span class="arr">→</span>'+t.to)+'</div>'
     +'<div class="t-lights">'
+    +'<span class="t-light">'+(t.transportType==='循环取货'?'循环取货 · '+pickStops(t).length+' 个取货点':'直送')+'</span>'
     +'<span class="t-light">提货 '+t.pick+'</span>'
     +'<span class="t-light'+(t.overdue?' warn':'')+'">'+(t.overdue?'⚠ 已超时 · ':'')+'到货 '+t.arrive+'</span>'
     +(danger?'<span class="badge red">含危险品</span>':'')
@@ -354,6 +381,14 @@ function loadTask(id){
     +'<div class="kv"><div class="k">执行车辆</div><div class="v mono">'+t.plate+'</div></div>'
     +'<div class="kv"><div class="k">执行司机</div><div class="v">'+t.driver+'</div></div>'
     +'</div>'
+    +(t.transportType==='循环取货'
+      ?'<div class="card"><div class="card-t">停靠点<span class="sub">按顺序逐点提货，最后返回工厂</span></div>'
+        +t.stops.map(function(x,i){return '<div class="plan-row" style="'+(i===t.nextPick?'background:var(--lc-color-brand-light);border-radius:6px;padding-left:6px;padding-right:6px;':'')+'">'
+          +'<div><div class="p-no">'+x.seq+'. '+x.name+'</div>'
+          +'<div class="p-sub">'+x.type+' · '+x.addr+'</div></div>'
+          +'<div class="p-qty">'+(x.pcs?'<b>'+x.pcs+'</b><span>件</span>':'')+'<div style="margin-top:2px">'+stopBadge(x.status)+'</div></div></div>'}).join('')
+        +'</div>'
+      :'')
     +'<div class="card"><div class="card-t">关联运输计划<span class="sub">一任务可装多计划</span></div>'
     +t.plans.map(function(p){return '<div class="plan-row"><div><div class="p-no mono">'+p.no+'</div>'
       +'<div class="p-sub">'+p.supp+' · '+p.cust+(p.danger?' · <span style="color:var(--lc-color-status-danger)">危险品</span>':'')+'</div></div>'
@@ -363,8 +398,11 @@ function loadTask(id){
 }
 function renderAct(){
   var s=cur.status,bar=$('#actbar');
-  if(s==='待提货')
-    bar.innerHTML='<button class="btn-big primary" onclick="openPick()">🚚 提货</button>';
+  if(s==='待提货'){
+    var st=cur.transportType==='循环取货'?currentPickStop(cur):null;
+    var label=st?'🚚 提货（取货点 '+(pickDone(cur)+1)+'/'+pickStops(cur).length+'）':'🚚 提货';
+    bar.innerHTML='<button class="btn-big primary" onclick="openPick()">'+label+'</button>';
+  }
   else if(s==='运输中')
     bar.innerHTML='<button class="btn-big primary" onclick="openSign()">📦 送达</button>';
   else
@@ -379,6 +417,13 @@ function openPick(){
   $('#pick-photos').innerHTML='';addPh('pick-photos',true);
   $('#pick-no2').className='no off';
   $('#btn-pick').disabled=true;
+  var st=cur.transportType==='循环取货'?currentPickStop(cur):null;
+  $('#pick-stop-card').hidden=!st;
+  $('#pick-title').textContent=st?'提货确认 · 取货点 '+(pickDone(cur)+1)+'/'+pickStops(cur).length:'提货确认';
+  if(st){
+    $('#pick-stop-name').textContent='第 '+st.seq+' 站 · '+st.name+'（'+st.type+'）';
+    $('#pick-stop-addr').textContent=st.addr;
+  }
   $('#sheet-pick').classList.add('open');
 }
 function simulateScan(kind){
@@ -430,6 +475,25 @@ function refreshPick(){
 }
 function submitPick(){
   if(!pickOk||$('#pick-photos').querySelectorAll('.ph.n').length<1){toast('请完成校验并拍摄装车照片');return}
+  if(cur.transportType==='循环取货'){
+    var st=currentPickStop(cur);
+    if(!st){toast('当前无待提货停靠点');return}
+    var live=TASKS[cur.id];
+    cur.stops[cur.nextPick].status='已完成';
+    var next=-1;
+    cur.stops.forEach(function(x,i){if(x.type==='取货'&&x.status==='待提货'&&next<0)next=i;});
+    live.stops=JSON.parse(JSON.stringify(cur.stops));
+    if(next>=0){
+      live.nextPick=next;
+      $('#d3-title').textContent='停靠点提货成功';
+      $('#d3-msg').innerHTML='停靠点 '+st.seq+' '+st.name+' 已完成提货，装车照片已写入该停靠点节点<br>继续前往下一停靠点：'+cur.stops[next].name;
+      show('dlg-d3');return;
+    }
+    live.status='运输中';live.overdue=false;live.nextPick=-1;
+    $('#d3-title').textContent='全部取货完成';
+    $('#d3-msg').innerHTML='任务 '+cur.id+'：全部取货停靠点已完成，待提货 → 运输中<br>返回工厂/仓库后执行【送达】；已回写运输计划与 OMS';
+    show('dlg-d3');return;
+  }
   TASKS[cur.id].status='运输中';TASKS[cur.id].overdue=false;
   $('#d3-title').textContent='提货成功';
   $('#d3-msg').innerHTML='任务 '+cur.id+'：待提货 → 运输中<br>装车照片已写入「提货发车」节点；已回写运输计划「已发运」与 OMS「执行中」';

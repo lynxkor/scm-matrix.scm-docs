@@ -272,7 +272,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-MD-003 物料主数据 · 高保真交互原型</div>
-    <div class="pb-sub">基础资料 MDM · 货物与包装-物料 · V1.2（草稿） · 依据 3.1 原型规划实现 P1/P2/P3/P9 + D1~D5，按钮 B01~B22（P1 含行内操作列）与业务规则 R-MD27~R-MD35 可交互体验</div>
+    <div class="pb-sub">基础资料 MDM · 货物与包装-物料 · V1.5（草稿） · 物料不维护规格与包装 · 规格/包装见包装物料关系（PRD-MD-012） · 原型 P1/P2/P3/P9 + D1~D5</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 物料列表</button>
@@ -416,8 +416,7 @@
             <thead>
               <tr>
                 <th class="c-check"><input type="checkbox" id="ck-all"></th>
-                <th>物料编码</th><th>物料名称</th><th>物料组</th>
-                <th>长×宽×高（cm）</th><th>净重（kg）</th><th>包装代码</th>
+                <th>物料编码</th><th>物料名称</th><th>物料组</th><th>计量单位</th>
                 <th>是否SN管理</th><th>是否危险品</th><th>是否启用</th>
                 <th>授权租户数</th><th>最后更新时间</th><th style="width:180px">操作</th>
               </tr>
@@ -451,7 +450,7 @@
 
           <!-- 分区1 基本信息 -->
           <div class="sec">
-            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>基本信息<span class="cnt">必填：物料编码、物料名称、物料组</span></div>
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>基本信息<span class="cnt">必填：物料编码、物料名称、物料组、计量单位</span></div>
             <div class="sec-b">
             <div class="fgrid">
               <div class="fitem"><div class="flabel"><span class="req">*</span>物料编码</div>
@@ -464,6 +463,11 @@
                   <option value="">请选择物料组</option>
                   <option>成品</option><option>半成品</option><option>原材料</option><option>辅料</option><option>包装材料</option>
                 </select><div class="hint">数据字典：物料组（字典自定义维护）</div></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>计量单位</div>
+                <div class="fctrl"><select class="sel" id="f-unit" onchange="markDirty()">
+                  <option value="">请选择计量单位</option>
+                  <option>件</option><option>台</option><option>组</option><option>根</option><option>支</option><option>个</option><option>kg</option><option>m</option><option>m²</option><option>m³</option><option>L</option>
+                </select><div class="hint">数据字典：计量单位（DICT-007）；订单、运输计划选择物料时带出</div></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>是否启用</div>
                 <div class="fctrl">
                   <label class="radio"><input type="radio" name="f-enabled" value="是" checked onchange="markDirty()">是</label>
@@ -471,33 +475,6 @@
                   <div class="hint">停用后新建单据不可选择该物料，历史单据不受影响</div></div></div>
               <div class="fitem span2"><div class="flabel">物料描述</div>
                 <div class="fctrl"><textarea class="ta" id="f-desc" maxlength="500" placeholder="物料档案补充说明" oninput="markDirty()"></textarea></div></div>
-            </div>
-            </div>
-          </div>
-
-          <!-- 分区2 规格与包装 -->
-          <div class="sec">
-            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>规格与包装<span class="cnt">长/宽/高单位 cm · 净重单位 kg · 最多 3 位小数（R-MD28）</span></div>
-            <div class="sec-b">
-            <div class="fgrid">
-              <div class="fitem"><div class="flabel">物料长（cm）</div>
-                <div class="fctrl"><input class="txt mono" id="f-len" type="number" step="0.001" min="0" placeholder="大于 0，最多 3 位小数" oninput="updateVol()">
-                </div></div>
-              <div class="fitem"><div class="flabel">物料宽（cm）</div>
-                <div class="fctrl"><input class="txt mono" id="f-wid" type="number" step="0.001" min="0" placeholder="大于 0，最多 3 位小数" oninput="updateVol()">
-                </div></div>
-              <div class="fitem"><div class="flabel">物料高（cm）</div>
-                <div class="fctrl"><input class="txt mono" id="f-hei" type="number" step="0.001" min="0" placeholder="大于 0，最多 3 位小数" oninput="updateVol()">
-                </div></div>
-              <div class="fitem"><div class="flabel">净重（kg）</div>
-                <div class="fctrl"><input class="txt mono" id="f-wt" type="number" step="0.001" min="0" placeholder="大于 0，最多 3 位小数" oninput="updateVol()">
-                <div class="hint">供配载载重校验与计费引用</div></div></div>
-              <div class="fitem"><div class="flabel">单件体积（m³）</div>
-                <div class="fctrl"><input class="txt mono" id="f-vol" readonly value="—">
-                <div class="hint">按 长×宽×高 自动计算（R-MD28），供订单体积、配载与计费引用</div></div></div>
-              <div class="fitem"><div class="flabel">包装代码</div>
-                <div class="fctrl"><select class="sel" id="f-pkg" onchange="onPkg()"></select>
-                <div class="hint" id="f-pkg-info">取自包装主数据（另册定义）；选择后带出包装名称与规格（R-MD29）</div></div></div>
             </div>
             </div>
           </div>
@@ -572,10 +549,6 @@
               <div class="dcard-b"><div class="detail-grid" id="p3-base"></div></div>
             </div>
             <div class="dcard">
-              <div class="dcard-t">规格与包装</div>
-              <div class="dcard-b"><div class="detail-grid" id="p3-spec"></div></div>
-            </div>
-            <div class="dcard">
               <div class="dcard-t">管控属性</div>
               <div class="dcard-b"><div class="detail-grid" id="p3-ctrl"></div></div>
             </div>
@@ -631,7 +604,7 @@
               <!-- P2 / P3 -->
               <rect x="720" y="36" width="370" height="78" rx="10" fill="#FAF6EA" stroke="#E0C98F"/>
               <text x="740" y="64" font-size="14" font-weight="800" fill="#0A0E0A">P2 新增/编辑物料（弹窗表单）</text>
-              <text x="740" y="88" font-size="11" fill="#3B3E3B">纵向折叠区：基本信息 / 规格与包装 / 管控属性 / 授权租户</text>
+              <text x="740" y="88" font-size="11" fill="#3B3E3B">纵向折叠区：基本信息 / 管控属性 / 授权租户</text>
               <text x="1070" y="64" font-size="11" fill="#9D9F9D" text-anchor="end">← 新增 B01 / 行内编辑 B02</text>
 
               <rect x="720" y="132" width="370" height="62" rx="10" fill="#E9FAEB" stroke="#009100"/>
@@ -684,7 +657,7 @@
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、分仓同步（批量）、导入、导出，勾选记录后执行。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），保存校验依据 R-MD27（物料编码唯一）、R-MD28（规格取值）与 R-MD29（包装需启用）；【详情】进入 P3 详情页。规则演示数据：M-30001/M-30003/M-30006 已被业务单据引用（删除时触发 R-MD34）；M-30006 引用的包装 PKG-004 已停用（R-MD29 存量引用不受影响演示）；M-30003（第9类 杂项危险物质）、M-30006（第3类 易燃液体）为危险品物料，危险品=是未选类别时保存被拦截（R-MD31），配载按类别匹配车辆资质（R-MD103）；M-30008 已授权 2 个租户，重复关联同一租户触发 R-MD33；长/宽/高/净重录入 0、负数或超过 3 位小数触发 R-MD28。
+          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、分仓同步（批量）、导入、导出，勾选记录后执行。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），保存校验依据 R-MD27（物料编码唯一）；【详情】进入 P3 详情页。规则演示数据：M-30001/M-30003/M-30006 已被业务单据引用（删除时触发 R-MD34）；M-30003（第9类 杂项危险物质）、M-30006（第3类 易燃液体）为危险品物料，危险品=是未选类别时保存被拦截（R-MD31），配载按类别匹配车辆资质（R-MD103）；M-30008 已授权 2 个租户，重复关联同一租户触发 R-MD33。
         </div>
       </section>
 
@@ -764,7 +737,7 @@
       <div id="d4-result" class="result-box hidden">
         导入完成：成功 <b style="color:var(--brand)">8</b> 行，失败 <b style="color:var(--red)">2</b> 行。
         <a href="javascript:;" onclick="toast('错误明细文件下载中…','info')">下载错误明细</a>
-        <div class="hint">物料编码/物料名称/物料组必输且编码唯一；规格取值按 R-MD28 校验；校验失败行不入库，错误文件注明原因，修改后可重新导入</div>
+        <div class="hint">物料编码/物料名称/物料组/计量单位必输且编码唯一；校验失败行不入库，错误文件注明原因，修改后可重新导入</div>
       </div>
     </div>
     <div class="modal-f">
@@ -829,13 +802,6 @@ function toggleAll(src, tbodySel){ $$(tbodySel + ' .row-check').forEach(c => c.c
 
 /* ================= 模拟数据 ================= */
 const GROUPS = ['成品','半成品','原材料','辅料','包装材料'];
-const PACKAGES = {
-  'PKG-001': { name:'标准纸箱（大）', spec:'600×400×400 mm', enabled:true },
-  'PKG-002': { name:'标准纸箱（中）', spec:'400×300×300 mm', enabled:true },
-  'PKG-003': { name:'出口木托盘',     spec:'1200×1000×150 mm', enabled:true },
-  'PKG-004': { name:'200L 镀锌铁桶',  spec:'∅585×920 mm', enabled:false },
-  'PKG-005': { name:'塑料周转筐',     spec:'600×400×280 mm', enabled:true }
-};
 const DANGER_CLS = ['第1类 爆炸品','第2类 气体','第3类 易燃液体','第4类 易燃固体等','第5类 氧化性物质',
   '第6类 毒性/感染性物质','第7类 放射性物质','第8类 腐蚀性物质','第9类 杂项危险物质'];
 
@@ -847,29 +813,29 @@ const TENANTS = {
 };
 let materials = [
   { id:'M-30001', name:'无线蓝牙耳机 X3 Pro', desc:'标配充电盒与两副耳塞，出货前需完成 SN 激活校验。',
-    group:'成品', len:22, wid:18, hei:14, wt:0.285, pkg:'PKG-002', sn:true, danger:false,
+    group:'成品', unit:'件', sn:true, danger:false,
     enabled:true, referenced:true, updateTime:'2026-11-18 14:22:31',
     tenants:[ { id:'T-20001', linkedAt:'2026-03-12 10:20:00' } ] },
   { id:'M-30002', name:'智能温控柜 800L', desc:'医疗冷链场景，运输全程温控记录。',
-    group:'成品', len:110, wid:60, hei:190, wt:85, pkg:'PKG-003', sn:true, danger:false,
+    group:'成品', unit:'台', sn:true, danger:false,
     enabled:true, referenced:true, updateTime:'2026-11-16 09:05:12', tenants:[] },
   { id:'M-30003', name:'锂电池组 48V 20Ah', desc:'Class 9 危险品，需危险品资质承运商运输。',
-    group:'半成品', len:30, wid:20, hei:15, wt:6.5, pkg:'PKG-002', sn:true, danger:true, dangerCls:'第9类 杂项危险物质',
+    group:'半成品', unit:'组', sn:true, danger:true, dangerCls:'第9类 杂项危险物质',
     enabled:true, referenced:true, updateTime:'2026-11-10 16:44:03', tenants:[] },
   { id:'M-30004', name:'ABS 阻燃料 25kg 装', desc:'注塑原材料，按袋收发。',
-    group:'原材料', len:60, wid:40, hei:20, wt:25, pkg:'PKG-005', sn:false, danger:false,
+    group:'原材料', unit:'kg', sn:false, danger:false,
     enabled:true, referenced:false, updateTime:'2026-11-19 11:30:45', tenants:[] },
   { id:'M-30005', name:'印刷电路板 PCBA-A12', desc:'',
-    group:'半成品', len:25, wid:20, hei:8, wt:0.45, pkg:'PKG-002', sn:true, danger:false,
+    group:'半成品', unit:'件', sn:true, danger:false,
     enabled:false, referenced:false, updateTime:'2026-11-12 10:18:26', tenants:[] },
   { id:'M-30006', name:'工业乙醇（分析纯）', desc:'易燃液体，专用铁桶包装。',
-    group:'辅料', len:58.5, wid:58.5, hei:92, wt:160, pkg:'PKG-004', sn:false, danger:true, dangerCls:'第3类 易燃液体',
+    group:'辅料', unit:'L', sn:false, danger:true, dangerCls:'第3类 易燃液体',
     enabled:true, referenced:true, updateTime:'2026-11-17 15:02:57', tenants:[] },
   { id:'M-30007', name:'瓦楞纸箱坯料（平板）', desc:'规格未维护，仅记录净重。',
-    group:'包装材料', len:null, wid:null, hei:null, wt:1.8, pkg:'', sn:false, danger:false,
+    group:'包装材料', unit:'个', sn:false, danger:false,
     enabled:true, referenced:false, updateTime:'2026-11-05 13:40:19', tenants:[] },
   { id:'M-30008', name:'产品说明书（中英文）', desc:'随机附件。',
-    group:'辅料', len:21, wid:14.5, hei:0.6, wt:0.12, pkg:'', sn:false, danger:false,
+    group:'辅料', unit:'个', sn:false, danger:false,
     enabled:true, referenced:false, updateTime:'2026-11-20 09:55:33',
     tenants:[ { id:'T-20002', linkedAt:'2026-05-08 09:12:33' },
               { id:'T-20004', linkedAt:'2026-09-21 16:40:10' } ] }
@@ -879,7 +845,6 @@ let materials = [
 let sel = new Set();          // P1 勾选的物料编码
 let pending = [];             // D1/D2/D3 确认框待操作的物料编码（工具栏批量或行内单条）
 let editingId = null;         // P2 编辑模式物料编码（null=新增）
-let editingOrigPkg = '';      // 编辑模式的原包装代码（停用包装存量引用不受 R-MD29 拦截）
 let draft = null;             // P2 工作副本
 let formDirty = false;        // B11 未保存提示
 let currentDetailId = null;   // P3 当前物料
@@ -916,19 +881,13 @@ function renderList(){
   $('#p1-count').textContent = list.length;
   $('#p1-selcount').textContent = sel.size;
   $('#p1-tbody').innerHTML = list.map(m => {
-    const dims = (m.len != null && m.wid != null && m.hei != null) ? `${m.len}×${m.wid}×${m.hei}` : '<span class="muted">—</span>';
-    const pkgCell = m.pkg
-      ? `<span class="mono" title="${esc((PACKAGES[m.pkg] || {}).name || '')}">${esc(m.pkg)}</span>`
-      : '<span class="muted">—</span>';
     return `
     <tr data-id="${esc(m.id)}" class="${sel.has(m.id) ? 'selected' : ''}">
       <td class="c-check"><input type="checkbox" ${sel.has(m.id) ? 'checked' : ''}></td>
       <td class="mono">${esc(m.id)}</td>
       <td>${esc(m.name)}</td>
       <td>${esc(m.group)}</td>
-      <td class="mono">${dims}</td>
-      <td class="mono">${m.wt != null ? m.wt : '<span class="muted">—</span>'}</td>
-      <td>${pkgCell}</td>
+      <td>${esc(m.unit || '—')}</td>
       <td>${m.sn ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
       <td>${m.danger ? `<span class="status red">是</span> <span class="status red" title="${esc(m.dangerCls || '')}">${esc((m.dangerCls || '未维护').slice(0, 3))}</span>` : '<span class="status gray">否</span>'}</td>
       <td>${m.enabled ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
@@ -940,7 +899,7 @@ function renderList(){
           : `<button class="act" onclick="event.stopPropagation();rowAct('enable','${esc(m.id)}')">启用</button>`}
       </td>
     </tr>`;
-  }).join('') || `<tr><td colspan="13" class="empty">未查询到符合条件的物料记录</td></tr>`;
+  }).join('') || `<tr><td colspan="11" class="empty">未查询到符合条件的物料记录</td></tr>`;
   $$('#p1-tbody tr[data-id]').forEach(tr =>
     tr.addEventListener('click', () => { const id = tr.dataset.id;
       sel.has(id) ? sel.delete(id) : sel.add(id); renderList(); }));
@@ -1037,40 +996,6 @@ function doExport(){
 
 /* ================= P2 表单页 ================= */
 function markDirty(){ formDirty = true; }
-function buildPkgOptions(cur){
-  let html = '<option value="">不引用包装（裸料）</option>';
-  for (const [code, p] of Object.entries(PACKAGES)) {
-    if (p.enabled || code === cur)
-      html += `<option value="${code}">${code} · ${p.name}${p.enabled ? '' : '（已停用）'}</option>`;
-  }
-  $('#f-pkg').innerHTML = html;
-  $('#f-pkg').value = cur || '';
-}
-function setPkgInfo(){
-  const v = $('#f-pkg').value, el = $('#f-pkg-info');
-  if (!v) { el.textContent = '取自包装主数据（另册定义）；选择后带出包装名称与规格（R-MD29）'; return; }
-  const p = PACKAGES[v];
-  if (!p) { el.textContent = '未匹配到包装主数据'; return; }
-  el.innerHTML = `${esc(p.name)} · ${esc(p.spec)} · ` + (p.enabled
-    ? '<span style="color:var(--brand)">启用</span>'
-    : '<span style="color:var(--red)">已停用（存量引用不受影响，不可新选择）</span>');
-}
-function onPkg(){ setPkgInfo(); markDirty(); }
-function volOf(l, w, h){
-  if (l == null || w == null || h == null) return '—';
-  const v = l * w * h / 1e6;
-  return v >= 0.001 ? v.toFixed(3) + ' m³' : '&lt;0.001 m³';
-}
-function volText(m){ return volOf(m.len, m.wid, m.hei); }
-function updateVol(){
-  const vals = ['f-len', 'f-wid', 'f-hei'].map(i => $('#'+i).value.trim());
-  if (vals.some(v => v === '')) { $('#f-vol').value = '—'; markDirty(); return; }
-  const nums = vals.map(Number);
-  if (nums.some(n => !isFinite(n) || n <= 0)) { $('#f-vol').value = '—'; markDirty(); return; }
-  $('#f-vol').value = nums[0] * nums[1] * nums[2] / 1e6 >= 0.001
-    ? (nums[0] * nums[1] * nums[2] / 1e6).toFixed(3) + ' m³' : '<0.001 m³';
-  markDirty();
-}
 function syncDangerWarn(){ $('#danger-warn').classList.toggle('hidden', getRadio('f-danger') !== '是'); }
 function fillDangerCls(selected){
   const sel = $('#f-danger-cls');
@@ -1083,19 +1008,11 @@ function onDanger(){
   if (!yes) $('#f-danger-cls').value = '';
   syncDangerWarn(); markDirty();
 }
-function dimRule(label, el){
-  const v = el.value.trim();
-  if (v === '') return { ok: true, v: null };
-  if (!/^\d+(\.\d{1,3})?$/.test(v) || Number(v) <= 0) return { ok: false };
-  return { ok: true, v: Number(v) };
-}
 function openForm(mode, id){
   editingId = mode === 'edit' ? id : null;
   const src = mode === 'edit' ? materials.find(m => m.id === id) : null;
-  editingOrigPkg = src ? (src.pkg || '') : '';
   draft = src ? JSON.parse(JSON.stringify(src))
-              : { id:'', name:'', desc:'', group:'', len:null, wid:null, hei:null, wt:null,
-                  pkg:'', sn:false, danger:false, dangerCls:'', enabled:true, tenants:[] };
+              : { id:'', name:'', desc:'', group:'', unit:'', sn:false, danger:false, dangerCls:'', enabled:true, tenants:[] };
   $('#p2-title').textContent = mode === 'edit' ? `编辑物料 · ${draft.id}` : '新增物料';
   $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
   $('#f-id').disabled = mode === 'edit';
@@ -1107,13 +1024,7 @@ function openForm(mode, id){
 function fillForm(){
   $('#f-id').value = draft.id; $('#f-name').value = draft.name;
   $('#f-desc').value = draft.desc || ''; $('#f-group').value = draft.group || '';
-  $('#f-len').value = draft.len ?? ''; $('#f-wid').value = draft.wid ?? '';
-  $('#f-hei').value = draft.hei ?? ''; $('#f-wt').value = draft.wt ?? '';
-  buildPkgOptions(draft.pkg); setPkgInfo();
-  $('#f-vol').value = draft.len != null && draft.wid != null && draft.hei != null
-    ? (draft.len * draft.wid * draft.hei / 1e6 >= 0.001
-        ? (draft.len * draft.wid * draft.hei / 1e6).toFixed(3) + ' m³' : '<0.001 m³')
-    : '—';
+  $('#f-unit').value = draft.unit || '';
   setRadio('f-enabled', draft.enabled ? '是' : '否');
   setRadio('f-sn', draft.sn ? '是' : '否');
   setRadio('f-danger', draft.danger ? '是' : '否');
@@ -1122,33 +1033,23 @@ function fillForm(){
   syncDangerWarn();
 }
 function saveForm(){
-  const id = $('#f-id').value.trim(), name = $('#f-name').value.trim(), group = $('#f-group').value;
+  const id = $('#f-id').value.trim(), name = $('#f-name').value.trim(), group = $('#f-group').value, unit = $('#f-unit').value;
   if (!id) { ensureSec(0); $('#f-id').focus(); toast('请填写物料编码', 'error'); return; }
   if (!/^[A-Za-z0-9_-]+$/.test(id)) { ensureSec(0); toast('物料编码仅允许字母、数字、-、_', 'error'); return; }
   if (!editingId && materials.some(m => m.id === id)) { ensureSec(0); toast('物料编码已存在（R-MD27）', 'error'); return; }
   if (!name) { ensureSec(0); $('#f-name').focus(); toast('请填写物料名称', 'error'); return; }
   if (!group) { ensureSec(0); toast('请选择物料组', 'error'); return; }
-  const specs = [['物料长', $('#f-len')], ['物料宽', $('#f-wid')], ['物料高', $('#f-hei')], ['净重', $('#f-wt')]]
-    .map(([label, el]) => [label, dimRule(label, el)]);
-  for (const [label, r] of specs) {
-    if (!r.ok) { ensureSec(1); toast(`${label}必须大于 0 且最多 3 位小数（R-MD28）`, 'error'); return; }
-  }
-  const pkg = $('#f-pkg').value;
-  if (pkg && PACKAGES[pkg] && !PACKAGES[pkg].enabled && pkg !== editingOrigPkg) {
-    ensureSec(1); toast('包装未启用，不可选择（R-MD29）', 'error'); return;
-  }
+  if (!unit) { ensureSec(0); toast('请选择计量单位', 'error'); return; }
   const tids = draft.tenants.map(t => (t.id || '').trim());
-  if (tids.some(v => !v)) { ensureSec(3); toast('租户ID不能为空，请填写或删除该行', 'error'); return; }
+  if (tids.some(v => !v)) { ensureSec(2); toast('租户ID不能为空，请填写或删除该行', 'error'); return; }
   const unknown = tids.filter(v => !TENANTS[v] || TENANTS[v].status !== '启用');
-  if (unknown.length) { ensureSec(3); toast(`租户 ${unknown.join('、')} 不存在或未启用，不可关联（R-MD33）`, 'error'); return; }
-  if (new Set(tids).size !== tids.length) { ensureSec(3); toast('同一租户不可重复关联（R-MD33）', 'error'); return; }
-  draft.id = id; draft.name = name; draft.group = group;
+  if (unknown.length) { ensureSec(2); toast(`租户 ${unknown.join('、')} 不存在或未启用，不可关联（R-MD33）`, 'error'); return; }
+  if (new Set(tids).size !== tids.length) { ensureSec(2); toast('同一租户不可重复关联（R-MD33）', 'error'); return; }
+  draft.id = id; draft.name = name; draft.group = group; draft.unit = unit;
   draft.desc = $('#f-desc').value.trim();
-  [draft.len, draft.wid, draft.hei, draft.wt] = specs.map(([, r]) => r.v);
-  draft.pkg = pkg;
   draft.sn = getRadio('f-sn') === '是';
   draft.danger = getRadio('f-danger') === '是';
-  if (draft.danger && !$('#f-danger-cls').value) { ensureSec(2); toast('是否危险品=是，请选择危险品类别（R-MD31）', 'error'); return; }
+  if (draft.danger && !$('#f-danger-cls').value) { ensureSec(1); toast('是否危险品=是，请选择危险品类别（R-MD31）', 'error'); return; }
   draft.dangerCls = draft.danger ? $('#f-danger-cls').value : '';
   draft.enabled = getRadio('f-enabled') === '是';
   draft.tenants.forEach((t, i) => { t.id = tids[i]; if (!t.linkedAt) t.linkedAt = now(); });
@@ -1219,16 +1120,8 @@ function openDetail(id){
     (m.referenced ? ' <span class="status yellow">已被业务单据引用</span>' : '');
   $('#p3-base').innerHTML = [
     ['物料编码', `<span class="mono">${esc(m.id)}</span>`], ['物料名称', esc(m.name)],
-    ['物料组', esc(m.group)], ['是否启用', m.enabled ? '是' : '否'],
+    ['物料组', esc(m.group)], ['计量单位', esc(m.unit || '—')], ['是否启用', m.enabled ? '是' : '否'],
     ['物料描述', m.desc ? esc(m.desc) : '—'], ['最后更新时间', `<span class="mono">${esc(m.updateTime)}</span>`]
-  ].map(([k, v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
-  const p = m.pkg ? PACKAGES[m.pkg] : null;
-  $('#p3-spec').innerHTML = [
-    ['物料长（cm）', m.len != null ? m.len : '—'], ['物料宽（cm）', m.wid != null ? m.wid : '—'],
-    ['物料高（cm）', m.hei != null ? m.hei : '—'], ['净重（kg）', m.wt != null ? m.wt : '—'],
-    ['单件体积（m³）', volText(m)],
-    ['包装代码', p ? `<span class="mono">${esc(m.pkg)}</span>` : '—'],
-    ['包装名称', p ? esc(p.name) : '—'], ['包装规格', p ? esc(p.spec) : '—']
   ].map(([k, v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
   $('#p3-ctrl').innerHTML = [
     ['是否SN管理', m.sn ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'],

@@ -305,7 +305,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-OM-002 承运商分配规则 · 高保真交互原型</div>
-    <div class="pb-sub">订单管理 OMS · 策略管理-承运商分配规则 · V1.0（草稿） · 依据 3.1 原型规划实现 P1/P2/P3 + D1~D5，按钮 B01~B23（P1 含行内操作列）与业务规则 R-OM17~R-OM24 以模拟数据实现，可点击体验</div>
+    <div class="pb-sub">订单管理 OMS · 策略管理-承运商分配规则 · V1.4（草稿） · 依据 3.1 原型规划实现 P1/P2/P3 + D1~D5，按钮 B01~B23（P1 含行内操作列）与业务规则 R-OM17~R-OM24 以模拟数据实现，可点击体验</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 规则列表</button>
@@ -342,6 +342,10 @@
   </div>
   <div class="sb-mod open"><span class="arr">▶</span>订单管理 OMS</div>
   <div class="sb-modbody">
+    <div class="sb-group"><span class="arr">▶</span>基础资料</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-006-单据类型-原型.html')">单据类型</div>
+    </div>
     <div class="sb-group"><span class="arr">▶</span>订单中心</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-OM-001-订单管理-原型.html')">订单管理</div>
@@ -415,11 +419,11 @@
               <div class="qitem"><div class="qlabel">优先级</div><input class="txt mono" type="number" id="q-pri" min="1" max="999" placeholder="1~999"></div>
               <div class="qitem"><div class="qlabel">适用订单场景</div>
                 <select class="sel" id="q-scene">
-                  <option>全部</option><option>零部件</option><option>备件</option><option>整车</option><option>KD</option><option>零星领料</option>
+                  <option>全部</option><option>零部件</option>
                 </select></div>
               <div class="qitem"><div class="qlabel">适用订单类型</div>
                 <select class="sel" id="q-type">
-                  <option>全部</option><option>ASN</option><option>TWD拉动单</option><option>调拨单</option>
+                  <option>全部</option><option>ASN</option><option>TWD拉动单</option><option>调拨单</option><option>排序单</option><option>退货单</option>
                 </select></div>
               <div class="qitem"><div class="qlabel">指派方式</div>
                 <select class="sel" id="q-assign">
@@ -473,7 +477,7 @@
         </div>
 
         <div class="note-strip">
-          <b>规则演示数据：</b>①R-OM19 生效期——CR-60007 已过期（失效 2026-11-20）、CR-60006 已停用，匹配时被跳过；②R-OM21 首个命中——工具栏【匹配测试】输入"零部件/ASN/起始地 AD-80003 宁波北仑港仓/公路"即命中 CR-60001（起始区域=华东港口区 属于 [华东一区,华东港口区]）；③R-OM22 轮询——目的地 AD-80004（华南配送区）命中 CR-60003，多次测试可见承运商在 CY-10005/CY-10002 间轮换；④R-OM17 删除约束——CR-60001/CR-60003 已被订单匹配引用，删除被拦截；⑤R-OM24 无命中——备件+铁路组合无规则命中，承运商留空走 TMS 调度。
+          <b>规则演示数据：</b>①R-OM19 生效期——CR-60007 已过期（失效 2026-11-20）、CR-60006 已停用，匹配时被跳过；②R-OM21 首个命中——工具栏【匹配测试】输入"零部件/ASN/起始地 AD-80003 宁波北仑港仓/公路"即命中 CR-60001（起始区域=华东港口区 属于 [华东一区,华东港口区]）；③R-OM22 轮询——目的地 AD-80004（华南配送区）命中 CR-60003，多次测试可见承运商在 CY-10005/CY-10002 间轮换；④R-OM17 删除约束——CR-60001/CR-60003 已被订单匹配引用，删除被拦截；⑤R-OM24 无命中——备件+铁路组合无规则命中（场景非一期零部件，规则跳过），承运商留空走 TMS 调度。
         </div>
       </section>
 
@@ -543,12 +547,18 @@
                   <option>唯一指定</option><option>多承运商轮询</option><option>按比例分配</option>
                 </select>
                 <div class="hint">命中后承运商回填方式（R-OM22）：唯一指定取首行；轮询按行号顺序；比例按比例加权随机</div></div></div>
-            <div class="fitem span2"><div class="flabel"><span class="req">*</span>适用订单场景</div>
-              <div class="fctrl"><div class="chkline" id="f-scenes"></div>
-                <div class="hint">多选，任一命中即适配；选"全部"等同不限（R-OM19）</div></div></div>
-            <div class="fitem span2"><div class="flabel"><span class="req">*</span>适用订单类型</div>
-              <div class="fctrl"><div class="chkline" id="f-types"></div>
-                <div class="hint">多选；排序单、退货单为预留值（R-OM15），不参与选择</div></div></div>
+            <div class="fitem"><div class="flabel"><span class="req">*</span>适用订单场景</div>
+              <div class="fctrl">
+                <select class="sel" id="f-scene" disabled title="一期固定零部件，不可修改">
+                  <option>零部件</option>
+                </select>
+                <div class="hint">下拉单选，一期固定「零部件」，只读不可修改（R-OM19）；其余场景后续版本开放</div></div></div>
+            <div class="fitem"><div class="flabel"><span class="req">*</span>适用订单类型</div>
+              <div class="fctrl">
+                <select class="sel" id="f-type" onchange="markDirty()">
+                  <option>全部</option><option>ASN</option><option>TWD拉动单</option><option>调拨单</option>
+                </select>
+                <div class="hint">下拉单选，引用单据类型主数据（PRD-OM-006），仅启用类型可选；选"全部"等同不限（R-OM19）</div></div></div>
             <div class="fitem"><div class="flabel"><span class="req">*</span>生效日期</div>
               <div class="fctrl"><input class="txt" type="date" id="f-eff" onchange="markDirty()"></div></div>
             <div class="fitem"><div class="flabel">失效日期</div>
@@ -776,8 +786,6 @@ function setRadio(name, v){ $$(`input[name="${name}"]`).forEach(r => r.checked =
 function toggleAll(src, tbodySel){ $$(tbodySel + ' .row-check').forEach(c => c.checked = src.checked); }
 
 /* ================= 模拟主数据 ================= */
-const SCENES = ['零部件','备件','整车','KD','零星领料'];
-const TYPES  = ['ASN','TWD拉动单','调拨单'];
 const MODES  = ['公路','快递','铁路','水运','航空'];
 const URGENCY = ['低','中','高','紧急'];
 const CUSTOMERS = { 'C-10001':'上海联创贸易有限公司', 'C-10002':'苏州恒远进出口有限公司',
@@ -809,14 +817,14 @@ function regionOf(addr){ return Object.keys(REGIONS)
 
 /* ================= 模拟规则（表头＋匹配条件＋指派结果） ================= */
 let rules = [
-  { id:'CR-60001', name:'华东零部件干线承运', pri:10, scenes:['零部件'], types:['全部'],
+  { id:'CR-60001', name:'华东零部件干线承运', pri:10, scene:'零部件', type:'全部',
     assign:'唯一指定', eff:'2026-11-01', exp:'', enabled:true, referenced:true,
     remark:'华东区域零部件干线默认由华通快运承运', creator:'赵策略', updater:'赵策略',
     createTime:'2026-11-01 09:30:00', updateTime:'2026-11-15 14:20:11',
     conds:[ { no:10, field:'起始区域', op:'属于', values:['AR-30001','AR-30002'] },
             { no:20, field:'运输方式', op:'等于', value:'公路' } ],
     results:[ { no:10, carr:'CY-10001', pct:'' } ] },
-  { id:'CR-60002', name:'苏州园区加急快递', pri:20, scenes:['全部'], types:['全部'],
+  { id:'CR-60002', name:'苏州园区加急快递', pri:20, scene:'零部件', type:'全部',
     assign:'唯一指定', eff:'2026-11-05', exp:'', enabled:true, referenced:false,
     remark:'苏州园区收货点加急件走快递', creator:'赵策略', updater:'赵策略',
     createTime:'2026-11-05 10:12:33', updateTime:'2026-11-05 10:12:33',
@@ -824,31 +832,31 @@ let rules = [
             { no:20, field:'紧急度', op:'等于', value:'高' },
             { no:30, field:'运输方式', op:'等于', value:'快递' } ],
     results:[ { no:10, carr:'CY-10001', pct:'' } ] },
-  { id:'CR-60003', name:'华南配送区轮询承运', pri:30, scenes:['全部'], types:['全部'],
+  { id:'CR-60003', name:'华南配送区轮询承运', pri:30, scene:'零部件', type:'全部',
     assign:'多承运商轮询', eff:'2026-11-01', exp:'', enabled:true, referenced:true,
     remark:'华南配送区两家承运商轮询', creator:'赵策略', updater:'赵策略',
     createTime:'2026-11-01 11:00:45', updateTime:'2026-11-18 09:15:20',
     conds:[ { no:10, field:'目的区域', op:'等于', value:'AR-30003' } ],
     results:[ { no:10, carr:'CY-10005', pct:'' }, { no:20, carr:'CY-10002', pct:'' } ] },
-  { id:'CR-60004', name:'公路干线比例分配', pri:40, scenes:['全部'], types:['全部'],
+  { id:'CR-60004', name:'公路干线比例分配', pri:40, scene:'零部件', type:'全部',
     assign:'按比例分配', eff:'2026-11-10', exp:'', enabled:true, referenced:false,
     remark:'公路干线按 6:4 分流两家承运商', creator:'赵策略', updater:'赵策略',
     createTime:'2026-11-10 15:44:02', updateTime:'2026-11-10 15:44:02',
     conds:[ { no:10, field:'运输方式', op:'等于', value:'公路' } ],
     results:[ { no:10, carr:'CY-10001', pct:60 }, { no:20, carr:'CY-10002', pct:40 } ] },
-  { id:'CR-60005', name:'零星领料兜底承运', pri:999, scenes:['零星领料'], types:['全部'],
+  { id:'CR-60005', name:'零部件兜底承运', pri:999, scene:'零部件', type:'全部',
     assign:'唯一指定', eff:'2026-11-01', exp:'', enabled:true, referenced:false,
-    remark:'零星领料统一由顺达车队兜底', creator:'赵策略', updater:'赵策略',
+    remark:'零部件订单统一由顺达车队兜底', creator:'赵策略', updater:'赵策略',
     createTime:'2026-11-01 16:20:18', updateTime:'2026-11-01 16:20:18',
     conds:[ { no:10, field:'目的区域', op:'不为空' } ],
     results:[ { no:10, carr:'CY-10003', pct:'' } ] },
-  { id:'CR-60006', name:'华东港口区旧规则', pri:50, scenes:['全部'], types:['全部'],
+  { id:'CR-60006', name:'华东港口区旧规则', pri:50, scene:'零部件', type:'全部',
     assign:'唯一指定', eff:'2026-06-01', exp:'', enabled:false, referenced:false,
     remark:'已被 CR-60001 取代，停用留档', creator:'赵策略', updater:'赵策略',
     createTime:'2026-06-01 09:00:00', updateTime:'2026-11-15 14:25:30',
     conds:[ { no:10, field:'起始区域', op:'等于', value:'AR-30002' } ],
     results:[ { no:10, carr:'CY-10002', pct:'' } ] },
-  { id:'CR-60007', name:'华东加急快递临时规则', pri:15, scenes:['全部'], types:['全部'],
+  { id:'CR-60007', name:'华东加急快递临时规则', pri:15, scene:'零部件', type:'全部',
     assign:'唯一指定', eff:'2026-11-10', exp:'2026-11-20', enabled:true, referenced:false,
     remark:'双11大促临时加急规则，已过期', creator:'赵策略', updater:'赵策略',
     createTime:'2026-11-10 08:30:00', updateTime:'2026-11-10 08:30:00',
@@ -884,8 +892,8 @@ function getFiltered(){
     (!q.code || r.id.toLowerCase().includes(q.code)) &&
     (!q.name || r.name.includes(q.name)) &&
     (q.pri === '' || String(r.pri) === q.pri) &&
-    (q.scene === '全部' || r.scenes.includes('全部') || r.scenes.includes(q.scene)) &&
-    (q.type === '全部' || r.types.includes('全部') || r.types.includes(q.type)) &&
+    (q.scene === '全部' || r.scene === q.scene) &&
+    (q.type === '全部' || r.type === '全部' || r.type === q.type) &&
     (q.assign === '全部' || r.assign === q.assign) &&
     (q.enabled === '全部' || (q.enabled === '是') === r.enabled));
 }
@@ -904,8 +912,8 @@ function renderList(){
       <td class="mono"><a class="link" href="javascript:void(0)" onclick="openDetail('${esc(r.id)}')">${esc(r.id)}</a></td>
       <td>${esc(r.name)}</td>
       <td class="mono">${r.pri}</td>
-      <td>${r.scenes.map(s => `<span class="pill">${esc(s)}</span>`).join('')}</td>
-      <td>${r.types.map(s => `<span class="pill">${esc(s)}</span>`).join('')}</td>
+      <td><span class="pill">${esc(r.scene)}</span></td>
+      <td><span class="pill">${esc(r.type)}</span></td>
       <td>${esc(r.assign)}</td>
       <td>${esc(carrierBrief(r))}</td>
       <td class="mono">${esc(r.eff)} ~ ${r.exp ? esc(r.exp) : '长期'}</td>
@@ -1035,8 +1043,8 @@ function evalCond(c, ord){
 }
 function inDate(r){ const td = today(); return r.eff <= td && (!r.exp || td <= r.exp); }
 function scopeOk(r, ord){
-  const s = r.scenes.includes('全部') || r.scenes.includes(ord.scene);
-  const t = r.types.includes('全部') || r.types.includes(ord.type);
+  const s = r.scene === ord.scene;          /* 场景：单选，取值相等即适配 */
+  const t = r.type === '全部' || r.type === ord.type;   /* 类型：单选，全部=不限 */
   return s && t;
 }
 function matchRule(ord){   /* 返回 { rule, trace } 或 { rule:null, trace } */
@@ -1044,7 +1052,7 @@ function matchRule(ord){   /* 返回 { rule, trace } 或 { rule:null, trace } */
   for (const r of sortedRules()) {
     if (!r.enabled) { trace.push({ r, st:'skip', why:'已停用' }); continue; }
     if (!inDate(r)) { trace.push({ r, st:'skip', why:`不在有效期（${r.eff} ~ ${r.exp || '长期'}）` }); continue; }
-    if (!scopeOk(r, ord)) { trace.push({ r, st:'skip', why:`适用范围不符（${r.scenes.join('/')} · ${r.types.join('/')}）` }); continue; }
+    if (!scopeOk(r, ord)) { trace.push({ r, st:'skip', why:`适用范围不符（场景 ${r.scene} · 类型 ${r.type}）` }); continue; }
     const failed = r.conds.filter(c => !evalCond(c, ord));
     if (failed.length) {
       trace.push({ r, st:'miss', why:'条件不满足：' + failed.map(c => {
@@ -1111,22 +1119,6 @@ function runTest(){
 }
 
 /* ================= P2 表单 ================= */
-function renderChkPills(){
-  $('#f-scenes').innerHTML = ['全部', ...SCENES].map(s =>
-    `<span class="chkpill ${draft.scenes.includes(s) ? 'on' : ''}" onclick="togglePill('scenes','${s}')">${s}</span>`).join('');
-  $('#f-types').innerHTML = ['全部', ...TYPES].map(s =>
-    `<span class="chkpill ${draft.types.includes(s) ? 'on' : ''}" onclick="togglePill('types','${s}')">${s}</span>`).join('');
-}
-function togglePill(key, v){
-  const arr = draft[key], i = arr.indexOf(v);
-  if (i >= 0) arr.splice(i, 1); else {
-    arr.push(v);
-    if (v === '全部') arr.length = 0, arr.push('全部');
-    else { const j = arr.indexOf('全部'); if (j >= 0) arr.splice(j, 1); }
-  }
-  if (!arr.length) arr.push('全部');
-  formDirty = true; renderChkPills();
-}
 function markDirty(){ formDirty = true; }
 
 function openForm(mode, id){
@@ -1134,7 +1126,7 @@ function openForm(mode, id){
   editingId = mode === 'edit' ? id : null;
   draft = {
     name: src ? src.name : '', pri: src ? src.pri : 100,
-    scenes: src ? [...src.scenes] : ['全部'], types: src ? [...src.types] : ['全部'],
+    scene: src ? src.scene : '零部件', type: src ? src.type : '全部',
     assign: src ? src.assign : '唯一指定',
     eff: src ? src.eff : today(), exp: src ? src.exp : '',
     enabled: src ? src.enabled : true, remark: src ? src.remark : '',
@@ -1147,12 +1139,13 @@ function openForm(mode, id){
   codeInput.value = src ? src.id : ''; codeInput.disabled = !!src;
   $('#f-name').value = draft.name;
   $('#f-pri').value = draft.pri;
+  $('#f-scene').value = draft.scene; $('#f-type').value = draft.type;
   $('#f-assign').value = draft.assign;
   $('#f-eff').value = draft.eff; $('#f-exp').value = draft.exp;
   setRadio('f-enabled', draft.enabled ? '是' : '否');
   $('#f-remark').value = draft.remark;
   formDirty = false;
-  renderChkPills(); renderConds(); renderResults();
+  renderConds(); renderResults();
   const mb = $('#dlg-p2 .modal-b'); if (mb) mb.scrollTop = 0;
   openModal('dlg-p2');
 }
@@ -1292,8 +1285,9 @@ function saveForm(){
   const eff = $('#f-eff').value, exp = $('#f-exp').value;
   if (!eff) { toast('请选择生效日期', 'error'); return; }
   if (exp && exp < eff) { toast('失效日期不可早于生效日期（R-OM19）', 'error'); return; }
-  if (!draft.scenes.length) { toast('请选择适用订单场景', 'error'); return; }
-  if (!draft.types.length) { toast('请选择适用订单类型', 'error'); return; }
+  const scene = $('#f-scene').value, type = $('#f-type').value;
+  if (!scene) { toast('请选择适用订单场景', 'error'); return; }
+  if (!type) { toast('请选择适用订单类型', 'error'); return; }
   /* R-OM20 */
   for (const c of draft.conds) {
     if (!c.field) { toast(`第 ${c.no} 行：请选择条件字段（R-OM20）`, 'error'); return; }
@@ -1317,7 +1311,7 @@ function saveForm(){
     if (Math.abs(sum - 100) > 0.005) { toast(`分配比例合计须=100%（当前 ${Math.round(sum * 100) / 100}%，R-OM22）`, 'error'); return; }
   }
   /* 提交 */
-  const payload = { name, pri: p, scenes: [...draft.scenes], types: [...draft.types],
+  const payload = { name, pri: p, scene, type,
     assign: draft.assign, eff, exp, enabled: getRadio('f-enabled') === '是',
     remark: $('#f-remark').value.trim(),
     conds: draft.conds.map(c => ({ ...c })), results: draft.results.map(r => ({ ...r })) };
@@ -1348,8 +1342,8 @@ function openDetail(id){
   $('#p3-base').innerHTML =
     F('规则编码', `<span class="mono">${esc(r.id)}</span>`) + F('规则名称', esc(r.name)) +
     F('优先级', `<span class="mono">${r.pri}</span>`) + F('指派方式', esc(r.assign)) +
-    F('适用订单场景', r.scenes.map(s => `<span class="pill">${esc(s)}</span>`).join('')) +
-    F('适用订单类型', r.types.map(s => `<span class="pill">${esc(s)}</span>`).join('')) +
+    F('适用订单场景', `<span class="pill">${esc(r.scene)}</span>`) +
+    F('适用订单类型', `<span class="pill">${esc(r.type)}</span>`) +
     F('有效期', `<span class="mono">${esc(r.eff)} ~ ${r.exp ? esc(r.exp) : '长期'}</span>`) +
     F('是否启用', r.enabled ? '是' : '否') +
     `<div class="detail-field" style="grid-column:1/-1"><span>备注</span><strong>${r.remark ? esc(r.remark) : '—'}</strong></div>`;
@@ -1411,7 +1405,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-MD-001-客户主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-OM-001-订单管理-原型.html": "../PRD-OM-001-订单管理-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "PRD-OM-002-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html"};
+  var REL={"PRD-MD-001-客户主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-OM-001-订单管理-原型.html": "../PRD-OM-001-订单管理-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "PRD-OM-002-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-OM-006-单据类型-原型.html": "../基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

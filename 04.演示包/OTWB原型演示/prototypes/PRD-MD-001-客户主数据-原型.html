@@ -142,6 +142,26 @@
   .txt::placeholder, .ta::placeholder { color: var(--muted); }
   .txt:focus, .sel:focus, .ta:focus { border-color: var(--brand); }
   .txt:disabled { background: var(--bg); color: var(--muted); cursor: not-allowed; }
+
+  /* ===== 地址主数据下拉选择（R-MD106） ===== */
+  .ac-wrap { position: relative; }
+  .ac-wrap .txt { padding-right: 28px; }
+  .ac-caret { position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+              color: var(--muted); font-size: 9px; pointer-events: none; }
+  .ac-list { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; max-height: 232px; overflow-y: auto;
+             background: #fff; border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow); }
+  .ac-list.up { top: auto; bottom: calc(100% + 4px); }
+  .ac-item { display: flex; gap: 8px; align-items: flex-start; padding: 7px 10px; cursor: pointer;
+             border-bottom: 1px solid var(--line-soft); }
+  .ac-item:last-child { border-bottom: 0; }
+  .ac-item:hover, .ac-item.on { background: var(--brand-weak); }
+  .ac-item .ac-code { flex-shrink: 0; color: var(--muted); font-family: "SF Mono", Consolas, monospace;
+                      font-size: 12px; line-height: 18px; }
+  .ac-item .ac-main { flex: 1; min-width: 0; }
+  .ac-item .ac-name { color: var(--ink); font-size: 13px; line-height: 18px; }
+  .ac-item .ac-meta { color: var(--muted); font-size: 11.5px; line-height: 16px; margin-top: 1px;
+                      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ac-empty { padding: 12px 10px; text-align: center; color: var(--muted); font-size: 12px; }
   .ta { width: 100%; min-height: 72px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm);
         font-size: 14px; color: var(--sub); background: #fff; outline: none; resize: vertical; transition: border-color var(--t-fast); }
   input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); margin: 0; }
@@ -174,9 +194,11 @@
   /* ===== P2 表单弹窗（分区纵向折叠） ===== */
   .modal.lg { width: 900px; max-width: 96vw; max-height: 86vh; display: flex; flex-direction: column; }
   .modal.lg .modal-b { flex: 1; overflow-y: auto; padding: 16px; }
-  .sec { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; background: #fff; overflow: hidden; }
+  .sec { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; background: #fff; overflow: visible; }
   .sec-h { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; background: var(--line-soft);
+           border-radius: 7px 7px 0 0;
            font-weight: 600; font-size: 14px; color: var(--ink); cursor: pointer; user-select: none; transition: background var(--t-fast); }
+  .sec.closed .sec-h { border-radius: 7px; }
   .sec-h:hover { background: var(--brand-weak); }
   .sec-h .arrow { font-size: 10px; color: var(--brand); transition: transform var(--t-fast); display: inline-block; }
   .sec.closed .arrow { transform: rotate(-90deg); }
@@ -274,7 +296,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-MD-001 客户主数据 · 高保真交互原型</div>
-    <div class="pb-sub">基础资料 MDM · 合作伙伴-客户 · V1.2（草稿） · 依据 3.1 原型规划实现 P1/P2/P3/P9 + D1~D5，按钮 B01~B24（P1 含行内操作列）与业务规则 R-MD02~R-MD05、R-MD16、R-MD17 可交互体验</div>
+    <div class="pb-sub">基础资料 MDM · 合作伙伴-客户 · V1.4（草稿） · 依据 3.1 原型规划实现 P1/P2/P3/P9 + D1~D5，按钮 B01~B24（P1 含行内操作列）与业务规则 R-MD02~R-MD05、R-MD16、R-MD17、R-MD105、R-MD106 可交互体验</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 客户列表</button>
@@ -410,7 +432,7 @@
             <thead>
               <tr>
                 <th class="c-check"><input type="checkbox" id="ck-all"></th>
-                <th>客户编码</th><th>客户名称</th><th>客户简称</th><th>是否启用</th>
+                <th>客户编码</th><th>客户名称</th><th>客户简称</th><th>是否启用</th><th>是否结算客户</th>
                 <th>地址数</th><th>授权租户数</th><th>最后更新时间</th><th style="width:180px">操作</th>
               </tr>
             </thead>
@@ -459,6 +481,11 @@
                   <label class="radio"><input type="radio" name="f-enabled" value="是" checked onchange="markDirty()">是</label>
                   <label class="radio"><input type="radio" name="f-enabled" value="否" onchange="markDirty()">否</label>
                   <div class="hint">停用后新建单据不可选择该客户，历史单据不受影响</div></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>是否结算客户</div>
+                <div class="fctrl">
+                  <label class="radio"><input type="radio" name="f-settle" value="是" onchange="markDirty()">是</label>
+                  <label class="radio"><input type="radio" name="f-settle" value="否" checked onchange="markDirty()">否</label>
+                  <div class="hint">=是时作为 BMS 应收结算的结算主体（R-MD105）</div></div></div>
               <div class="fitem span2"><div class="flabel">客户描述</div>
                 <div class="fctrl"><textarea class="ta" id="f-desc" maxlength="500" placeholder="客户档案补充说明" oninput="markDirty()"></textarea></div></div>
             </div>
@@ -472,12 +499,12 @@
             <div class="sub-tb-bar">
               <button class="btn sm primary" onclick="addrAdd()">＋ 新增行</button>
               <button class="btn sm" onclick="addrDel()">删除行</button>
-              <span class="hint">同一地址类型仅允许一条默认记录（R-MD05）；被未完结订单引用的地址不可删除（B13）</span>
+              <span class="hint">地址引用地址主数据（PRD-MD-007），输入编码/名称/详细地址/地区可模糊搜索，仅可选启用状态的地址（R-MD106）；同一地址类型仅允许一条默认记录（R-MD05）；被未完结订单引用的地址不可删除（B13）</span>
             </div>
             <table>
               <thead><tr>
                 <th class="c-check"><input type="checkbox" id="ck-addr-all" onchange="toggleAll(this,'#addr-tbody')"></th>
-                <th style="width:44px">序号</th><th>地址 *</th><th style="width:130px">地址类型 *</th>
+                <th style="width:44px">序号</th><th>地址 *<span class="muted" style="font-weight:400;font-size:11px">（地址主数据）</span></th><th style="width:130px">地址类型 *</th>
                 <th style="width:90px">是否默认</th><th style="width:110px">订单引用</th>
               </tr></thead>
               <tbody id="addr-tbody"></tbody>
@@ -638,7 +665,7 @@
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、分仓同步（批量）、导入、导出，勾选记录后执行。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），保存校验依据 R-MD02（客户编码唯一）；【详情】进入 P3 详情页。规则演示数据：C-10001/C-10003/C-10006 已被业务单据引用（删除时触发 R-MD17）；C-10001 地址"华志路1588号"已被未完结订单引用（地址删行触发 B13 约束）；C-10004 已授权 2 个租户，重复关联同一租户触发 R-MD16。
+          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、分仓同步（批量）、导入、导出，勾选记录后执行。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），保存校验依据 R-MD02（客户编码唯一）；【详情】进入 P3 详情页。规则演示数据：C-10001/C-10003/C-10006 已被业务单据引用（删除时触发 R-MD17）；C-10001 地址「上海青浦工厂」已被未完结订单引用（地址删行触发 B13 约束）；P2 客户地址列输入「园区」「上海」等关键字可体验地址主数据下拉模糊搜索（仅列出启用地址，R-MD106），未从下拉选择直接保存将被拦截；C-10004 已授权 2 个租户，重复关联同一租户触发 R-MD16。
         </div>
       </section>
 
@@ -788,42 +815,64 @@ const TENANTS = {
   'T-20003': { name:'鹏城国际货运（深圳）有限公司', admin:'赵鹏城', status:'停用' },
   'T-20004': { name:'蓉城供应链协同平台', admin:'周蓉', status:'启用' }
 };
+
+/* 地址主数据（PRD-MD-007）模拟数据：客户地址只能从此列表下拉选择（R-MD106） */
+const ADDRESSES = [
+  { id:'AD-80001', name:'上海青浦工厂',     region:'上海市/市辖区/青浦区',   detail:'华新镇华志路1588号',          enabled:true  },
+  { id:'AD-80002', name:'苏州园区收货点',   region:'江苏省/苏州市/工业园区', detail:'星湖街218号生物纳米园B2栋',   enabled:true  },
+  { id:'AD-80003', name:'宁波北仑港仓',     region:'浙江省/宁波市/北仑区',   detail:'永河路55号港区仓库3号库',     enabled:true  },
+  { id:'AD-80004', name:'广州黄埔配送中心', region:'广东省/广州市/黄埔区',   detail:'开发大道42号物流园A库',       enabled:true  },
+  { id:'AD-80005', name:'成都双流转运点',   region:'四川省/成都市/双流区',   detail:'西航港大道中四段219号',       enabled:false },
+  { id:'AD-80006', name:'武汉东西湖仓',     region:'湖北省/武汉市/东西湖区', detail:'金山大道特1号保税物流中心',   enabled:true  },
+  { id:'AD-80007', name:'合肥高新收货点',   region:'安徽省/合肥市/高新区',   detail:'望江西路5089号创新产业园',    enabled:true  },
+  { id:'AD-80008', name:'深圳南山客户点',   region:'广东省/深圳市/南山区',   detail:'科技园科苑路15号科兴科学园',  enabled:false },
+  { id:'AD-80009', name:'北京海淀客户点',   region:'北京市/市辖区/海淀区',   detail:'上地信息路2号',               enabled:true  },
+  { id:'AD-80010', name:'杭州滨江客户点',   region:'浙江省/杭州市/滨江区',   detail:'江南大道588号',               enabled:true  },
+  { id:'AD-80011', name:'上海嘉定安亭点',   region:'上海市/市辖区/嘉定区',   detail:'安亭镇墨玉路88号',            enabled:true  },
+  { id:'AD-80012', name:'苏州相城收货点',   region:'江苏省/苏州市/相城区',   detail:'太阳路160号',                 enabled:true  },
+  { id:'AD-80013', name:'深圳宝安收货点',   region:'广东省/深圳市/宝安区',   detail:'西乡大道288号',               enabled:true  }
+];
+const ADDR_MAP = Object.fromEntries(ADDRESSES.map(a => [a.id, a]));
+function addrOf(a){ return a && a.addrId ? ADDR_MAP[a.addrId] : null; }
+function addrLabel(a){ const m = addrOf(a); return m ? m.name : ''; }
+function addrMeta(a){ const m = addrOf(a); return m ? `${m.id} · ${m.region} ${m.detail}` : ''; }
+
 let customers = [
   { id:'C-10001', name:'上海联创贸易有限公司', shortName:'上海联创', desc:'华东区域核心客户，主营快消品干线运输，月均发货约 120 车。',
-    enabled:true, referenced:true, updateTime:'2026-11-18 14:22:31',
-    addresses:[ {addr:'上海市青浦区华新镇华志路1588号', type:'目的地', def:true, refd:true},
-                {addr:'上海市嘉定区安亭镇墨玉路88号', type:'通用', def:false, refd:false} ],
+    enabled:true, settle:true, referenced:true, updateTime:'2026-11-18 14:22:31',
+    addresses:[ {addrId:'AD-80001', type:'目的地', def:true, refd:true},
+                {addrId:'AD-80011', type:'通用', def:false, refd:false} ],
     tenants:[ { id:'T-20001', linkedAt:'2026-03-12 10:20:00' } ] },
   { id:'C-10002', name:'苏州恒远进出口有限公司', shortName:'苏州恒远', desc:'',
-    enabled:true, referenced:false, updateTime:'2026-11-16 09:05:12',
-    addresses:[ {addr:'苏州工业园区星湖街218号', type:'起始地', def:true, refd:false},
-                {addr:'苏州市相城区太阳路160号', type:'目的地', def:true, refd:false} ],
+    enabled:true, settle:false, referenced:false, updateTime:'2026-11-16 09:05:12',
+    addresses:[ {addrId:'AD-80002', type:'起始地', def:true, refd:false},
+                {addrId:'AD-80012', type:'目的地', def:true, refd:false} ],
     tenants:[] },
   { id:'C-10003', name:'北京中科华立科技有限公司', shortName:'中科华立', desc:'科研设备运输，需全程温控。',
-    enabled:false, referenced:true, updateTime:'2026-11-10 16:44:03',
-    addresses:[ {addr:'北京市海淀区上地信息路2号', type:'目的地', def:true, refd:true} ],
+    enabled:false, settle:true, referenced:true, updateTime:'2026-11-10 16:44:03',
+    addresses:[ {addrId:'AD-80009', type:'目的地', def:true, refd:true} ],
     tenants:[] },
   { id:'C-10004', name:'广州启润实业有限公司', shortName:'广州启润', desc:'华南区域客户，支持快递与公路联运。',
-    enabled:true, referenced:false, updateTime:'2026-11-19 11:30:45',
-    addresses:[ {addr:'广州经济技术开发区开发大道42号', type:'目的地', def:true, refd:false} ],
+    enabled:true, settle:false, referenced:false, updateTime:'2026-11-19 11:30:45',
+    addresses:[ {addrId:'AD-80004', type:'目的地', def:true, refd:false} ],
     tenants:[ { id:'T-20002', linkedAt:'2026-05-08 09:12:33' },
               { id:'T-20004', linkedAt:'2026-09-21 16:40:10' } ] },
   { id:'C-10005', name:'成都天府供应链管理有限公司', shortName:'天府供应链', desc:'',
-    enabled:true, referenced:false, updateTime:'2026-11-12 10:18:26',
-    addresses:[ {addr:'成都市高新区天府大道北段1700号', type:'通用', def:true, refd:false} ],
+    enabled:true, settle:true, referenced:false, updateTime:'2026-11-12 10:18:26',
+    addresses:[ {addrId:'AD-80005', type:'通用', def:true, refd:false} ],
     tenants:[ { id:'T-20004', linkedAt:'2026-07-30 14:05:52' } ] },
   { id:'C-10006', name:'武汉江城国际贸易有限公司', shortName:'江城国际', desc:'华中区域客户，季度对账。',
-    enabled:true, referenced:true, updateTime:'2026-11-17 15:02:57',
-    addresses:[ {addr:'武汉市东西湖区金山大道特1号', type:'目的地', def:true, refd:false} ],
+    enabled:true, settle:true, referenced:true, updateTime:'2026-11-17 15:02:57',
+    addresses:[ {addrId:'AD-80006', type:'目的地', def:true, refd:false} ],
     tenants:[] },
   { id:'C-10007', name:'杭州湾数字科技有限公司', shortName:'杭州湾数字', desc:'',
-    enabled:false, referenced:false, updateTime:'2026-11-05 13:40:19',
-    addresses:[ {addr:'杭州市滨江区江南大道588号', type:'目的地', def:true, refd:false} ],
+    enabled:false, settle:false, referenced:false, updateTime:'2026-11-05 13:40:19',
+    addresses:[ {addrId:'AD-80010', type:'目的地', def:true, refd:false} ],
     tenants:[] },
   { id:'C-10008', name:'深圳鹏城跨境电子商务有限公司', shortName:'鹏城跨境', desc:'跨境电商客户，航空干线为主。',
-    enabled:true, referenced:false, updateTime:'2026-11-20 09:55:33',
-    addresses:[ {addr:'深圳市南山区科技园科苑路15号', type:'目的地', def:true, refd:true},
-                {addr:'深圳市宝安区西乡大道288号', type:'起始地', def:true, refd:false} ],
+    enabled:true, settle:false, referenced:false, updateTime:'2026-11-20 09:55:33',
+    addresses:[ {addrId:'AD-80008', type:'目的地', def:true, refd:true},
+                {addrId:'AD-80013', type:'起始地', def:true, refd:false} ],
     tenants:[ { id:'T-20004', linkedAt:'2026-08-14 11:26:07' } ] }
 ];
 
@@ -869,6 +918,7 @@ function renderList(){
       <td>${esc(c.name)}</td>
       <td>${c.shortName ? esc(c.shortName) : '<span class="muted">—</span>'}</td>
       <td>${c.enabled ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
+      <td>${c.settle ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
       <td class="mono">${c.addresses.length}</td>
       <td class="mono">${c.tenants.length}</td>
       <td class="muted mono">${esc(c.updateTime)}</td>
@@ -877,7 +927,7 @@ function renderList(){
           ? `<button class="act" onclick="event.stopPropagation();rowAct('disable','${esc(c.id)}')">停用</button>`
           : `<button class="act" onclick="event.stopPropagation();rowAct('enable','${esc(c.id)}')">启用</button>`}
       </td>
-    </tr>`).join('') || `<tr><td colspan="9" class="empty">未查询到符合条件的客户记录</td></tr>`;
+    </tr>`).join('') || `<tr><td colspan="10" class="empty">未查询到符合条件的客户记录</td></tr>`;
   $$('#p1-tbody tr[data-id]').forEach(tr =>
     tr.addEventListener('click', () => { const id = tr.dataset.id;
       sel.has(id) ? sel.delete(id) : sel.add(id); renderList(); }));
@@ -977,7 +1027,7 @@ function openForm(mode, id){
   editingId = mode === 'edit' ? id : null;
   const src = mode === 'edit' ? customers.find(c => c.id === id) : null;
   draft = src ? JSON.parse(JSON.stringify(src))
-              : { id:'', name:'', shortName:'', desc:'', enabled:true, addresses:[], tenants:[] };
+              : { id:'', name:'', shortName:'', desc:'', enabled:true, settle:false, addresses:[], tenants:[] };
   $('#p2-title').textContent = mode === 'edit' ? `编辑客户 · ${draft.id}` : '新增客户';
   $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
   $('#f-id').disabled = mode === 'edit';
@@ -990,6 +1040,7 @@ function fillForm(){
   $('#f-id').value = draft.id; $('#f-name').value = draft.name;
   $('#f-short').value = draft.shortName || ''; $('#f-desc').value = draft.desc || '';
   setRadio('f-enabled', draft.enabled ? '是' : '否');
+  setRadio('f-settle', draft.settle ? '是' : '否');
 }
 function saveForm(){
   const id = $('#f-id').value.trim(), name = $('#f-name').value.trim();
@@ -997,7 +1048,7 @@ function saveForm(){
   if (!/^[A-Za-z0-9_-]+$/.test(id)) { ensureSec(0); toast('客户编码仅允许字母、数字、-、_', 'error'); return; }
   if (!editingId && customers.some(c => c.id === id)) { ensureSec(0); toast('客户编码已存在（R-MD02）', 'error'); return; }
   if (!name) { ensureSec(0); $('#f-name').focus(); toast('请填写客户名称', 'error'); return; }
-  for (const a of draft.addresses) if (!a.addr.trim()) { ensureSec(1); toast('地址不能为空，请填写后保存', 'error'); return; }
+  for (const a of draft.addresses) if (!addrOf(a)) { ensureSec(1); toast('请从下拉列表选择启用状态的地址（R-MD106）', 'error'); return; }
   const tids = draft.tenants.map(t => (t.id || '').trim());
   if (tids.some(v => !v)) { ensureSec(2); toast('租户ID不能为空，请填写或删除该行', 'error'); return; }
   const unknown = tids.filter(v => !TENANTS[v] || TENANTS[v].status !== '启用');
@@ -1007,6 +1058,7 @@ function saveForm(){
   draft.shortName = $('#f-short').value.trim();
   draft.desc = $('#f-desc').value.trim();
   draft.enabled = getRadio('f-enabled') === '是';
+  draft.settle = getRadio('f-settle') === '是';
   draft.tenants.forEach((t, i) => { t.id = tids[i]; if (!t.linkedAt) t.linkedAt = now(); });
   draft.updateTime = now();
   if (editingId) { const i = customers.findIndex(c => c.id === editingId); draft.referenced = customers[i].referenced; customers[i] = draft; }
@@ -1029,14 +1081,97 @@ function renderAddr(){
     <tr>
       <td class="c-check"><input type="checkbox" class="row-check"></td>
       <td class="mono">${i + 1}</td>
-      <td><input class="txt" value="${esc(a.addr)}" placeholder="引用全局地址主数据（需为启用状态）" oninput="onAddr(${i}, this.value)"></td>
+      <td>
+        <div class="ac-wrap">
+          <input class="txt" id="addr-input-${i}" value="${esc(addrLabel(a))}" autocomplete="off"
+                 placeholder="输入编码/名称/详细地址/地区，从地址主数据中选择"
+                 onfocus="acOpen(${i})" oninput="acSearch(${i}, this.value)" onblur="acBlur(${i})" onkeydown="acKey(event, ${i})">
+          <span class="ac-caret">▼</span>
+          <div class="ac-list hidden" id="ac-list-${i}"></div>
+        </div>
+        <div class="hint" style="margin-top:3px">${addrMeta(a) ? esc(addrMeta(a)) : '请从下拉列表选择启用状态的地址（R-MD106）'}
+          ${addrOf(a) && !addrOf(a).enabled ? '<span class="status gray" style="height:18px;margin-left:4px">已停用</span>' : ''}</div>
+      </td>
       <td><select class="sel" onchange="onAddrType(${i}, this.value)">
         ${['起始地','目的地','通用'].map(t => `<option ${t === a.type ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
       <td class="c-check"><label class="switch"><input type="checkbox" ${a.def ? 'checked' : ''} onchange="onAddrDef(${i}, this.checked)"><span class="switch__core"></span></label></td>
       <td>${a.refd ? '<span class="status yellow">已被引用</span>' : '<span class="muted">—</span>'}</td>
     </tr>`).join('') || `<tr><td colspan="6" class="empty">暂无地址记录，点击【新增行】添加</td></tr>`;
 }
-function onAddr(i, v){ draft.addresses[i].addr = v; formDirty = true; }
+
+/* ---- 地址主数据下拉选择（模糊搜索，R-MD106） ---- */
+let ac = { row: null, q: '', on: -1 };
+function acMatch(m, q){
+  if (!q) return true;
+  const s = q.trim().toLowerCase();
+  return [m.id, m.name, m.region, m.detail].some(v => String(v).toLowerCase().includes(s));
+}
+function acRender(i){
+  const list = $('#ac-list-' + i); if (!list) return;
+  const cur = addrOf(draft.addresses[i]);
+  const rows = ADDRESSES.filter(m => m.enabled && acMatch(m, ac.q));
+  list.innerHTML = rows.length ? rows.map(m => `
+    <div class="ac-item${cur && cur.id === m.id ? ' on' : ''}" data-id="${m.id}" onmousedown="acPick(event, ${i}, '${m.id}')">
+      <span class="ac-code">${esc(m.id)}</span>
+      <div class="ac-main"><div class="ac-name">${esc(m.name)}</div>
+        <div class="ac-meta">${esc(m.region)} · ${esc(m.detail)}</div></div>
+    </div>`).join('')
+    : '<div class="ac-empty">未找到匹配的启用地址</div>';
+}
+function acOpen(i){
+  const input = $('#addr-input-' + i); if (!input) return;
+  ac = { row: i, q: '', on: -1 };
+  acRender(i);
+  const list = $('#ac-list-' + i); if (!list) return;
+  list.classList.remove('hidden');
+  const r = input.getBoundingClientRect();
+  list.classList.toggle('up', window.innerHeight - r.bottom < 260 && r.top > 320);
+}
+function acSearch(i, v){
+  if (ac.row !== i) ac.row = i;
+  ac.q = v; ac.on = -1;
+  const a = draft.addresses[i];
+  if (addrLabel(a) !== v.trim()) { a.addrId = ''; formDirty = true; }
+  const list = $('#ac-list-' + i); if (!list) return;
+  if (list.classList.contains('hidden')) {
+    const input = $('#addr-input-' + i);
+    acRender(i); list.classList.remove('hidden');
+    const r = input.getBoundingClientRect();
+    list.classList.toggle('up', window.innerHeight - r.bottom < 260 && r.top > 320);
+  } else acRender(i);
+}
+function acPick(ev, i, id){
+  ev.preventDefault();
+  if (!ADDR_MAP[id] || !ADDR_MAP[id].enabled) { toast('请从下拉列表选择启用状态的地址（R-MD106）', 'error'); return; }
+  draft.addresses[i].addrId = id;
+  ac.row = null; ac.q = ''; formDirty = true;
+  renderAddr();
+}
+function acKey(ev, i){
+  const list = $('#ac-list-' + i); if (!list) return;
+  if (list.classList.contains('hidden')) {
+    if (ev.key === 'ArrowDown') { ev.preventDefault(); acOpen(i); }
+    return;
+  }
+  const items = Array.from(list.querySelectorAll('.ac-item'));
+  if (!items.length) return;
+  if (ev.key === 'ArrowDown') { ev.preventDefault(); ac.on = Math.min(ac.on + 1, items.length - 1); acHl(items); }
+  else if (ev.key === 'ArrowUp') { ev.preventDefault(); ac.on = Math.max(ac.on - 1, 0); acHl(items); }
+  else if (ev.key === 'Enter' && ac.on >= 0) { ev.preventDefault(); acPick(ev, i, items[ac.on].dataset.id); }
+  else if (ev.key === 'Escape') { list.classList.add('hidden'); ac.row = null; }
+}
+function acHl(items){
+  items.forEach((el, k) => el.classList.toggle('on', k === ac.on));
+  if (items[ac.on]) items[ac.on].scrollIntoView({ block: 'nearest' });
+}
+function acBlur(i){
+  setTimeout(() => {
+    if (ac.row !== i) return;
+    const list = $('#ac-list-' + i); if (list) list.classList.add('hidden');
+    const input = $('#addr-input-' + i); if (input) input.value = addrLabel(draft.addresses[i]);
+    ac.row = null;
+  }, 150);
+}
 function onAddrType(i, v){ draft.addresses[i].type = v; formDirty = true; }
 function onAddrDef(i, checked){
   if (checked) {
@@ -1048,7 +1183,7 @@ function onAddrDef(i, checked){
   } else draft.addresses[i].def = false;
   formDirty = true; renderAddr();
 }
-function addrAdd(){ draft.addresses.push({ addr:'', type:'通用', def:false, refd:false }); formDirty = true; renderAddr(); }
+function addrAdd(){ draft.addresses.push({ addrId:'', type:'通用', def:false, refd:false }); formDirty = true; renderAddr(); }
 function addrDel(){
   const idx = $$('#addr-tbody .row-check').map((c, i) => c.checked ? i : -1).filter(i => i >= 0);
   if (!idx.length) { toast('请先勾选要删除的地址行', 'error'); return; }
@@ -1110,11 +1245,14 @@ function openDetail(id){
   $('#p3-base').innerHTML = [
     ['客户编码', `<span class="mono">${esc(c.id)}</span>`], ['客户名称', esc(c.name)],
     ['客户简称', c.shortName ? esc(c.shortName) : '—'], ['是否启用', c.enabled ? '是' : '否'],
+    ['是否结算客户', c.settle ? '是' : '否'],
     ['客户描述', c.desc ? esc(c.desc) : '—'], ['最后更新时间', `<span class="mono">${esc(c.updateTime)}</span>`]
   ].map(([k, v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
   $('#p3-addr').innerHTML = `<thead><tr><th>地址</th><th style="width:110px">地址类型</th><th style="width:110px">是否默认</th><th style="width:130px">订单引用</th></tr></thead><tbody>` +
     (c.addresses.map(a => `<tr>
-      <td>${esc(a.addr)}</td><td>${esc(a.type)}</td>
+      <td>${addrOf(a) ? esc(addrOf(a).name) : '—'}
+        <div class="muted" style="font-size:11.5px">${esc(addrMeta(a))}${addrOf(a) && !addrOf(a).enabled ? ' <span class="status gray" style="height:18px">已停用</span>' : ''}</div></td>
+      <td>${esc(a.type)}</td>
       <td>${a.def ? '<span class="status green">默认</span>' : '否'}</td>
       <td>${a.refd ? '<span class="status yellow">已被引用</span>' : '—'}</td></tr>`).join('') ||
       `<tr><td colspan="4" class="empty">暂无地址记录</td></tr>`) + `</tbody>`;
@@ -1152,7 +1290,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-TM-010-路线主数据-原型.html": "PRD-TM-010-路线主数据-原型.html", "PRD-APP-001-司机端登录-原型.html": "PRD-APP-001-司机端登录-原型.html", "PRD-TM-006-回单管理-原型.html": "PRD-TM-006-回单管理-原型.html", "PRD-TM-003-配载管理-原型.html": "PRD-TM-003-配载管理-原型.html", "PRD-BM-001-计费规则配置-原型.html": "PRD-BM-001-计费规则配置-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "PRD-APP-003-司机端运输任务-原型.html", "PRD-MD-004-供应商主数据-原型.html": "PRD-MD-004-供应商主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "PRD-TM-005-路线匹配规则-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "PRD-MD-009-物料供应商地址映射-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-TM-008-司机主数据-原型.html": "PRD-TM-008-司机主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "PRD-MD-007-地址主数据-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-MD-013-工厂主数据-原型.html": "PRD-MD-013-工厂主数据-原型.html", "PRD-TM-004-运输任务-原型.html": "PRD-TM-004-运输任务-原型.html", "PRD-MD-012-包装物料关系-原型.html": "PRD-MD-012-包装物料关系-原型.html", "PRD-MD-001-客户主数据-原型.html": "PRD-MD-001-客户主数据-原型.html", "PRD-OM-001-订单管理-原型.html": "PRD-OM-001-订单管理-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "PRD-OM-002-承运商分配规则-原型.html", "PRD-MD-010-区域主数据-原型.html": "PRD-MD-010-区域主数据-原型.html", "PRD-APP-002-司机端工作台-原型.html": "PRD-APP-002-司机端工作台-原型.html", "PRD-TM-002-运输计划-原型.html": "PRD-TM-002-运输计划-原型.html", "PRD-MD-003-物料主数据-原型.html": "PRD-MD-003-物料主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "PRD-TM-009-车辆主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "PRD-MD-002-承运商主数据-原型.html", "PRD-TM-001-运力池管理-原型.html": "PRD-TM-001-运力池管理-原型.html", "PRD-MD-008-月台主数据-原型.html": "PRD-MD-008-月台主数据-原型.html"};
+  var REL={"PRD-TM-006-回单管理-原型.html": "PRD-TM-006-回单管理-原型.html", "PRD-MD-007-地址主数据-原型.html": "PRD-MD-007-地址主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "PRD-TM-010-路线主数据-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-BM-001-计费规则配置-原型.html": "PRD-BM-001-计费规则配置-原型.html", "PRD-TM-004-运输任务-原型.html": "PRD-TM-004-运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "PRD-TM-008-司机主数据-原型.html", "PRD-MD-001-客户主数据-原型.html": "PRD-MD-001-客户主数据-原型.html", "PRD-MD-012-包装物料关系-原型.html": "PRD-MD-012-包装物料关系-原型.html", "PRD-TM-002-运输计划-原型.html": "PRD-TM-002-运输计划-原型.html", "PRD-MD-003-物料主数据-原型.html": "PRD-MD-003-物料主数据-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "PRD-APP-003-司机端运输任务-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "PRD-OM-002-承运商分配规则-原型.html", "PRD-MD-013-工厂主数据-原型.html": "PRD-MD-013-工厂主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "PRD-MD-002-承运商主数据-原型.html", "PRD-TM-003-配载管理-原型.html": "PRD-TM-003-配载管理-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "PRD-TM-005-路线匹配规则-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "PRD-MD-009-物料供应商地址映射-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-MD-010-区域主数据-原型.html": "PRD-MD-010-区域主数据-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-MD-008-月台主数据-原型.html": "PRD-MD-008-月台主数据-原型.html", "PRD-APP-001-司机端登录-原型.html": "PRD-APP-001-司机端登录-原型.html", "PRD-TM-001-运力池管理-原型.html": "PRD-TM-001-运力池管理-原型.html", "PRD-APP-002-司机端工作台-原型.html": "PRD-APP-002-司机端工作台-原型.html", "PRD-MD-004-供应商主数据-原型.html": "PRD-MD-004-供应商主数据-原型.html", "PRD-OM-001-订单管理-原型.html": "PRD-OM-001-订单管理-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

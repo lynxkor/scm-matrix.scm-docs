@@ -166,7 +166,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-004 运输任务 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运输管理-运输执行 · V1.6（草稿） · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 运输管理-运输执行 · V1.7（草稿） · 循环取货多停靠点任务 · 模拟数据</div>
   </div>
   <div class="ptabs">
     <div class="role-sw" id="role-sw">
@@ -489,6 +489,7 @@ const ADDRS=[
  {code:'AD-2003',name:'南京·智造基地二工厂',detail:'江苏省南京市江宁区秣陵街道 9 号',contact:'孙主管',phone:'025-84101100',fence:true},
  {code:'AD-2004',name:'合肥·备件中心仓',detail:'安徽省合肥市包河区工业路 12 号',contact:'陈工',phone:'0551-65102400',fence:false},
  {code:'AD-2005',name:'杭州湾·宁波华翔工厂',detail:'浙江省宁波市杭州湾新区华翔路 1 号',contact:'李主管',phone:'0574-63091200',fence:true},
+ {code:'AD-2007',name:'宁波北仑仓',detail:'浙江省宁波市北仑区港区仓库 3 号库',contact:'陈海',phone:'0574-88123456',fence:true},
  {code:'AD-2006',name:'昆山·配送中心',detail:'江苏省苏州市昆山开发区配送中心路 6 号',contact:'顾工',phone:'0512-57301100',fence:true}
 ];
 const addrOf=n=>ADDRS.find(a=>a.name===n);
@@ -682,8 +683,36 @@ let TASKS=[
    {type:'任务取消',name:'任务取消',time:'2026-11-23 15:35',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'取消配载：客户临时调整到货时间；计划配载状态已回退、车辆回空闲'}]}
 ];
 
+/* ===== V1.7：循环取货任务（一车多点，返回工厂） ===== */
+TASKS.push({
+  id:'TT-20261128-0011', status:'运输中', plate:'沪AH66666', driver:'蒋涛',
+  planIds:['TP-20261127-0018'], route:'RT-020 金东环线取货（Milk Run）',
+  from:'合肥·智造基地一工厂', to:'合肥·智造基地一工厂', transportType:'循环取货', legNo:1,
+  pickWin:'2026-11-28 07:00 ~ 07:30', arriveWin:'2026-11-28 16:00 ~ 18:00',
+  at:'2026-11-28 06:40', by:USER_CARRIER, remark:'循环取货：工厂出发，多供应商取货，返回工厂',
+  pickup:'2026-11-28 07:10',
+  gpsLast:'2026-11-28 10:30', gpsLoc:'G92 杭州湾环线 K88 附近',
+  counts:{drv:0,veh:0,dest:0}, destOrig:'',
+  stops:[
+    {seq:1,type:'取货',name:'合肥·智造基地一工厂',win:'07:00~07:20',arr:'07:05',done:'07:10',status:'已完成'},
+    {seq:2,type:'取货',name:'杭州湾·宁波华翔工厂',win:'08:30~09:10',arr:'08:52',done:'09:08',status:'已完成'},
+    {seq:3,type:'取货',name:'宁波北仑仓',win:'11:00~11:40',arr:'10:58',done:'',status:'已到达'},
+    {seq:4,type:'卸货',name:'合肥·智造基地一工厂',win:'16:00~18:00',arr:'',done:'',status:'待到达'}
+  ],
+  cargo:[
+    {plan:'TP-20261127-0018',line:1,oms:'OMS-20261127-0132',omsLine:10,mat:'MAT-33101',matName:'门内护板',danger:false,pkg:'塑料围板箱',qty:40,vol:8,wt:800},
+    {plan:'TP-20261127-0018',line:2,oms:'OMS-20261127-0132',omsLine:20,mat:'MAT-33102',matName:'前保险杠',danger:false,pkg:'周转型料架',qty:60,vol:15,wt:1800}
+  ],
+  nodes:[
+    {type:'任务生成',name:'任务生成',time:'2026-11-28 06:40',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'循环取货配载确认生成运输任务'},
+    {type:'到达停靠点',name:'到达停靠点-杭州湾·宁波华翔工厂',time:'2026-11-28 08:52',loc:'浙江省宁波市杭州湾新区华翔路 1 号',src:'GPS识别',by:'—',remark:'GPS 进入途经地电子围栏'},
+    {type:'提货发车',name:'提货发车-杭州湾·宁波华翔工厂',time:'2026-11-28 09:08',loc:'杭州湾·宁波华翔工厂',src:'手动确认',by:'蒋涛（宏图物流）',remark:'装车 40 件'},
+    {type:'到达停靠点',name:'到达停靠点-宁波北仑仓',time:'2026-11-28 10:58',loc:'浙江省宁波市北仑区港区仓库 3 号库',src:'GPS识别',by:'—',remark:'GPS 进入途经地电子围栏'}
+  ]
+});
+
 /* ================= 派生口径 ================= */
-TASKS.forEach(t=>{t.pod=t.pod||[];t.counts=t.counts||{drv:0,veh:0,dest:0};t.destChanged=!!t.destChanged;});
+TASKS.forEach(t=>{t.pod=t.pod||[];t.counts=t.counts||{drv:0,veh:0,dest:0};t.destChanged=!!t.destChanged;t.transportType=t.transportType||'直送';});
 const T=()=>TASKS.find(t=>t.id===curTaskId);
 const tQty=t=>t.cargo.reduce((s,c)=>s+c.qty,0);
 const tVol=t=>round3(t.cargo.reduce((s,c)=>s+c.vol,0));
@@ -984,6 +1013,11 @@ function renderCargo(t){
     +'<td>'+st+'</td></tr>';
   const pSt=t.pickup?'<span class="tag green">已完成</span>':(arrivePick?'<span class="tag blue">已到达</span>':'<span class="tag gray">待到达</span>');
   const dSt=t.signTime?'<span class="tag green">已完成</span>':(arriveTo?'<span class="tag blue">已到达</span>':'<span class="tag gray">待到达</span>');
+  const stopRows=(t.stops||[]).map(s=>{
+    const a=addrOf(s.name)||{};
+    const cls=s.status==='已完成'?'green':s.status==='已到达'?'blue':s.status==='已跳过'?'gray':'gray';
+    return pointRows(s.seq+' · '+s.type,s.name,a,s.win,s.arr,s.done,'<span class="tag '+cls+'">'+s.status+'</span>');
+  });
   const cargoRows=t.cargo.map(c=>'<tr>'
     +'<td class="mono"><a class="link" href="javascript:void(0)" onclick="toast(\'跳转运输计划详情：'+c.plan+'\',\'info\')">'+c.plan+'</a></td>'
     +'<td>'+c.line+'</td><td class="mono">'+c.oms+'</td><td>'+c.omsLine+'</td>'
@@ -991,12 +1025,12 @@ function renderCargo(t){
     +'<td>'+esc(c.pkg)+'</td><td class="b">'+fmtN(c.qty)+'</td>'
     +'<td class="mono">'+c.vol.toFixed(3)+'</td><td class="mono">'+fmtN(c.wt)+'</td></tr>').join('');
   $('#pane-cargo').innerHTML=
-    '<div class="card"><div class="card-h">提货点 / 卸货点 <span class="hint" style="font-weight:400">一期各 1 点（起止地一致）；表结构按多行设计，多点装卸为二期（Q15）；到货识别依赖地址电子围栏</span></div>'
+    '<div class="card"><div class="card-h">停靠点 <span class="hint" style="font-weight:400">'+(t.transportType==='循环取货'?'循环取货：工厂/仓库 → 供应商1..n → 工厂/仓库，一车多点；逐点提货、最后卸货':'直送/分段每段 2 点；到货识别依赖地址电子围栏')+'</span></div>'
     +'<div class="card-b" style="padding:0;overflow:auto"><table><thead><tr>'
-    +'<th>点类型</th><th>地点名称</th><th>详细地址</th><th>联系人</th><th>联系电话</th><th>计划时间窗</th><th>到达时间</th><th>完成时间</th><th>点状态</th>'
+    +'<th>点类型 / 顺序</th><th>地点名称</th><th>详细地址</th><th>联系人</th><th>联系电话</th><th>计划时间窗</th><th>到达时间</th><th>完成时间</th><th>点状态</th>'
     +'</tr></thead><tbody>'
-    +pointRows('提货点',t.from,pickAddr,t.pickWin,arrivePick,t.pickup,pSt)
-    +pointRows('卸货点',t.to,toAddr,t.arriveWin,arriveTo,t.signTime,dSt)
+    +(stopRows.length?stopRows.join(''):pointRows('提货点',t.from,pickAddr,t.pickWin,arrivePick,t.pickup,pSt)
+      +pointRows('卸货点',t.to,toAddr,t.arriveWin,arriveTo,t.signTime,dSt))
     +'</tbody></table></div></div>'
     +'<div class="card"><div class="card-h">货物明细 <span class="hint" style="font-weight:400">配载明细为唯一明细来源（3.2.5），本模块只读；调整请前往配载工作台</span></div>'
     +'<div class="card-b" style="padding:0;overflow:auto"><table><thead><tr>'
@@ -1395,7 +1429,7 @@ function doUndoPickup(){
 
 /* ================= 初始化 ================= */
 renderStats();renderList();
-$('#p1-note').innerHTML='<b>演示数据：</b>10 个运输任务（待提货 4／运输中 2／已签收 2／已完成 1／已取消 1）、16 辆车、17 名司机，覆盖 4 条起止地路线与 6 个作业地址。'
+$('#p1-note').innerHTML='<b>演示数据：</b>11 个运输任务（待提货 4／运输中 3／已签收 2／已完成 1／已取消 1）、16 辆车、17 名司机，覆盖 4 条起止地路线与 7 个作业地址；TT-20261128-0011 为循环取货任务（工厂→供应商→供应商→工厂，4 停靠点）。'
   +'<br><b>体验路径：</b>①【承运商操作员】视角下打开 TT-20261127-0001【提货确认】→ 任务转运输中并生成节点；②TT-20261125-0008（运输中）体验更换司机、GPS 轨迹回放（拖动滑块/播放）；'
   +'③切换到【物流调度】后 TT-20261126-0005 可【更换目的地】（承运商不可见该按钮），更换后地图保留原终点虚线并持续预警；'
   +'④TT-20261127-0004 待提货可【更换车辆】：任务毛重 3400kg，选 8 吨车（沪AD23456）通过；沪AD56789 无司机、沪AJ88888 停用、沪AG33333 维修均不出现在下拉；含危险品任务（锂电池=第9类）换车下拉仅列类别覆盖的资质车辆——沪AD34567（3/8/9类）可选，沪AD23456 有资质但仅第3类被类别过滤，非资质车辆亦阻断；'

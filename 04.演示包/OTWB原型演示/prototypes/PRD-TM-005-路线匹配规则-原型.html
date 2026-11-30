@@ -123,7 +123,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-005 路线匹配规则 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 策略管理-路线匹配规则 · V1.2（草稿） · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 策略管理-路线匹配规则 · V1.4（草稿） · 拆段路径/环线匹配 · 模拟数据</div>
   </div>
 </div>
 
@@ -221,6 +221,8 @@
       <button class="modal-x" onclick="closeModal('dlg-d3')">✕</button></div>
     <div class="modal-b">
       <div class="grid3">
+        <div class="form-row"><label>运输类型</label>
+          <select class="sel" id="t-ttype"><option>直送</option><option>分段运输</option><option>循环取货</option></select></div>
         <div class="form-row"><label>订单类型</label>
           <select class="sel" id="t-type"><option>ASN</option><option>TWD拉动单</option><option>调拨单</option></select></div>
         <div class="form-row"><label>紧急度</label>
@@ -277,7 +279,7 @@ const ROUTES=[
   {code:'RT-011',name:'上海西北→金义区域线',type:'分段',from:'上海嘉定枢纽',to:'金华金东二厂',prio:200,enabled:true},
   {code:'RT-003',name:'金东→钱塘调拨线',type:'分段',from:'金华金东一厂',to:'杭州钱塘工厂',prio:100,enabled:true},
   {code:'RT-004',name:'萧山→金华备件线',type:'分段',from:'杭州萧山仓',to:'金华备件仓',prio:100,enabled:true},
-  {code:'RT-020',name:'金东环线取货（Milk Run）',type:'循环取货',from:'金华金东一厂',to:'金华金东一厂',prio:100,enabled:true}
+  {code:'RT-020',name:'金东环线取货（Milk Run）',type:'循环取货',from:'金华金东一厂',to:'金华金东一厂',prio:100,enabled:true,nodes:['宁波北仑仓','杭州萧山仓']}
 ];
 /* 系统参数快照：本原型不提供编辑入口，按默认参数演示 */
 const CFG={on:true,builtin:true,miss:'留空放行',note:''};
@@ -318,11 +320,38 @@ function resolveRoute(codes,logs){
   }
   return null;
 }
+function segmentPaths(o,d,maxLegs){
+  const edges=ROUTES.filter(r=>r.enabled && r.type==='分段');
+  const out=[];
+  function walk(node,path){
+    if(path.length>=maxLegs)return;
+    for(const e of edges.filter(r=>r.from===node)){
+      if(path.some(p=>p.code===e.code))continue;
+      const np=path.concat(e);
+      if(e.to===d)out.push(np); else walk(e.to,np);
+    }
+  }
+  walk(o,[]);
+  return out.sort((a,b)=>a.length-b.length || Math.min(...a.map(r=>r.prio))-Math.min(...b.map(r=>r.prio)));
+}
+function loopMatch(m,logs){
+  const loops=ROUTES.filter(r=>r.enabled && r.type==='循环取货' && r.from===m.to && r.to===m.to
+    && (r.nodes||[]).includes(m.from)).sort((a,b)=>a.prio-b.prio);
+  ROUTES.filter(r=>r.type==='循环取货').forEach(r=>{
+    if(!r.enabled) logs.push(`　· ${r.code} ${r.name}：已停用，跳过`);
+    else if(r.from!==m.to) logs.push(`　· ${r.code}：起点/终点不是工厂/仓库「${m.to}」，跳过`);
+    else if(!(r.nodes||[]).includes(m.from)) logs.push(`　· ${r.code}：途经地未覆盖取货地「${m.from}」，跳过`);
+  });
+  if(!loops.length) return null;
+  const top=loops[0];
+  logs.push(`　· 命中环线 ${top.code} ${top.name}：工厂/仓库 ${top.from} → ${top.nodes.join(' → ')} → 返回 ${top.to}`);
+  return top;
+}
 function builtinMatch(m,logs){
   const scope=[];
   ROUTES.forEach(r=>{
     if(!r.enabled){logs.push(`　· ${r.code} ${r.name}：已停用，不参与匹配`);return;}
-    if(r.type!=='分段'){logs.push(`　· ${r.code} ${r.name}：循环取货一期不参与匹配`);return;}
+    if(r.type!=='分段'){logs.push(`　· ${r.code} ${r.name}：循环取货不参与分段匹配（按 R-TM85 环线匹配）`);return;}
     scope.push(r);});
   const ex=scope.filter(r=>r.from===m.from&&r.to===m.to);
   if(ex.length){
@@ -339,6 +368,13 @@ function builtinMatch(m,logs){
   }
   logs.push(`　· 第一轮·起讫地精确：未命中`);
   logs.push(`　· 第二轮·区域兜底（${ADDRS[m.from]||'?'} → ${ADDRS[m.to]||'?'}）：未命中`);
+  const paths=segmentPaths(m.from,m.to,3);
+  if(paths.length){
+    const p=paths[0];
+    logs.push(`　· 拆段路径（${p.length} 段，最多 3 段）：`+p.map((r,i)=>`段${i+1} ${r.code} ${r.from}→${r.to}`).join('；'));
+    return{path:p,layer:'内置自动匹配（拆段路径）'};
+  }
+  logs.push(`　· 拆段路径：未命中（地址不连续或无可用分段路线）`);
   return null;
 }
 /* 三层执行：返回 {route,source,rule,logs,miss} */
@@ -346,7 +382,20 @@ function runEngine(m){
   const logs=[];
   const lines=[];const out=[];
   const add=(cls,txt)=>out.push({cls,txt});
-  add('head',`模拟要素：${m.type} / ${m.from} → ${m.to} / ${m.mode} / ${m.cust} / 紧急度${m.urg}`);
+  add('head',`模拟要素：运输类型 ${m.ttype} / ${m.type} / ${m.from} → ${m.to} / ${m.mode} / ${m.cust} / 紧急度${m.urg}`);
+  if(m.ttype==='循环取货'){
+    add('head','循环取货匹配（R-TM85）：工厂/仓库＋途经地覆盖订单取货地');
+    const sub=[];
+    const hit=loopMatch(m,sub); sub.forEach(x=>add('ok',x));
+    if(hit){
+      add('ok',`　· 环线停靠序列：${hit.from} → ${(hit.nodes||[]).join(' → ')} → ${hit.to}`);
+      add('head',`最终结果：循环取货命中 ${hit.code} ${hit.name}；匹配来源=循环取货匹配`);
+      return{route:hit,source:'循环取货匹配',logs:out};
+    }
+    add('fail','　· 未命中循环取货路线，转异常池');
+    add('head','最终结果：未匹配（进异常池）');
+    return{route:null,source:'未匹配',logs:out};
+  }
   if(!CFG.on){
     add('skip','第⓪层全局：策略开关=停用，不执行任何匹配');
     add('fail','结果：路线留空，按未命中处理（'+CFG.miss+'）');
@@ -374,6 +423,11 @@ function runEngine(m){
     const bl=[];
     const b=builtinMatch(m,bl);
     bl.forEach(l=>add('ok',l));
+    if(b&&b.path){
+      b.path.forEach((r,i)=>add('ok',`　· 拆段 ${i+1}：${r.code} ${r.name}（${r.from} → ${r.to}）`));
+      add('head',`最终结果：${b.layer} → ${b.path.map(r=>r.code).join(' + ')}；匹配来源=内置自动匹配（拆段）`);
+      return{route:null,source:b.layer,path:b.path,logs:out};
+    }
     if(b&&b.r){add('head',`最终结果：${b.layer} → ${b.r.code} ${b.r.name}；匹配来源=内置自动匹配`);return{route:b.r,source:b.layer,logs:out};}
   }
   add('head','第③层未命中处理');
@@ -507,7 +561,7 @@ let conds=[],CV_RO=false;
 const selOpts=(sel,all)=>all.map(x=>`<option value="${esc(x)}" ${sel.includes(x)?'selected':''}>${esc(x)}</option>`).join('');
 const valSource=f=>({'起始区域':[...new Set(Object.values(ADDRS))],'目的区域':[...new Set(Object.values(ADDRS))],
   '起始地址':Object.keys(ADDRS),'目的地址':Object.keys(ADDRS),
-  '运输方式':['公路','铁路','水运','航空','快递'],'订单类型':['ASN','TWD拉动单','调拨单','排序单','退货单'],
+  '运输方式':['公路','铁路','水运','航空','快递'],'订单类型':['ASN','TWD拉动单','调拨单'],
   '客户':CUSTOMERS,'紧急度':['低','中','高','紧急']}[f]||[]);
 function drawValCell(i){
   const c=conds[i],el=$('#cv-'+i);if(!el)return;
@@ -584,7 +638,7 @@ function fillTest(){
 }
 function openTest(){fillTest();openModal('dlg-d3');}
 function runTest(){
-  const m={type:$('#t-type').value,urg:$('#t-urg').value,
+  const m={ttype:$('#t-ttype').value,type:$('#t-type').value,urg:$('#t-urg').value,
     from:$('#t-from').value,to:$('#t-to').value,mode:$('#t-mode').value,cust:$('#t-cust').value};
   const res=runEngine(m);
   $('#t-log').innerHTML=res.logs.map(l=>`<div class="${l.cls}">${esc(l.txt)}</div>`).join('');

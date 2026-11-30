@@ -376,8 +376,8 @@
               <div class="qitem"><div class="qlabel">地址编码</div><input class="txt" id="q-code" placeholder="支持模糊匹配"></div>
               <div class="qitem"><div class="qlabel">地址名称</div><input class="txt" id="q-name" placeholder="支持模糊匹配"></div>
               <div class="qitem"><div class="qlabel">地区</div><input class="txt" id="q-region" placeholder="省/市/区，模糊匹配"></div>
-              <div class="qitem"><div class="qlabel">分配区域</div>
-                <select class="sel" id="q-alloc"><option>全部</option><option>华东</option><option>华南</option><option>华北</option><option>华中</option><option>西南</option><option>西北</option><option>东北</option></select></div>
+              <div class="qitem" title="区域主数据（PRD-MD-010）按当前租户适用区域过滤，R-MD67"><div class="qlabel">分配区域</div>
+                <select class="sel" id="q-alloc"><option>全部</option><option>华东一区</option><option>华东港口区</option><option>华南配送区</option><option>西南转运区</option><option>华中枢纽区</option></select></div>
               <div class="qitem"><div class="qlabel">是否启用</div>
                 <select class="sel" id="q-enabled"><option>全部</option><option>是</option><option>否</option></select></div>
               <div class="qitem"><div class="qlabel">创建时间</div>
@@ -407,7 +407,7 @@
               <tr>
                 <th class="c-check"><input type="checkbox" id="ck-all"></th>
                 <th>地址编码</th><th>地址名称</th><th>国家</th><th>地区</th><th>详细地址</th>
-                <th>分配区域</th><th>电子围栏</th><th>是否启用</th><th>最后更新时间</th><th style="width:180px">操作</th>
+                <th title="由区域主数据（PRD-MD-010）按租户划分带出，只读（R-MD67）">分配区域</th><th>电子围栏</th><th>是否启用</th><th>最后更新时间</th><th style="width:180px">操作</th>
               </tr>
             </thead>
             <tbody id="p1-tbody"></tbody>
@@ -452,10 +452,8 @@
                   <option>中国</option><option>中国香港</option><option>中国台湾</option><option>美国</option><option>越南</option><option>泰国</option>
                 </select><div class="hint">数据字典：国家</div></div></div>
               <div class="fitem"><div class="flabel">分配区域</div>
-                <div class="fctrl"><select class="sel" id="f-alloc" onchange="markDirty()">
-                  <option value="">请选择</option><option>华东</option><option>华南</option><option>华北</option>
-                  <option>华中</option><option>西南</option><option>西北</option><option>东北</option>
-                </select><div class="hint">数据字典：分配区域</div></div></div>
+                <div class="fctrl"><input class="txt" id="f-alloc-ro" readonly placeholder="—（由区域主数据带出）">
+                <div class="hint">只读：由区域主数据（PRD-MD-010）按租户划分带出，不可编辑；多租户授权时按租户分别展示；新地址保存后在区域主数据中加入地址列表（R-MD67）</div></div></div>
               <div class="fitem span2"><div class="flabel"><span class="req">*</span>地区</div>
                 <div class="fctrl">
                   <div class="region-row">
@@ -900,7 +898,7 @@ const TENANTS = {
 /* ================= 模拟数据：地址 ================= */
 let addresses = [
   { id:'AD-80001', name:'上海青浦工厂', country:'中国',
-    province:'上海市', city:'市辖区', district:'青浦区', address:'华新镇华志路1588号', alloc:'华东',
+    province:'上海市', city:'市辖区', district:'青浦区', address:'华新镇华志路1588号', alloc:'华东一区',
     postal:'201708', contact:'王建国', phone:'021-59781234', email:'wangjg@example.com',
     workTime:'08:00-17:30', loadTime:90, unloadTime:60, reserve:true, receipt:true,
     fence:true, fenceDist:500, lng:'121.227800', lat:'31.204500',
@@ -909,14 +907,14 @@ let addresses = [
                   { name:'入场地图-青浦工厂.png', size: 620000, time:'2026-03-12 10:21:00' } ],
     tenants:[ { id:'T-20001', linkedAt:'2026-03-12 10:22:00' } ] },
   { id:'AD-80002', name:'苏州园区收货点', country:'中国',
-    province:'江苏省', city:'苏州市', district:'工业园区', address:'星湖街218号生物纳米园B2栋', alloc:'华东',
+    province:'江苏省', city:'苏州市', district:'工业园区', address:'星湖街218号生物纳米园B2栋', alloc:'华东一区',
     postal:'215123', contact:'李敏', phone:'13915556677', email:'limin@example.com',
     workTime:'09:00-18:00', loadTime:30, unloadTime:45, reserve:false, receipt:false,
     fence:false, fenceDist:'', lng:'120.735500', lat:'31.317200',
     enabled:true, referenced:false, updateTime:'2026-11-16 09:05:12',
     attachments:[], tenants:[] },
   { id:'AD-80003', name:'宁波北仑港仓', country:'中国',
-    province:'浙江省', city:'宁波市', district:'北仑区', address:'永河路55号港区仓库3号库', alloc:'华东',
+    province:'浙江省', city:'宁波市', district:'北仑区', address:'永河路55号港区仓库3号库', alloc:'华东港口区',
     postal:'315800', contact:'陈海', phone:'0574-88123456', email:'',
     workTime:'07:00-22:00', loadTime:120, unloadTime:90, reserve:true, receipt:false,
     fence:true, fenceDist:800, lng:'121.844200', lat:'29.900100',
@@ -924,35 +922,35 @@ let addresses = [
     attachments:[ { name:'提货指引-北仑港仓.docx', size: 242000, time:'2026-04-02 09:00:00' } ],
     tenants:[ { id:'T-20004', linkedAt:'2026-04-02 09:05:00' } ] },
   { id:'AD-80004', name:'广州黄埔配送中心', country:'中国',
-    province:'广东省', city:'广州市', district:'黄埔区', address:'开发大道42号物流园A库', alloc:'华南',
+    province:'广东省', city:'广州市', district:'黄埔区', address:'开发大道42号物流园A库', alloc:'华南配送区',
     postal:'510700', contact:'周志强', phone:'13800138044', email:'zhouzq@example.com',
     workTime:'08:00-20:00', loadTime:60, unloadTime:60, reserve:false, receipt:true,
     fence:true, fenceDist:300, lng:'113.507600', lat:'23.106200',
     enabled:true, referenced:false, updateTime:'2026-11-19 11:30:45',
     attachments:[ { name:'入场地图-黄埔.png', size: 810000, time:'2026-06-11 14:00:00' } ], tenants:[] },
   { id:'AD-80005', name:'成都双流转运点', country:'中国',
-    province:'四川省', city:'成都市', district:'双流区', address:'西航港大道中四段219号', alloc:'西南',
+    province:'四川省', city:'成都市', district:'双流区', address:'西航港大道中四段219号', alloc:'',
     postal:'610200', contact:'', phone:'', email:'',
     workTime:'', loadTime:'', unloadTime:'', reserve:false, receipt:false,
     fence:false, fenceDist:'', lng:'103.935600', lat:'30.577300',
     enabled:false, referenced:false, updateTime:'2026-11-12 10:18:26',
     attachments:[], tenants:[] },
   { id:'AD-80006', name:'武汉东西湖仓', country:'中国',
-    province:'湖北省', city:'武汉市', district:'东西湖区', address:'金山大道特1号保税物流中心', alloc:'华中',
+    province:'湖北省', city:'武汉市', district:'东西湖区', address:'金山大道特1号保税物流中心', alloc:'华中枢纽区',
     postal:'430040', contact:'赵雪', phone:'027-83336655', email:'zhaoxue@example.com',
     workTime:'08:30-18:00', loadTime:75, unloadTime:45, reserve:false, receipt:true,
     fence:true, fenceDist:600, lng:'114.142900', lat:'30.622800',
     enabled:true, referenced:true, updateTime:'2026-11-17 15:02:57',
     attachments:[], tenants:[ { id:'T-20001', linkedAt:'2026-07-30 14:05:52' } ] },
   { id:'AD-80007', name:'合肥高新收货点', country:'中国',
-    province:'安徽省', city:'合肥市', district:'高新区', address:'望江西路5089号创新产业园', alloc:'华东',
+    province:'安徽省', city:'合肥市', district:'高新区', address:'望江西路5089号创新产业园', alloc:'华东一区',
     postal:'230088', contact:'孙涛', phone:'0551-65568890', email:'',
     workTime:'09:00-17:00', loadTime:20, unloadTime:30, reserve:true, receipt:false,
     fence:false, fenceDist:'', lng:'117.144800', lat:'31.838800',
     enabled:true, referenced:false, updateTime:'2026-11-20 09:55:33',
     attachments:[], tenants:[] },
   { id:'AD-80008', name:'深圳南山客户点', country:'中国',
-    province:'广东省', city:'深圳市', district:'南山区', address:'科技园科苑路15号科兴科学园', alloc:'华南',
+    province:'广东省', city:'深圳市', district:'南山区', address:'科技园科苑路15号科兴科学园', alloc:'',
     postal:'518057', contact:'吴静', phone:'13700137788', email:'wujing@example.com',
     workTime:'09:00-18:00', loadTime:'', unloadTime:25, reserve:false, receipt:false,
     fence:true, fenceDist:200, lng:'113.942600', lat:'22.540800',
@@ -1364,7 +1362,7 @@ function openForm(mode, id){
 function fillForm(){
   $('#f-id').value = draft.id; $('#f-name').value = draft.name;
   $('#f-country').value = draft.country || '中国';
-  $('#f-alloc').value = draft.alloc || '';
+  $('#f-alloc-ro').value = draft.alloc || '';
   $('#f-address').value = draft.address || '';
   $('#f-postal').value = draft.postal || '';
   $('#f-contact').value = draft.contact || '';
@@ -1417,7 +1415,7 @@ function saveForm(){
   if (unknown.length) { ensureSec(4); toast(`租户 ${unknown.join('、')} 不存在或未启用，不可授权（R-MD62）`, 'error'); return; }
   if (new Set(tids).size !== tids.length) { ensureSec(4); toast('同一租户不可重复授权（R-MD62）', 'error'); return; }
   draft.id = id; draft.name = name; draft.country = $('#f-country').value;
-  draft.address = address; draft.alloc = $('#f-alloc').value;
+  draft.address = address;
   draft.postal = postal; draft.contact = $('#f-contact').value.trim();
   draft.phone = phone; draft.email = email; draft.workTime = $('#f-worktime').value.trim();
   draft.loadTime = loadTime ? Number(loadTime) : '';
@@ -1455,7 +1453,7 @@ function openDetail(id){
   $('#p3-base').innerHTML = [
     ['地址编码', `<span class="mono">${esc(c.id)}</span>`], ['地址名称', esc(c.name)],
     ['国家', esc(c.country)], ['地区', esc(regionText(c))],
-    ['详细地址', esc(c.address)], ['分配区域', c.alloc ? esc(c.alloc) : '—'],
+    ['详细地址', esc(c.address)], ['分配区域（区域主数据带出，只读）', c.alloc ? esc(c.alloc) : '—'],
     ['邮编', c.postal ? `<span class="mono">${esc(c.postal)}</span>` : '—'],
     ['是否启用', c.enabled ? '是' : '否'],
     ['最后更新时间', `<span class="mono">${esc(c.updateTime)}</span>`]

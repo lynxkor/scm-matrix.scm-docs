@@ -291,7 +291,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-010 路线主数据 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 基础资料-路线 · V1.6（草稿） · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 基础资料-路线 · V1.7（草稿） · 循环取货/拆段匹配预览 · 模拟数据</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">路线列表</button>
@@ -1364,11 +1364,18 @@ renderList();
       <button class="modal-x" onclick="closeModal('dlg-d5')">✕</button></div>
     <div class="modal-b">
       <div style="font-size:12px;color:var(--muted);margin-bottom:10px">
-        按 PRD-TM-005 两层自动匹配模拟：仅启用且"分段"路线参与；①起讫地精确（地址编码一致）②区域兜底（起讫地所属省/市/区一致）；命中多条按优先级升序取首条。
+        按 PRD-TM-005 匹配口径只读模拟：分段模式支持单段直达或拆段路径（最多 3 段，优先直达）；循环取货模式按“工厂/仓库 + 途经地覆盖取货地”匹配，环线固定返回工厂/仓库。
       </div>
       <div class="fgrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px">
-        <div class="qitem"><div class="qlabel">起始地</div><select class="sel" id="m-origin"></select></div>
-        <div class="qitem"><div class="qlabel">目的地</div><select class="sel" id="m-dest"></select></div>
+        <div class="qitem"><div class="qlabel">匹配模式</div>
+          <select class="sel" id="m-mode" onchange="onMatchMode()">
+            <option value="segment">分段运输（单段/拆段）</option>
+            <option value="loop">循环取货（环线）</option>
+          </select></div>
+        <div class="qitem" id="m-factory-wrap" style="display:none"><div class="qlabel">工厂/仓库</div><select class="sel" id="m-factory"></select></div>
+        <div class="qitem" id="m-origin-wrap"><div class="qlabel">起始地</div><select class="sel" id="m-origin"></select></div>
+        <div class="qitem" id="m-dest-wrap"><div class="qlabel">目的地</div><select class="sel" id="m-dest"></select></div>
+        <div class="qitem" id="m-pickup-wrap" style="display:none"><div class="qlabel">订单取货地</div><select class="sel" id="m-pickup"></select></div>
       </div>
       <div style="margin:12px 0">
         <button class="btn primary" onclick="runMatch()">执行匹配</button>
@@ -1386,55 +1393,128 @@ function addrName(code){ return (ADDRESSES[code]||{}).name || code; }
 function addrRegion(code){ return (ADDRESSES[code]||{}).region || ''; }
 function regionOf(code){ return addrRegion(code); }
 
+function matchMode(){ return $('#m-mode').value; }
+function onMatchMode(){
+  const loop = matchMode()==='loop';
+  $('#m-factory-wrap').style.display = loop ? '' : 'none';
+  $('#m-pickup-wrap').style.display = loop ? '' : 'none';
+  $('#m-origin-wrap').style.display = loop ? 'none' : '';
+  $('#m-dest-wrap').style.display = loop ? 'none' : '';
+  $('#m-result').innerHTML='';
+}
+
 function openMatch(){
   const opts = Object.keys(ADDRESSES).filter(k=>ADDRESSES[k].enabled)
     .map(k=>`<option value="${k}">${ADDRESSES[k].name}</option>`).join('');
-  $('#m-origin').innerHTML = '<option value="">请选择起始地</option>'+opts;
-  $('#m-dest').innerHTML = '<option value="">请选择目的地</option>'+opts;
-  $('#m-origin').value='AD-80014'; $('#m-dest').value='AD-80004';   /* 演示：嘉定仓→金东二厂 */
-  $('#m-result').innerHTML='';
+  ['m-origin','m-dest','m-factory','m-pickup'].forEach(id=>{
+    $('#'+id).innerHTML = '<option value="">请选择</option>'+opts;
+  });
+  $('#m-origin').value='AD-80014'; $('#m-dest').value='AD-80004';
+  $('#m-factory').value='AD-80003'; $('#m-pickup').value='AD-80002';
+  $('#m-mode').value='segment'; onMatchMode();
   openModal('dlg-d5');
 }
 
-function runMatch(){
-  const o=$('#m-origin').value, d=$('#m-dest').value;
-  const box=$('#m-result');
-  if(!o||!d){ box.innerHTML='<div class="modal-warn" style="border:0"><div class="warn-ic">!</div><div>请选择起始地与目的地</div></div>'; return; }
-  const scope = routes.filter(r => r.enabled && r.type==='分段');
-  const skipped = routes.filter(r => !r.enabled).map(r=>`${r.id}（已停用）`)
-    .concat(routes.filter(r=>r.type!=='分段').map(r=>`${r.id}（循环取货一期不参与）`));
-  let round='', hit=[];
-  let exact = scope.filter(r=>r.origin===o && r.dest===d);
-  if(exact.length){ round='第一轮 · 起讫地精确命中'; hit=exact; }
-  else {
-    let reg = scope.filter(r=>regionOf(r.origin)===regionOf(o) && regionOf(r.dest)===regionOf(d));
-    if(reg.length){ round='第二轮 · 区域兜底命中（省/市/区一致）'; hit=reg; }
+/* 分段路径搜索：仅启用且路线类型=分段，最多 maxLegs 段，地址严格连续 */
+function segmentPaths(o, d, maxLegs){
+  const edges = routes.filter(r=>r.enabled && r.type==='分段');
+  const out = [];
+  function walk(node, path){
+    if (path.length >= maxLegs) return;
+    for (const e of edges.filter(r=>r.origin===node)) {
+      if (path.some(p=>p.id===e.id)) continue;
+      const np = path.concat(e);
+      if (e.dest===d) out.push(np);
+      else walk(e.dest, np);
+    }
   }
-  hit.sort((a,b)=>a.priority-b.priority || b.updateTime.localeCompare(a.updateTime) || a.id.localeCompare(b.id));
+  walk(o, []);
+  return out;
+}
+function pathKey(path){
+  return { legs:path.length, hours:path.reduce((a,r)=>a+Number(r.hours||0),0),
+           prio:Math.min(...path.map(r=>r.priority)) };
+}
+function sortPaths(list){
+  return list.sort((a,b)=>{ const x=pathKey(a), y=pathKey(b);
+    return x.legs-y.legs || x.hours-y.hours || x.prio-y.prio; });
+}
 
+function runMatch(){
+  matchMode()==='loop' ? runLoopMatch() : runSegmentMatch();
+}
+
+function runSegmentMatch(){
+  const o=$('#m-origin').value, d=$('#m-dest').value, box=$('#m-result');
+  if(!o||!d){ box.innerHTML='<div class="modal-warn" style="border:0"><div class="warn-ic">!</div><div>请选择起始地与目的地</div></div>'; return; }
+  const scope = routes.filter(r=>r.enabled && r.type==='分段');
+  let mode='', path=null;
+  const direct = scope.filter(r=>r.origin===o && r.dest===d);
+  if(direct.length){ mode='直达精确命中'; path=[direct.sort((a,b)=>a.priority-b.priority)[0]]; }
+  if(!path){
+    const paths = sortPaths(segmentPaths(o,d,3));
+    if(paths.length){ path=paths[0]; mode=`拆段路径命中（${path.length} 段）`; }
+  }
+  if(!path){
+    const reg = scope.filter(r=>regionOf(r.origin)===regionOf(o) && regionOf(r.dest)===regionOf(d));
+    if(reg.length){ mode='区域兜底命中（省/市/区一致）'; path=[reg.sort((a,b)=>a.priority-b.priority)[0]]; }
+  }
   let html = `<div style="font-size:13px;margin-bottom:8px">
-    <b>${esc(addrName(o))}</b> → <b>${esc(addrName(d))}</b>　
+    <b>${esc(addrName(o))}</b> → <b>${esc(addrName(d))}</b>
     <span style="color:var(--muted);font-size:11.5px">（${esc(addrRegion(o))} → ${esc(addrRegion(d))}）</span></div>`;
-  if(hit.length){
-    const top=hit[0];
-    html += `<div class="modal-warn" style="border-color:#B7E0B9;background:#E9FAEB"><div class="warn-ic" style="background:#009100">✓</div>
-      <div><b>${round}</b>命中 ${hit.length} 条，按优先级取首条：<br>
-      <span class="mono" style="color:#007400;font-weight:700">${esc(top.id)} ${esc(top.name)}</span>
-      <span style="font-size:11.5px;color:var(--muted)">　优先级 ${top.priority} · 时效 ${top.hours}${esc(top.unit)}</span></div></div>`;
-    if(hit.length>1){
-      html += `<div style="font-size:12px;margin:10px 0 4px;color:var(--muted)">全部命中（按优先级升序）：</div>
-        <table class="stripe"><thead><tr><th>路线编码</th><th>路线名称</th><th>优先级</th><th>时效</th></tr></thead><tbody>`+
-        hit.map(r=>`<tr><td class="mono">${esc(r.id)}</td><td>${esc(r.name)}</td><td>${r.priority}</td><td>${r.hours}${esc(r.unit)}</td></tr>`).join('')+
+  if(path){
+    if(path.length===1){
+      const top=path[0];
+      html += `<div class="modal-warn" style="border-color:#B7E0B9;background:#E9FAEB"><div class="warn-ic" style="background:#009100">✓</div>
+        <div><b>${mode}</b>：<br>
+        <span class="mono" style="color:#007400;font-weight:700">${esc(top.id)} ${esc(top.name)}</span>
+        <span style="font-size:11.5px;color:var(--muted)">　优先级 ${top.priority} · 时效 ${top.hours}${esc(top.unit)}</span></div></div>`;
+    } else {
+      html += `<div class="modal-warn" style="border-color:#B7E0B9;background:#E9FAEB"><div class="warn-ic" style="background:#009100">✓</div>
+        <div><b>${mode}</b>：总时效 ${pathKey(path).hours} 小时，共 ${path.length} 段（按最少段→总时效→优先级选路）</div></div>
+        <table class="stripe" style="margin-top:10px"><thead><tr><th>段</th><th>起点</th><th>终点</th><th>路线</th><th>时效</th></tr></thead><tbody>`+
+        path.map((r,i)=>`<tr><td>段 ${i+1}</td><td>${esc(addrName(r.origin))}</td><td>${esc(addrName(r.dest))}</td>
+          <td class="mono">${esc(r.id)} ${esc(r.name)}</td><td>${r.hours}${esc(r.unit)}</td></tr>`).join('')+
         `</tbody></table>`;
     }
   } else {
     html += `<div class="modal-warn"><div class="warn-ic red">!</div>
-      <div><b>两轮均未命中</b>路线留空、不阻断配载（留空放行）。<br>
-      <span style="font-size:11.5px;color:var(--muted)">可维护对应起讫地的路线，或由调度在运输计划中人工变更路线。</span></div></div>`;
+      <div><b>未命中可用路线/分段路径</b>路线留空、不阻断配载（默认留空放行）。<br>
+      <span style="font-size:11.5px;color:var(--muted)">可维护对应起讫地的分段路线，或由调度在运输计划中人工变更路线。</span></div></div>`;
   }
-  if(skipped.length){
-    html += `<div style="font-size:11.5px;color:var(--muted);margin-top:10px">未参与匹配：${esc(skipped.join('、'))}</div>`;
+  const skipped = routes.filter(r=>!r.enabled).map(r=>`${r.id}（已停用）`)
+    .concat(routes.filter(r=>r.type!=='分段').map(r=>`${r.id}（循环取货，按环线模式匹配）`));
+  if(skipped.length) html += `<div style="font-size:11.5px;color:var(--muted);margin-top:10px">未参与分段匹配：${esc(skipped.join('、'))}</div>`;
+  box.innerHTML=html;
+}
+
+function runLoopMatch(){
+  const f=$('#m-factory').value, p=$('#m-pickup').value, box=$('#m-result');
+  if(!f||!p){ box.innerHTML='<div class="modal-warn" style="border:0"><div class="warn-ic">!</div><div>请选择工厂/仓库与订单取货地</div></div>'; return; }
+  const loops = routes.filter(r=>r.enabled && r.type==='循环取货' && r.origin===f && r.dest===f
+    && (r.nodes||[]).some(n=>n.code===p)).sort((a,b)=>a.priority-b.priority);
+  let html = `<div style="font-size:13px;margin-bottom:8px">
+    工厂/仓库：<b>${esc(addrName(f))}</b>　订单取货地：<b>${esc(addrName(p))}</b>
+    <span style="color:var(--muted);font-size:11.5px">（环线必须返回工厂/仓库）</span></div>`;
+  if(loops.length){
+    const top=loops[0];
+    html += `<div class="modal-warn" style="border-color:#B7E0B9;background:#E9FAEB"><div class="warn-ic" style="background:#009100">✓</div>
+      <div><b>循环取货命中 ${loops.length} 条，按优先级取首条：</b><br>
+      <span class="mono" style="color:#007400;font-weight:700">${esc(top.id)} ${esc(top.name)}</span>
+      <span style="font-size:11.5px;color:var(--muted)">　优先级 ${top.priority} · 环线时效 ${top.hours}${esc(top.unit)}</span></div></div>
+      <div style="font-size:12px;margin:10px 0 4px;color:var(--muted)">环线停靠序列（起点=终点=工厂/仓库）：</div>
+      <table class="stripe"><thead><tr><th>顺序</th><th>停靠点</th><th>类型</th></tr></thead><tbody>
+      <tr><td>1</td><td>${esc(addrName(f))}</td><td>起点（工厂/仓库）</td></tr>`+
+      (top.nodes||[]).map((n,i)=>`<tr><td>${i+2}</td><td>${esc(addrName(n.code))}${n.code===p?' <span class="status blue" style="height:18px">订单取货地</span>':''}</td><td>取货</td></tr>`).join('')+
+      `<tr><td>${(top.nodes||[]).length+2}</td><td>${esc(addrName(f))}</td><td>卸货（返回工厂/仓库）</td></tr>
+      </tbody></table>`;
+  } else {
+    html += `<div class="modal-warn"><div class="warn-ic red">!</div>
+      <div><b>未命中循环取货路线</b>：工厂/仓库与订单取货地不在同一环线，路线留空并转异常池。<br>
+      <span style="font-size:11.5px;color:var(--muted)">可维护“工厂/仓库 → 供应商途经地 → 工厂/仓库”的循环取货路线，或在计划中人工处理。</span></div></div>`;
   }
+  const other = routes.filter(r=>r.enabled && r.type==='循环取货' && r.origin===f && r.dest===f && !(r.nodes||[]).some(n=>n.code===p));
+  if(other.length) html += `<div style="font-size:11.5px;color:var(--muted);margin-top:10px">同工厂环线但未覆盖取货地：${esc(other.map(r=>r.id).join('、'))}</div>`;
   box.innerHTML=html;
 }
 </script>

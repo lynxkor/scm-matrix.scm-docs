@@ -379,8 +379,6 @@
               <div class="qitem"><div class="qlabel">供应商名称/简称</div><input class="txt" id="q-name" placeholder="支持模糊匹配"></div>
               <div class="qitem"><div class="qlabel">是否启用</div>
                 <select class="sel" id="q-enabled"><option>全部</option><option>是</option><option>否</option></select></div>
-              <div class="qitem"><div class="qlabel">是否预约</div>
-                <select class="sel" id="q-reserve"><option>全部</option><option>是</option><option>否</option></select></div>
               <div class="qitem"><div class="qlabel">创建时间</div>
                 <div class="qrange"><input class="txt" type="date" id="q-date1" title="开始日期"><span class="muted">~</span><input class="txt" type="date" id="q-date2" title="结束日期"></div></div>
               <div class="qact" style="margin-top:8px">
@@ -409,7 +407,7 @@
             <thead>
               <tr>
                 <th class="c-check"><input type="checkbox" id="ck-all"></th>
-                <th>供应商编码</th><th>供应商名称</th><th>供应商简称</th><th>是否启用</th><th>是否预约</th>
+                <th>供应商编码</th><th>供应商名称</th><th>供应商简称</th><th>是否启用</th>
                 <th>联系人</th><th>联系电话</th><th>最后更新时间</th><th style="width:180px">操作</th>
               </tr>
             </thead>
@@ -458,11 +456,6 @@
                   <label class="radio"><input type="radio" name="f-enabled" value="是" checked onchange="markDirty()">是</label>
                   <label class="radio"><input type="radio" name="f-enabled" value="否" onchange="markDirty()">否</label>
                   <div class="hint">停用后新建单据不可选择该供应商，历史单据不受影响（R-MD37）</div></div></div>
-              <div class="fitem"><div class="flabel"><span class="req">*</span>是否预约</div>
-                <div class="fctrl">
-                  <label class="radio"><input type="radio" name="f-reserve" value="是" onchange="markDirty()">是</label>
-                  <label class="radio"><input type="radio" name="f-reserve" value="否" checked onchange="markDirty()">否</label>
-                  <div class="hint">供应商预约标识（保留字段）</div></div></div>
               <div class="fitem span2"><div class="flabel">供应商描述</div>
                 <div class="fctrl"><textarea class="ta" id="f-desc" maxlength="500" placeholder="供应商档案补充说明" oninput="markDirty()"></textarea></div></div>
             </div>
@@ -664,7 +657,7 @@
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、分仓同步（批量）、导入、导出，勾选记录后执行。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），保存校验依据 R-MD36（供应商编码唯一）；【详情】进入 P3 详情页。规则演示数据：S-30001/S-30003/S-30005/S-30007 已被业务单据引用（删除时触发 R-MD39）；S-30004 已授权 2 个租户，重复关联同一租户触发 R-MD38；"是否预约"演示数据含是/否两种取值，供查询与列表展示体验。地址列表演示数据：地址取自地址主数据（PRD-MD-007），S-30002 已关联 2 个地址；S-30006 已关联地址 AD-80005（成都双流转运点）为停用状态——已有关联保留展示、新关联不可选（R-MD75）；新增多行选择同一地址保存时触发"同一地址不可重复关联"校验。
+          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、分仓同步（批量）、导入、导出，勾选记录后执行。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），保存校验依据 R-MD36（供应商编码唯一）；【详情】进入 P3 详情页。规则演示数据：S-30001/S-30003/S-30005/S-30007 已被业务单据引用（删除时触发 R-MD39）；S-30004 已授权 2 个租户，重复关联同一租户触发 R-MD38。地址列表演示数据：地址取自地址主数据（PRD-MD-007），S-30002 已关联 2 个地址；S-30006 已关联地址 AD-80005（成都双流转运点）为停用状态——已有关联保留展示、新关联不可选（R-MD75）；新增多行选择同一地址保存时触发"同一地址不可重复关联"校验。
         </div>
       </section>
 
@@ -828,36 +821,36 @@ const ADDRESSES = {
 };
 let suppliers = [
   { id:'S-30001', name:'宁波海通精密部件有限公司', shortName:'海通精密', desc:'精密金属部件供应商，月均到货约 40 车。',
-    enabled:true, reserve:true, referenced:true, addresses:[ {id:'AD-80003'} ],
+    enabled:true, referenced:true, addresses:[ {id:'AD-80003'} ],
     contact:'王海通', phone:'0574-88123456', email:'wanght@haitong-nb.cn', updateTime:'2026-11-18 14:22:31',
     tenants:[ { id:'T-20001', linkedAt:'2026-03-12 10:20:00' } ] },
   { id:'S-30002', name:'上海申达电子科技有限公司', shortName:'申达电子', desc:'',
-    enabled:true, reserve:false, referenced:false, addresses:[ {id:'AD-80001'}, {id:'AD-80002'} ],
+    enabled:true, referenced:false, addresses:[ {id:'AD-80001'}, {id:'AD-80002'} ],
     contact:'李申达', phone:'13816662210', email:'lishenda@shenda-sh.com', updateTime:'2026-11-16 09:05:12',
     tenants:[] },
   { id:'S-30003', name:'东莞精工模具有限公司', shortName:'精工模具', desc:'注塑模具与工装供应商，到货需提前一天预约。',
-    enabled:true, reserve:true, referenced:true, addresses:[ {id:'AD-80004'} ],
+    enabled:true, referenced:true, addresses:[ {id:'AD-80004'} ],
     contact:'赵精工', phone:'0769-88991122', email:'', updateTime:'2026-11-10 16:44:03',
     tenants:[] },
   { id:'S-30004', name:'苏州华成金属材料有限公司', shortName:'华成金属', desc:'有色金属板材供应商。',
-    enabled:true, reserve:false, referenced:false, addresses:[ {id:'AD-80002'} ],
+    enabled:true, referenced:false, addresses:[ {id:'AD-80002'} ],
     contact:'孙华成', phone:'13915227788', email:'sunhc@huacheng-metal.com', updateTime:'2026-11-19 11:30:45',
     tenants:[ { id:'T-20002', linkedAt:'2026-05-08 09:12:33' },
               { id:'T-20004', linkedAt:'2026-09-21 16:40:10' } ] },
   { id:'S-30005', name:'广州锐迅包装材料有限公司', shortName:'锐迅包装', desc:'',
-    enabled:false, reserve:false, referenced:true, addresses:[ {id:'AD-80004'} ],
+    enabled:false, referenced:true, addresses:[ {id:'AD-80004'} ],
     contact:'周锐迅', phone:'020-82213344', email:'zhourx@ruixun-pack.cn', updateTime:'2026-11-12 10:18:26',
     tenants:[] },
   { id:'S-30006', name:'成都川力机械制造有限公司', shortName:'川力机械', desc:'非标机械加工件供应商。',
-    enabled:true, reserve:false, referenced:false, addresses:[ {id:'AD-80005'} ],
+    enabled:true, referenced:false, addresses:[ {id:'AD-80005'} ],
     contact:'吴川力', phone:'028-67559911', email:'', updateTime:'2026-11-17 15:02:57',
     tenants:[] },
   { id:'S-30007', name:'武汉长丰汽车零部件有限公司', shortName:'长丰零部件', desc:'汽车零部件核心供应商，到货需预约。',
-    enabled:true, reserve:true, referenced:true, addresses:[ {id:'AD-80006'} ],
+    enabled:true, referenced:true, addresses:[ {id:'AD-80006'} ],
     contact:'郑长丰', phone:'13277996650', email:'zhengcf@changfeng-ap.com', updateTime:'2026-11-20 09:55:33',
     tenants:[ { id:'T-20004', linkedAt:'2026-08-14 11:26:07' } ] },
   { id:'S-30008', name:'合肥新越智能装备有限公司', shortName:'新越智能', desc:'',
-    enabled:false, reserve:false, referenced:false, addresses:[ {id:'AD-80007'} ],
+    enabled:false, referenced:false, addresses:[ {id:'AD-80007'} ],
     contact:'冯新越', phone:'0551-65568890', email:'fengxy@xinyue-eq.com', updateTime:'2026-11-05 13:40:19',
     tenants:[] }
 ];
@@ -896,13 +889,12 @@ function ensureSec(i){
 /* ================= P1 列表 ================= */
 function getFiltered(){
   const q = { code: $('#q-code').value.trim().toLowerCase(), name: $('#q-name').value.trim(),
-              enabled: $('#q-enabled').value, reserve: $('#q-reserve').value,
+              enabled: $('#q-enabled').value,
               d1: $('#q-date1').value, d2: $('#q-date2').value };
   return suppliers.filter(c =>
     (!q.code || c.id.toLowerCase().includes(q.code)) &&
     (!q.name || c.name.includes(q.name) || (c.shortName || '').includes(q.name)) &&
     (q.enabled === '全部' || (q.enabled === '是') === c.enabled) &&
-    (q.reserve === '全部' || (q.reserve === '是') === c.reserve) &&
     (!q.d1 || c.createdAt.slice(0, 10) >= q.d1) &&
     (!q.d2 || c.createdAt.slice(0, 10) <= q.d2));
 }
@@ -919,7 +911,6 @@ function renderList(){
       <td>${esc(c.name)}</td>
       <td>${c.shortName ? esc(c.shortName) : '<span class="muted">—</span>'}</td>
       <td>${c.enabled ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
-      <td>${c.reserve ? '<span class="status blue">是</span>' : '<span class="status gray">否</span>'}</td>
       <td>${c.contact ? esc(c.contact) : '<span class="muted">—</span>'}</td>
       <td class="mono">${c.phone ? esc(c.phone) : '—'}</td>
       <td class="muted mono">${esc(c.updateTime)}</td>
@@ -928,14 +919,14 @@ function renderList(){
           ? `<button class="act" onclick="event.stopPropagation();rowAct('disable','${esc(c.id)}')">停用</button>`
           : `<button class="act" onclick="event.stopPropagation();rowAct('enable','${esc(c.id)}')">启用</button>`}
       </td>
-    </tr>`).join('') || `<tr><td colspan="10" class="empty">未查询到符合条件的供应商记录</td></tr>`;
+    </tr>`).join('') || `<tr><td colspan="9" class="empty">未查询到符合条件的供应商记录</td></tr>`;
   $$('#p1-tbody tr[data-id]').forEach(tr =>
     tr.addEventListener('click', () => { const id = tr.dataset.id;
       sel.has(id) ? sel.delete(id) : sel.add(id); renderList(); }));
   $('#ck-all').checked = list.length > 0 && list.every(c => sel.has(c.id));
 }
 function resetQuery(){ $('#q-code').value = ''; $('#q-name').value = '';
-  $('#q-enabled').value = '全部'; $('#q-reserve').value = '全部';
+  $('#q-enabled').value = '全部';
   $('#q-date1').value = ''; $('#q-date2').value = ''; renderList(); }
 $('#ck-all').addEventListener('change', function(){
   const list = getFiltered();
@@ -1030,7 +1021,7 @@ function openForm(mode, id){
   editingId = mode === 'edit' ? id : null;
   const src = mode === 'edit' ? suppliers.find(c => c.id === id) : null;
   draft = src ? JSON.parse(JSON.stringify(src))
-              : { id:'', name:'', shortName:'', desc:'', enabled:true, reserve:false, addresses:[],
+              : { id:'', name:'', shortName:'', desc:'', enabled:true, addresses:[],
                   contact:'', phone:'', email:'', tenants:[] };
   $('#p2-title').textContent = mode === 'edit' ? `编辑供应商 · ${draft.id}` : '新增供应商';
   $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
@@ -1046,7 +1037,6 @@ function fillForm(){
   $('#f-contact').value = draft.contact || ''; $('#f-phone').value = draft.phone || '';
   $('#f-email').value = draft.email || '';
   setRadio('f-enabled', draft.enabled ? '是' : '否');
-  setRadio('f-reserve', draft.reserve ? '是' : '否');
 }
 function saveForm(){
   const id = $('#f-id').value.trim(), name = $('#f-name').value.trim();
@@ -1071,7 +1061,6 @@ function saveForm(){
   draft.contact = $('#f-contact').value.trim();
   draft.phone = phone; draft.email = email;
   draft.enabled = getRadio('f-enabled') === '是';
-  draft.reserve = getRadio('f-reserve') === '是';
   draft.tenants.forEach((t, i) => { t.id = tids[i]; if (!t.linkedAt) t.linkedAt = now(); });
   draft.updateTime = now(); if (!draft.createdAt) draft.createdAt = now();
   if (editingId) { const i = suppliers.findIndex(c => c.id === editingId); draft.referenced = suppliers[i].referenced; suppliers[i] = draft; }
@@ -1170,12 +1159,10 @@ function openDetail(id){
   $('#p3-title').textContent = `供应商详情 · ${c.id} ${c.name}`;
   $('#p3-tags').innerHTML =
     (c.enabled ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') +
-    (c.reserve ? ' <span class="status blue">需预约</span>' : '') +
     (c.referenced ? ' <span class="status yellow">已被业务单据引用</span>' : '');
   $('#p3-base').innerHTML = [
     ['供应商编码', `<span class="mono">${esc(c.id)}</span>`], ['供应商名称', esc(c.name)],
     ['供应商简称', c.shortName ? esc(c.shortName) : '—'], ['是否启用', c.enabled ? '是' : '否'],
-    ['是否预约', c.reserve ? '是' : '否'],
     ['供应商描述', c.desc ? esc(c.desc) : '—'], ['最后更新时间', `<span class="mono">${esc(c.updateTime)}</span>`]
   ].map(([k, v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
   $('#p3-addr').innerHTML = `<thead><tr><th style="width:110px">地址编码</th><th style="width:150px">地址名称</th><th style="width:160px">地区</th><th>详细地址</th><th style="width:90px">地址状态</th></tr></thead><tbody>` +
@@ -1224,7 +1211,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-TM-010-路线主数据-原型.html": "PRD-TM-010-路线主数据-原型.html", "PRD-APP-001-司机端登录-原型.html": "PRD-APP-001-司机端登录-原型.html", "PRD-TM-006-回单管理-原型.html": "PRD-TM-006-回单管理-原型.html", "PRD-TM-003-配载管理-原型.html": "PRD-TM-003-配载管理-原型.html", "PRD-BM-001-计费规则配置-原型.html": "PRD-BM-001-计费规则配置-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "PRD-APP-003-司机端运输任务-原型.html", "PRD-MD-004-供应商主数据-原型.html": "PRD-MD-004-供应商主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "PRD-TM-005-路线匹配规则-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "PRD-MD-009-物料供应商地址映射-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-TM-008-司机主数据-原型.html": "PRD-TM-008-司机主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "PRD-MD-007-地址主数据-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-MD-013-工厂主数据-原型.html": "PRD-MD-013-工厂主数据-原型.html", "PRD-TM-004-运输任务-原型.html": "PRD-TM-004-运输任务-原型.html", "PRD-MD-012-包装物料关系-原型.html": "PRD-MD-012-包装物料关系-原型.html", "PRD-MD-001-客户主数据-原型.html": "PRD-MD-001-客户主数据-原型.html", "PRD-OM-001-订单管理-原型.html": "PRD-OM-001-订单管理-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "PRD-OM-002-承运商分配规则-原型.html", "PRD-MD-010-区域主数据-原型.html": "PRD-MD-010-区域主数据-原型.html", "PRD-APP-002-司机端工作台-原型.html": "PRD-APP-002-司机端工作台-原型.html", "PRD-TM-002-运输计划-原型.html": "PRD-TM-002-运输计划-原型.html", "PRD-MD-003-物料主数据-原型.html": "PRD-MD-003-物料主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "PRD-TM-009-车辆主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "PRD-MD-002-承运商主数据-原型.html", "PRD-TM-001-运力池管理-原型.html": "PRD-TM-001-运力池管理-原型.html", "PRD-MD-008-月台主数据-原型.html": "PRD-MD-008-月台主数据-原型.html"};
+  var REL={"PRD-TM-006-回单管理-原型.html": "PRD-TM-006-回单管理-原型.html", "PRD-MD-007-地址主数据-原型.html": "PRD-MD-007-地址主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "PRD-TM-010-路线主数据-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-BM-001-计费规则配置-原型.html": "PRD-BM-001-计费规则配置-原型.html", "PRD-TM-004-运输任务-原型.html": "PRD-TM-004-运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "PRD-TM-008-司机主数据-原型.html", "PRD-MD-001-客户主数据-原型.html": "PRD-MD-001-客户主数据-原型.html", "PRD-MD-012-包装物料关系-原型.html": "PRD-MD-012-包装物料关系-原型.html", "PRD-TM-002-运输计划-原型.html": "PRD-TM-002-运输计划-原型.html", "PRD-MD-003-物料主数据-原型.html": "PRD-MD-003-物料主数据-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "PRD-APP-003-司机端运输任务-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "PRD-OM-002-承运商分配规则-原型.html", "PRD-MD-013-工厂主数据-原型.html": "PRD-MD-013-工厂主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "PRD-MD-002-承运商主数据-原型.html", "PRD-TM-003-配载管理-原型.html": "PRD-TM-003-配载管理-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "PRD-TM-005-路线匹配规则-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "PRD-MD-009-物料供应商地址映射-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-MD-010-区域主数据-原型.html": "PRD-MD-010-区域主数据-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-MD-008-月台主数据-原型.html": "PRD-MD-008-月台主数据-原型.html", "PRD-APP-001-司机端登录-原型.html": "PRD-APP-001-司机端登录-原型.html", "PRD-TM-001-运力池管理-原型.html": "PRD-TM-001-运力池管理-原型.html", "PRD-APP-002-司机端工作台-原型.html": "PRD-APP-002-司机端工作台-原型.html", "PRD-MD-004-供应商主数据-原型.html": "PRD-MD-004-供应商主数据-原型.html", "PRD-OM-001-订单管理-原型.html": "PRD-OM-001-订单管理-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

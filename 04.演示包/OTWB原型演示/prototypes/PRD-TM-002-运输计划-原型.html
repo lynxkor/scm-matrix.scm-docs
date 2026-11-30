@@ -81,6 +81,17 @@
   .sum-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
   .sum{background:var(--line-soft);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px}
   .sum .l{font-size:12px;color:var(--muted)}.sum .n{font-size:20px;font-weight:600;color:var(--ink);margin-top:2px}
+  .leg{border:1px solid var(--line);border-radius:var(--radius-sm);margin-bottom:10px;overflow:hidden}
+  .leg:last-child{margin-bottom:0}
+  .leg-h{padding:8px 12px;background:var(--line-soft);display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px}
+  .leg-h b{color:var(--ink)}
+  .leg-h .sep{color:var(--muted)}
+  .leg table{font-size:12px}
+  .leg th,.leg td{padding:6px 10px}
+  .leg .stop-tag{display:inline-flex;height:20px;align-items:center;padding:0 7px;border-radius:var(--radius-pill);font-size:11px}
+  .stop-tag.pick{background:var(--blue-weak);color:var(--blue)}
+  .stop-tag.drop{background:var(--brand-weak);color:var(--brand)}
+  .stop-tag.hand{background:var(--yellow-weak);color:#8C6D12}
   .mask{position:fixed;inset:0;z-index:120;background:rgba(10,14,10,.35);display:flex;align-items:flex-start;justify-content:center;padding-top:80px}
   .modal{width:min(560px,calc(100vw - 32px));background:#fff;border-radius:var(--radius);box-shadow:var(--shadow-lg);overflow:hidden}
   .modal.wide{width:min(860px,calc(100vw - 32px))}
@@ -103,7 +114,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-002 运输计划 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运输管理-运输计划 · V1.3（草稿） · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 运输管理-运输计划 · V1.5（草稿） · 直送 / 分段运输（自动拆段）/ 循环取货 · 段与停靠点 · 段间交接</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" id="tab-p1" onclick="showTab('p1')">运输计划列表</button>
@@ -144,14 +155,14 @@
       <div class="card-b" style="padding:0;overflow:auto">
         <table class="sticky-act">
           <thead><tr>
-            <th>运输计划号</th><th style="min-width:155px">主单OMS订单号 / 来源</th><th style="min-width:160px">供应商 / 客户</th><th>承运商</th>
+            <th>运输计划号</th><th style="width:96px">运输类型</th><th style="min-width:155px">主单OMS订单号 / 来源</th><th style="min-width:160px">供应商 / 客户</th><th>承运商</th>
             <th style="min-width:180px">起止地</th><th style="min-width:145px">路线</th><th>要求提货 → 到货</th><th>计划状态</th><th style="min-width:145px">配载进度</th><th style="width:250px">操作</th>
           </tr></thead>
           <tbody id="p1-body"></tbody>
         </table>
       </div>
     </div>
-    <div class="note">演示数据：TP-…0001 部分配载（60/120 件）；TP-…0002 待配载；TP-…0003 已配载；TP-…0004 已发运；TP-…0005 已取消。承运商变更仅待配载可直接执行；部分/已配载需先取消配载。路线列展示匹配结果与来源（由路线匹配策略执行：TP-…0001/0003 规则命中、TP-…0002/0004 内置自动匹配、TP-…0005 未匹配留空放行）；【变更路线】人工变更后来源变为"人工变更"。行内操作精简显示：承运商=变更承运商、时间窗=维护时间窗、路线=变更路线（悬停见全称）。策略配置、匹配规则与匹配测试演示请打开 PRD-TM-005-路线匹配规则-原型.html。</div>
+    <div class="note">演示数据：TP-…0001 直送·部分配载（60/120 件，1 段 2 停靠点）；TP-…0002 直送·待配载；TP-…0003 分段运输·已配载（A→B、B→C 两段，段间换承运商，B 点待交接）；TP-…0004 循环取货·已发运（工厂→萧山→金东→工厂，单段 4 停靠点，一车多点）；TP-…0005 直送·已取消。分段与循环计划详情展示「段与停靠点」及「段间交接」卡片；承运商变更仅待配载可直接执行；部分/已配载需先取消配载。路线列展示匹配结果与来源；【变更路线】人工变更后来源变为"人工变更"。策略配置、匹配规则与匹配测试演示请打开 PRD-TM-005-路线匹配规则-原型.html。</div>
   </section>
 
   <!-- -->
@@ -169,13 +180,15 @@
     <div class="card"><div class="card-h">计划信息</div><div class="card-b"><div class="grid3" id="p2-plan"></div></div></div>
     <div class="card"><div class="card-h">贸易伙伴</div><div class="card-b"><div class="grid3" id="p2-partners"></div></div></div>
     <div class="card"><div class="card-h">运输信息</div><div class="card-b"><div class="grid2" id="p2-transport"></div></div></div>
+    <div class="card"><div class="card-h">段与停靠点 <span class="muted" style="font-weight:400;font-size:12px">段=配载/任务/计费单元；循环取货为单段多停靠点</span></div><div class="card-b" id="p2-legs"></div></div>
+    <div class="card" id="handover-card"><div class="card-h">段间交接 <span class="muted" style="font-weight:400;font-size:12px">换车/换承运商时在交接点确认，直接交接不做库存</span></div><div class="card-b" style="padding:0;overflow:auto"><table><thead><tr><th>交接点</th><th>前段/交出任务</th><th>后段/接收任务</th><th>交接件数</th><th>交接时间</th><th>交出/接收人</th><th>状态</th></tr></thead><tbody id="p2-handovers"></tbody></table></div></div>
     <div class="card"><div class="card-h">汇总与配载进度</div><div class="card-b"><div class="sum-row" id="p2-sum"></div></div></div>
     <div class="card">
       <div class="card-h">计划明细 <span class="muted" style="font-weight:400">按 OMS 物料明细一行</span><span class="muted" id="p2-line-count" style="font-weight:400"></span>
         <span style="flex:1"></span><button class="btn sm" onclick="document.getElementById('alloc-card').scrollIntoView({behavior:'smooth'})">查看配载明细</button></div>
       <div class="card-b" style="padding:0;overflow:auto">
         <table><thead><tr>
-          <th>行号</th><th>OMS订单号</th><th>OMS行号</th><th>物料</th><th>数量</th><th>包装</th><th>件数</th>
+          <th>行号</th><th>OMS订单号</th><th>OMS行号</th><th>物料</th><th>数量</th><th>包装器具</th><th>件数</th>
           <th>体积(m³)</th><th>净重(kg)</th><th>毛重(kg)</th><th>配载状态</th><th>已配/未配</th>
         </tr></thead><tbody id="p2-lines"></tbody></table>
       </div>
@@ -313,6 +326,80 @@ let plans=[
     allocs:[]
   }
 ];
+
+/* ===== V1.5：运输类型 / 段 / 停靠点 / 段间交接（模拟） ===== */
+const LEG_DATA = {
+  'TP-20261126-0001': {
+    transportType:'直送',
+    legs:[{no:1,type:'直送段',from:'宁波北仑仓',to:'金华金东一厂',route:'RT-001 宁波北仑 → 金华金东',carrier:'CY-10005',
+      ps:'2026-11-27T08:00',pe:'2026-11-27T10:00',ds:'2026-11-27T14:00',de:'2026-11-27T16:00',pcs:120,alloc:60,status:'部分配载',handover:false}],
+    stops:[
+      {leg:1,seq:1,type:'取货',addr:'宁波北仑仓',start:'2026-11-27 08:00',end:'2026-11-27 10:00',pcs:120,status:'未开始'},
+      {leg:1,seq:2,type:'卸货',addr:'金华金东一厂',start:'2026-11-27 14:00',end:'2026-11-27 16:00',pcs:120,status:'未开始'}
+    ],
+    handovers:[]
+  },
+  'TP-20261126-0002': {
+    transportType:'直送',
+    legs:[{no:1,type:'直送段',from:'上海嘉定仓',to:'金华金东二厂',route:'RT-002 上海嘉定 → 金华金东',carrier:'', 
+      ps:'2026-11-28T09:00',pe:'2026-11-28T11:00',ds:'2026-11-28T16:00',de:'2026-11-28T18:00',pcs:80,alloc:0,status:'待配载',handover:false}],
+    stops:[
+      {leg:1,seq:1,type:'取货',addr:'上海嘉定仓',start:'2026-11-28 09:00',end:'2026-11-28 11:00',pcs:80,status:'未开始'},
+      {leg:1,seq:2,type:'卸货',addr:'金华金东二厂',start:'2026-11-28 16:00',end:'2026-11-28 18:00',pcs:80,status:'未开始'}
+    ],
+    handovers:[]
+  },
+  'TP-20261126-0003': {
+    transportType:'分段运输',
+    legs:[
+      {no:1,type:'干线段',from:'金华金东一厂',to:'杭州萧山中转仓',route:'RT-031 金东 → 萧山中转',carrier:'CY-10002',
+       ps:'2026-11-27T13:00',pe:'2026-11-27T15:00',ds:'2026-11-27T15:30',de:'2026-11-27T16:00',pcs:200,alloc:200,status:'已配载',handover:true},
+      {no:2,type:'支线段',from:'杭州萧山中转仓',to:'杭州钱塘工厂',route:'RT-032 萧山中转 → 钱塘',carrier:'CY-10005',
+       ps:'2026-11-27T16:30',pe:'2026-11-27T17:30',ds:'2026-11-28T09:00',de:'2026-11-28T11:00',pcs:200,alloc:200,status:'已配载',handover:false}
+    ],
+    stops:[
+      {leg:1,seq:1,type:'取货',addr:'金华金东一厂',start:'2026-11-27 13:00',end:'2026-11-27 15:00',pcs:200,status:'未开始'},
+      {leg:1,seq:2,type:'交接',addr:'杭州萧山中转仓',start:'2026-11-27 15:30',end:'2026-11-27 16:00',pcs:200,status:'未开始'},
+      {leg:2,seq:1,type:'交接',addr:'杭州萧山中转仓',start:'2026-11-27 16:30',end:'2026-11-27 17:00',pcs:200,status:'未开始'},
+      {leg:2,seq:2,type:'卸货',addr:'杭州钱塘工厂',start:'2026-11-28 09:00',end:'2026-11-28 11:00',pcs:200,status:'未开始'}
+    ],
+    handovers:[{seq:1,addr:'杭州萧山中转仓',prevLeg:1,prevTask:'TT-20261126-0012',nextLeg:2,nextTask:'TT-20261126-0016',
+      pcs:200,time:'—',from:'—',to:'—',status:'待交接'}]
+  },
+  'TP-20261126-0004': {
+    transportType:'循环取货',
+    legs:[{no:1,type:'循环取货段',from:'杭州钱塘工厂',to:'杭州钱塘工厂',route:'RT-004 钱塘环线（钱塘→萧山→金东→钱塘）',carrier:'CY-10008',
+      ps:'2026-11-26T07:00',pe:'2026-11-26T07:30',ds:'2026-11-26T15:00',de:'2026-11-26T17:00',pcs:50,alloc:50,status:'已发运',handover:false}],
+    stops:[
+      {leg:1,seq:1,type:'取货',addr:'杭州钱塘工厂（空车出发）',start:'2026-11-26 07:00',end:'2026-11-26 07:10',pcs:0,status:'已完成'},
+      {leg:1,seq:2,type:'取货',addr:'杭州萧山仓',start:'2026-11-26 08:30',end:'2026-11-26 09:10',pcs:30,status:'已完成'},
+      {leg:1,seq:3,type:'取货',addr:'金华金东一厂',start:'2026-11-26 11:00',end:'2026-11-26 11:40',pcs:20,status:'已完成'},
+      {leg:1,seq:4,type:'卸货',addr:'杭州钱塘工厂',start:'2026-11-26 15:00',end:'2026-11-26 17:00',pcs:50,status:'未开始'}
+    ],
+    handovers:[]
+  },
+  'TP-20261126-0005': {
+    transportType:'直送',
+    legs:[{no:1,type:'直送段',from:'宁波北仑仓',to:'金华金东一厂',route:'RT-001 宁波北仑 → 金华金东',carrier:'CY-10005',
+      ps:'2026-11-26T10:00',pe:'2026-11-26T12:00',ds:'2026-11-26T16:00',de:'2026-11-26T18:00',pcs:30,alloc:0,status:'已取消',handover:false}],
+    stops:[
+      {leg:1,seq:1,type:'取货',addr:'宁波北仑仓',start:'2026-11-26 10:00',end:'2026-11-26 12:00',pcs:30,status:'已跳过'},
+      {leg:1,seq:2,type:'卸货',addr:'金华金东一厂',start:'2026-11-26 16:00',end:'2026-11-26 18:00',pcs:30,status:'已跳过'}
+    ],
+    handovers:[]
+  }
+};
+plans.forEach(p => Object.assign(p, LEG_DATA[p.id] || { transportType:'直送', legs:[], stops:[], handovers:[] }));
+Object.assign(plans.find(p => p.id === 'TP-20261126-0003'), {
+  route:'RT-031 金东→萧山中转 + RT-032 萧山中转→钱塘', routeSource:'系统拆段', routeNote:'按分段路线自动拆分 A→B→C（R-TM79）'
+});
+/* 循环取货计划头：起止地=工厂/仓库（环线返回） */
+Object.assign(plans.find(p => p.id === 'TP-20261126-0004'), {
+  customer:'零跑汽车（钱塘工厂）', supplier:'循环取货批次（3 家供应商）', carrier:'CY-10008',
+  route:'RT-004 钱塘环线（钱塘→萧山→金东→钱塘）', from:'杭州钱塘工厂', to:'杭州钱塘工厂',
+  routeSource:'规则命中', routeNote:'循环取货规则：工厂/仓库＋途经地覆盖取货地', mode:'公路'
+});
+
 let currentId=null;
 
 /* 路线匹配执行主体见 PRD-TM-005 路线匹配规则（策略可配置、可测试、可感知）；
@@ -323,14 +410,21 @@ const ROUTES=[
   {code:'RT-012',name:'北仑→金东一厂加班线',type:'分段',enabled:true},
   {code:'RT-011',name:'上海西北→金义区域线',type:'分段',enabled:true},
   {code:'RT-003',name:'金东→钱塘调拨线',type:'分段',enabled:true},
-  {code:'RT-004',name:'萧山→金华备件线',type:'分段',enabled:true}
+  {code:'RT-004',name:'钱塘环线（循环取货）',type:'循环取货',enabled:true},
+  {code:'RT-002',name:'上海嘉定→金华金东',type:'分段',enabled:true},
+  {code:'RT-031',name:'金东→萧山中转',type:'分段',enabled:true},
+  {code:'RT-032',name:'萧山中转→钱塘',type:'分段',enabled:true}
 ];
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
 function carrName(code){const c=CARRIERS.find(x=>x.code===code);return c?c.name:'—';}
 function statusTag(s){
-  const map={'待配载':'gray','部分配载':'yellow','已配载':'blue','已发运':'green','已完成':'dark','已取消':'gray'};
+  const map={'待配载':'gray','部分配载':'yellow','已配载':'blue','已发运':'green','已完成':'dark','已取消':'gray','未开始':'gray','已到达':'blue','已跳过':'gray','待交接':'yellow','已交接':'green','异常':'red','已终止':'gray'};
   return `<span class="tag ${map[s]||'gray'}">${esc(s)}</span>`;
+}
+function typeTag(t){
+  const map={'直送':'gray','分段运输':'yellow','循环取货':'blue'};
+  return `<span class="tag ${map[t]||'gray'}">${esc(t||'直送')}</span>`;
 }
 function urgencyTag(u){
   const map={'低':'gray','中':'blue','高':'red','紧急':'red'};
@@ -359,16 +453,17 @@ function renderList(){
   );
   const body=document.getElementById('p1-body');
   document.getElementById('p1-count').textContent=`（共 ${rows.length} 条）`;
-  if(!rows.length){body.innerHTML='<tr><td class="empty" colspan="10">暂无匹配的运输计划</td></tr>';return;}
+  if(!rows.length){body.innerHTML='<tr><td class="empty" colspan="11">暂无匹配的运输计划</td></tr>';return;}
   body.innerHTML=rows.map(p=>{
     const canChange=p.status==='待配载';
     const canTime=['待配载','部分配载','已配载'].includes(p.status);
     return `<tr>
       <td><a class="link mono" href="javascript:void(0)" onclick="openDetail('${p.id}')">${esc(p.id)}</a></td>
+      <td>${typeTag(p.transportType)}</td>
       <td><span class="mono">${esc(p.oms)}</span><div class="muted" style="font-size:11px">${p.srcCount} 单${p.merged?'（含被合并单）':''}</div></td>
       <td style="min-width:170px">${esc(p.supplier)}<div class="muted" style="font-size:11px">${esc(p.customer)}</div></td>
       <td style="white-space:nowrap">${p.carrier?esc(carrName(p.carrier)):'<span class="muted">待指派</span>'}</td>
-      <td><div class="ellip" style="max-width:175px" title="${esc(p.from)} → ${esc(p.to)}">${esc(p.from)} → ${esc(p.to)}</div></td>
+      <td><div class="ellip" style="max-width:175px" title="${esc(p.from)} → ${esc(p.to)}">${esc(p.from)} → ${esc(p.to)}${p.transportType==='循环取货'?' <span class="muted">（环线）</span>':''}</div>${p.transportType==='分段运输'?'<span class="muted" style="font-size:11px">'+(p.legs||[]).length+' 段 · 含交接</span>':''}</td>
       <td>${p.route?`<div class="ellip mono" style="max-width:150px" title="${esc(p.route)}">${esc(p.route)}</div><span class="muted" style="font-size:11px">${esc(p.routeSource||'')}</span>`:'<span class="muted">未匹配</span>'}</td>
       <td>${esc(p.pickupDate)}<br><span class="muted">${esc(p.deliveryDate)}</span></td>
       <td>${statusTag(p.status)}</td>
@@ -407,6 +502,8 @@ function openDetail(id){
     kv('被合并订单号',p.merged?`<span class="mono">${esc(p.merged)}</span>`:'—')+
     kv('订单类型',esc(p.type))+
     kv('订单来源',esc(p.source))+
+    kv('运输类型',typeTag(p.transportType))+
+    kv('段数 / 停靠点数',`${(p.legs||[]).length} 段 / ${(p.stops||[]).length} 个停靠点`)+
     kv('紧急度',urgencyTag(p.urgency));
   document.getElementById('p2-partners').innerHTML=
     kv('客户',esc(p.customer))+
@@ -424,6 +521,28 @@ function openDetail(id){
     kv('要求提货 / 到货',`${esc(p.pickupDate)} / ${esc(p.deliveryDate)}`)+
     kv('计划提货时间窗（OMS 继承）',`${fmt(p.ps)} ~ ${fmt(p.pe)}`)+
     kv('计划到货时间窗（OMS 继承）',`${fmt(p.ds)} ~ ${fmt(p.de)}`);
+  const legs=p.legs||[], stops=p.stops||[], handovers=p.handovers||[];
+  document.getElementById('p2-legs').innerHTML = legs.length ? legs.map(l=>{
+    const ls=stops.filter(x=>x.leg===l.no);
+    return `<div class="leg">
+      <div class="leg-h"><b>段 ${l.no}</b><span>${esc(l.from)} → ${esc(l.to)}</span><span class="sep">·</span>
+        <span class="mono">${esc(l.route||'未匹配')}</span><span class="sep">·</span>
+        <span>${l.carrier?esc(carrName(l.carrier)):'待指派'}</span><span class="sep">·</span>
+        <span class="muted">${fmt(l.ps)} ~ ${fmt(l.pe)} / ${fmt(l.ds)} ~ ${fmt(l.de)}</span>
+        ${statusTag(l.status)} ${l.handover?'<span class="tag yellow">含交接</span>':''}
+        <span class="muted" style="margin-left:auto">${l.alloc}/${l.pcs} 件</span>
+      </div>
+      <table><thead><tr><th style="width:60px">顺序</th><th style="width:80px">类型</th><th>地址</th><th>计划时间</th><th style="width:70px">件数</th><th style="width:90px">状态</th></tr></thead><tbody>
+      ${ls.map(x=>`<tr><td>${x.seq}</td><td><span class="stop-tag ${x.type==='取货'?'pick':x.type==='卸货'?'drop':'hand'}">${esc(x.type)}</span></td>
+        <td>${esc(x.addr)}</td><td class="muted">${esc(x.start)} ~ ${esc(x.end)}</td><td>${x.pcs}</td><td>${statusTag(x.status)}</td></tr>`).join('')}
+      </tbody></table></div>`;
+  }).join('') : '<div class="muted">暂无段数据</div>';
+  document.getElementById('handover-card').classList.toggle('hidden', !handovers.length);
+  document.getElementById('p2-handovers').innerHTML = handovers.length ? handovers.map(h=>`<tr>
+    <td>${esc(h.addr)}</td><td>段 ${h.prevLeg} · <span class="mono">${esc(h.prevTask)}</span></td>
+    <td>段 ${h.nextLeg} · <span class="mono">${esc(h.nextTask||'待生成')}</span></td><td>${h.pcs}</td>
+    <td class="muted">${esc(h.time)}</td><td class="muted">${esc(h.from)} / ${esc(h.to)}</td><td>${statusTag(h.status)}</td>
+  </tr>`).join('') : '<tr><td class="empty" colspan="7">无段间交接</td></tr>';
   document.getElementById('p2-sum').innerHTML=
     `<div class="sum"><div class="l">总件数</div><div class="n">${p.totalPcs}</div></div>`+
     `<div class="sum"><div class="l">总包装体积</div><div class="n">${p.totalVol.toFixed(1)}<span style="font-size:12px"> m³</span></div></div>`+
