@@ -98,7 +98,7 @@
   tbody tr.selected, tbody tr.selected:hover { background: var(--brand-weak); }
   .c-check { text-align: center; width: 40px; }
   /* 列表：固定列宽，避免窄窗口把「操作」列压扁、内容逐字断行 */
-  table.list { table-layout: fixed; min-width: 1148px; }
+  table.list { table-layout: fixed; min-width: 1200px; }
   table.list th, table.list td { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
   .ellip { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tbl-scroll { overflow-x: auto; }
@@ -250,7 +250,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-MD-006 车辆主数据 · 高保真交互原型</div>
-    <div class="pb-sub">基础资料 MDM · 运力资源-车辆 · V1.4（草稿） · 依据 3.1 原型规划实现 P1/P2/P3/P9 + D1~D4，按钮 B01~B20（P1 含行内操作列）与业务规则 R-MD48~R-MD56、R-MD100~R-MD103 以模拟数据实现，可点击体验</div>
+    <div class="pb-sub">基础资料 MDM · 运力资源-车辆 · V1.5（草稿） · 依据 3.1 原型规划实现 P1/P2/P3/P9 + D1~D4，按钮 B01~B20（P1 含行内操作列）与业务规则 R-MD48~R-MD56、R-MD100~R-MD103 以模拟数据实现，可点击体验</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 车辆列表</button>
@@ -346,7 +346,7 @@
           <div class="tbl-scroll">
           <table class="stripe list">
             <colgroup>
-              <col style="width:38px"><col style="width:80px"><col style="width:118px"><col style="width:80px"><col style="width:150px">
+              <col style="width:38px"><col style="width:80px"><col style="width:170px"><col style="width:80px"><col style="width:150px">
               <col style="width:80px"><col style="width:118px"><col style="width:66px"><col style="width:80px"><col style="width:160px"><col style="width:178px">
             </colgroup>
             <thead>
@@ -444,12 +444,17 @@
                 <div class="fctrl">
                   <label class="radio"><input type="radio" name="f-hazmat" value="是" onchange="onHazmatChange()">是</label>
                   <label class="radio"><input type="radio" name="f-hazmat" value="否" checked onchange="onHazmatChange()">否</label>
-                  <div class="hint">=是时须填写许可证号与有效期；含危险品的配载只能选择资质有效车辆（R-MD103）</div></div></div>
+                  <div class="hint">=是时须填写许可证号、有效期与运输类别；含危险品的配载只能选择资质有效且类别覆盖的车辆（R-MD103）</div></div></div>
               <div class="fitem"><div class="flabel">危化品运输许可证号</div>
                 <div class="fctrl"><input class="txt mono" id="f-hazmat-no" maxlength="30" disabled oninput="markDirty()"></div></div>
               <div class="fitem"><div class="flabel">资质有效期至</div>
                 <div class="fctrl"><input class="txt" id="f-hazmat-expire" type="date" disabled oninput="markDirty()">
                 <div class="hint">不得早于当前日期；过期视为不具备资质</div></div></div>
+              <div class="fitem span2"><div class="flabel">危化品运输类别</div>
+                <div class="fctrl" id="f-hazmat-cls">
+                  <label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第1类 爆炸品">第1类 爆炸品</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第2类 气体">第2类 气体</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第3类 易燃液体">第3类 易燃液体</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第4类 易燃固体等">第4类 易燃固体等</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第5类 氧化性物质">第5类 氧化性物质</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第6类 毒性/感染性物质">第6类 毒性/感染性物质</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第7类 放射性物质">第7类 放射性物质</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第8类 腐蚀性物质">第8类 腐蚀性物质</label><label style="display:inline-flex;align-items:center;margin:0 14px 6px 0;font-size:13px;color:var(--sub);cursor:pointer"><input type="checkbox" class="hz-cls" value="第9类 杂项危险物质">第9类 杂项危险物质</label>
+                  <div class="hint">资质=是时必选至少 1 个（DICT-039，第1~9类）；配载按类别匹配货物危险品类别（R-MD103）</div>
+                </div></div>
               <div class="fitem"><div class="flabel">行驶证号</div>
                 <div class="fctrl"><input class="txt mono" id="f-license" maxlength="30" oninput="markDirty()"></div></div>
               <div class="fitem"><div class="flabel">道路运输证号</div>
@@ -602,12 +607,12 @@
               <text x="50" y="592" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗的按钮：P1【启用 B07】；P2【保存 B09 / 取消 B10 / 新增行·删除行 B11·B12 / 关联 B13】</text>
               <text x="50" y="611" font-size="11.5" fill="#3B3E3B">P3【编辑 B14 / 返回 B15】；弹窗内【确认 B16/B17】【下载模板 B18】【上传附件 B19】【导出 B20】</text>
               <text x="50" y="630" font-size="11.5" fill="#3B3E3B">P1 列表每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】（图中蓝色）；编辑 B02 与详情 B04 仅行内提供、工具栏不设</text>
-              <text x="50" y="649" font-size="11.5" fill="#3B3E3B">车辆归属承运商（R-MD51）；VIN/车牌/GPS 设备代码唯一（R-MD50/R-MD49/R-MD101）；司机不可重复、同车一名主驾（R-MD52）；证照选填不提醒（R-MD56）</text>
+              <text x="50" y="649" font-size="11.5" fill="#3B3E3B">车辆归属承运商（R-MD51）；VIN/车牌/GPS 设备代码唯一（R-MD50/R-MD49/R-MD101）；司机不可重复、同车一名主驾（R-MD52）；危化品资质与运输类别匹配（R-MD103）；证照选填不提醒（R-MD56）</text>
             </svg>
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、导入、导出，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2 表单弹窗（基本信息 / 司机列表两分区，点击标题栏可折叠/展开），保存校验：车辆编码唯一（R-MD48）、车牌号唯一（R-MD49）、VIN 17 位且唯一（R-MD50）、承运商须启用（R-MD51）、核定载质量正整数/车牌与容积格式（R-MD56）、GPS 设备代码唯一（R-MD101）、证照字段选填（R-MD56）、司机不可重复且主驾唯一（R-MD52，已停用的存量关联保留）。规则演示数据：V-70001/V-70003/V-70007 已被业务单据引用（删除触发 R-MD55）；承运商 PC-20005 为停用状态，不出现在下拉中（R-MD51）；V-70001 已关联 2 名司机（其中 1 名主驾），可体验重复关联与主驾唯一校验。
+          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、导入、导出，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2 表单弹窗（基本信息 / 司机列表两分区，点击标题栏可折叠/展开），保存校验：车辆编码唯一（R-MD48）、车牌号唯一（R-MD49）、VIN 17 位且唯一（R-MD50）、承运商须启用（R-MD51）、核定载质量正整数/车牌与容积格式（R-MD56）、GPS 设备代码唯一（R-MD101）、危化品资质=是时类别必选（R-MD103）、证照字段选填（R-MD56）、司机不可重复且主驾唯一（R-MD52，已停用的存量关联保留）。规则演示数据：V-70001/V-70003/V-70007 已被业务单据引用（删除触发 R-MD55）；承运商 PC-20005 为停用状态，不出现在下拉中（R-MD51）；V-70001 已关联 2 名司机（其中 1 名主驾），可体验重复关联与主驾唯一校验。
         </div>
       </section>
 
@@ -771,7 +776,7 @@ let vehicles = [
     engineModel:'WP4.1Q160E50', engineNo:'E202203003', load:8000, volume:32, color:'白色', plate:'沪C56788',
     gps:'GPS-SH-10003', carrier:'PC-20002', enabled:true, referenced:true, updateTime:'2026-11-10 16:44:03',
     license:'沪C3344556', road:'沪交运管3102-3344556', inspect:'2027-08-31', insure:'2027-01-31',
-    hazmat:true, hazmatNo:'沪危运3102-20260003', hazmatExpire:'2027-06-30',
+    hazmat:true, hazmatNo:'沪危运3102-20260003', hazmatExpire:'2027-06-30', cls:['第9类 杂项危险物质'],
     drivers:[ { id:'D-60003', primary:true, linkedAt:'2026-04-15 11:02:45' } ] },
   { id:'V-70004', name:'牵引车-6×4', type:'牵引车', vin:'LGBH52E09CY123456',
     engineModel:'WP13.500E50', engineNo:'E202003004', load:25000, volume:'', color:'黑色', plate:'沪D22876',
@@ -785,7 +790,7 @@ let vehicles = [
     engineModel:'4KH1CN5HS', engineNo:'E202105006', load:4500, volume:18, color:'白色', plate:'苏E77821',
     gps:'GPS-SZ-10006', carrier:'PC-20003', enabled:true, referenced:false, updateTime:'2026-11-17 15:02:57',
     license:'苏E1122334', road:'苏交运管3205-1122334', inspect:'2027-05-31', insure:'2026-11-30',
-    hazmat:true, hazmatNo:'苏危运3205-20260006', hazmatExpire:'2026-12-31',
+    hazmat:true, hazmatNo:'苏危运3205-20260006', hazmatExpire:'2026-12-31', cls:['第3类 易燃液体','第8类 腐蚀性物质'],
     drivers:[ { id:'D-60008', primary:true, linkedAt:'2026-08-14 11:26:07' } ] },
   { id:'V-70007', name:'挂车-16米', type:'挂车', vin:'LZSHDMZ00E0123456',
     engineModel:'', engineNo:'', load:30000, volume:75, color:'灰色', plate:'沪F99012',
@@ -862,7 +867,7 @@ function renderList(){
     <tr data-id="${esc(c.id)}" class="${sel.has(c.id) ? 'selected' : ''}">
       <td class="c-check"><input type="checkbox" ${sel.has(c.id) ? 'checked' : ''}></td>
       <td class="mono">${esc(c.id)}</td>
-      <td><span class="ellip" title="${esc(c.name)}">${esc(c.name)}</span></td>
+      <td><span style="display:flex;align-items:center;gap:4px;overflow:hidden"><span class="ellip" title="${esc(c.name)}" style="flex:1;min-width:0">${esc(c.name)}</span>${c.hazmat ? '<span class="status red" style="flex:none">危化品</span>' : ''}</span></td>
       <td>${esc(c.type)}</td>
       <td><span class="ellip" title="${car ? esc(car.name) : '未匹配'}">${car ? esc(car.name) : '<span class="muted">未匹配</span>'}</span></td>
       <td class="mono">${esc(c.plate)}</td>
@@ -983,7 +988,7 @@ function openForm(mode, id){
               : { id:'', name:'', type:'', vin:'', engineModel:'', engineNo:'', load:'', volume:'', color:'',
                   plate:'', gps:'', carrier:'', enabled:true, drivers:[], referenced:false,
                   license:'', road:'', inspect:'', insure:'',
-                  hazmat:false, hazmatNo:'', hazmatExpire:'' };
+                  hazmat:false, hazmatNo:'', hazmatExpire:'', cls:[] };
   origDrivers = new Set((src ? src.drivers : []).map(d => d.id));
   $('#p2-title').textContent = mode === 'edit' ? `编辑车辆 · ${draft.id}` : '新增车辆';
   $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
@@ -1019,6 +1024,7 @@ function fillForm(){
   setRadio('f-hazmat', draft.hazmat ? '是' : '否');
   $('#f-hazmat-no').value = draft.hazmatNo || '';
   $('#f-hazmat-expire').value = draft.hazmatExpire || '';
+  $$('#f-hazmat-cls .hz-cls').forEach(c => c.checked = (draft.cls || []).includes(c.value));
   onHazmatChange(false);
   setRadio('f-enabled', draft.enabled ? '是' : '否');
 }
@@ -1026,6 +1032,7 @@ function onHazmatChange(dirty){
   const yes = getRadio('f-hazmat') === '是';
   $('#f-hazmat-no').disabled = !yes;
   $('#f-hazmat-expire').disabled = !yes;
+  $$('#f-hazmat-cls .hz-cls').forEach(c => c.disabled = !yes);
   if (dirty !== false) markDirty();
 }
 function onCarrierChange(dirty){
@@ -1057,7 +1064,10 @@ function saveForm(){
     if (!hzNo) { ensureSec(1); toast('请填写危化品运输许可证号（R-MD103）', 'error'); return; }
     if (!hzExp) { ensureSec(1); toast('请填写危化品资质有效期（R-MD103）', 'error'); return; }
     if (hzExp < todayISO()) { ensureSec(1); toast('危化品运输资质已过期，请填写有效期内日期（R-MD103）', 'error'); return; }
-  }
+    const hzCls = $$('#f-hazmat-cls .hz-cls:checked').map(c => c.value);
+    if (!hzCls.length) { ensureSec(1); toast('请勾选危化品运输类别（至少 1 个，R-MD103）', 'error'); return; }
+    draft.cls = hzCls;
+  } else draft.cls = [];
   if (!plate) { ensureSec(0); $('#f-plate').focus(); toast('请填写车牌号', 'error'); return; }
   if (!/^[一-龥][A-Z][A-Z0-9]{5,6}$/.test(plate)) { ensureSec(0); toast('车牌号格式不正确（省份简称+字母+5~6位，R-MD56）', 'error'); return; }
   if (vehicles.some(c => c.plate.toUpperCase() === plate && c.id !== editingId)) { ensureSec(0); toast('车牌号已存在（R-MD49）', 'error'); return; }
@@ -1180,6 +1190,7 @@ function openDetail(id){
     ['危化品运输资质', c.hazmat ? ('<span class="status red">是</span>' + (c.hazmatExpire && c.hazmatExpire < todayISO() ? ' <span class="status yellow">资质已过期</span>' : '')) : '<span class="status gray">否</span>'],
     ['危化品运输许可证号', c.hazmatNo ? `<span class="mono">${esc(c.hazmatNo)}</span>` : '—'],
     ['资质有效期至', c.hazmatExpire ? `<span class="mono">${esc(c.hazmatExpire)}</span>` : '—'],
+    ['危化品运输类别', (c.cls && c.cls.length) ? esc(c.cls.join('、')) : (c.hazmat ? '<span class="status red">未维护</span>' : '—')],
     ['行驶证号', c.license ? `<span class="mono">${esc(c.license)}</span>` : '—'],
     ['道路运输证号', c.road ? `<span class="mono">${esc(c.road)}</span>` : '—'],
     ['年检到期日', c.inspect ? `<span class="mono">${esc(c.inspect)}</span>` : '—'],
