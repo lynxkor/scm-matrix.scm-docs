@@ -52,15 +52,15 @@ OTWB 业务中台 · 原型演示包 V1.2
 订单管理 OMS（5 个）
   - PRD-OM-001  订单管理  V1.6，含 PRD 文档
   - PRD-OM-002  承运商分配规则  V1.2，含 PRD 文档
-  - PRD-OM-003  订单流程配置  V1.1，含 PRD 文档
+  - PRD-OM-003  订单流程配置  V1.2，含 PRD 文档
   - PRD-OM-004  合单规则  V1.4，含 PRD 文档
   - PRD-OM-005  合单监控  V1.0，含 PRD 文档
 
 运输管理 TMS（6 个）
   - PRD-TM-001  运力池管理  V1.3，含 PRD 文档
   - PRD-TM-002  运输计划  V1.1，含 PRD 文档
-  - PRD-TM-003  配载管理  V1.7，含 PRD 文档
-  - PRD-TM-004  运输任务  V1.4，含 PRD 文档
+  - PRD-TM-003  配载管理  V1.8，含 PRD 文档
+  - PRD-TM-004  运输任务  V1.5，含 PRD 文档
   - PRD-TM-005  路线匹配规则  V1.0，含 PRD 文档
   - PRD-TM-006  回单管理  V1.0，含 PRD 文档
 

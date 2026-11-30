@@ -273,6 +273,19 @@
   .p9-wrap { overflow-x: auto; }
   .note-strip { border: 1px solid var(--brand-edge); background: #F6FBF6; border-radius: var(--radius);
                 padding: 12px 16px; font-size: 14px; color: var(--sub); line-height: 1.6; }
+
+  /* ===== 侧栏三级导航（模块→组→项，可折叠＋可跳转；演示导航） ===== */
+  .sb-mod { display:flex; align-items:center; gap:6px; padding:8px; margin-top:6px; font-size:13px; font-weight:600;
+            color:var(--ink); cursor:pointer; user-select:none; border-radius:var(--radius-sm); }
+  .sb-mod:hover { background:var(--line-soft); color:var(--brand); }
+  .sb-mod .arr, .sb-group .arr { font-size:9px; display:inline-block; transition:transform .15s ease; color:var(--muted); }
+  .sb-mod.open .arr, .sb-group.open .arr { transform:rotate(90deg); }
+  .sb-modbody.collapsed, .sb-items.collapsed { display:none; }
+  .sb-group { display:flex; align-items:center; gap:6px; cursor:pointer; user-select:none; }
+  .sb-group:hover { color:var(--brand); }
+  .sb-item { min-height:30px; font-size:13.5px; }
+  .sb-item.nav { cursor:pointer; }
+  .sb-item.nav:hover { background:var(--line-soft); color:var(--brand); }
 </style>
 </head>
 <body>
@@ -294,24 +307,83 @@
 <div class="app">
   <!-- ═══════════ 左侧菜单 ═══════════ -->
   <aside class="sidebar">
-    <div class="sb-brand"><div class="sb-mark">OT</div><strong>OTWB 平台</strong></div>
-    <div class="sb-group">基础资料</div>
-    <div class="sb-item">客户</div>
-    <div class="sb-item">承运商</div>
-    <div class="sb-item">物料</div>
-    <div class="sb-item">地址</div>
-    <div class="sb-group">订单管理 OMS</div>
-    <div class="sb-item">销售订单</div>
-    <div class="sb-item">采购订单</div>
-    <div class="sb-item">发货订单</div>
-    <div class="sb-group">策略管理</div>
-    <div class="sb-item">承运商分配规则</div>
-    <div class="sb-item active">订单流程配置</div>
-    <div class="sb-group">运输管理 TMS</div>
-    <div class="sb-item">配载计划</div>
-    <div class="sb-item">运单</div>
-    <div class="sb-group">系统管理</div>
-    <div class="sb-item">用户与角色</div>
+  <div class="sb-brand"><div class="sb-mark">OT</div><strong>OTWB 平台</strong></div>
+  <div class="sb-mod"><span class="arr">▶</span>基础资料</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-group"><span class="arr">▶</span>合作伙伴</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-001-客户主数据-原型.html')">客户</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-002-承运商主数据-原型.html')">承运商</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-004-供应商主数据-原型.html')">供应商</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>运力资源</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-005-司机主数据-原型.html')">司机</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-006-车辆主数据-原型.html')">车辆</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>货物与包装</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-003-物料主数据-原型.html')">物料</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-009-物料供应商地址映射-原型.html')">物料供应商地址映射</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-012-包装物料关系-原型.html')">包装物料关系</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>地点与设施</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-007-地址主数据-原型.html')">地址</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-008-月台主数据-原型.html')">月台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-010-区域主数据-原型.html')">区域</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-013-工厂主数据-原型.html')">工厂</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>运输网络</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-011-路线主数据-原型.html')">路线</div>
+    </div>
+  </div>
+  <div class="sb-mod open"><span class="arr">▶</span>订单管理 OMS</div>
+  <div class="sb-modbody">
+    <div class="sb-group"><span class="arr">▶</span>订单中心</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-001-订单管理-原型.html')">订单管理</div>
+    </div>
+    <div class="sb-group open"><span class="arr">▶</span>策略管理</div>
+    <div class="sb-items">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-002-承运商分配规则-原型.html')">承运商分配规则</div>
+      <div class="sb-item nav active" onclick="navTo('PRD-OM-003-订单流程配置-原型.html')">订单流程配置</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-004-合单规则-原型.html')">合单规则</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-005-合单监控-原型.html')">合单监控</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>运输管理 TMS</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-group"><span class="arr">▶</span>运力管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>运输管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-002-运输计划-原型.html')">运输计划</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-003-配载管理-原型.html')">配载</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-004-运输任务-原型.html')">运输任务</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>策略管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-005-路线匹配规则-原型.html')">路线匹配规则</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>结算管理 BMS</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-group"><span class="arr">▶</span>计费管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-BM-001-计费规则配置-原型.html')">计费规则配置</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>系统管理</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-items">
+      <div class="sb-item">用户与角色</div>
+    </div>
+  </div>
   </aside>
 
   <!-- ═══════════ 主区域 ═══════════ -->
@@ -465,13 +537,12 @@
                 <th style="width:150px">单据节点 *</th>
                 <th style="width:96px">是否必经</th>
                 <th style="width:96px">执行方式</th>
-                <th style="width:150px">处理角色</th>
                 <th style="width:110px">超时提醒(h)</th>
                 <th style="width:80px">排序</th>
               </tr></thead>
               <tbody id="node-tbody"></tbody>
             </table>
-            <div class="hint">处理角色在原型中支持多选（按住 Ctrl 多选）；超时提醒为 1~720 的正整数（R-OM29）</div>
+            <div class="hint">超时提醒为 1~720 的正整数（R-OM29）</div>
             </div>
           </div>
 
@@ -773,7 +844,6 @@ function toggleAll(src, tbodySel){ $$(tbodySel + ' .row-check').forEach(c => c.c
 const SCENES = ['零部件','备件','整车','KD','零星领料'];
 const OTYPES = ['ASN','TWD拉动单','调拨单','排序单','退货单'];
 const TMODES = ['公路','快递','铁路','水运','航空','多式联运','自提'];
-const ROLES = ['订单员','客服','仓库','调度','承运商','系统'];
 /* 单据节点按系统预设链路先后排列，索引即先后顺序（R-OM28） */
 const NODE_DEFS = [
   { name:'订单审核',     method:'手工', role:'订单员' },
@@ -798,83 +868,83 @@ let flows = [
     start:'2026-01-01', end:'', remark:'零部件入厂物流主干流程，含配载与运单',
     enabled:true, referenced:true, updateTime:'2026-11-18 10:12:40',
     nodes:[
-      { node:'订单审核', required:true, method:'手工', roles:['订单员','客服'], timeout:4, remark:'审核价格与数量' },
-      { node:'订单发布', required:true, method:'手工', roles:['订单员'], timeout:2, remark:'' },
-      { node:'发货订单生成', required:true, method:'自动', roles:['系统'], timeout:1, remark:'发布后自动生成' },
-      { node:'配载计划', required:true, method:'手工', roles:['调度'], timeout:8, remark:'' },
-      { node:'运单生成', required:true, method:'自动', roles:['系统'], timeout:2, remark:'' },
-      { node:'提货', required:true, method:'手工', roles:['调度','承运商'], timeout:12, remark:'' },
-      { node:'送达', required:true, method:'自动', roles:['系统'], timeout:24, remark:'' },
-      { node:'签收', required:true, method:'手工', roles:['承运商'], timeout:8, remark:'' },
-      { node:'订单关闭', required:true, method:'手工', roles:['订单员'], timeout:72, remark:'' }
+      { node:'订单审核', required:true, method:'手工', timeout:4, remark:'审核价格与数量' },
+      { node:'订单发布', required:true, method:'手工', timeout:2, remark:'' },
+      { node:'发货订单生成', required:true, method:'自动', timeout:1, remark:'发布后自动生成' },
+      { node:'配载计划', required:true, method:'手工', timeout:8, remark:'' },
+      { node:'运单生成', required:true, method:'自动', timeout:2, remark:'' },
+      { node:'提货', required:true, method:'手工', timeout:12, remark:'' },
+      { node:'送达', required:true, method:'自动', timeout:24, remark:'' },
+      { node:'签收', required:true, method:'手工', timeout:8, remark:'' },
+      { node:'订单关闭', required:true, method:'手工', timeout:72, remark:'' }
     ] },
   { id:'FL-7002', name:'零部件TWD拉动单循环取货流程', priority:20, scenes:['零部件'], otypes:['TWD拉动单'], tmodes:['公路'],
     start:'2026-01-01', end:'', remark:'循环取货场景，需回单归档',
     enabled:true, referenced:false, updateTime:'2026-11-16 14:30:05',
     nodes:[
-      { node:'订单审核', required:true, method:'手工', roles:['订单员'], timeout:4, remark:'' },
-      { node:'订单发布', required:true, method:'手工', roles:['订单员'], timeout:2, remark:'' },
-      { node:'发货订单生成', required:true, method:'自动', roles:['系统'], timeout:1, remark:'' },
-      { node:'配载计划', required:true, method:'手工', roles:['调度'], timeout:8, remark:'按环线配载' },
-      { node:'运单生成', required:true, method:'自动', roles:['系统'], timeout:2, remark:'' },
-      { node:'提货', required:true, method:'手工', roles:['调度'], timeout:12, remark:'' },
-      { node:'送达', required:true, method:'自动', roles:['系统'], timeout:24, remark:'' },
-      { node:'签收', required:true, method:'手工', roles:['承运商'], timeout:8, remark:'' },
-      { node:'回单', required:true, method:'手工', roles:['客服'], timeout:120, remark:'纸质回单归档' },
-      { node:'订单关闭', required:true, method:'手工', roles:['订单员'], timeout:72, remark:'' }
+      { node:'订单审核', required:true, method:'手工', timeout:4, remark:'' },
+      { node:'订单发布', required:true, method:'手工', timeout:2, remark:'' },
+      { node:'发货订单生成', required:true, method:'自动', timeout:1, remark:'' },
+      { node:'配载计划', required:true, method:'手工', timeout:8, remark:'按环线配载' },
+      { node:'运单生成', required:true, method:'自动', timeout:2, remark:'' },
+      { node:'提货', required:true, method:'手工', timeout:12, remark:'' },
+      { node:'送达', required:true, method:'自动', timeout:24, remark:'' },
+      { node:'签收', required:true, method:'手工', timeout:8, remark:'' },
+      { node:'回单', required:true, method:'手工', timeout:120, remark:'纸质回单归档' },
+      { node:'订单关闭', required:true, method:'手工', timeout:72, remark:'' }
     ] },
   { id:'FL-7003', name:'备件快递直发流程', priority:30, scenes:['备件'], otypes:['全部'], tmodes:['快递'],
     start:'2026-01-01', end:'', remark:'快递直发不经配载，节点链路较短',
     enabled:true, referenced:true, updateTime:'2026-11-12 09:05:12',
     nodes:[
-      { node:'订单审核', required:true, method:'手工', roles:['客服'], timeout:2, remark:'' },
-      { node:'订单发布', required:true, method:'手工', roles:['客服'], timeout:2, remark:'' },
-      { node:'发货订单生成', required:true, method:'自动', roles:['系统'], timeout:1, remark:'' },
-      { node:'运单生成', required:true, method:'自动', roles:['系统'], timeout:2, remark:'跳过配载节点' },
-      { node:'签收', required:true, method:'手工', roles:['承运商'], timeout:48, remark:'' },
-      { node:'订单关闭', required:true, method:'手工', roles:['订单员'], timeout:72, remark:'' }
+      { node:'订单审核', required:true, method:'手工', timeout:2, remark:'' },
+      { node:'订单发布', required:true, method:'手工', timeout:2, remark:'' },
+      { node:'发货订单生成', required:true, method:'自动', timeout:1, remark:'' },
+      { node:'运单生成', required:true, method:'自动', timeout:2, remark:'跳过配载节点' },
+      { node:'签收', required:true, method:'手工', timeout:48, remark:'' },
+      { node:'订单关闭', required:true, method:'手工', timeout:72, remark:'' }
     ] },
   { id:'FL-7004', name:'整车水运流程', priority:40, scenes:['整车'], otypes:['ASN'], tmodes:['水运'],
     start:'2026-01-01', end:'', remark:'水运整车，含回单',
     enabled:true, referenced:false, updateTime:'2026-11-14 16:20:33',
     nodes:[
-      { node:'订单审核', required:true, method:'手工', roles:['订单员'], timeout:8, remark:'' },
-      { node:'订单发布', required:true, method:'手工', roles:['订单员'], timeout:4, remark:'' },
-      { node:'发货订单生成', required:true, method:'自动', roles:['系统'], timeout:1, remark:'' },
-      { node:'运单生成', required:true, method:'自动', roles:['系统'], timeout:2, remark:'' },
-      { node:'提货', required:true, method:'手工', roles:['调度'], timeout:24, remark:'' },
-      { node:'送达', required:true, method:'自动', roles:['系统'], timeout:48, remark:'' },
-      { node:'签收', required:true, method:'手工', roles:['承运商'], timeout:12, remark:'' },
-      { node:'回单', required:false, method:'手工', roles:['客服'], timeout:120, remark:'可先关闭后补回单' },
-      { node:'订单关闭', required:true, method:'手工', roles:['订单员'], timeout:72, remark:'' }
+      { node:'订单审核', required:true, method:'手工', timeout:8, remark:'' },
+      { node:'订单发布', required:true, method:'手工', timeout:4, remark:'' },
+      { node:'发货订单生成', required:true, method:'自动', timeout:1, remark:'' },
+      { node:'运单生成', required:true, method:'自动', timeout:2, remark:'' },
+      { node:'提货', required:true, method:'手工', timeout:24, remark:'' },
+      { node:'送达', required:true, method:'自动', timeout:48, remark:'' },
+      { node:'签收', required:true, method:'手工', timeout:12, remark:'' },
+      { node:'回单', required:false, method:'手工', timeout:120, remark:'可先关闭后补回单' },
+      { node:'订单关闭', required:true, method:'手工', timeout:72, remark:'' }
     ] },
   { id:'FL-7005', name:'客户自提流程', priority:50, scenes:['全部'], otypes:['全部'], tmodes:['自提'],
     start:'2026-01-01', end:'', remark:'客户自提不经配载与运输节点',
     enabled:true, referenced:false, updateTime:'2026-11-20 11:26:44',
     nodes:[
-      { node:'订单审核', required:true, method:'手工', roles:['订单员'], timeout:4, remark:'' },
-      { node:'订单发布', required:true, method:'手工', roles:['订单员'], timeout:2, remark:'' },
-      { node:'提货', required:true, method:'手工', roles:['仓库'], timeout:24, remark:'自提点交付' },
-      { node:'签收', required:true, method:'手工', roles:['仓库'], timeout:2, remark:'' },
-      { node:'订单关闭', required:true, method:'手工', roles:['订单员'], timeout:72, remark:'' }
+      { node:'订单审核', required:true, method:'手工', timeout:4, remark:'' },
+      { node:'订单发布', required:true, method:'手工', timeout:2, remark:'' },
+      { node:'提货', required:true, method:'手工', timeout:24, remark:'自提点交付' },
+      { node:'签收', required:true, method:'手工', timeout:2, remark:'' },
+      { node:'订单关闭', required:true, method:'手工', timeout:72, remark:'' }
     ] },
   { id:'FL-7006', name:'零部件ASN公路-旧版流程', priority:99, scenes:['零部件'], otypes:['ASN'], tmodes:['公路'],
     start:'2025-01-01', end:'', remark:'旧版短流程，优先级低，被 FL-7001 覆盖',
     enabled:true, referenced:false, updateTime:'2026-10-08 09:30:00',
     nodes:[
-      { node:'订单审核', required:false, method:'手工', roles:['订单员'], timeout:4, remark:'' },
-      { node:'订单发布', required:true, method:'手工', roles:['订单员'], timeout:2, remark:'' },
-      { node:'订单关闭', required:true, method:'手工', roles:['订单员'], timeout:72, remark:'' }
+      { node:'订单审核', required:false, method:'手工', timeout:4, remark:'' },
+      { node:'订单发布', required:true, method:'手工', timeout:2, remark:'' },
+      { node:'订单关闭', required:true, method:'手工', timeout:72, remark:'' }
     ] },
   { id:'FL-7007', name:'备件ASN公路流程（停用）', priority:60, scenes:['备件'], otypes:['ASN'], tmodes:['公路'],
     start:'2026-01-01', end:'', remark:'已停用，等待新版流程替换',
     enabled:false, referenced:false, updateTime:'2026-11-05 13:40:19',
     nodes:[
-      { node:'订单审核', required:true, method:'手工', roles:['订单员'], timeout:4, remark:'' },
-      { node:'订单发布', required:true, method:'手工', roles:['订单员'], timeout:2, remark:'' },
-      { node:'发货订单生成', required:true, method:'自动', roles:['系统'], timeout:1, remark:'' },
-      { node:'配载计划', required:true, method:'手工', roles:['调度'], timeout:8, remark:'' },
-      { node:'订单关闭', required:true, method:'手工', roles:['订单员'], timeout:72, remark:'' }
+      { node:'订单审核', required:true, method:'手工', timeout:4, remark:'' },
+      { node:'订单发布', required:true, method:'手工', timeout:2, remark:'' },
+      { node:'发货订单生成', required:true, method:'自动', timeout:1, remark:'' },
+      { node:'配载计划', required:true, method:'手工', timeout:8, remark:'' },
+      { node:'订单关闭', required:true, method:'手工', timeout:72, remark:'' }
     ] }
 ];
 
@@ -884,12 +954,12 @@ const SYS_DEFAULT = {
   start:'2020-01-01', end:'', remark:'未命中任何配置流程时使用；系统内置只读',
   enabled:true, referenced:false, sys:true, updateTime:'—',
   nodes:[
-    { node:'订单审核', required:false, method:'手工', roles:['订单员'], timeout:8, remark:'可跳过' },
-    { node:'订单发布', required:true, method:'手工', roles:['订单员'], timeout:4, remark:'' },
-    { node:'发货订单生成', required:true, method:'自动', roles:['系统'], timeout:1, remark:'' },
-    { node:'运单生成', required:true, method:'自动', roles:['系统'], timeout:2, remark:'' },
-    { node:'签收', required:true, method:'手工', roles:['承运商'], timeout:48, remark:'' },
-    { node:'订单关闭', required:true, method:'手工', roles:['订单员'], timeout:72, remark:'' }
+    { node:'订单审核', required:false, method:'手工', timeout:8, remark:'可跳过' },
+    { node:'订单发布', required:true, method:'手工', timeout:4, remark:'' },
+    { node:'发货订单生成', required:true, method:'自动', timeout:1, remark:'' },
+    { node:'运单生成', required:true, method:'自动', timeout:2, remark:'' },
+    { node:'签收', required:true, method:'手工', timeout:48, remark:'' },
+    { node:'订单关闭', required:true, method:'手工', timeout:72, remark:'' }
   ]
 };
 const ALL_FLOWS = () => [SYS_DEFAULT, ...flows];
@@ -1117,9 +1187,6 @@ function nodeOptions(selected){
   return '<option value="">请选择节点</option>' + NAMES.map(n =>
     `<option value="${esc(n)}" ${n === selected ? 'selected' : ''}>${esc(n)}</option>`).join('');
 }
-function rolesOptions(selArr){
-  return ROLES.map(r => `<option value="${esc(r)}" ${selArr.includes(r) ? 'selected' : ''}>${esc(r)}</option>`).join('');
-}
 function renderNodes(){
   const nodes = draft.nodes || [];
   const cnt = $('#sec-node-cnt');
@@ -1135,35 +1202,29 @@ function renderNodes(){
       <td><select class="sel" onchange="onNodeField(${i},'method',this.value)">
         <option value="自动" ${n.method === '自动' ? 'selected' : ''}>自动</option>
         <option value="手工" ${n.method !== '自动' ? 'selected' : ''}>手工</option></select></td>
-      <td><select class="sel msel" multiple onchange="onNodeRoles(${i}, this)">${rolesOptions(n.roles || [])}</select></td>
       <td><input class="txt" type="number" min="1" max="720" value="${n.timeout ?? ''}" placeholder="选填" oninput="onNodeField(${i},'timeout',this.value)"></td>
       <td style="white-space:nowrap">
         <button class="ord-btn" title="上移" onclick="moveNode(${i},-1)" ${i === 0 ? 'disabled' : ''}>↑</button>
         <button class="ord-btn" title="下移" onclick="moveNode(${i},1)" ${i === nodes.length - 1 ? 'disabled' : ''}>↓</button>
       </td>
-    </tr>`).join('') || `<tr><td colspan="8" class="empty">尚未配置节点：点击【新增行】添加单据节点；至少配置一个节点（R-OM28）</td></tr>`;
+    </tr>`).join('') || `<tr><td colspan="7" class="empty">尚未配置节点：点击【新增行】添加单据节点；至少配置一个节点（R-OM28）</td></tr>`;
 }
 function onNodeField(i, key, v){
   if (key === 'required') draft.nodes[i].required = v === '是';
   else if (key === 'timeout') draft.nodes[i].timeout = v === '' ? '' : v;
   else draft.nodes[i][key] = v;
   formDirty = true;
-  if (key === 'node') {                 /* 选节点时带出节点预设执行方式/角色 */
+  if (key === 'node') {                 /* 选节点时带出节点预设执行方式 */
     const d = nodeDef(v);
     if (!draft.nodes[i].method) draft.nodes[i].method = d.method;
-    if (!(draft.nodes[i].roles || []).length) draft.nodes[i].roles = d.role ? [d.role] : [];
     renderNodes();
   }
-}
-function onNodeRoles(i, el){
-  draft.nodes[i].roles = Array.from(el.selectedOptions || []).map(o => o.value);
-  formDirty = true;
 }
 function nodeAdd(){
   const used = (draft.nodes || []).map(n => n.node);
   const next = NAMES.find(n => !used.includes(n)) || '';
   const d = nodeDef(next);
-  draft.nodes.push({ node: next, required:true, method:d.method, roles:d.role ? [d.role] : [], timeout:'', remark:'' });
+  draft.nodes.push({ node: next, required:true, method:d.method, timeout:'', remark:'' });
   formDirty = true; renderNodes();
 }
 function nodeDel(){
@@ -1250,7 +1311,7 @@ function saveForm(){
   draft.start = start; draft.end = end; draft.remark = $('#f-remark').value.trim();
   draft.nodes = draft.nodes.map(n => ({
     node: n.node, required: !!n.required, method: n.method,
-    roles: n.roles || [], timeout: n.timeout === '' ? '' : Number(n.timeout), remark: n.remark || ''
+    timeout: n.timeout === '' ? '' : Number(n.timeout), remark: n.remark || ''
   }));
   draft.updateTime = now(); if (!draft.createdAt) draft.createdAt = now();
   if (editingId) {
@@ -1310,13 +1371,12 @@ function openDetail(id){
   ].map(([k, v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
   $('#p3-table').innerHTML = `<thead><tr>
       <th style="width:70px">序号</th><th style="width:150px">单据节点</th><th style="width:90px">是否必经</th>
-      <th style="width:90px">执行方式</th><th>处理角色</th><th style="width:110px">超时提醒</th><th>备注</th></tr></thead><tbody>` +
+      <th style="width:90px">执行方式</th><th style="width:110px">超时提醒</th><th>备注</th></tr></thead><tbody>` +
     (f.nodes.map((n, i) => `<tr>
       <td class="mono">${(i + 1) * 10}</td>
       <td>${esc(n.node)}</td>
       <td>${n.required ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
       <td>${n.method === '自动' ? '<span class="status blue">自动</span>' : '手工'}</td>
-      <td>${(n.roles || []).map(r => `<span class="tag">${esc(r)}</span>`).join('') || '<span class="muted">—</span>'}</td>
       <td class="mono">${n.timeout ? esc(n.timeout) + ' h' : '—'}</td>
       <td class="wrap">${esc(n.remark) || '<span class="muted">—</span>'}</td>
     </tr>`).join('')) + `</tbody>`;
@@ -1360,6 +1420,28 @@ $$('.mask').forEach(m => m.addEventListener('click', e => {
 
 /* ================= 初始化 ================= */
 renderList();
+</script>
+
+<script>
+/* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
+(function(){
+  var REL={"PRD-MD-003-物料主数据-原型.html": "PRD-MD-003-物料主数据-原型.html", "PRD-MD-006-车辆主数据-原型.html": "PRD-MD-006-车辆主数据-原型.html", "PRD-MD-001-客户主数据-原型.html": "PRD-MD-001-客户主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "PRD-MD-008-月台主数据-原型.html", "PRD-TM-002-运输计划-原型.html": "PRD-TM-002-运输计划-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-005-司机主数据-原型.html": "PRD-MD-005-司机主数据-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-TM-003-配载管理-原型.html": "PRD-TM-003-配载管理-原型.html", "PRD-MD-004-供应商主数据-原型.html": "PRD-MD-004-供应商主数据-原型.html", "PRD-TM-004-运输任务-原型.html": "PRD-TM-004-运输任务-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-MD-010-区域主数据-原型.html": "PRD-MD-010-区域主数据-原型.html", "PRD-OM-001-订单管理-原型.html": "PRD-OM-001-订单管理-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "PRD-APP-003-司机端运输任务-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-TM-006-回单管理-原型.html": "PRD-TM-006-回单管理-原型.html", "PRD-APP-002-司机端工作台-原型.html": "PRD-APP-002-司机端工作台-原型.html", "PRD-MD-012-包装物料关系-原型.html": "PRD-MD-012-包装物料关系-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "PRD-OM-002-承运商分配规则-原型.html", "PRD-APP-001-司机端登录-原型.html": "PRD-APP-001-司机端登录-原型.html", "PRD-MD-011-路线主数据-原型.html": "PRD-MD-011-路线主数据-原型.html", "PRD-BM-001-计费规则配置-原型.html": "PRD-BM-001-计费规则配置-原型.html", "PRD-TM-001-运力池管理-原型.html": "PRD-TM-001-运力池管理-原型.html", "PRD-MD-013-工厂主数据-原型.html": "PRD-MD-013-工厂主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "PRD-MD-007-地址主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "PRD-MD-002-承运商主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "PRD-TM-005-路线匹配规则-原型.html"};
+  window.navTo=function(f){
+    if(window.parent&&window.parent!==window){
+      try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}
+      try{ window.parent.postMessage({otwbNav:f},'*'); return; }catch(e){}
+    }
+    if(REL[f]) location.href=REL[f];
+  };
+  document.querySelectorAll('.sb-mod,.sb-group').forEach(function(h){
+    h.addEventListener('click',function(){
+      var body=h.nextElementSibling; if(!body) return;
+      var willCollapse=!body.classList.contains('collapsed');
+      body.classList.toggle('collapsed',willCollapse);
+      h.classList.toggle('open',!willCollapse);
+    });
+  });
+})();
 </script>
 </body>
 </html>

@@ -166,7 +166,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-004 运输任务 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运输管理-运输执行 · V1.4（草稿） · P1 + P2（四页签）+ D1~D9 · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 运输管理-运输执行 · V1.5（草稿） · P1 + P2（四页签）+ D1~D9 · 模拟数据</div>
   </div>
   <div class="ptabs">
     <div class="role-sw" id="role-sw">
@@ -289,7 +289,7 @@
       <div id="d2-cur"></div>
       <div class="form-row" style="margin-top:12px"><label><span class="req">*</span>新车辆</label>
         <select class="sel" id="d2-plate" onchange="onNewVehicle()"><option value="">请选择（本承运商 · 启用 · 空闲 · 已关联司机）</option></select>
-        <div class="hint">仅待提货可更换；运输中倒驳为二期（Q10）；任务含危险品时新车辆须具备危化品运输资质且有效期未过（R-MD103）</div>
+        <div class="hint">仅待提货可更换；运输中倒驳为二期（Q10）；任务含危险品时新车辆须资质有效且危化品运输类别覆盖货物危险品类别（R-MD103）</div>
       </div>
       <div class="grid3" id="d2-new"></div>
       <div class="form-row" style="margin-top:12px"><label><span class="req">*</span>新司机</label>
@@ -496,11 +496,11 @@ const addrOf=n=>ADDRS.find(a=>a.name===n);
 const VEHICLES=[
  {plate:'沪A33333',type:'厢式货车（9.6米）',load:10000,vol:45,gps:'GPS-SH-20001',enabled:true,repair:false},
  {plate:'沪AD12345',type:'厢式货车（9.6米）',load:10000,vol:45,gps:'GPS-SH-20002',enabled:true,repair:false},
- {plate:'沪AD23456',type:'厢式货车（6.8米）',load:8000,vol:35,gps:'GPS-SH-20003',enabled:true,repair:false},
- {plate:'沪AD34567',type:'冷藏车（7.6米）',load:8000,vol:32,gps:'GPS-SH-20004',enabled:true,repair:false,hazmat:true},
+ {plate:'沪AD23456',type:'厢式货车（6.8米）',load:8000,vol:35,gps:'GPS-SH-20003',enabled:true,repair:false,hazmat:true,cls:['第3类 易燃液体']},
+ {plate:'沪AD34567',type:'冷藏车（7.6米）',load:8000,vol:32,gps:'GPS-SH-20004',enabled:true,repair:false,hazmat:true,cls:['第3类 易燃液体','第8类 腐蚀性物质','第9类 杂项危险物质']},
  {plate:'沪AD45678',type:'平板车（13米）',load:15000,vol:'',gps:'GPS-SH-20005',enabled:true,repair:false},
  {plate:'沪AD56789',type:'厢式货车（4.2米）',load:4500,vol:18,gps:'GPS-SH-20006',enabled:true,repair:false},
- {plate:'沪AD67890',type:'厢式货车（9.6米）',load:12000,vol:50,gps:'GPS-SH-20007',enabled:true,repair:false,hazmat:true},
+ {plate:'沪AD67890',type:'厢式货车（9.6米）',load:12000,vol:50,gps:'GPS-SH-20007',enabled:true,repair:false,hazmat:true,cls:['第3类 易燃液体']},
  {plate:'沪AD78901',type:'冷藏车（7.6米）',load:8000,vol:30,gps:'GPS-SH-20008',enabled:true,repair:false},
  {plate:'沪AD89012',type:'平板车（17.5米）',load:20000,vol:80,gps:'GPS-SH-20009',enabled:true,repair:false},
  {plate:'沪AE11111',type:'厢式货车（6.8米）',load:8000,vol:35,gps:'',enabled:true,repair:false},
@@ -637,7 +637,7 @@ let TASKS=[
   pod:[],gpsLast:'2026-11-26 17:20',gpsLoc:'合肥·智造基地一工厂',
   counts:{drv:0,veh:0,dest:0},destOrig:'',highway:'G42 沪蓉高速',
   cargo:[
-   {plan:'TP-20261126-0010',line:1,oms:'OMS-20261126-0040',omsLine:10,mat:'MAT-31022',matName:'锂电池模组',danger:true,pkg:'专用危包箱',qty:20,vol:4,wt:360},
+   {plan:'TP-20261126-0010',line:1,oms:'OMS-20261126-0040',omsLine:10,mat:'MAT-31022',matName:'锂电池模组',danger:true,dangerCls:'第9类 杂项危险物质',pkg:'专用危包箱',qty:20,vol:4,wt:360},
    {plan:'TP-20261126-0010',line:2,oms:'OMS-20261126-0040',omsLine:20,mat:'MAT-30045',matName:'车门内衬板',danger:false,pkg:'塑料围板箱',qty:40,vol:8,wt:640}],
   nodes:[
    {type:'任务生成',name:'任务生成',time:'2026-11-26 05:30',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'配载确认生成运输任务；含危险品物料'},
@@ -689,6 +689,7 @@ const tQty=t=>t.cargo.reduce((s,c)=>s+c.qty,0);
 const tVol=t=>round3(t.cargo.reduce((s,c)=>s+c.vol,0));
 const tWt=t=>round3(t.cargo.reduce((s,c)=>s+c.wt,0));
 const tDanger=t=>t.cargo.some(c=>c.danger);
+const tDangerCls=t=>[...new Set(t.cargo.filter(c=>c.danger&&c.dangerCls).map(c=>c.dangerCls))];
 function vehStatus(plate){
   const v=vehOf(plate);
   if(!v)return '—';
@@ -1140,10 +1141,11 @@ function openVehicle(){
   const v=vehOf(t.plate);
   $('#d2-cur').innerHTML=kvRow('当前车辆',esc(t.plate)+' · '+v.type+' · 载 '+fmtN(v.load)+'kg · '+(v.vol===''?'容积未维护':v.vol+'m³'))
     +kvRow('任务汇总',fmtN(tQty(t))+' 件 · '+tVol(t).toFixed(3)+' m³ · '+fmtN(tWt(t))+' kg');
-  const needHz=tDanger(t);
-  const cand=VEHICLES.filter(x=>x.enabled&&!x.repair&&vehStatus(x.plate)==='空闲'&&driversOf(x.plate).length&&x.plate!==t.plate&&(!needHz||x.hazmat));
-  $('#d2-plate').innerHTML='<option value="">请选择（本承运商 · 启用 · 空闲 · 已关联司机'+(needHz?' · 危化品资质':'')+'）</option>'
-    +cand.map(x=>'<option value="'+esc(x.plate)+'">'+esc(x.plate)+' · '+x.type+' · 载 '+fmtN(x.load)+'kg'+(x.vol===''?' · 容积未维护':' · '+x.vol+'m³')+(x.hazmat?' · 危化品资质':'')+'</option>').join('');
+  const needHz=tDanger(t),needCls=needHz?tDangerCls(t):[];
+  const hzCover=x=>x.hazmat&&needCls.every(c=>(x.cls||[]).includes(c));
+  const cand=VEHICLES.filter(x=>x.enabled&&!x.repair&&vehStatus(x.plate)==='空闲'&&driversOf(x.plate).length&&x.plate!==t.plate&&(!needHz||hzCover(x)));
+  $('#d2-plate').innerHTML='<option value="">请选择（本承运商 · 启用 · 空闲 · 已关联司机'+(needHz?' · 危化品类别覆盖':'')+'）</option>'
+    +cand.map(x=>'<option value="'+esc(x.plate)+'">'+esc(x.plate)+' · '+x.type+' · 载 '+fmtN(x.load)+'kg'+(x.vol===''?' · 容积未维护':' · '+x.vol+'m³')+(x.hazmat?' · 危化品('+(x.cls||[]).map(c=>c.slice(1,2)).join('/')+'类)':'')+'</option>').join('');
   $('#d2-plate').value='';
   $('#d2-new').innerHTML='';$('#d2-checks').innerHTML='<div class="c-org">请选择新车辆后重跑装载校验（R-TM26）</div>';
   $('#d2-driver').innerHTML='<option value="">选择新车辆后带出</option>';
@@ -1165,8 +1167,10 @@ function onNewVehicle(){
   if(wt>v.load){msgs.push(['c-red','任务毛重已超过新车辆核定载质量：'+fmtN(wt)+' ＞ '+fmtN(v.load)+' kg（R-TM38、R-MD53）']);block=true;}
   if(v.vol!==''&&vol>v.vol)msgs.push(['c-org','任务体积已超过车厢容积：'+vol.toFixed(3)+' ＞ '+v.vol+' m³，请确认（预警不阻断）']);
   if(tDanger(t)){
+    const miss=tDangerCls(t).filter(x=>!(v.cls||[]).includes(x));
     if(!v.hazmat){msgs.push(['c-red','本任务含危险品物料，该车无危化品运输资质，不可承运（R-TM31、R-MD103）']);block=true;}
-    else msgs.push(['c-org','本任务含危险品物料，车辆危化品资质有效，请注意运输管控（R-TM31）']);
+    else if(miss.length){msgs.push(['c-red','车辆危化品运输类别未覆盖货物类别：'+miss.join('、')+'（R-MD103）']);block=true;}
+    else msgs.push(['c-org','本任务含危险品物料，车辆危化品资质与类别匹配，请注意运输管控（R-TM31）']);
   }
   if(!block)msgs.push(['c-ok','装载校验通过：'+fmtN(wt)+' / '+fmtN(v.load)+' kg（'+(wt/v.load*100).toFixed(1)+'%）']);
   $('#d2-checks').innerHTML=msgs.map(m=>'<div class="'+m[0]+'">'+m[1]+'</div>').join('');
@@ -1393,7 +1397,7 @@ renderStats();renderList();
 $('#p1-note').innerHTML='<b>演示数据：</b>10 个运输任务（待提货 4／运输中 2／已签收 2／已完成 1／已取消 1）、16 辆车、17 名司机，覆盖 4 条起止地路线与 6 个作业地址。'
   +'<br><b>体验路径：</b>①【承运商操作员】视角下打开 TT-20261127-0001【提货确认】→ 任务转运输中并生成节点；②TT-20261125-0008（运输中）体验更换司机、GPS 轨迹回放（拖动滑块/播放）；'
   +'③切换到【物流调度】后 TT-20261126-0005 可【更换目的地】（承运商不可见该按钮），更换后地图保留原终点虚线并持续预警；'
-  +'④TT-20261127-0004 待提货可【更换车辆】：任务毛重 3400kg，选 8 吨车（沪AD23456）通过；沪AD56789 无司机、沪AJ88888 停用、沪AG33333 维修均不出现在下拉（R-TM24/R-TM38）；任务含危险品时换车下拉仅列危化品资质车辆（沪AD34567/沪AD67890），非资质车辆阻断（R-MD103）；'
+  +'④TT-20261127-0004 待提货可【更换车辆】：任务毛重 3400kg，选 8 吨车（沪AD23456）通过；沪AD56789 无司机、沪AJ88888 停用、沪AG33333 维修均不出现在下拉（R-TM24/R-TM38）；含危险品任务（锂电池=第9类）换车下拉仅列类别覆盖的资质车辆——沪AD34567（3/8/9类）可选，沪AD23456 有资质但仅第3类被类别过滤，非资质车辆亦阻断（R-MD103）；'
   +'⑤TT-20261127-0002 最新定位 11-27 22:10，列表与详情显示「信号异常」（R-TM36）；TT-20261126-0011 车辆未绑定 GPS，GPS 页签降级提示但不阻断流转；'
   +'⑥TT-20261124-0006（已签收）可【回单】【结案】；TT-20261126-0008 签收异常（危险品破损）示例；TT-20261123-0007 已完成任务可补传回单；'
   +'⑦TT-20261123-0009 已取消任务仅可查看，节点含取消原因（取消动作在配载工作台，R-TM30/R-TM33）。';

@@ -57,6 +57,16 @@
              border-radius: var(--radius-sm); font-size: 14px; color: var(--sub); transition: all var(--t-fast); }
   .sb-item:hover { background: var(--line-soft); color: var(--brand); }
   .sb-item.active { background: var(--brand-weak); color: var(--brand); font-weight: 500; }
+  .sb-group { display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+              user-select: none; border-radius: var(--radius-sm); }
+  .sb-group:hover { color: var(--brand); }
+  .sb-group .arr { font-size: 10px; color: var(--muted); transition: transform var(--t-fast); }
+  .sb-group.open .arr { transform: rotate(90deg); }
+  .sb-groupwrap.collapsed { display: none; }
+  .sb-item.nav { cursor: pointer; }
+  .sb-item.nav:hover { color: var(--brand); background: var(--line-soft); }
+  .sb-item.nav.active { background: var(--brand-weak); color: var(--brand); font-weight: 500; }
+
   .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .topbar { min-height: 56px; background: #fff; border-bottom: 1px solid var(--line);
             display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 16px;
@@ -243,6 +253,19 @@
   .p9-wrap { overflow-x: auto; }
   .note-strip { border: 1px solid var(--brand-edge); background: #F6FBF6; border-radius: var(--radius);
                 padding: 12px 16px; font-size: 14px; color: var(--sub); line-height: 1.6; }
+
+  /* ===== 侧栏三级导航（模块→组→项，可折叠＋可跳转；演示导航） ===== */
+  .sb-mod { display:flex; align-items:center; gap:6px; padding:8px; margin-top:6px; font-size:13px; font-weight:600;
+            color:var(--ink); cursor:pointer; user-select:none; border-radius:var(--radius-sm); }
+  .sb-mod:hover { background:var(--line-soft); color:var(--brand); }
+  .sb-mod .arr, .sb-group .arr { font-size:9px; display:inline-block; transition:transform .15s ease; color:var(--muted); }
+  .sb-mod.open .arr, .sb-group.open .arr { transform:rotate(90deg); }
+  .sb-modbody.collapsed, .sb-items.collapsed { display:none; }
+  .sb-group { display:flex; align-items:center; gap:6px; cursor:pointer; user-select:none; }
+  .sb-group:hover { color:var(--brand); }
+  .sb-item { min-height:30px; font-size:13.5px; }
+  .sb-item.nav { cursor:pointer; }
+  .sb-item.nav:hover { background:var(--line-soft); color:var(--brand); }
 </style>
 </head>
 <body>
@@ -264,37 +287,83 @@
 <div class="app">
   <!-- ═══════════ 左侧菜单 ═══════════ -->
   <aside class="sidebar">
-    <div class="sb-brand"><div class="sb-mark">OT</div><strong>OTWB 平台</strong></div>
-    <div class="sb-group">基础资料 · 合作伙伴</div>
-    <div class="sb-item active">客户</div>
-    <div class="sb-item">承运商</div>
-    <div class="sb-item">供应商</div>
-    <div class="sb-group">基础资料 · 运力资源</div>
-    <div class="sb-item">司机</div>
-    <div class="sb-item">车辆</div>
-    <div class="sb-group">基础资料 · 货物与包装</div>
-    <div class="sb-item">物料</div>
-    <div class="sb-item">物料供应商地址映射</div>
-    <div class="sb-item">包装物料关系</div>
-    <div class="sb-group">基础资料 · 地点与设施</div>
-    <div class="sb-item">地址</div>
-    <div class="sb-item">月台</div>
-    <div class="sb-item">区域</div>
-    <div class="sb-item">工厂</div>
-    <div class="sb-group">基础资料 · 运输网络</div>
-    <div class="sb-item">路线</div>
-    <div class="sb-group">订单管理 OMS</div>
-    <div class="sb-item">销售订单</div>
-    <div class="sb-item">发货订单</div>
-    <div class="sb-group">运输管理 TMS</div>
-    <div class="sb-item">运输计划</div>
-    <div class="sb-item">配载</div>
-    <div class="sb-item">运输任务</div>
-    <div class="sb-group">结算管理 BMS</div>
-    <div class="sb-item">应收凭证</div>
-    <div class="sb-item">对账单</div>
-    <div class="sb-group">系统管理</div>
-    <div class="sb-item">用户与角色</div>
+  <div class="sb-brand"><div class="sb-mark">OT</div><strong>OTWB 平台</strong></div>
+  <div class="sb-mod open"><span class="arr">▶</span>基础资料</div>
+  <div class="sb-modbody">
+    <div class="sb-group open"><span class="arr">▶</span>合作伙伴</div>
+    <div class="sb-items">
+      <div class="sb-item nav active" onclick="navTo('PRD-MD-001-客户主数据-原型.html')">客户</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-002-承运商主数据-原型.html')">承运商</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-004-供应商主数据-原型.html')">供应商</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>运力资源</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-005-司机主数据-原型.html')">司机</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-006-车辆主数据-原型.html')">车辆</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>货物与包装</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-003-物料主数据-原型.html')">物料</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-009-物料供应商地址映射-原型.html')">物料供应商地址映射</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-012-包装物料关系-原型.html')">包装物料关系</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>地点与设施</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-007-地址主数据-原型.html')">地址</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-008-月台主数据-原型.html')">月台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-010-区域主数据-原型.html')">区域</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-013-工厂主数据-原型.html')">工厂</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>运输网络</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-011-路线主数据-原型.html')">路线</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>订单管理 OMS</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-group"><span class="arr">▶</span>订单中心</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-001-订单管理-原型.html')">订单管理</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>策略管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-002-承运商分配规则-原型.html')">承运商分配规则</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-003-订单流程配置-原型.html')">订单流程配置</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-004-合单规则-原型.html')">合单规则</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-005-合单监控-原型.html')">合单监控</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>运输管理 TMS</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-group"><span class="arr">▶</span>运力管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>运输管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-002-运输计划-原型.html')">运输计划</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-003-配载管理-原型.html')">配载</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-004-运输任务-原型.html')">运输任务</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>策略管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-005-路线匹配规则-原型.html')">路线匹配规则</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>结算管理 BMS</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-group"><span class="arr">▶</span>计费管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-BM-001-计费规则配置-原型.html')">计费规则配置</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>系统管理</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-items">
+      <div class="sb-item">用户与角色</div>
+    </div>
+  </div>
   </aside>
 
   <!-- ═══════════ 主区域 ═══════════ -->
@@ -1080,6 +1149,29 @@ $$('.mask').forEach(m => m.addEventListener('click', e => {
 
 /* ================= 初始化 ================= */
 renderList();
+</script>
+
+
+<script>
+/* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
+(function(){
+  var REL={"PRD-MD-003-物料主数据-原型.html": "PRD-MD-003-物料主数据-原型.html", "PRD-MD-006-车辆主数据-原型.html": "PRD-MD-006-车辆主数据-原型.html", "PRD-MD-001-客户主数据-原型.html": "PRD-MD-001-客户主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "PRD-MD-008-月台主数据-原型.html", "PRD-TM-002-运输计划-原型.html": "PRD-TM-002-运输计划-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-005-司机主数据-原型.html": "PRD-MD-005-司机主数据-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-TM-003-配载管理-原型.html": "PRD-TM-003-配载管理-原型.html", "PRD-MD-004-供应商主数据-原型.html": "PRD-MD-004-供应商主数据-原型.html", "PRD-TM-004-运输任务-原型.html": "PRD-TM-004-运输任务-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-MD-010-区域主数据-原型.html": "PRD-MD-010-区域主数据-原型.html", "PRD-OM-001-订单管理-原型.html": "PRD-OM-001-订单管理-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "PRD-APP-003-司机端运输任务-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-TM-006-回单管理-原型.html": "PRD-TM-006-回单管理-原型.html", "PRD-APP-002-司机端工作台-原型.html": "PRD-APP-002-司机端工作台-原型.html", "PRD-MD-012-包装物料关系-原型.html": "PRD-MD-012-包装物料关系-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "PRD-OM-002-承运商分配规则-原型.html", "PRD-APP-001-司机端登录-原型.html": "PRD-APP-001-司机端登录-原型.html", "PRD-MD-011-路线主数据-原型.html": "PRD-MD-011-路线主数据-原型.html", "PRD-BM-001-计费规则配置-原型.html": "PRD-BM-001-计费规则配置-原型.html", "PRD-TM-001-运力池管理-原型.html": "PRD-TM-001-运力池管理-原型.html", "PRD-MD-013-工厂主数据-原型.html": "PRD-MD-013-工厂主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "PRD-MD-007-地址主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "PRD-MD-002-承运商主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "PRD-TM-005-路线匹配规则-原型.html"};
+  window.navTo=function(f){
+    if(window.parent&&window.parent!==window){
+      try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}
+      try{ window.parent.postMessage({otwbNav:f},'*'); return; }catch(e){}
+    }
+    if(REL[f]) location.href=REL[f];
+  };
+  document.querySelectorAll('.sb-mod,.sb-group').forEach(function(h){
+    h.addEventListener('click',function(){
+      var body=h.nextElementSibling; if(!body) return;
+      var willCollapse=!body.classList.contains('collapsed');
+      body.classList.toggle('collapsed',willCollapse);
+      h.classList.toggle('open',!willCollapse);
+    });
+  });
+})();
 </script>
 </body>
 </html>

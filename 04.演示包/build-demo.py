@@ -83,7 +83,7 @@ CATALOG = [
      "desc": "司机档案、证件信息、所属承运商"},
     {"id": "PRD-MD-003", "module": "MDM", "group": "货物与包装", "name": "物料主数据",
      "rules": "R-MD27~35",
-     "desc": "物料档案、规格净重、包装、SN 管理、危险品标识、授权租户"},
+     "desc": "物料档案、规格净重、包装、SN 管理、危险品标识与类别、授权租户"},
     {"id": "PRD-MD-012", "module": "MDM", "group": "货物与包装", "name": "包装物料关系",
      "rules": "R-MD90~95",
      "desc": "工厂 + 物料的包装器具与托盘规格：装箱数量、包装长宽高与净重、单托收容箱数、托盘长宽高"},
@@ -259,7 +259,16 @@ def copy_assets(entries: list[dict]) -> None:
     proto_dir.mkdir(parents=True, exist_ok=True)
     doc_dir.mkdir(parents=True, exist_ok=True)
     for e in entries:
-        shutil.copy2(e["_src_html"], proto_dir / e["file"])
+        dst = proto_dir / e["file"]
+        # 原型内左侧菜单的跨目录相对路径在演示包（扁平目录）中不可用：
+        # 改写 REL 映射为同级文件名，使 iframe 内菜单点击可直接跳转
+        html = e["_src_html"].read_text(encoding="utf-8")
+        m = re.search(r"var REL=(\{.*?\});", html)
+        if m:
+            names = [n for n in set(re.findall(r'"([^"\/]+?-原型\.html)"', m.group(1)))]
+            flat = {n: n for n in names}
+            html = html.replace(m.group(0), "var REL=" + json.dumps(flat, ensure_ascii=False) + ";")
+        dst.write_text(html, encoding="utf-8")
         if e["_src_md"]:
             shutil.copy2(e["_src_md"], doc_dir / e["doc"])
 
@@ -411,7 +420,13 @@ INDEX_TEMPLATE = r"""<!DOCTYPE html>
   .nav-group-t { padding: 0 8px 4px; font-size: 12px; color: var(--muted); font-weight: 700;
                  display: flex; align-items: center; justify-content: space-between; }
   .nav-group-t span { font-weight: 400; }
-  .nav-sub { padding: 6px 8px 3px; font-size: 10.5px; color: var(--muted); letter-spacing: .3px; }
+  .nav-sub { padding: 6px 8px 3px; font-size: 10.5px; color: var(--muted); letter-spacing: .3px;
+             display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; border-radius: 4px; }
+  .nav-sub:hover { color: var(--brand); background: var(--line-soft); }
+  .nav-sub .arr { font-size: 9px; display: inline-block; transition: transform var(--t-fast); }
+  .nav-sub.open .arr { transform: rotate(90deg); }
+  .nav-sub .cnt { margin-left: auto; font-weight: 400; }
+  .nav-subs.collapsed { display: none; }
   .nav-item { width: 100%; text-align: left; background: none; border: 0; border-radius: 6px;
               padding: 8px 10px; display: block; transition: background var(--t-fast); margin-bottom: 2px; }
   .nav-item:hover { background: var(--line-soft); }
@@ -561,6 +576,20 @@ INDEX_TEMPLATE = r"""<!DOCTYPE html>
 const DATA = /*__DATA__*/;
 
 const PROTOS = DATA.protos;
+
+/* 原型内左侧菜单跳转：演示包为扁平目录，原型内的相对路径不可用，
+   由父窗口按文件名匹配后切换 iframe（原型内 navTo() 调此函数） */
+window.navFromProto = function (file) {
+  const i = PROTOS.findIndex(p => p.file === file);
+  if (i >= 0) load(i);
+  else console.warn('[演示包] 未找到原型：' + file);
+};
+
+/* 跨 iframe（file:// 下父窗口不可直连）时由原型内 navTo 发 postMessage 通知切换 */
+window.addEventListener('message', function (ev) {
+  const d = ev.data || {};
+  if (d && d.otwbNav) window.navFromProto(d.otwbNav);
+});
 const MODULES = DATA.modules;
 const MOD = Object.fromEntries(MODULES.map(m => [m.code, m]));
 
@@ -568,6 +597,7 @@ const $ = id => document.getElementById(id);
 let current = -1;
 let moduleFilter = 'all';
 let keyword = '';
+const collapsedGroups = new Set();   /* 折叠的分组：key = 模块码|分组名 */
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -616,8 +646,14 @@ function renderNav() {
     html += `<div class="nav-group"><div class="nav-group-t">${esc(m.name)}<span>${list.length}</span></div>`;
     groupsOf(list.map(x => x.p)).forEach(g => {
       const items = list.filter(x => x.p.group === g);
-      html += `<div class="nav-sub">${esc(g)}</div>`;
-      html += items.map(({ p, i }) => `
+      const key = m.code + '|' + g;
+      const hasActive = items.some(x => x.i === current);
+      /* 搜索时全部展开；正在浏览原型时仅当前分组展开；总览时按用户手动折叠状态 */
+      const isCollapsed = kw ? false
+        : (current >= 0 ? !hasActive : collapsedGroups.has(key));
+      html += `<div class="nav-sub${isCollapsed ? '' : ' open'}" data-key="${esc(key)}">
+                 <span class="arr">▶</span>${esc(g)}<span class="cnt">${items.length}</span></div>`;
+      html += `<div class="nav-subs${isCollapsed ? ' collapsed' : ''}">` + items.map(({ p, i }) => `
         <button class="nav-item ${i === current ? 'active' : ''}" data-idx="${i}" title="${esc(p.id)} ${esc(p.name)}">
           <div class="nav-row1">
             <span class="nav-name">${esc(p.name)}</span>
@@ -625,7 +661,7 @@ function renderNav() {
             <span class="nav-id">${esc(p.id.replace(/^PRD-/, ''))}</span>
           </div>
           <div class="nav-desc">${esc(p.desc)}</div>
-        </button>`).join('');
+        </button>`).join('') + `</div>`;
     });
     html += '</div>';
   });
@@ -635,6 +671,15 @@ function renderNav() {
   }
   nav.innerHTML = html;
   nav.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => load(+btn.dataset.idx)));
+  nav.querySelectorAll('.nav-sub').forEach(h => h.addEventListener('click', () => {
+    const wrap = h.nextElementSibling;
+    if (!wrap || !wrap.classList.contains('nav-subs')) return;
+    const key = h.dataset.key;
+    const willCollapse = !wrap.classList.contains('collapsed');
+    wrap.classList.toggle('collapsed', willCollapse);
+    h.classList.toggle('open', !willCollapse);
+    willCollapse ? collapsedGroups.add(key) : collapsedGroups.delete(key);
+  }));
   const active = nav.querySelector('.nav-item.active');
   if (active) active.scrollIntoView({ block: 'nearest' });
 }

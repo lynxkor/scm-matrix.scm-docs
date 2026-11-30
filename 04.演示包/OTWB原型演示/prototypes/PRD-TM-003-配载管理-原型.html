@@ -119,7 +119,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-003 配载管理 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运输管理-配载 · V1.7（草稿） · 承运商视角演示（宏图物流） · P1~P3 + D1~D3 · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 运输管理-配载 · V1.8（草稿） · 承运商视角演示（宏图物流） · P1~P3 + D1~D3 · 模拟数据</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" id="tab-p1" onclick="showTab('p1')">P1 配载工作台</button>
@@ -218,7 +218,7 @@
       <br><b>演示说明：</b>①计划状态默认勾选「待配载＋部分配载」，点标签可增删（R-TM23）；②勾选多张计划点【配载】批量配载，或行内【配载】单计划配载，打开 P2；
       ③TP-…0004（紧急）300 件 12000kg：全配到 沪AD12345（10000kg）触发超载阻断（R-TM26），改为 250 件可通过，剩余 50 件可再配其他车辆，体验一计划拆多车；
       ④TP-…0002（南京）、0010（昆山起运）与 0001 同车均触发起止地不一致阻断（R-TM27）；⑤0004 与 0001 提货时间窗不重叠，同车触发橙色预警、可继续（R-TM27）；
-      ⑥TP-…0001 行 3「锂电池模组」为危险品：行红色标识、任务汇总含危险品（R-TM31）；配载时须选带「危化品资质」标注的车辆（沪AD34567／沪AD67890），选其他车辆确认被阻断（R-MD103）；⑦沪AD56789 无关联司机，选中后确认被拦截（R-TM24）；
+      ⑥TP-…0001 行 3「锂电池模组」为第9类危险品：行红色标识、任务汇总含危险品（R-TM31）；配载须选类别覆盖第9类的车辆——沪AD34567（3/8/9类）通过、沪AD23456 有资质但仅第3类（类别不符阻断）、沪AD12345 无资质亦阻断（R-MD103）；⑦沪AD56789 无关联司机，选中后确认被拦截（R-TM24）；
       ⑧沪AD45678 车厢容积未维护，体积校验跳过（R-TM26、R-MD100）；⑨配载中任务【继续配载】为加入已有任务模式（车辆/任务锁定，R-TM29），【取消配载】整任务取消（R-TM30）；
       ⑩确认后车辆置「装载中」（R-TM28），取消后回「空闲」；⑪主界面不展示车辆清单，配载车辆在 P2 下拉中选择；沪AF22222（运输中）、沪AG33333（维修中）因状态不符不出现在下拉中（R-TM24）；
       ⑫子页签：待配载计划与配载中任务分两个子页签，各自独立查询、互不影响，页签徽标显示当前列表条数；
@@ -381,7 +381,7 @@ const plans=[
   twPick:'11-28 08:00~12:00',twArrive:'11-28 16:00~20:00',lines:[
    {no:1,oms:'OMS-20261126-0101',omsLine:10,mat:'MAT-30021',matName:'前端模块总成',danger:false,pkg:'周转型料架',qty:60,vol:18.0,wt:2400},
    {no:2,oms:'OMS-20261126-0101',omsLine:20,mat:'MAT-30045',matName:'车门内衬板',danger:false,pkg:'塑料围板箱',qty:40,vol:8.0,wt:640},
-   {no:3,oms:'OMS-20261126-0102',omsLine:10,mat:'MAT-31022',matName:'锂电池模组',danger:true,pkg:'专用危包箱',qty:20,vol:4.0,wt:360}]},
+   {no:3,oms:'OMS-20261126-0102',omsLine:10,mat:'MAT-31022',matName:'锂电池模组',danger:true,dangerCls:'第9类 杂项危险物质',pkg:'专用危包箱',qty:20,vol:4.0,wt:360}]},
  {id:'TP-20261127-0002',oms:'OMS-20261126-0103',type:'ASN',supp:'苏州联达精密紧固件',
   from:'上海·安亭零部件园',to:'南京·智造基地二工厂',urg:'中',
   twPick:'11-28 14:00~18:00',twArrive:'11-29 08:00~12:00',lines:[
@@ -446,15 +446,15 @@ const plans=[
 const vehicles=[
  {plate:'沪AD12345',type:'厢式货车（9.6米）',load:10000,vol:45,
   drivers:[{name:'王建国',phone:'13901210001',main:true},{name:'刘洋',phone:'13901210002',main:false}]},
- {plate:'沪AD23456',type:'厢式货车（6.8米）',load:8000,vol:35,drivers:[{name:'李卫东',phone:'13901210003',main:true}]},
- {plate:'沪AD34567',type:'冷藏车（7.6米）',load:8000,vol:32,hazmat:true,drivers:[{name:'陈志强',phone:'13901210004',main:true}]},
+ {plate:'沪AD23456',type:'厢式货车（6.8米）',load:8000,vol:35,hazmat:true,cls:['第3类 易燃液体'],drivers:[{name:'李卫东',phone:'13901210003',main:true}]},
+ {plate:'沪AD34567',type:'冷藏车（7.6米）',load:8000,vol:32,hazmat:true,cls:['第3类 易燃液体','第8类 腐蚀性物质','第9类 杂项危险物质'],drivers:[{name:'陈志强',phone:'13901210004',main:true}]},
  {plate:'沪AD45678',type:'平板车（13米）',load:15000,vol:'',drivers:[{name:'赵天宇',phone:'13901210005',main:true}]},
  {plate:'沪AD56789',type:'厢式货车（4.2米）',load:4500,vol:18,drivers:[]},
  {plate:'沪A33333',type:'厢式货车（9.6米）',load:10000,vol:45,drivers:[{name:'周大明',phone:'13901210006',main:true}]},
  {plate:'沪AE11111',type:'厢式货车（6.8米）',load:8000,vol:35,drivers:[{name:'吴刚',phone:'13901210007',main:true}]},
  {plate:'沪AF22222',type:'厢式货车（9.6米）',load:10000,vol:45,drivers:[{name:'郑晓峰',phone:'13901210008',main:true}]},
  {plate:'沪AG33333',type:'牵引车（6×4）',load:25000,vol:60,repair:true,drivers:[{name:'孙立新',phone:'13901210009',main:true}]},
- {plate:'沪AD67890',type:'厢式货车（9.6米）',load:12000,vol:50,hazmat:true,
+ {plate:'沪AD67890',type:'厢式货车（9.6米）',load:12000,vol:50,hazmat:true,cls:['第3类 易燃液体'],
   drivers:[{name:'韩磊',phone:'13901210010',main:true},{name:'马超',phone:'13901210011',main:false}]},
  {plate:'沪AD78901',type:'冷藏车（7.6米）',load:8000,vol:30,drivers:[{name:'高翔',phone:'13901210012',main:true}]},
  {plate:'沪AD89012',type:'平板车（17.5米）',load:20000,vol:80,drivers:[{name:'钱浩',phone:'13901210013',main:true}]},
@@ -669,7 +669,7 @@ function buildP2(){
       +'<option value="">请选择（本承运商 · 启用 · 空闲，R-TM24）</option>'
       +idle.map(x=>'<option value="'+x.plate+'"'+(LD.plate===x.plate?' selected':'')+'>'
         +x.plate+' · '+x.type+' · 载 '+fmtN(x.load)+'kg'+(x.vol===''?' · 容积未维护':' · '+x.vol+'m³')
-        +(x.hazmat?' · 危化品资质':'')
+        +(x.hazmat?' · 危化品('+(x.cls||[]).map(c=>c.slice(1,2)).join('/')+'类)':'')
         +(x.drivers.length?'':' · 无关联司机')+'</option>').join('')+'</select>'));
   }else head.push(kv('车牌号','<span class="lock">🔒 '+LD.plate+'（锁定）</span>'));
   head.push(kv('车辆类型',v?v.type:'<span class="muted">选择车辆后带出</span>'));
@@ -721,7 +721,7 @@ function fillQty(i,mode){const el=$('#ldq-'+i),r=LD.rows[i];
 function recalcP2(silent){
   const isNew=LD.mode==='new';
   const v=LD.plate?vehByPlate(LD.plate):null;
-  let thisQty=0,thisVol=0,thisWt=0,danger=false,overRem=false;
+  let thisQty=0,thisVol=0,thisWt=0,danger=false,overRem=false,dCls=new Set();
   LD.rows.forEach((r,i)=>{const el=$('#ldq-'+i);if(!el){r.qty=0;return;}
     let q=Math.floor(Number(el.value)||0);
     if(q<0)q=0;if(q>r.rem){q=r.rem;overRem=true;el.value=q;}
@@ -732,7 +732,7 @@ function recalcP2(silent){
     if(dv)dv.textContent=q>0?r.vol.toFixed(3):'—';
     if(dw)dw.textContent=q>0?r.wt.toFixed(3):'—';
     if(q>0){thisQty+=q;thisVol=round3(thisVol+r.vol);thisWt=round3(thisWt+r.wt);
-      if(r.l.danger)danger=true;}});
+      if(r.l.danger){danger=true;if(r.l.dangerCls)dCls.add(r.l.dangerCls);}}});
   const exQty=isNew?0:tQty(LD.task),exVol=isNew?0:tVol(LD.task),exWt=isNew?0:tWt(LD.task);
   const totQty=exQty+thisQty,totVol=round3(exVol+thisVol),totWt=round3(exWt+thisWt);
   const actPlans=LD.rows.filter(r=>r.qty>0).map(r=>r.pid).filter((x,i,a)=>a.indexOf(x)===i);
@@ -753,8 +753,10 @@ function recalcP2(silent){
       const cs=tws.reduce((a,b)=>b.s>a.s?b.s:a,tt.s),ce=tws.reduce((a,b)=>b.e<a.e?b.e:a,tt.e);
       if(!(cs<=ce))msgs.push(['c-org','追加计划提货时间窗与任务时间窗不重叠，请确认（R-TM29）']);}
     if(danger){
+      const miss=[...dCls].filter(x=>!(v.cls||[]).includes(x));
       if(!v.hazmat){msgs.push(['c-red','本车含危险品物料，所选车辆无危化品运输资质，不可承运（R-TM31、R-MD103）']);block=true;}
-      else msgs.push(['c-org','本车含危险品物料，车辆危化品资质有效，请注意运输管控（R-TM31）']);
+      else if(miss.length){msgs.push(['c-red','车辆危化品运输类别未覆盖货物类别：'+miss.join('、')+'（R-MD103）']);block=true;}
+      else msgs.push(['c-org','本车含危险品物料，车辆危化品资质与类别匹配，请注意运输管控（R-TM31）']);
     }
   }
   const loadRate=v?totWt/v.load*100:0,volRate=(v&&v.vol!=='')?totVol/v.vol*100:null;
