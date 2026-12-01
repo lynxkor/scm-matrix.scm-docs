@@ -273,7 +273,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-OM-005 合单监控 · 高保真交互原型</div>
-    <div class="pb-sub">订单管理 OMS · 策略管理-合单监控 · V1.0（草稿） · 覆盖 P1 执行记录 / P2 执行详情 / P3 异常列表 / P4 异常详情抽屉 + D1 忽略 / D2 重试 / 跳转维护；按钮与 R-OM40~R-OM45 以模拟数据实现</div>
+    <div class="pb-sub">订单管理 OMS · 策略管理-合单监控 · V1.1（草稿） · 覆盖 P1 执行记录 / P2 执行详情 / P3 异常列表 / P4 异常详情抽屉 + D1 忽略 / D2 重试 / 跳转维护；按钮与 R-OM40~R-OM45 以模拟数据实现</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 执行记录</button>
@@ -286,7 +286,7 @@
   <!-- ═══════════ 左侧菜单 ═══════════ -->
   <aside class="sidebar">
   <div class="sb-brand"><div class="sb-mark">OT</div><strong>OTWB 平台</strong></div>
-  <div class="sb-mod"><span class="arr">▶</span>基础资料</div>
+  <div class="sb-mod"><span class="arr">▶</span>基础资料 MDM</div>
   <div class="sb-modbody collapsed">
     <div class="sb-group"><span class="arr">▶</span>合作伙伴</div>
     <div class="sb-items collapsed">
@@ -299,6 +299,7 @@
       <div class="sb-item nav" onclick="navTo('PRD-MD-003-物料主数据-原型.html')">物料</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-009-物料供应商地址映射-原型.html')">物料供应商地址映射</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-012-包装物料关系-原型.html')">包装物料关系</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-014-托盘主数据-原型.html')">托盘</div>
     </div>
     <div class="sb-group"><span class="arr">▶</span>地点与设施</div>
     <div class="sb-items collapsed">
@@ -310,13 +311,10 @@
   </div>
   <div class="sb-mod open"><span class="arr">▶</span>订单管理 OMS</div>
   <div class="sb-modbody">
+    <div class="sb-item nav" onclick="navTo('PRD-OM-001-订单管理-原型.html')">订单管理</div>
     <div class="sb-group"><span class="arr">▶</span>基础资料</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-OM-006-单据类型-原型.html')">单据类型</div>
-    </div>
-    <div class="sb-group"><span class="arr">▶</span>订单中心</div>
-    <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-OM-001-订单管理-原型.html')">订单管理</div>
     </div>
     <div class="sb-group open"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items">
@@ -328,22 +326,20 @@
   </div>
   <div class="sb-mod"><span class="arr">▶</span>运输管理 TMS</div>
   <div class="sb-modbody collapsed">
+    <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-002-运输计划-原型.html')">运输计划</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-003-配载管理-原型.html')">配载</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-004-运输任务-原型.html')">运输任务</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-007-系统参数配置-原型.html')">系统参数配置</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-013-箱标签追溯-原型.html')">箱标签追溯</div>
     <div class="sb-group"><span class="arr">▶</span>基础资料</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-009-车辆主数据-原型.html')">车辆</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
-    </div>
-    <div class="sb-group"><span class="arr">▶</span>运力管理</div>
-    <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
-    </div>
-    <div class="sb-group"><span class="arr">▶</span>运输管理</div>
-    <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-TM-002-运输计划-原型.html')">运输计划</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-003-配载管理-原型.html')">配载</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-004-运输任务-原型.html')">运输任务</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-011-月台日历-原型.html')">月台日历</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-012-车队主数据-原型.html')">车队</div>
     </div>
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
@@ -352,16 +348,14 @@
   </div>
   <div class="sb-mod"><span class="arr">▶</span>结算管理 BMS</div>
   <div class="sb-modbody collapsed">
-    <div class="sb-group"><span class="arr">▶</span>计费管理</div>
-    <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-BM-001-计费规则配置-原型.html')">计费规则配置</div>
-    </div>
+    <div class="sb-item nav" onclick="navTo('PRD-BM-001-计费规则配置-原型.html')">计费规则配置</div>
+    <div class="sb-item nav" onclick="navTo('PRD-BM-002-结算单-原型.html')">结算单</div>
   </div>
-  <div class="sb-mod"><span class="arr">▶</span>系统管理</div>
+  <div class="sb-mod"><span class="arr">▶</span>移动端 APP</div>
   <div class="sb-modbody collapsed">
-    <div class="sb-items">
-      <div class="sb-item">用户与角色</div>
-    </div>
+    <div class="sb-item nav" onclick="navTo('PRD-APP-001-司机端登录-原型.html')">司机端登录</div>
+    <div class="sb-item nav" onclick="navTo('PRD-APP-002-司机端工作台-原型.html')">司机端工作台</div>
+    <div class="sb-item nav" onclick="navTo('PRD-APP-003-司机端运输任务-原型.html')">司机端运输任务</div>
   </div>
   </aside>
 
@@ -653,24 +647,24 @@ const EXC_DICT = {
 /* ================= 模拟异常 ================= */
 let exceptions = [
   { id:'AB-20261127-0001', code:'CONS_CARR_MISSING', objType:'订单', objNo:'OM-20261126-0018', batch:'EX-20261127080000-01',
-    desc:'订单 OM-20261126-0018（客户 C-10001，AD-80003 → AD-80001）承运商为空，未参与合单',
+    desc:'订单 OM-20261126-0018（收货工厂 上海青浦工厂，AD-80003 → AD-80001）承运商为空，未参与合单',
     first:'2026-11-27 08:00:03', last:'2026-11-27 09:45:12', times:3, status:'待处理',
     handler:'', handleTime:'', handleNote:'', logs:[],
-    ext:{ '监控类型':'合单执行', '命中规则':'MG-60001', '客户':'C-10001', '供应商':'S-20001',
-          '起讫地':'AD-80003 → AD-80001', '要求提货窗':'2026-11-27 08:00~10:00', '分组键':'C-10001|S-20001||AD-80003|AD-80001' } },
+    ext:{ '监控类型':'合单执行', '命中规则':'MG-60001', '收货工厂':'上海青浦工厂', '供应商':'S-20001',
+          '发货/收货地址':'AD-80003 → AD-80001', '要求提货窗':'2026-11-27 08:00~10:00', '分组键':'上海青浦工厂|S-20001||AD-80003|AD-80001' } },
   { id:'AB-20261127-0002', code:'CONS_CARR_MISSING', objType:'订单', objNo:'OM-20261126-0031', batch:'EX-20261127080000-02',
-    desc:'订单 OM-20261126-0031（客户 C-10004，AD-80004 → AD-80001）承运商为空，未参与合单',
+    desc:'订单 OM-20261126-0031（收货工厂 上海青浦工厂，AD-80004 → AD-80001）承运商为空，未参与合单',
     first:'2026-11-27 08:00:05', last:'2026-11-27 08:00:05', times:1, status:'处理中',
     handler:'赵策略', handleTime:'2026-11-27 09:10:00', handleNote:'已跳转订单维护，待保存',
     logs:[ { time:'2026-11-27 09:10:00', user:'赵策略', action:'跳转维护', note:'打开订单 OM-20261126-0031，承运商待选择' } ],
-    ext:{ '监控类型':'合单执行', '命中规则':'MG-60002', '客户':'C-10004', '供应商':'S-20004',
-          '起讫地':'AD-80004 → AD-80001', '分组键':'C-10004|S-20004||AD-80004|AD-80001' } },
+    ext:{ '监控类型':'合单执行', '命中规则':'MG-60002', '收货工厂':'上海青浦工厂', '供应商':'S-20004',
+          '发货/收货地址':'AD-80004 → AD-80001', '分组键':'上海青浦工厂|S-20004||AD-80004|AD-80001' } },
   { id:'AB-20261127-0003', code:'SUPP_MISSING', objType:'订单', objNo:'OM-20261126-0019', batch:'EX-20261127080000-01',
     desc:'订单 OM-20261126-0019 供应商为空，未参与合单（TMS 运输计划按供应商维度承载）',
     first:'2026-11-27 08:00:03', last:'2026-11-27 08:00:03', times:1, status:'待处理',
     handler:'', handleTime:'', handleNote:'', logs:[],
-    ext:{ '监控类型':'合单执行', '命中规则':'MG-60001', '客户':'C-10001', '承运商':'CY-10001',
-          '起讫地':'AD-80003 → AD-80001', '分组键':'C-10001||CY-10001|AD-80003|AD-80001' } },
+    ext:{ '监控类型':'合单执行', '命中规则':'MG-60001', '收货工厂':'上海青浦工厂', '承运商':'CY-10001',
+          '发货/收货地址':'AD-80003 → AD-80001', '分组键':'上海青浦工厂||CY-10001|AD-80003|AD-80001' } },
   { id:'AB-20261127-0004', code:'BASE_CAPACITY_MISSING', objType:'车型', objNo:'牵引车-6×4', batch:'EX-20261127080000-03',
     desc:'规则 MG-60004 的基准车型「牵引车-6×4」未维护核定容积，无法计算装载率，本次执行被阻断',
     first:'2026-11-27 08:00:07', last:'2026-11-27 08:00:07', times:1, status:'待处理',
@@ -716,7 +710,7 @@ let exceptions = [
     first:'2026-11-26 18:00:02', last:'2026-11-27 08:00:03', times:5, status:'已忽略',
     handler:'赵策略', handleTime:'2026-11-26 19:05:40', handleNote:'该订单为测试单，暂不维护承运商',
     logs:[ { time:'2026-11-26 19:05:40', user:'赵策略', action:'忽略', note:'该订单为测试单，暂不维护承运商' } ],
-    ext:{ '监控类型':'合单执行', '命中规则':'MG-60001', '客户':'C-10001', '分组键':'C-10001|S-20001||AD-80003|AD-80001' } },
+    ext:{ '监控类型':'合单执行', '命中规则':'MG-60001', '收货工厂':'上海青浦工厂', '分组键':'上海青浦工厂|S-20001||AD-80003|AD-80001' } },
   { id:'AB-20261126-0012', code:'PACKAGE_MISSING', objType:'物料', objNo:'M-30010', batch:'EX-20261126180000-01',
     desc:'物料 M-30010 缺包装与毛重，无法计算装载率',
     first:'2026-11-26 18:00:04', last:'2026-11-26 18:00:04', times:1, status:'已处理',
@@ -727,17 +721,17 @@ let exceptions = [
 
 /* ================= 参与订单池（P2 明细演示） ================= */
 const POOL = [
-  ['OM-20261126-0011','C-10001 上海联创','CY-10001 华通快运','AD-80003 → AD-80001','11-28 14:00~16:00','11-27 08:00~10:00','中','96.9%','已合并（主单）'],
-  ['OM-20261126-0012','C-10001 上海联创','CY-10001 华通快运','AD-80003 → AD-80001','11-28 14:00~16:00','11-27 08:00~10:00','中','96.9%','已合并'],
-  ['OM-20261126-0022','C-10003 北京中科华立','CY-10002 恒邦物流','AD-80007 → AD-80003','11-28 10:00~12:00','11-27 09:00~11:00','中','78.9%','已合并（主单）'],
-  ['OM-20261126-0023','C-10003 北京中科华立','CY-10002 恒邦物流','AD-80007 → AD-80003','11-28 10:00~12:00','11-27 09:00~11:00','低','78.9%','已合并'],
-  ['OM-20261126-0015','C-10001 上海联创','CY-10001 华通快运','AD-80003 → AD-80001','11-28 14:00~16:00','11-27 08:00~10:00','中','—','运输方式不一致（快递）'],
-  ['OM-20261126-0016','C-10001 上海联创','CY-10001 华通快运','AD-80003 → AD-80001','11-28 14:00~16:00','11-27 08:00~10:00','高','—','紧急度不一致'],
-  ['OM-20261126-0018','C-10001 上海联创','（空）','AD-80003 → AD-80001','11-28 14:00~16:00','11-27 08:00~10:00','中','—','承运商为空，未参与合单'],
-  ['OM-20261126-0020','C-10001 上海联创','CY-10001 华通快运','AD-80003 → AD-80001','11-28 14:00~16:00','11-27 08:00~10:00','中','133.3%','单张超载，单独成单'],
-  ['OM-20261126-0028','C-10001 上海联创','CY-10001 华通快运','AD-80003 → AD-80001','11-28 14:00~16:00','11-27 08:00~10:00','中','—','单据类型不在规则集合内'],
-  ['OM-20261126-0026','C-10004 广州启润','CY-10002 恒邦物流','AD-80004 → AD-80001','11-28 14:00~16:00','11-27 10:00~12:00','低','—','组内仅 1 张，不合并'],
-  ['OM-20261126-0024','C-10002 苏州恒远','CY-10001 华通快运','AD-80006 → AD-80002','11-29 09:00~11:00','11-27 13:00~15:00','中','—','基准车型缺容量']
+  ['OM-20261126-0011','上海青浦工厂','CY-10001 华通快运','AD-80003 → AD-80001','11-28 14:00~16:00','11-27 08:00~10:00','中','96.9%','已合并（主单）'],
+  ['OM-20261126-0012','上海青浦工厂','CY-10001 华通快运','AD-80003 → AD-80001','11-28 14:00~16:00','11-27 08:00~10:00','中','96.9%','已合并'],
+  ['OM-20261126-0022','宁波北仑工厂','CY-10002 恒邦物流','AD-80007 → AD-80003','11-28 10:00~12:00','11-27 09:00~11:00','中','78.9%','已合并（主单）'],
+  ['OM-20261126-0023','宁波北仑工厂','CY-10002 恒邦物流','AD-80007 → AD-80003','11-28 10:00~12:00','11-27 09:00~11:00','低','78.9%','已合并'],
+  ['OM-20261126-0015','上海青浦工厂','CY-10001 华通快运','AD-80003 → AD-80001','11-28 14:00~16:00','11-27 08:00~10:00','中','—','运输方式不一致（快递）'],
+  ['OM-20261126-0016','上海青浦工厂','CY-10001 华通快运','AD-80003 → AD-80001','11-28 14:00~16:00','11-27 08:00~10:00','高','—','紧急度不一致'],
+  ['OM-20261126-0018','上海青浦工厂','（空）','AD-80003 → AD-80001','11-28 14:00~16:00','11-27 08:00~10:00','中','—','承运商为空，未参与合单'],
+  ['OM-20261126-0020','上海青浦工厂','CY-10001 华通快运','AD-80003 → AD-80001','11-28 14:00~16:00','11-27 08:00~10:00','中','133.3%','单张超载，单独成单'],
+  ['OM-20261126-0028','上海青浦工厂','CY-10001 华通快运','AD-80003 → AD-80001','11-28 14:00~16:00','11-27 08:00~10:00','中','—','单据类型不在规则集合内'],
+  ['OM-20261126-0026','上海青浦工厂','CY-10002 恒邦物流','AD-80004 → AD-80001','11-28 14:00~16:00','11-27 10:00~12:00','低','—','组内仅 1 张，不合并'],
+  ['OM-20261126-0024','苏州园区工厂','CY-10001 华通快运','AD-80006 → AD-80002','11-29 09:00~11:00','11-27 13:00~15:00','中','—','基准车型缺容量']
 ];
 const POOL_A = POOL.slice(0, 11);
 
@@ -969,7 +963,7 @@ function openDetail(batch){
       <td class="c-act"><button class="act" onclick="openExcDetail('${esc(e.id)}')">查看详情</button></td>
     </tr>`).join('') || '<tr><td colspan="7" class="empty">本批次无异常</td></tr>'}</tbody>`;
   $('#p2-orders').innerHTML = `
-    <thead><tr><th>订单号</th><th>客户</th><th>承运商</th><th>起讫地</th><th>要求到货</th><th>要求提货</th>
+    <thead><tr><th>订单号</th><th>收货工厂</th><th>承运商</th><th>发货/收货地址</th><th>要求到货</th><th>要求提货</th>
       <th>紧急度</th><th class="cell-num">装载率</th><th>结论 / 未合并原因</th></tr></thead>
     <tbody>${d.orders.map(o => `<tr>
       <td class="mono">${esc(o[0])}</td><td>${esc(o[1])}</td><td>${esc(o[2])}</td><td class="mono">${esc(o[3])}</td>
@@ -1322,7 +1316,7 @@ renderRecords();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-MD-001-客户主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-OM-001-订单管理-原型.html": "../PRD-OM-001-订单管理-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "PRD-OM-002-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-OM-006-单据类型-原型.html": "../基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html"};
+  var REL={"PRD-OM-001-订单管理-原型.html": "../PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "../基础资料/PRD-OM-006-单据类型-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "PRD-OM-002-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-MD-001-客户主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

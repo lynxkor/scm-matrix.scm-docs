@@ -123,7 +123,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-005 路线匹配规则 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 策略管理-路线匹配规则 · V1.4（草稿） · 拆段路径/环线匹配 · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 策略管理-路线匹配规则 · V1.13（草稿） · 拆段路径/环线匹配（专车按工厂/仓库、拼车按覆盖区域+车队） · 模拟数据</div>
   </div>
 </div>
 
@@ -179,8 +179,8 @@
       <b>演示说明：</b>①策略开关、内置自动匹配、未命中处理等系统参数统一在「系统参数配置」维护，本页按默认参数演示；
       ②规则列表：R-RT-04 为停用规则，匹配时自动跳过；
       ③【匹配测试】输入模拟计划要素，逐条展示三层执行过程（命中/未命中/跳过原因）与最终结果，只读模拟、不写日志；
-      ④演示样例：北仑仓→金东一厂命中 R-RT-01；上海嘉定仓→金东二厂规则未命中 → 内置精确匹配（停用路线跳过）→ 区域兜底命中 RT-011；
-      ⑤【新增/编辑】支持条件行编辑；指定路线为搜索添加（输入编码/名称/起讫地即筛，最多 10 条），已选列表可上移/下移/移除。
+      ④演示样例：北仑仓→金东一厂命中 R-RT-01；上海嘉定仓→金东二厂规则未命中 → 内置精确匹配（停用路线跳过）→ 区域兜底命中 RT-011；运输类型=循环取货-专车、发货地址=金华备件仓、收货地址=金华金东一厂 → 专车不限取货区域、按工厂/仓库命中 RT-020；运输类型=循环取货-拼车、同样输入 → 按覆盖区域命中 RT-021（车队随路线带出）；
+      ⑤【新增/编辑】支持条件行编辑；指定路线为搜索添加（输入编码/名称/发货/收货地址即筛，最多 10 条），已选列表可上移/下移/移除。
     </div>
   </section>
 </div>
@@ -222,16 +222,16 @@
     <div class="modal-b">
       <div class="grid3">
         <div class="form-row"><label>运输类型</label>
-          <select class="sel" id="t-ttype"><option>直送</option><option>分段运输</option><option>循环取货</option></select></div>
+          <select class="sel" id="t-ttype"><option>自送</option><option>循环取货-专车</option><option>循环取货-拼车</option><option>分段</option></select></div>
         <div class="form-row"><label>订单类型</label>
           <select class="sel" id="t-type"><option>ASN</option><option>TWD拉动单</option><option>调拨单</option></select></div>
         <div class="form-row"><label>紧急度</label>
           <select class="sel" id="t-urg"><option>低</option><option selected>中</option><option>高</option><option>紧急</option></select></div>
-        <div class="form-row"><label>起始地</label><select class="sel" id="t-from"></select></div>
-        <div class="form-row"><label>目的地</label><select class="sel" id="t-to"></select></div>
+        <div class="form-row"><label>发货地址</label><select class="sel" id="t-from"></select></div>
+        <div class="form-row"><label>收货地址</label><select class="sel" id="t-to"></select></div>
         <div class="form-row"><label>运输方式</label>
           <select class="sel" id="t-mode"><option>公路</option><option>铁路</option><option>快递</option></select></div>
-        <div class="form-row"><label>客户</label><select class="sel" id="t-cust"></select></div>
+        <div class="form-row"><label>收货工厂</label><select class="sel" id="t-factory"></select></div>
       </div>
       <div class="fctrl" style="justify-content:flex-end"><button class="btn primary" onclick="runTest()">执行测试</button></div>
       <div class="log" id="t-log" style="margin-top:10px">尚未执行——点击【执行测试】查看三层匹配过程</div>
@@ -270,7 +270,9 @@ function closeModal(id){$('#'+id).classList.add('hidden');}
 /* 地址与区域（引用） */
 const ADDRS={'宁波北仑仓':'浙东','上海嘉定仓':'上海西北','上海嘉定枢纽':'上海西北','金华金东一厂':'金义','金华金东二厂':'金义',
   '杭州钱塘工厂':'杭州','杭州萧山仓':'杭州','金华备件仓':'金义','苏州园区仓':'苏南'};
-const CUSTOMERS=['零跑汽车（金东一厂）','零跑汽车（金东二厂）','零跑汽车（售后备件仓）','零跑汽车（钱塘工厂）'];
+/* 循环取货-拼车覆盖区域成员（引用 PRD-MD-010 区域主数据；本原型按地址名称演示）；循环取货-专车不配置覆盖区域 */
+const AREA_MEMBERS={'金义取货区':['金华金东一厂','金华金东二厂','金华备件仓']};
+const FACTORIES=['零跑汽车（金东一厂）','零跑汽车（金东二厂）','零跑汽车（售后备件仓）','零跑汽车（钱塘工厂）'];
 /* 路线：仅"启用+分段"可解析 */
 const ROUTES=[
   {code:'RT-001',name:'北仑→金东一厂干线',type:'分段',from:'宁波北仑仓',to:'金华金东一厂',prio:100,enabled:true},
@@ -279,27 +281,28 @@ const ROUTES=[
   {code:'RT-011',name:'上海西北→金义区域线',type:'分段',from:'上海嘉定枢纽',to:'金华金东二厂',prio:200,enabled:true},
   {code:'RT-003',name:'金东→钱塘调拨线',type:'分段',from:'金华金东一厂',to:'杭州钱塘工厂',prio:100,enabled:true},
   {code:'RT-004',name:'萧山→金华备件线',type:'分段',from:'杭州萧山仓',to:'金华备件仓',prio:100,enabled:true},
-  {code:'RT-020',name:'金东环线取货（Milk Run）',type:'循环取货',from:'金华金东一厂',to:'金华金东一厂',prio:100,enabled:true,nodes:['宁波北仑仓','杭州萧山仓']}
+  {code:'RT-020',name:'金东环线取货（Milk Run·专车）',type:'循环取货-专车',from:'金华金东一厂',to:'金华金东一厂',prio:100,enabled:true},
+  {code:'RT-021',name:'金东环线拼车取货（Milk Run·拼车）',type:'循环取货-拼车',from:'金华金东一厂',to:'金华金东一厂',prio:110,enabled:true,area:'金义取货区',fleet:'FL-002'}
 ];
 /* 系统参数快照：本原型不提供编辑入口，按默认参数演示 */
 const CFG={on:true,builtin:true,miss:'留空放行',note:''};
 /* 显式规则：条件行＝{f:条件字段,op:操作符,v:条件值[]} */
 let rules=[
   {id:'R-RT-01',name:'北仑→金东一厂专线规则',prio:10,enabled:true,note:'双路线冗余，RT-001 优先',
-   conds:[{f:'起始地址',op:'等于',v:['宁波北仑仓']},{f:'目的地址',op:'等于',v:['金华金东一厂']}],routes:['RT-001','RT-012'],update:'2026-11-27 10:20'},
+   conds:[{f:'发货地址',op:'等于',v:['宁波北仑仓']},{f:'收货地址',op:'等于',v:['金华金东一厂']}],routes:['RT-001','RT-012'],update:'2026-11-27 10:20'},
   {id:'R-RT-02',name:'金义→杭州调拨专线规则',prio:20,enabled:true,note:'调拨单走固定调拨线',
-   conds:[{f:'起始区域',op:'属于',v:['金义']},{f:'目的区域',op:'属于',v:['杭州']},{f:'订单类型',op:'等于',v:['调拨单']}],routes:['RT-003'],update:'2026-11-27 11:05'},
-  {id:'R-RT-03',name:'售后备件客户专线规则',prio:30,enabled:true,note:'',
-   conds:[{f:'客户',op:'等于',v:['零跑汽车（售后备件仓）']}],routes:['RT-004'],update:'2026-11-26 16:40'},
+   conds:[{f:'发货区域',op:'属于',v:['金义']},{f:'收货区域',op:'属于',v:['杭州']},{f:'订单类型',op:'等于',v:['调拨单']}],routes:['RT-003'],update:'2026-11-27 11:05'},
+  {id:'R-RT-03',name:'售后备件工厂专线规则',prio:30,enabled:true,note:'',
+   conds:[{f:'收货工厂',op:'等于',v:['零跑汽车（售后备件仓）']}],routes:['RT-004'],update:'2026-11-26 16:40'},
   {id:'R-RT-04',name:'嘉定→金东二厂旧线（停用演示）',prio:40,enabled:false,note:'旧规则，保留配置不参与匹配',
-   conds:[{f:'起始地址',op:'等于',v:['上海嘉定仓']},{f:'目的地址',op:'等于',v:['金华金东二厂']}],routes:['RT-002'],update:'2026-11-25 09:15'}
+   conds:[{f:'发货地址',op:'等于',v:['上海嘉定仓']},{f:'收货地址',op:'等于',v:['金华金东二厂']}],routes:['RT-002'],update:'2026-11-25 09:15'}
 ];
 const OPER=['等于','不等于','属于','为空','不为空'];
-const CONDFIELDS=['起始区域','目的区域','起始地址','目的地址','运输方式','订单类型','客户','紧急度'];
+const CONDFIELDS=['发货区域','收货区域','发货地址','收货地址','运输方式','订单类型','收货工厂','紧急度'];
 
 /* ================= 引擎 ================= */
-const condVal=(c,m)=>({'起始地址':m.from,'目的地址':m.to,'起始区域':ADDRS[m.from],'目的区域':ADDRS[m.to],
-  '运输方式':m.mode,'订单类型':m.type,'客户':m.cust,'紧急度':m.urg}[c.f]);
+const condVal=(c,m)=>({'发货地址':m.from,'收货地址':m.to,'发货区域':ADDRS[m.from],'收货区域':ADDRS[m.to],
+  '运输方式':m.mode,'订单类型':m.type,'收货工厂':m.factory,'紧急度':m.urg}[c.f]);
 function evalCond(c,m){
   const v=condVal(c,m);
   if(c.op==='为空')return !v;
@@ -315,7 +318,7 @@ function resolveRoute(codes,logs){
     .sort((a,b)=>a.prio-b.prio);
   for(const r of ok){
     if(!r.enabled){logs.push(`　· 指定路线 ${r.code} 已停用，顺延下一条`);continue;}
-    if(r.type!=='分段'){logs.push(`　· 指定路线 ${r.code} 非"分段"，顺延下一条`);continue;}
+    if(r.type!=='分段' && r.type!=='自送'){logs.push(`　· 指定路线 ${r.code} 非"自送/分段"，顺延下一条`);continue;}
     return r;
   }
   return null;
@@ -335,38 +338,43 @@ function segmentPaths(o,d,maxLegs){
   return out.sort((a,b)=>a.length-b.length || Math.min(...a.map(r=>r.prio))-Math.min(...b.map(r=>r.prio)));
 }
 function loopMatch(m,logs){
-  const loops=ROUTES.filter(r=>r.enabled && r.type==='循环取货' && r.from===m.to && r.to===m.to
-    && (r.nodes||[]).includes(m.from)).sort((a,b)=>a.prio-b.prio);
-  ROUTES.filter(r=>r.type==='循环取货').forEach(r=>{
-    if(!r.enabled) logs.push(`　· ${r.code} ${r.name}：已停用，跳过`);
+  const isPool = m.ttype==='循环取货-拼车';   /* 覆盖区域仅拼车校验；专车不限取货区域 */
+  const covers=(r)=>!!(r.area && (AREA_MEMBERS[r.area]||[]).includes(m.from));
+  const loops=ROUTES.filter(r=>r.enabled && r.type===m.ttype && r.from===m.to && r.to===m.to && (!isPool || covers(r)))
+    .sort((a,b)=>a.prio-b.prio);
+  ROUTES.filter(r=>(r.type||'').startsWith('循环取货')).forEach(r=>{
+    if(r.type!==m.ttype) logs.push(`　· ${r.code} ${r.name}：运输类型 ${r.type} 与订单 ${m.ttype} 不一致，跳过`);
+    else if(!r.enabled) logs.push(`　· ${r.code} ${r.name}：已停用，跳过`);
     else if(r.from!==m.to) logs.push(`　· ${r.code}：起点/终点不是工厂/仓库「${m.to}」，跳过`);
-    else if(!(r.nodes||[]).includes(m.from)) logs.push(`　· ${r.code}：途经地未覆盖取货地「${m.from}」，跳过`);
+    else if(isPool && !covers(r)) logs.push(`　· ${r.code}：覆盖区域「${r.area||'未配置'}」未包含取货地「${m.from}」，跳过`);
   });
   if(!loops.length) return null;
   const top=loops[0];
-  logs.push(`　· 命中环线 ${top.code} ${top.name}：工厂/仓库 ${top.from} → ${top.nodes.join(' → ')} → 返回 ${top.to}`);
+  const fleet = top.fleet ? `（车队 ${top.fleet}）` : '';
+  const range = isPool ? `覆盖区域 ${top.area}（区域内取货，不固定顺序）` : '专车不限取货区域';
+  logs.push(`　· 命中${top.type} ${top.code} ${top.name}${fleet}：工厂/仓库 ${top.from} → ${range}（取货点按订单动态生成） → 返回 ${top.to}`);
   return top;
 }
 function builtinMatch(m,logs){
   const scope=[];
   ROUTES.forEach(r=>{
     if(!r.enabled){logs.push(`　· ${r.code} ${r.name}：已停用，不参与匹配`);return;}
-    if(r.type!=='分段'){logs.push(`　· ${r.code} ${r.name}：循环取货不参与分段匹配（按 R-TM85 环线匹配）`);return;}
+    if(r.type!=='分段' && r.type!=='自送'){logs.push(`　· ${r.code} ${r.name}：${(r.type||'').startsWith('循环取货')?'循环取货不参与直达匹配（按 R-TM85 环线匹配）':'不参与直达匹配'}`);return;}
     scope.push(r);});
   const ex=scope.filter(r=>r.from===m.from&&r.to===m.to);
   if(ex.length){
     const hit=[...ex].sort((a,b)=>a.prio-b.prio)[0];
-    logs.push(`　· 第一轮·起讫地精确：命中 ${ex.length} 条，按优先级取首条 ${hit.code}`);
-    return{r:hit,layer:'内置自动匹配（起讫地精确）'};
+    logs.push(`　· 第一轮·发货/收货地址精确：命中 ${ex.length} 条，按优先级取首条 ${hit.code}`);
+    return{r:hit,layer:'内置自动匹配（发货/收货地址精确）'};
   }
   const rg=scope.filter(r=>ADDRS[r.from]===ADDRS[m.from]&&ADDRS[r.to]===ADDRS[m.to]);
   if(rg.length){
     const hit=[...rg].sort((a,b)=>a.prio-b.prio)[0];
-    logs.push(`　· 第一轮·起讫地精确：未命中`);
+    logs.push(`　· 第一轮·发货/收货地址精确：未命中`);
     logs.push(`　· 第二轮·区域兜底（${ADDRS[m.from]} → ${ADDRS[m.to]}）：命中 ${rg.length} 条，按优先级取首条 ${hit.code}`);
     return{r:hit,layer:'内置自动匹配（区域兜底）'};
   }
-  logs.push(`　· 第一轮·起讫地精确：未命中`);
+  logs.push(`　· 第一轮·发货/收货地址精确：未命中`);
   logs.push(`　· 第二轮·区域兜底（${ADDRS[m.from]||'?'} → ${ADDRS[m.to]||'?'}）：未命中`);
   const paths=segmentPaths(m.from,m.to,3);
   if(paths.length){
@@ -382,13 +390,14 @@ function runEngine(m){
   const logs=[];
   const lines=[];const out=[];
   const add=(cls,txt)=>out.push({cls,txt});
-  add('head',`模拟要素：运输类型 ${m.ttype} / ${m.type} / ${m.from} → ${m.to} / ${m.mode} / ${m.cust} / 紧急度${m.urg}`);
-  if(m.ttype==='循环取货'){
-    add('head','循环取货匹配（R-TM85）：工厂/仓库＋途经地覆盖订单取货地');
+  add('head',`模拟要素：运输类型 ${m.ttype} / ${m.type} / ${m.from} → ${m.to} / ${m.mode} / ${m.factory} / 紧急度${m.urg}`);
+  if((m.ttype||'').startsWith('循环取货')){
+    add('head','循环取货匹配（R-TM85）：专车按工厂/仓库命中（不限取货区域）、拼车按工厂/仓库＋覆盖区域覆盖订单取货地');
     const sub=[];
     const hit=loopMatch(m,sub); sub.forEach(x=>add('ok',x));
     if(hit){
-      add('ok',`　· 环线停靠序列：${hit.from} → ${(hit.nodes||[]).join(' → ')} → ${hit.to}`);
+      const rangeTxt = m.ttype==='循环取货-拼车' ? `覆盖区域 ${hit.area}（取货点按订单动态生成）` : '专车取货（不限区域，取货点按订单动态生成）';
+      add('ok', `　· 取货范围：${hit.from} → ${rangeTxt} → ${hit.to}${hit.fleet?`（车队 ${hit.fleet}）`:''}`);
       add('head',`最终结果：循环取货命中 ${hit.code} ${hit.name}；匹配来源=循环取货匹配`);
       return{route:hit,source:'循环取货匹配',logs:out};
     }
@@ -472,7 +481,7 @@ function openForm(mode,id){
   ED={mode,src:r?JSON.parse(JSON.stringify(r)):null};
   $('#p2-title').textContent=mode==='view'?`规则详情 · ${r.id}`:mode==='edit'?`编辑规则 · ${r.id}`:'新增规则';
   const ro=mode==='view',rq=ro?'':'<span class="req">*</span>';
-  const d=ED.src||{id:'',name:'',prio:100,enabled:true,note:'',conds:[{f:'起始地址',op:'等于',v:[]}],routes:[]};
+  const d=ED.src||{id:'',name:'',prio:100,enabled:true,note:'',conds:[{f:'发货地址',op:'等于',v:[]}],routes:[]};
   draftRoutes=(d.routes||[]).slice();
   const fld=(label,ctrl,wide,span2)=>`<div class="fitem${wide?' wide':''}${span2?' span2':''}"><div class="flabel">${label}</div>${ctrl}</div>`;
   const roVal=v=>`<div class="ro-v">${v}</div>`;
@@ -496,7 +505,7 @@ function openForm(mode,id){
       ${fld(`${rq}指定路线（搜索添加，最多 10 条，按优先级升序解析）`,
         ro?roVal(d.routes.length?routeSelTable(d.routes,true):'—'):
         `<div class="rpick">
-           <input class="txt" id="route-q" placeholder="输入路线编码 / 名称 / 起讫地搜索（支持上千条路线，输入即筛）" oninput="routeSuggest()" onfocus="routeSuggest()" autocomplete="off">
+           <input class="txt" id="route-q" placeholder="输入路线编码 / 名称 / 发货/收货地址搜索（支持上千条路线，输入即筛）" oninput="routeSuggest()" onfocus="routeSuggest()" autocomplete="off">
            <div class="rsug" id="route-sug" hidden></div>
          </div>
          <div id="route-sel" style="margin-top:8px"></div>
@@ -509,7 +518,7 @@ function openForm(mode,id){
   openModal('dlg-p2');
 }
 let draftRoutes=[];
-function routePool(){ return ROUTES.filter(x=>x.enabled && x.type==='分段'); }
+function routePool(){ return ROUTES.filter(x=>x.enabled && (x.type==='分段' || x.type==='自送')); }
 function routeSelTable(codes,ro){
   const rows=codes.map((c,i)=>{
     const x=ROUTES.find(v=>v.code===c)||{code:c,name:'（路线不存在）',prio:'—',from:'',to:''};
@@ -524,7 +533,7 @@ function routeSelTable(codes,ro){
         <button class="ord" title="下移" onclick="moveRoute(${i},1)" ${i===codes.length-1?'disabled':''}>↓</button>
         <button class="act" style="margin-left:8px" onclick="delRoute('${esc(c)}')">移除</button></td>`}
     </tr>`;}).join('');
-  return `<table class="rsel"><thead><tr><th style="width:40px">序号</th><th style="width:110px">路线编码</th><th>路线名称</th><th style="width:220px">起止地</th><th style="width:70px">优先级</th>${ro?'':'<th style="width:150px;text-align:right">操作</th>'}</tr></thead>
+  return `<table class="rsel"><thead><tr><th style="width:40px">序号</th><th style="width:110px">路线编码</th><th>路线名称</th><th style="width:220px">发货/收货地址</th><th style="width:70px">优先级</th>${ro?'':'<th style="width:150px;text-align:right">操作</th>'}</tr></thead>
     <tbody>${rows||`<tr><td colspan="${ro?5:6}" style="color:var(--muted)">尚未选择路线：在上方输入编码/名称搜索后点击添加</td></tr>`}</tbody></table>`;
 }
 function renderRouteSel(){
@@ -559,10 +568,10 @@ document.addEventListener('click',function(e){
 });
 let conds=[],CV_RO=false;
 const selOpts=(sel,all)=>all.map(x=>`<option value="${esc(x)}" ${sel.includes(x)?'selected':''}>${esc(x)}</option>`).join('');
-const valSource=f=>({'起始区域':[...new Set(Object.values(ADDRS))],'目的区域':[...new Set(Object.values(ADDRS))],
-  '起始地址':Object.keys(ADDRS),'目的地址':Object.keys(ADDRS),
+const valSource=f=>({'发货区域':[...new Set(Object.values(ADDRS))],'收货区域':[...new Set(Object.values(ADDRS))],
+  '发货地址':Object.keys(ADDRS),'收货地址':Object.keys(ADDRS),
   '运输方式':['公路','铁路','水运','航空','快递'],'订单类型':['ASN','TWD拉动单','调拨单'],
-  '客户':CUSTOMERS,'紧急度':['低','中','高','紧急']}[f]||[]);
+  '收货工厂':FACTORIES,'紧急度':['低','中','高','紧急']}[f]||[]);
 function drawValCell(i){
   const c=conds[i],el=$('#cv-'+i);if(!el)return;
   if(c.op==='为空'||c.op==='不为空'){el.innerHTML='<span class="muted">—</span>';return;}
@@ -587,11 +596,11 @@ function drawConds(ro){
   conds.forEach((c,i)=>drawValCell(i));
 }
 function renderConds(ro){
-  conds=ED.mode==='new'?(ED.conds?ED.conds:[{f:'起始地址',op:'等于',v:[]}]):JSON.parse(JSON.stringify(ED.src.conds));
+  conds=ED.mode==='new'?(ED.conds?ED.conds:[{f:'发货地址',op:'等于',v:[]}]):JSON.parse(JSON.stringify(ED.src.conds));
   drawConds(ro);
 }
 function addCond(){if(conds.length>=10){toast('条件行最多 10 条','warn');return;}
-  conds.push({f:'起始地址',op:'等于',v:[]});drawConds(false);}
+  conds.push({f:'发货地址',op:'等于',v:[]});drawConds(false);}
 function delCond(){
   const idxs=[...document.querySelectorAll('.cond-chk')].map((c,i)=>c.checked?i:-1).filter(i=>i>=0);
   if(!idxs.length){toast('请勾选要删除的条件行','err');return;}
@@ -633,13 +642,13 @@ function doToggle(){const r=rules.find(x=>x.id===OP);r.enabled=!r.enabled;
 function fillTest(){
   const opt=(arr)=>arr.map(x=>`<option>${esc(x)}</option>`).join('');
   $('#t-from').innerHTML=opt(Object.keys(ADDRS));$('#t-to').innerHTML=opt(Object.keys(ADDRS));
-  $('#t-cust').innerHTML=opt(CUSTOMERS);
-  $('#t-from').value='宁波北仑仓';$('#t-to').value='金华金东一厂';
+  $('#t-factory').innerHTML=opt(FACTORIES);
+  $('#t-from').value='金华备件仓';$('#t-to').value='金华金东一厂';
 }
 function openTest(){fillTest();openModal('dlg-d3');}
 function runTest(){
   const m={ttype:$('#t-ttype').value,type:$('#t-type').value,urg:$('#t-urg').value,
-    from:$('#t-from').value,to:$('#t-to').value,mode:$('#t-mode').value,cust:$('#t-cust').value};
+    from:$('#t-from').value,to:$('#t-to').value,mode:$('#t-mode').value,factory:$('#t-factory').value};
   const res=runEngine(m);
   $('#t-log').innerHTML=res.logs.map(l=>`<div class="${l.cls}">${esc(l.txt)}</div>`).join('');
 }

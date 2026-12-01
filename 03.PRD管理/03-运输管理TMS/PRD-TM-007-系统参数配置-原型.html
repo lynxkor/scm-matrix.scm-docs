@@ -71,6 +71,7 @@
   .tag.gray{background:#F1F1F1;color:#666}.tag.yellow{background:var(--yellow-weak);color:#8C6D12}
   .tag.blue{background:var(--blue-weak);color:var(--blue)}.tag.green{background:var(--brand-weak);color:var(--brand)}
   .tag.red{background:var(--red-weak);color:var(--red)}
+  .tag.purple{background:#F3EDFF;color:#6B4FBB}
   .kv{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed #EFEFEF;font-size:13px}
   .kv:last-child{border-bottom:0}
   .kv .k{width:110px;flex-shrink:0;color:var(--muted)}
@@ -112,7 +113,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-007 系统参数配置 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 系统设置-系统参数配置 · V1.1（草稿） · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 系统设置-系统参数配置 · V1.3（草稿） · 模拟数据</div>
   </div>
   <div class="pb-role">当前角色
     <select id="role-sel" onchange="switchRole(this.value)">
@@ -132,7 +133,7 @@
     </div>
 
     <div class="stats">
-      <div class="stat"><div class="n" id="st-total">18</div><div class="l">参数总数</div><div class="d">3 个分组 · 首批 18 项</div></div>
+      <div class="stat"><div class="n" id="st-total">19</div><div class="l">参数总数</div><div class="d">4 个分组 · 首批 19 项</div></div>
       <div class="stat"><div class="n" id="st-changed">0</div><div class="l">已调整</div><div class="d">当前值≠默认值</div></div>
       <div class="stat"><div class="n" id="st-last" style="font-size:15px;line-height:1.6">—</div><div class="l">最近变更</div><div class="d" id="st-last-by">—</div></div>
     </div>
@@ -141,7 +142,7 @@
       <div class="card-b">
         <div class="filters">
           <div class="fitem"><div class="flabel">参数分组</div>
-            <select class="sel" id="q-group"><option value="">全部</option><option>计划与策略</option><option>运力监控</option><option>在途跟踪</option></select></div>
+            <select class="sel" id="q-group"><option value="">全部</option><option>计划与策略</option><option>配载与装载</option><option>运力监控</option><option>在途跟踪</option></select></div>
           <div class="fitem"><div class="flabel">参数关键词</div><input class="txt" id="q-kw" placeholder="参数编码 / 名称，模糊匹配"></div>
           <div class="fitem"><div class="flabel">生效方式</div>
             <select class="sel" id="q-effect"><option value="">全部</option><option>即时生效</option><option>下次刷新生效</option><option>下次进入生效</option><option>新计划生效</option></select></div>
@@ -252,14 +253,14 @@ function nowStr(){const d=new Date(),p=n=>String(n).padStart(2,'0');
 
 /* ================= 模拟数据 ================= */
 let CURRENT_ROLE='系统管理员';
-const GROUP_ORDER=['计划与策略','运力监控','在途跟踪'];
+const GROUP_ORDER=['计划与策略','配载与装载','运力监控','在途跟踪'];
 const params=[
   {code:'TM_ROUTE_MATCH_ENABLED',name:'路线匹配策略开关',summary:'路线匹配总开关；停用后新计划不做任何匹配',group:'计划与策略',type:'开关',value:'启用',def:'启用',
    options:['启用','停用'],effect:'新计划生效',source:'PRD-TM-005 ',range:'启用/停用',unit:'',
    impact:'停用后新生成运输计划不执行任何路线匹配，路线留空并按「未命中处理」参数执行；历史计划不回刷。'},
   {code:'TM_ROUTE_BUILTIN_ENABLED',name:'内置自动匹配开关',summary:'仅控制算法兜底层，不影响显式规则',group:'计划与策略',type:'开关',value:'启用',def:'启用',
    options:['启用','停用'],effect:'新计划生效',source:'PRD-TM-005 ',range:'启用/停用',unit:'',
-   impact:'仅控制第②层内置自动匹配（起讫地精确→区域兜底）；显式规则与未命中处理不受影响。'},
+   impact:'仅控制第②层内置自动匹配（发货/收货地址精确→区域兜底）；显式规则与未命中处理不受影响。'},
   {code:'TM_ROUTE_MISS_HANDLING',name:'未命中处理',summary:'匹配不到路线时：留空放行或进异常池',group:'计划与策略',type:'枚举',value:'留空放行',def:'留空放行',
    options:['留空放行','进异常池'],effect:'新计划生效',source:'PRD-TM-005 ',range:'留空放行/进异常池',unit:'',
    impact:'留空放行=路线留空、不进异常池、不阻断配载；进异常池=生成「路线未匹配」异常，处理闭环后方可配载。'},
@@ -272,9 +273,9 @@ const params=[
   {code:'TM_PLAN_RETRY_INTERVALS',name:'计划生成失败重试间隔',summary:'每次重试前等待的分钟数',group:'计划与策略',type:'文本',value:'1/5/15',def:'1/5/15',
    options:[],effect:'即时生效',source:'PRD-TM-002 Q05',range:'斜杠分隔正整数，单位分钟，1~120/段，最多 10 段',unit:'',maxlen:60,
    impact:'按重试序号取间隔；段数少于重试次数时按最后一段重复。保存后新发生的失败按新间隔执行，已在等待的重试不重排。'},
-  {code:'TM_SPLIT_ENABLED',name:'自动拆段开关',summary:'分段运输计划是否自动拆段',group:'计划与策略',type:'开关',value:'启用',def:'启用',
+  {code:'TM_SPLIT_ENABLED',name:'自动拆段开关',summary:'分段计划是否自动拆段',group:'计划与策略',type:'开关',value:'启用',def:'启用',
    options:['启用','停用'],effect:'新计划生效',source:'PRD-TM-002 R-TM79',range:'启用/停用',unit:'',
-   impact:'停用后分段运输计划不自动拆段，整单转异常池由人工拆段；直送与循环取货不受影响。'},
+   impact:'停用后分段计划不自动拆段，整单转异常池由人工拆段；自送/循环取货-专车/循环取货-拼车不受影响。'},
   {code:'TM_SPLIT_STRATEGY',name:'拆段策略',summary:'多条路径可选时按最少段/最快/优先级选路',group:'计划与策略',type:'枚举',value:'最少段',def:'最少段',
    options:['最少段','最快时效','路线优先级'],effect:'新计划生效',source:'PRD-TM-002 R-TM79',range:'最少段/最快时效/路线优先级',unit:'',
    impact:'决定有向图选路权重；直达优先另由「直达优先」参数控制。'},
@@ -296,6 +297,9 @@ const params=[
   {code:'TM_LOOP_MAX_STOPS',name:'环线最大停靠点数',summary:'单条循环计划最多几个取货停靠点',group:'计划与策略',type:'整数',value:'10',def:'10',
    options:[],effect:'新计划生效',source:'PRD-TM-002 R-TM80',range:'2~50 个',unit:'个',min:2,max:50,
    impact:'超过上限拆为多个循环任务/计划，仍须返回工厂/仓库。'},
+  {code:'TM_LOAD_VOLUME_MAX_PCT',name:'自动配载容积率上限',summary:'自动配载组车时单车容积利用率的上限',group:'配载与装载',type:'整数',value:'95',def:'95',
+   options:[],effect:'即时生效',source:'PRD-TM-003（自动配载）',range:'50~100 %',unit:'%',min:50,max:100,
+   impact:'自动配载并入 OMS 订单后任务容积利用率不得超过该值，超出则不再并入、另组车辆；单张订单自身超上限时仍整单配载并提示人工确认；车厢容积未维护时跳过容积判断；手动配载不受限制。'},
   {code:'TM_CAPACITY_REFRESH_SECONDS',name:'运力池自动刷新间隔',summary:'运力池列表多久自动刷新一次',group:'运力监控',type:'整数',value:'60',def:'30',
    options:[],effect:'下次刷新生效',source:'PRD-TM-001 ',range:'10~300 秒',unit:'秒',min:10,max:300,
    impact:'控制运力池自动刷新周期；手动【刷新】不受影响。间隔调整在下一个刷新周期生效，不立即触发刷新。'},
@@ -375,7 +379,7 @@ function renderList(){
     return `<tr>
       <td><a class="link mono" href="javascript:void(0)" onclick="openHistory('${p.code}')" title="${esc(p.code)}">${esc(p.code)}</a></td>
       <td><div class="pname">${esc(p.name)}</div><div class="psum" title="${esc(p.summary||'')}">${esc(p.summary||'—')}</div></td>
-      <td><span class="tag ${p.group==='计划与策略'?'blue':p.group==='运力监控'?'yellow':'green'}">${esc(p.group)}</span></td>
+      <td><span class="tag ${p.group==='计划与策略'?'blue':p.group==='配载与装载'?'purple':p.group==='运力监控'?'yellow':'green'}">${esc(p.group)}</span></td>
       <td>${esc(p.type)}</td>
       <td>${valTag(p,'value')}</td>
       <td class="muted">${valTag(p,'def')}</td>

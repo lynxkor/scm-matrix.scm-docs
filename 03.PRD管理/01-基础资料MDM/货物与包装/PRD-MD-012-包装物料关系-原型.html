@@ -285,7 +285,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-MD-012 包装物料关系 · 高保真交互原型</div>
-    <div class="pb-sub">基础资料 MDM · 货物与包装-包装物料关系 · V1.4（草稿） · 工厂+物料规格与包装唯一来源 · 包装自重/内容物净重 · R-MD90~R-MD95、R-MD108</div>
+    <div class="pb-sub">基础资料 MDM · 货物与包装-包装物料关系 · V1.6（草稿） · 工厂+物料规格与包装唯一来源 · 包装自重/内容物净重 · 可选引用托盘主数据 · 匹配托盘批量回写 · R-MD90~R-MD95、R-MD108、R-MD114~R-MD115</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 关系列表</button>
@@ -299,7 +299,7 @@
   <!-- ═══════════ 左侧菜单 ═══════════ -->
   <aside class="sidebar">
   <div class="sb-brand"><div class="sb-mark">OT</div><strong>OTWB 平台</strong></div>
-  <div class="sb-mod open"><span class="arr">▶</span>基础资料</div>
+  <div class="sb-mod open"><span class="arr">▶</span>基础资料 MDM</div>
   <div class="sb-modbody">
     <div class="sb-group"><span class="arr">▶</span>合作伙伴</div>
     <div class="sb-items collapsed">
@@ -312,6 +312,7 @@
       <div class="sb-item nav" onclick="navTo('PRD-MD-003-物料主数据-原型.html')">物料</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-009-物料供应商地址映射-原型.html')">物料供应商地址映射</div>
       <div class="sb-item nav active" onclick="navTo('PRD-MD-012-包装物料关系-原型.html')">包装物料关系</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-014-托盘主数据-原型.html')">托盘</div>
     </div>
     <div class="sb-group"><span class="arr">▶</span>地点与设施</div>
     <div class="sb-items collapsed">
@@ -323,9 +324,10 @@
   </div>
   <div class="sb-mod"><span class="arr">▶</span>订单管理 OMS</div>
   <div class="sb-modbody collapsed">
-    <div class="sb-group"><span class="arr">▶</span>订单中心</div>
+    <div class="sb-item nav" onclick="navTo('PRD-OM-001-订单管理-原型.html')">订单管理</div>
+    <div class="sb-group"><span class="arr">▶</span>基础资料</div>
     <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-OM-001-订单管理-原型.html')">订单管理</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-006-单据类型-原型.html')">单据类型</div>
     </div>
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
@@ -337,22 +339,20 @@
   </div>
   <div class="sb-mod"><span class="arr">▶</span>运输管理 TMS</div>
   <div class="sb-modbody collapsed">
+    <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-002-运输计划-原型.html')">运输计划</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-003-配载管理-原型.html')">配载</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-004-运输任务-原型.html')">运输任务</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-007-系统参数配置-原型.html')">系统参数配置</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-013-箱标签追溯-原型.html')">箱标签追溯</div>
     <div class="sb-group"><span class="arr">▶</span>基础资料</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-009-车辆主数据-原型.html')">车辆</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
-    </div>
-    <div class="sb-group"><span class="arr">▶</span>运力管理</div>
-    <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
-    </div>
-    <div class="sb-group"><span class="arr">▶</span>运输管理</div>
-    <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-TM-002-运输计划-原型.html')">运输计划</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-003-配载管理-原型.html')">配载</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-004-运输任务-原型.html')">运输任务</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-011-月台日历-原型.html')">月台日历</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-012-车队主数据-原型.html')">车队</div>
     </div>
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
@@ -361,16 +361,14 @@
   </div>
   <div class="sb-mod"><span class="arr">▶</span>结算管理 BMS</div>
   <div class="sb-modbody collapsed">
-    <div class="sb-group"><span class="arr">▶</span>计费管理</div>
-    <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-BM-001-计费规则配置-原型.html')">计费规则配置</div>
-    </div>
+    <div class="sb-item nav" onclick="navTo('PRD-BM-001-计费规则配置-原型.html')">计费规则配置</div>
+    <div class="sb-item nav" onclick="navTo('PRD-BM-002-结算单-原型.html')">结算单</div>
   </div>
-  <div class="sb-mod"><span class="arr">▶</span>系统管理</div>
+  <div class="sb-mod"><span class="arr">▶</span>移动端 APP</div>
   <div class="sb-modbody collapsed">
-    <div class="sb-items">
-      <div class="sb-item">用户与角色</div>
-    </div>
+    <div class="sb-item nav" onclick="navTo('PRD-APP-001-司机端登录-原型.html')">司机端登录</div>
+    <div class="sb-item nav" onclick="navTo('PRD-APP-002-司机端工作台-原型.html')">司机端工作台</div>
+    <div class="sb-item nav" onclick="navTo('PRD-APP-003-司机端运输任务-原型.html')">司机端运输任务</div>
   </div>
   </aside>
 
@@ -379,7 +377,7 @@
     <div class="topbar">
       <div class="page-head">
         <span class="page-title">包装物料关系</span>
-        <span class="page-sub">基础资料 / 货物与包装 / 包装物料关系 · 维护工厂下物料的包装与托盘规格</span>
+        <span class="page-sub">基础资料 / 货物与包装 / 包装物料关系 · 维护工厂下物料的包装与托盘规格，可引用托盘主数据</span>
       </div>
       <div class="user-chip"><div class="ava">张</div>主数据管理员 · 张三</div>
     </div>
@@ -397,6 +395,8 @@
               <div class="qitem"><div class="qlabel">包装器具</div><input class="txt" id="q-pack" placeholder="按包装器具名称模糊匹配"></div>
               <div class="qitem"><div class="qlabel">包装类型</div>
                 <select class="sel" id="q-ptype"><option>全部</option><option>纸箱</option><option>木箱</option><option>塑料箱</option><option>周转箱</option><option>托盘</option><option>其他</option></select></div>
+              <div class="qitem"><div class="qlabel">是否引用托盘</div>
+                <select class="sel" id="q-pallet" title="按是否维护托盘编号筛选，便于快速筛选未维护数据"><option>全部</option><option>是</option><option>否</option></select></div>
               <div class="qitem"><div class="qlabel">是否启用</div>
                 <select class="sel" id="q-enabled"><option>全部</option><option>是</option><option>否</option></select></div>
               <div class="qitem"><div class="qlabel">创建时间</div>
@@ -420,13 +420,15 @@
             <span class="sep"></span>
             <button class="btn" onclick="tb('import')">导入</button>
             <button class="btn" onclick="tb('export')">导出</button>
+            <span class="sep"></span>
+            <button class="btn" onclick="tb('match')">匹配托盘</button>
           </div>
           <div class="tb-wrap">
           <table class="stripe">
             <thead>
               <tr>
                 <th class="c-check"><input type="checkbox" id="ck-all"></th>
-                <th>工厂编码</th><th>物料编码</th><th>物料名称</th><th>包装器具名称</th><th>包装类型</th>
+                <th>工厂编码</th><th>托盘编号</th><th>物料编码</th><th>物料名称</th><th>包装器具名称</th><th>包装类型</th>
                 <th>标准装箱数量</th><th>包装尺寸</th><th>包装自重</th><th>单托收容箱数</th><th>托盘尺寸</th>
                 <th>是否启用</th><th>最后更新时间</th><th style="width:180px">操作</th>
               </tr>
@@ -522,12 +524,15 @@
 
           <!-- 分区3 托盘规格 -->
           <div class="sec">
-            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>托盘规格<span class="cnt">选填 · 整组填写</span></div>
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>托盘规格<span class="cnt">选填 · 整组填写；可引用托盘主数据</span></div>
             <div class="sec-b">
             <div class="fgrid">
+              <div class="fitem span2"><div class="flabel">托盘编号</div>
+                <div class="fctrl"><select class="sel" id="f-pallet" onchange="onPallet(this.value)"></select>
+                <div class="hint" id="f-pallet-hint">可选引用托盘主数据（PRD-MD-014）：选择后带出托盘长/宽/高与单托收容箱数并只读，清空后恢复手工录入（R-MD114）</div></div></div>
               <div class="fitem"><div class="flabel">单托收容箱数</div>
                 <div class="fctrl"><input class="txt" id="f-palletqty" type="number" min="1" step="1" placeholder="满托可放置的包装件数量" oninput="markDirty()">
-                <div class="hint">填写托盘任一边长时必填（R-MD92）</div></div></div>
+                <div class="hint">填写托盘任一边长时必填；引用托盘时=该托盘箱托比例（R-MD92/R-MD114）</div></div></div>
               <div class="fitem"><div class="flabel">托盘长 × 宽 × 高</div>
                 <div class="fctrl"><div class="dim-row">
                   <input class="txt" id="f-plen" type="number" min="0.01" step="0.01" placeholder="长" oninput="markDirty()">
@@ -582,7 +587,7 @@
           <div class="card-h">P9 按钮—弹窗/页面跳转关系总览
             <span class="muted" style="font-weight:400;font-size:11px">对应 3.1.1 按钮—弹窗/页面映射表</span></div>
           <div class="card-b p9-wrap">
-            <svg class="p9-svg" viewBox="0 0 1120 660" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+            <svg class="p9-svg" viewBox="0 0 1120 740" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
               <defs>
                 <marker id="ah" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
                   <path d="M0,0 L9,4.5 L0,9 z" fill="#009100"/>
@@ -590,7 +595,7 @@
               </defs>
 
               <!-- P1 主界面 -->
-              <rect x="30" y="70" width="330" height="400" rx="10" fill="#ffffff" stroke="#E6E6E5"/>
+              <rect x="30" y="70" width="330" height="440" rx="10" fill="#ffffff" stroke="#E6E6E5"/>
               <text x="50" y="102" font-size="15" font-weight="800" fill="#0A0E0A">P1 包装物料关系列表（主界面）</text>
               <text x="50" y="122" font-size="11" fill="#9D9F9D">查询条件区 + 工具栏 + 列表（含行内操作列）+ 分页</text>
               <line x1="30" y1="136" x2="360" y2="136" stroke="#F8F7F7"/>
@@ -603,15 +608,16 @@
                 <rect x="50" y="254" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="271" fill="#007400" font-weight="700">停用 B08</text>
                 <rect x="50" y="284" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="301" fill="#007400" font-weight="700">导入 B05</text>
                 <rect x="50" y="314" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="331" fill="#007400" font-weight="700">导出 B06</text>
+                <rect x="50" y="344" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="361" fill="#007400" font-weight="700">匹配托盘 B18</text>
               </g>
               <text x="180" y="241" font-size="11.5" fill="#9D9F9D">直接执行，无弹窗（B07）</text>
 
-              <text x="50" y="366" font-size="11" fill="#9D9F9D">列表行内操作列（每行）</text>
+              <text x="50" y="392" font-size="11" fill="#9D9F9D">列表行内操作列（每行）</text>
               <g text-anchor="middle">
-                <rect x="50" y="374" width="118" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="109" y="391" font-size="12" fill="#2261DD" font-weight="700">详情 B04</text>
-                <rect x="180" y="374" width="118" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="239" y="391" font-size="12" fill="#2261DD" font-weight="700">编辑 B02</text>
-                <rect x="50" y="404" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="421" font-size="12" fill="#007400" font-weight="700">删除 B03</text>
-                <rect x="180" y="404" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="239" y="421" font-size="11" fill="#007400" font-weight="700">停用/启用 B07·B08</text>
+                <rect x="50" y="400" width="118" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="109" y="417" font-size="12" fill="#2261DD" font-weight="700">详情 B04</text>
+                <rect x="180" y="400" width="118" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="239" y="417" font-size="12" fill="#2261DD" font-weight="700">编辑 B02</text>
+                <rect x="50" y="430" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="447" font-size="12" fill="#007400" font-weight="700">删除 B03</text>
+                <rect x="180" y="430" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="239" y="447" font-size="11" fill="#007400" font-weight="700">停用/启用 B07·B08</text>
               </g>
 
               <!-- P2 / P3 -->
@@ -624,7 +630,7 @@
               <text x="740" y="157" font-size="14" font-weight="800" fill="#007400">P3 关系详情（只读页）</text>
               <text x="740" y="178" font-size="11" fill="#3B3E3B">规格示意 + 关联信息 + 包装与托盘规格</text>
 
-              <!-- D1~D4 -->
+              <!-- D1~D5 -->
               <g font-size="13">
                 <rect x="720" y="212" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
                 <text x="740" y="241" font-weight="800" fill="#0A0E0A">D1 删除确认框</text>
@@ -634,12 +640,15 @@
                 <text x="740" y="361" font-weight="800" fill="#0A0E0A">D3 导入弹窗</text>
                 <rect x="720" y="392" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
                 <text x="740" y="421" font-weight="800" fill="#0A0E0A">D4 导出弹窗</text>
+                <rect x="720" y="452" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
+                <text x="740" y="481" font-weight="800" fill="#0A0E0A">D5 匹配托盘弹窗</text>
               </g>
               <g font-size="11" fill="#9D9F9D" text-anchor="end">
                 <text x="1070" y="241">← 删除 B03（工具栏/行内）</text>
                 <text x="1070" y="301">← 停用 B08（工具栏/行内）</text>
                 <text x="1070" y="361">← 导入 B05</text>
                 <text x="1070" y="421">← 导出 B06</text>
+                <text x="1070" y="481">← 匹配托盘 B18（内含开始匹配 B19）</text>
               </g>
 
               <g fill="none" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)">
@@ -648,27 +657,29 @@
                 <path d="M168 267 C 430 267, 470 296, 714 296"/>
                 <path d="M168 297 C 430 297, 470 356, 714 356"/>
                 <path d="M168 327 C 430 327, 470 416, 714 416"/>
-                <path d="M168 387 C 430 387, 470 163, 714 163"/>
-                <path d="M298 387 C 450 387, 470 88, 714 88"/>
-                <path d="M168 417 C 430 417, 470 240, 714 240"/>
-                <path d="M298 417 C 450 417, 470 300, 714 300"/>
+                <path d="M168 357 C 430 357, 470 476, 714 476"/>
+                <path d="M168 413 C 430 413, 470 163, 714 163"/>
+                <path d="M298 413 C 450 413, 470 88, 714 88"/>
+                <path d="M168 443 C 430 443, 470 240, 714 240"/>
+                <path d="M298 443 C 450 443, 470 300, 714 300"/>
               </g>
 
               <!-- 底部说明 -->
-              <rect x="30" y="490" width="1060" height="150" rx="8" fill="#F8F8F8" stroke="#E6E6E5"/>
-              <line x1="50" y1="515" x2="88" y2="515" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4"/>
-              <text x="96" y="519" font-size="11.5" fill="#3B3E3B">虚线箭头 = 单击按钮后打开目标弹窗/页面（本原型中均可实际点击体验）</text>
-              <text x="50" y="542" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗：P1【启用 B07】；P2【保存 B09 / 取消 B10】；P3【编辑 B11 / 返回 B12】</text>
-              <text x="50" y="561" font-size="11.5" fill="#3B3E3B">弹窗内【确认 B13/B14】【下载模板 B15】【上传附件 B16】【导出 B17】；P1 列表每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】（图中蓝色）</text>
-              <text x="50" y="580" font-size="11.5" fill="#3B3E3B">编辑 B02 与详情 B04 仅行内提供、工具栏不设；同一工厂 + 物料仅一条包装关系（R-MD90）；工厂与物料须为启用状态（R-MD91）</text>
-              <text x="50" y="599" font-size="11.5" fill="#3B3E3B">标准装箱数量/单托收容箱数为正整数；包装尺寸 cm、净重 kg、托盘尺寸 cm；托盘三项整组填写（R-MD92）</text>
-              <text x="50" y="618" font-size="11.5" fill="#3B3E3B">包装体积按长×宽×高自动计算、只读（R-MD93）；停用后下游不再带出（R-MD94）；被业务引用的关系仅可停用、不可删除（R-MD95）</text>
+              <rect x="30" y="560" width="1060" height="170" rx="8" fill="#F8F8F8" stroke="#E6E6E5"/>
+              <line x1="50" y1="585" x2="88" y2="585" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4"/>
+              <text x="96" y="589" font-size="11.5" fill="#3B3E3B">虚线箭头 = 单击按钮后打开目标弹窗/页面（本原型中均可实际点击体验）</text>
+              <text x="50" y="612" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗：P1【启用 B07】；P2【保存 B09 / 取消 B10】；P3【编辑 B11 / 返回 B12】</text>
+              <text x="50" y="631" font-size="11.5" fill="#3B3E3B">弹窗内【确认 B13/B14】【下载模板 B15】【上传附件 B16】【导出 B17】【开始匹配 B19】；P1 列表每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】（图中蓝色）</text>
+              <text x="50" y="650" font-size="11.5" fill="#3B3E3B">编辑 B02 与详情 B04 仅行内提供、工具栏不设；同一工厂 + 物料仅一条包装关系（R-MD90）；工厂与物料须为启用状态（R-MD91）</text>
+              <text x="50" y="669" font-size="11.5" fill="#3B3E3B">标准装箱数量/单托收容箱数为正整数；包装尺寸 cm、净重 kg、托盘尺寸 cm；托盘三项整组填写（R-MD92）；引用托盘时带出并只读（R-MD114）</text>
+              <text x="50" y="688" font-size="11.5" fill="#3B3E3B">包装体积按长×宽×高自动计算、只读（R-MD93）；停用后下游不再带出（R-MD94）；被业务引用的关系仅可停用、不可删除（R-MD95）</text>
+              <text x="50" y="707" font-size="11.5" fill="#3B3E3B">【匹配托盘 B18】打开 D5：按范围（勾选/查询结果未维护/全部未维护）以包装长宽高匹配启用托盘并回写托盘编号，已维护的记录跳过不改写（R-MD115）</text>
             </svg>
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用、导入、导出，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2（关联信息 / 包装规格 / 托盘规格 三分区，点击标题栏可折叠），保存校验：工厂 + 物料唯一（R-MD90）、引用须启用（R-MD91）、标准装箱数量与尺寸重量取值、托盘组完整性（R-MD92）。<br>
-          <b>规则演示数据：</b>PK-50001/PK-50003 已被下游业务引用（删除触发 R-MD95 拦截）；PK-50005 的物料 M-10003 已停用，关系保留并以停用标识展示（R-MD91）；新建时选择"工厂 F-1000 + 物料 M-10001"会被拦截——该组合已由 PK-50001 维护（R-MD90）；PK-50006 未维护托盘规格（整组不填视为不使用托盘）、PK-50007 为停用关系；输入包装长宽高可实时看到包装体积自动计算（R-MD93）。
+          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用、导入、导出、匹配托盘，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2（关联信息 / 包装规格 / 托盘规格 三分区，点击标题栏可折叠），保存校验：工厂 + 物料唯一（R-MD90）、引用须启用（R-MD91）、标准装箱数量与尺寸重量取值、托盘组完整性（R-MD92）、托盘引用带出（R-MD114）。查询区「是否引用托盘」可快速筛选未维护托盘编号的记录，列表托盘编号列以「已引用/未维护」徽章标识。<br>
+          <b>规则演示数据：</b>PK-50001/PK-50003 已被下游业务引用（删除触发 R-MD95 拦截）；PK-50005 的物料 M-10003 已停用，关系保留并以停用标识展示（R-MD91）；新建时选择"工厂 F-1000 + 物料 M-10001"会被拦截——该组合已由 PK-50001 维护（R-MD90）；PK-50001/PK-50003 引用托盘 PL-1200（24 箱/托，带出并只读），PK-50006 未维护托盘规格（整组不填视为不使用托盘）、PK-50007 为停用关系；输入包装长宽高可实时看到包装体积自动计算（R-MD93）；清空托盘编号后托盘四项恢复手工录入（R-MD114）。<b>匹配托盘（R-MD115）：</b>点工具栏【匹配托盘】选"全部未维护"执行——PK-50004（包装 50×35×25）命中 PL-1200B（48 箱/托）回写成功，PK-50006（60×40×28）因箱高 28≠30 未匹配，其余无尺寸一致托盘的记录进未匹配明细；PK-50001/PK-50003 已维护托盘编号被跳过不改写；勾选单行执行即为单条匹配。
         </div>
       </section>
 
@@ -760,6 +771,33 @@
   </div>
 </div>
 
+<!-- ═══════════ D5 匹配托盘弹窗 ═══════════ -->
+<div class="mask hidden" id="dlg-d5">
+  <div class="modal" style="width:600px">
+    <div class="modal-h">匹配托盘 <span class="dlg-tag">D5 · B18/B19</span>
+      <button class="modal-x" onclick="closeModal('dlg-d5')">✕</button></div>
+    <div class="modal-b">
+      <div class="fitem"><div class="flabel" style="width:80px">匹配范围</div>
+        <div class="fctrl">
+          <label class="radio"><input type="radio" name="d5-scope" value="sel" checked onchange="onMatchScope()">当前勾选的 <b id="d5-cnt">0</b> 条记录</label><br>
+          <label class="radio"><input type="radio" name="d5-scope" value="query" onchange="onMatchScope()">当前查询结果中未维护托盘编号的记录（共 <b id="d5-qcnt">0</b> 条）</label><br>
+          <label class="radio"><input type="radio" name="d5-scope" value="all" onchange="onMatchScope()">全部未维护托盘编号的记录（共 <b id="d5-acnt">0</b> 条）</label>
+          <div class="hint">已维护托盘编号的记录跳过不改写，计入跳过；仅托盘编号为空的记录参与匹配</div></div></div>
+      <div class="addr-card" style="margin-top:14px">
+        <div class="t">匹配规则（R-MD115）</div>
+        <div style="font-size:12.5px;line-height:1.7">
+          候选＝启用状态托盘（PRD-MD-014，R-MD112）；匹配口径＝包装长宽与托盘可装箱型长宽一致（底面可旋转互换）且包装高＝可装箱型高，三项须完全一致；多托命中取箱托比例最大、并列取托盘编号最小；回写托盘编号并按 R-MD114 带出托盘长/宽/高与单托收容箱数（覆盖原手工托盘值）。
+        </div>
+      </div>
+      <div id="d5-result" class="result-box hidden"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-d5')">关 闭</button>
+      <button class="btn primary" onclick="doMatch()">开始匹配</button>
+    </div>
+  </div>
+</div>
+
 <!-- ═══════════ 离开确认（B10） ═══════════ -->
 <div class="mask hidden" id="dlg-leave">
   <div class="modal" style="width:420px">
@@ -815,31 +853,42 @@ const MATERIALS = {
 
 const PACK_TYPES = ['纸箱','木箱','塑料箱','周转箱','托盘','其他'];
 
+/* ================= 模拟数据：托盘主数据（引用 PRD-MD-014） ================= */
+/* ratio = 每层箱数 × 最高堆垛层数（箱/托），即 MD-014 的箱托比例；blen/bwid/bhei = 可装箱型尺寸（匹配托盘 R-MD115 用） */
+const PALLETS = {
+  'PL-1200':  { name:'标准托盘 1200×1000',           enabled:true,  plen:120, pwid:100, phei:15, ratio:24, blen:60, bwid:40, bhei:30 },
+  'PL-1200B': { name:'标准托盘 1200×1000（小箱型）', enabled:true,  plen:120, pwid:100, phei:15, ratio:48, blen:50, bwid:35, bhei:25 },
+  'PL-1100':  { name:'方托盘 1100×1100',             enabled:true,  plen:110, pwid:110, phei:15, ratio:20, blen:55, bwid:55, bhei:30 },
+  'PL-1000':  { name:'小托盘 1000×800',              enabled:true,  plen:100, pwid:80,  phei:14, ratio:20, blen:50, bwid:40, bhei:25 },
+  'PL-0800':  { name:'周转托盘 800×600',             enabled:true,  plen:80,  pwid:60,  phei:12, ratio:16, blen:40, bwid:30, bhei:20 },
+  'PL-0900':  { name:'旧标准托盘 1200×1000',         enabled:false, plen:120, pwid:100, phei:15, ratio:15, blen:60, bwid:40, bhei:30 }
+};
+
 /* ================= 模拟数据：包装物料关系 ================= */
 /* referenced = 已被下游业务（订单/出入库/装托配载/计费规则）引用，删除触发 R-MD95 拦截 */
 let rels = [
-  { pk:'PK-50001', factory:'F-1000', mat:'M-10001', packName:'EU 标准周转箱 60×40×30', ptype:'周转箱',
+  { pk:'PK-50001', factory:'F-1000', pallet:'PL-1200', mat:'M-10001', packName:'EU 标准周转箱 60×40×30', ptype:'周转箱',
     qty:12, len:60, wid:40, hei:30, unitNet:2.4, weight:8.5, palletQty:24, plen:120, pwid:100, phei:15,
     remark:'青浦工厂主力包装，周转箱循环使用', enabled:true, referenced:true, updateTime:'2026-11-18 10:12:40' },
-  { pk:'PK-50002', factory:'F-1000', mat:'M-10002', packName:'五层瓦楞纸箱 80×60×45', ptype:'纸箱',
+  { pk:'PK-50002', factory:'F-1000', pallet:null, mat:'M-10002', packName:'五层瓦楞纸箱 80×60×45', ptype:'纸箱',
     qty:6, len:80, wid:60, hei:45, unitNet:1.8, weight:4.2, palletQty:16, plen:120, pwid:100, phei:15,
     remark:'内饰板防刮擦内衬', enabled:true, referenced:false, updateTime:'2026-11-16 14:30:05' },
-  { pk:'PK-50003', factory:'F-2000', mat:'M-10001', packName:'EU 标准周转箱 60×40×30', ptype:'周转箱',
+  { pk:'PK-50003', factory:'F-2000', pallet:'PL-1200', mat:'M-10001', packName:'EU 标准周转箱 60×40×30', ptype:'周转箱',
     qty:12, len:60, wid:40, hei:30, unitNet:2.4, weight:8.5, palletQty:24, plen:120, pwid:100, phei:15,
     remark:'与青浦工厂同规格，跨厂共用', enabled:true, referenced:true, updateTime:'2026-11-12 09:05:12' },
-  { pk:'PK-50004', factory:'F-2000', mat:'M-10004', packName:'防静电周转箱 50×35×25', ptype:'塑料箱',
+  { pk:'PK-50004', factory:'F-2000', pallet:null, mat:'M-10004', packName:'防静电周转箱 50×35×25', ptype:'塑料箱',
     qty:20, len:50, wid:35, hei:25, unitNet:0.9, weight:6.8, palletQty:32, plen:120, pwid:100, phei:15,
     remark:'线束防静电要求', enabled:true, referenced:false, updateTime:'2026-11-14 16:20:33' },
-  { pk:'PK-50005', factory:'F-1000', mat:'M-10003', packName:'出口木箱 120×80×90', ptype:'木箱',
+  { pk:'PK-50005', factory:'F-1000', pallet:null, mat:'M-10003', packName:'出口木箱 120×80×90', ptype:'木箱',
     qty:2, len:120, wid:80, hei:90, unitNet:18, weight:35.0, palletQty:4, plen:120, pwid:100, phei:15,
     remark:'支架出口包装，含熏蒸标识', enabled:true, referenced:false, updateTime:'2026-11-10 11:44:03' },
-  { pk:'PK-50006', factory:'F-3000', mat:'M-10005', packName:'折叠塑料箱 60×40×28', ptype:'塑料箱',
+  { pk:'PK-50006', factory:'F-3000', pallet:null, mat:'M-10005', packName:'折叠塑料箱 60×40×28', ptype:'塑料箱',
     qty:8, len:60, wid:40, hei:28, unitNet:3.5, weight:12.0, palletQty:null, plen:null, pwid:null, phei:null,
     remark:'成都工厂暂不装托，整组不填托盘规格', enabled:true, referenced:false, updateTime:'2026-11-12 10:18:26' },
-  { pk:'PK-50007', factory:'F-1000', mat:'M-10006', packName:'纸箱 70×50×40', ptype:'纸箱',
+  { pk:'PK-50007', factory:'F-1000', pallet:null, mat:'M-10006', packName:'纸箱 70×50×40', ptype:'纸箱',
     qty:10, len:70, wid:50, hei:40, unitNet:2.2, weight:5.5, palletQty:18, plen:120, pwid:100, phei:15,
     remark:'老规格，已停用待切换', enabled:false, referenced:false, updateTime:'2026-11-05 13:40:19' },
-  { pk:'PK-50008', factory:'F-2000', mat:'M-10007', packName:'木托 + 塑料罩 100×80×70', ptype:'托盘',
+  { pk:'PK-50008', factory:'F-2000', pallet:null, mat:'M-10007', packName:'木托 + 塑料罩 100×80×70', ptype:'托盘',
     qty:1, len:100, wid:80, hei:70, unitNet:4.0, weight:48.0, palletQty:2, plen:120, pwid:100, phei:15,
     remark:'压缩机整机包装', enabled:true, referenced:false, updateTime:'2026-11-20 09:26:44' }
 ];
@@ -908,12 +957,19 @@ function matCell(code){
   return `<span class="mono" title="${esc(m.name)}${m.enabled ? '' : '（停用）'}">${esc(code)}</span>` +
     (m.enabled ? '' : ' <span class="status gray">停用</span>');
 }
+function palletCell(code){
+  if (!code) return '<span class="status gray">未维护</span>';
+  const p = PALLETS[code];
+  return `<span class="mono" title="${p ? esc(p.name) : ''}${p && !p.enabled ? '（停用）' : ''}">${esc(code)}</span>` +
+    ' <span class="status green">已引用</span>' +
+    (p && !p.enabled ? ' <span class="status gray">停用</span>' : '');
+}
 
 /* ================= P1 列表 ================= */
 function getFiltered(){
   const q = { fac: $('#q-factory').value.trim().toLowerCase(), mat: $('#q-mat').value.trim().toLowerCase(),
               mn: $('#q-matname').value.trim(), pack: $('#q-pack').value.trim(),
-              pt: $('#q-ptype').value, enabled: $('#q-enabled').value,
+              pt: $('#q-ptype').value, pallet: $('#q-pallet').value, enabled: $('#q-enabled').value,
               d1: $('#q-date1').value, d2: $('#q-date2').value };
   return rels.filter(c => {
     const m = MATERIALS[c.mat];
@@ -922,6 +978,7 @@ function getFiltered(){
       (!q.mn || (m && m.name.includes(q.mn))) &&
       (!q.pack || c.packName.includes(q.pack)) &&
       (q.pt === '全部' || c.ptype === q.pt) &&
+      (q.pallet === '全部' || (q.pallet === '是') === !!c.pallet) &&
       (q.enabled === '全部' || (q.enabled === '是') === c.enabled) &&
       (!q.d1 || c.createdAt.slice(0, 10) >= q.d1) &&
       (!q.d2 || c.createdAt.slice(0, 10) <= q.d2);
@@ -939,6 +996,7 @@ function renderList(){
     <tr data-id="${esc(c.pk)}" class="${sel.has(c.pk) ? 'selected' : ''}">
       <td class="c-check"><input type="checkbox" ${sel.has(c.pk) ? 'checked' : ''}></td>
       <td>${factoryCell(c.factory)}</td>
+      <td>${palletCell(c.pallet)}</td>
       <td>${matCell(c.mat)}</td>
       <td>${m ? esc(m.name) : '—'}</td>
       <td class="wrap" title="${esc(c.packName)}">${esc(c.packName)}</td>
@@ -956,7 +1014,7 @@ function renderList(){
           : `<button class="act" onclick="event.stopPropagation();rowAct('enable','${esc(c.pk)}')">启用</button>`}
       </td>
     </tr>`;
-  }).join('') || `<tr><td colspan="14" class="empty">未查询到符合条件的包装物料关系</td></tr>`;
+  }).join('') || `<tr><td colspan="15" class="empty">未查询到符合条件的包装物料关系</td></tr>`;
   $$('#p1-tbody tr[data-id]').forEach(tr =>
     tr.addEventListener('click', () => { const id = tr.dataset.id;
       sel.has(id) ? sel.delete(id) : sel.add(id); renderList(); }));
@@ -964,7 +1022,7 @@ function renderList(){
 }
 function resetQuery(){
   ['q-factory','q-mat','q-matname','q-pack','q-date1','q-date2'].forEach(id => $('#'+id).value = '');
-  $('#q-ptype').value = '全部'; $('#q-enabled').value = '全部'; renderList();
+  $('#q-ptype').value = '全部'; $('#q-pallet').value = '全部'; $('#q-enabled').value = '全部'; renderList();
 }
 $('#ck-all').addEventListener('change', function(){
   const list = getFiltered();
@@ -977,6 +1035,7 @@ function tb(action){
   const arr = [...sel].map(id => rels.find(c => c.pk === id)).filter(Boolean);
   if (action === 'add') { openForm('new'); return; }
   if (action === 'import') { openModal('dlg-d3'); return; }
+  if (action === 'match') { openMatch(); return; }
   if (action === 'export') {
     $('#d4-cnt').textContent = sel.size; $('#d4-qcnt').textContent = getFiltered().length;
     openModal('dlg-d4'); return;
@@ -1047,6 +1106,72 @@ function doExport(){
   toast(`已按【${label}】范围生成 Excel 文件并开始下载`, 'success');
 }
 
+/* ================= D5 匹配托盘（B18/B19 · R-MD115） ================= */
+function openMatch(){
+  $('#d5-cnt').textContent = sel.size;
+  $('#d5-qcnt').textContent = getFiltered().filter(c => !c.pallet).length;
+  $('#d5-acnt').textContent = rels.filter(c => !c.pallet).length;
+  $('#d5-result').classList.add('hidden');
+  openModal('dlg-d5');
+}
+function onMatchScope(){
+  $('#d5-result').classList.add('hidden');   /* 切换范围后清空上次结果 */
+}
+/* 尺寸完全一致才命中：底面长宽可旋转互换，高须相等（R-MD115） */
+function palletMatchesBox(p, len, wid, hei){
+  if (!p || !(p.blen > 0 && p.bwid > 0 && p.bhei > 0)) return false;
+  if (Number(p.bhei) !== Number(hei)) return false;
+  return (Number(p.blen) === Number(len) && Number(p.bwid) === Number(wid)) ||
+         (Number(p.blen) === Number(wid) && Number(p.bwid) === Number(len));
+}
+/* 多托命中：取箱托比例最大，并列取托盘编号最小（R-MD115） */
+function matchPalletFor(c){
+  const hits = Object.keys(PALLETS)
+    .filter(k => PALLETS[k].enabled)
+    .filter(k => palletMatchesBox(PALLETS[k], c.len, c.wid, c.hei));
+  if (!hits.length) return null;
+  hits.sort((a, b) => (PALLETS[b].ratio - PALLETS[a].ratio) || (a < b ? -1 : a > b ? 1 : 0));
+  return hits[0];
+}
+function doMatch(){
+  const scope = getRadio('d5-scope');
+  let targets;
+  if (scope === 'sel') {
+    const arr = [...sel].map(id => rels.find(c => c.pk === id)).filter(Boolean);
+    if (!arr.length) { toast('请先勾选记录', 'error'); return; }
+    targets = arr;
+  } else if (scope === 'query') {
+    targets = getFiltered();
+  } else {
+    targets = rels;
+  }
+  const todo = targets.filter(c => !c.pallet);
+  const skipped = targets.filter(c => !!c.pallet);
+  if (!todo.length) { toast('所选范围无未维护托盘编号的记录', 'warn'); return; }
+  let ok = [], fail = [];
+  todo.forEach(c => {
+    const hit = matchPalletFor(c);
+    if (hit) {
+      const p = PALLETS[hit];
+      c.pallet = hit;                 /* 回写托盘编号 */
+      c.palletQty = p.ratio;          /* 单托收容箱数 = 箱托比例（R-MD114） */
+      c.plen = p.plen; c.pwid = p.pwid; c.phei = p.phei;   /* 带出托盘规格 */
+      c.updateTime = now();
+      ok.push(c);
+    } else {
+      fail.push(c);
+    }
+  });
+  renderList();
+  $('#d5-result').classList.remove('hidden');
+  $('#d5-result').innerHTML =
+    `匹配完成：成功 <b style="color:var(--brand)">${ok.length}</b> 条，跳过（已维护托盘编号）<b>${skipped.length}</b> 条，未匹配 <b style="color:var(--red)">${fail.length}</b> 条。` +
+    (fail.length
+      ? `<div class="hint" style="margin-top:8px">未匹配明细：${fail.map(c => `${esc(c.pk)}（${esc(c.factory)}+${esc(c.mat)}，包装 ${esc(c.len)}×${esc(c.wid)}×${esc(c.hei)} cm）`).join('；')}——无可装箱型尺寸一致的启用托盘（R-MD115）<br><a href="javascript:;" onclick="toast('未匹配明细文件下载中…','info')">下载未匹配明细</a></div>`
+      : '<div class="hint" style="margin-top:8px">本次无未匹配记录</div>');
+  toast(`匹配完成：成功 ${ok.length} 条，跳过 ${skipped.length} 条，未匹配 ${fail.length} 条`, ok.length ? 'success' : 'warn');
+}
+
 /* ================= P2 表单：主数据下拉 ================= */
 function factoryOptions(selected){
   let opts = '<option value="">请选择工厂</option>' + Object.keys(FACTORIES)
@@ -1063,6 +1188,42 @@ function materialOptions(selected){
   if (selected && MATERIALS[selected] && !MATERIALS[selected].enabled)
     opts = `<option value="${selected}" selected>${selected} ${esc(MATERIALS[selected].name)}（停用）</option>` + opts;
   return opts;
+}
+function palletOptions(selected){
+  let opts = '<option value="">不引用托盘（手工录入）</option>' + Object.keys(PALLETS)
+    .filter(k => PALLETS[k].enabled)
+    .map(k => `<option value="${k}" ${k === selected ? 'selected' : ''}>${k} ${esc(PALLETS[k].name)} · ${PALLETS[k].ratio} 箱/托</option>`).join('');
+  if (selected && PALLETS[selected] && !PALLETS[selected].enabled)
+    opts = `<option value="${selected}" selected>${selected} ${esc(PALLETS[selected].name)}（停用）</option>` + opts;
+  return opts;
+}
+function setPalletLock(lock){
+  ['f-palletqty','f-plen','f-pwid','f-phei'].forEach(id => { $('#'+id).disabled = lock; });
+}
+function palletHint(v){
+  const el = $('#f-pallet-hint');
+  if (!v) {
+    el.textContent = '可选引用托盘主数据（PRD-MD-014）：选择后带出托盘长/宽/高与单托收容箱数并只读，清空后恢复手工录入（R-MD114）';
+    return;
+  }
+  const p = PALLETS[v];
+  el.innerHTML = p
+    ? `已引用托盘 <b>${esc(v)}</b>（${p.enabled ? '启用' : '停用'}）：保存时快照 ${p.plen}×${p.pwid}×${p.phei} cm、${p.ratio} 箱/托（R-MD114）；请确认包装长宽高与托盘适配箱型口径一致`
+    : `托盘 <b>${esc(v)}</b> 不存在，请重新选择（R-MD114）`;
+}
+function onPallet(v){
+  draft.pallet = v || null; formDirty = true;
+  setPalletLock(!!v);
+  if (v) {
+    const p = PALLETS[v];
+    if (p) {
+      $('#f-palletqty').value = p.ratio;
+      $('#f-plen').value = p.plen; $('#f-pwid').value = p.pwid; $('#f-phei').value = p.phei;
+    }
+  } else {
+    ['f-palletqty','f-plen','f-pwid','f-phei'].forEach(id => { $('#'+id).value = ''; });
+  }
+  palletHint(v);
 }
 function onFactory(v){ draft.factory = v; formDirty = true; refreshDupHint(); }
 function onMaterial(v){
@@ -1088,10 +1249,10 @@ function openForm(mode, id){
   editingId = mode === 'edit' ? id : null;
   const src = mode === 'edit' ? rels.find(c => c.pk === id) : null;
   draft = src ? JSON.parse(JSON.stringify(src))
-              : { pk:'', factory:'', mat:'', packName:'', ptype:'纸箱', qty:'',
+              : { pk:'', factory:'', pallet:null, mat:'', packName:'', ptype:'纸箱', qty:'',
                   len:'', wid:'', hei:'', weight:'', palletQty:'', plen:'', pwid:'', phei:'',
                   remark:'', enabled:true, referenced:false };
-  draft.origFactory = draft.factory; draft.origMat = draft.mat;
+  draft.origFactory = draft.factory; draft.origMat = draft.mat; draft.origPallet = draft.pallet || null;
   $('#p2-title').textContent = mode === 'edit' ? `编辑包装物料关系 · ${draft.pk}` : '新增包装物料关系';
   $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
   $('#f-factory').disabled = mode === 'edit';   /* 关联键不可改，避免破坏唯一性 */
@@ -1112,8 +1273,11 @@ function fillForm(){
   $('#f-weight').value = draft.weight ?? '';
   $('#f-unit-net').value = draft.unitNet ?? '';
   onDimInput();
+  $('#f-pallet').innerHTML = palletOptions(draft.pallet || '');
   $('#f-palletqty').value = draft.palletQty ?? '';
   $('#f-plen').value = draft.plen ?? ''; $('#f-pwid').value = draft.pwid ?? ''; $('#f-phei').value = draft.phei ?? '';
+  setPalletLock(!!draft.pallet);
+  palletHint(draft.pallet || '');
   $('#f-remark').value = draft.remark || '';
 }
 /* R-MD92：尺寸/重量/整数校验 */
@@ -1133,6 +1297,7 @@ function saveForm(){
   const len = $('#f-len').value.trim(), wid = $('#f-wid').value.trim(), hei = $('#f-hei').value.trim();
   const weight = $('#f-weight').value.trim();
   const unitNet = $('#f-unit-net').value.trim();
+  const pallet = draft.pallet || '';
   const palletQty = $('#f-palletqty').value.trim();
   const plen = $('#f-plen').value.trim(), pwid = $('#f-pwid').value.trim(), phei = $('#f-phei').value.trim();
   const remark = $('#f-remark').value.trim();
@@ -1159,6 +1324,13 @@ function saveForm(){
   if (!isPositive(weight) || !decimalsOk(weight, 3)) { ensureSec(1); $('#f-weight').focus(); toast('包装自重须大于 0 且最多 3 位小数（R-MD92）', 'error'); return; }
   if (!isPositive(unitNet) || !decimalsOk(unitNet, 3)) { ensureSec(1); $('#f-unit-net').focus(); toast('单位物料净重须大于 0 且最多 3 位小数（R-MD92）', 'error'); return; }
 
+  /* —— 托盘引用（R-MD114） —— */
+  if (pallet) {
+    const p = PALLETS[pallet];
+    if (!p) { ensureSec(2); toast('托盘不存在，请重新选择（R-MD114）', 'error'); return; }
+    if (!p.enabled && pallet !== draft.origPallet) { ensureSec(2); toast('托盘未启用，不可选择（R-MD114）', 'error'); return; }
+  }
+
   /* —— 托盘规格（R-MD92：整组填写） —— */
   const palletFields = [palletQty, plen, pwid, phei];
   const filled = palletFields.filter(v => v !== '').length;
@@ -1178,6 +1350,7 @@ function saveForm(){
   draft.packName = packName; draft.ptype = ptype; draft.qty = Number(qty);
   draft.len = Number(len); draft.wid = Number(wid); draft.hei = Number(hei);
   draft.weight = Number(weight); draft.unitNet = Number(unitNet);
+  draft.pallet = pallet || null;
   draft.palletQty = filled === 4 ? Number(palletQty) : null;
   draft.plen = filled === 4 ? Number(plen) : null;
   draft.pwid = filled === 4 ? Number(pwid) : null;
@@ -1211,6 +1384,7 @@ function openDetail(id){
   currentDetailId = id;
   const c = rels.find(x => x.pk === id); if (!c) return;
   const m = MATERIALS[c.mat], f = FACTORIES[c.factory];
+  const pallet = c.pallet ? PALLETS[c.pallet] : null;
   const vol = volumeOf(c);
   const hasPallet = c.palletQty !== null && c.palletQty !== undefined;
   const fullPalletWeight = hasPallet && c.weight != null ? c.palletQty * (Number(c.weight) + Number(c.qty) * Number(c.unitNet || 0)) : null;
@@ -1220,6 +1394,7 @@ function openDetail(id){
     typeBadge(c.ptype) +
     `<span class="status blue">标准装箱 ${esc(c.qty)}</span>` +
     (hasPallet ? `<span class="status yellow">单托 ${esc(c.palletQty)} 箱</span>` : '<span class="status gray">不装托</span>') +
+    (c.pallet ? `<span class="status blue">托盘 ${esc(c.pallet)}</span>` + (pallet && !pallet.enabled ? ' <span class="status gray">托盘停用</span>' : '') : '') +
     (c.referenced ? ' <span class="status yellow">已被下游业务引用</span>' : '');
 
   $('#p3-spec').innerHTML = `
@@ -1242,6 +1417,7 @@ function openDetail(id){
       <div class="box-viz">
         <div class="box-shape pallet"><span class="dim h">${esc(c.phei)}</span><span class="dim w">${esc(c.plen)}</span></div>
         <dl class="spec-kv">
+          <dt>托盘编号</dt><dd>${c.pallet ? `<span class="mono">${esc(c.pallet)}</span>` + (pallet && !pallet.enabled ? ' <span class="status gray">停用</span>' : '') : '—（手工维护）'}</dd>
           <dt>托盘尺寸</dt><dd>${esc(palletSizeText(c))}</dd>
           <dt>单托收容箱数</dt><dd>${esc(c.palletQty)} 箱</dd>
           <dt>参考满托毛重</dt><dd>${fullPalletWeight === null ? '—' : fmt(fullPalletWeight, 3) + ' kg'}</dd>
@@ -1268,6 +1444,7 @@ function openDetail(id){
     ['包装高', `<span class="mono">${esc(c.hei)} cm</span>`],
     ['包装自重', `<span class="mono">${fmt(num(c.weight), 3)} kg</span>`],
     ['包装体积', `<span class="mono">${vol === null ? '—' : vol.toFixed(4) + ' m³'}</span>`],
+    ['托盘编号', c.pallet ? `<span class="mono">${esc(c.pallet)}</span>${pallet && !pallet.enabled ? ' <span class="status gray">停用</span>' : ''}` : '<span class="muted">—</span>'],
     ['单托收容箱数', `<span class="mono">${hasPallet ? esc(c.palletQty) : '—'}</span>`],
     ['托盘长', `<span class="mono">${c.plen === null || c.plen === undefined ? '—' : esc(c.plen) + ' cm'}</span>`],
     ['托盘宽', `<span class="mono">${c.pwid === null || c.pwid === undefined ? '—' : esc(c.pwid) + ' cm'}</span>`],
@@ -1301,7 +1478,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-MD-001-客户主数据-原型.html": "../合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "PRD-MD-012-包装物料关系-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-OM-001-订单管理-原型.html": "../../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-002-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html"};
+  var REL={"PRD-OM-001-订单管理-原型.html": "../../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-002-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-001-客户主数据-原型.html": "../合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "PRD-MD-014-托盘主数据-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

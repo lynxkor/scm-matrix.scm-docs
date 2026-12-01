@@ -339,7 +339,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-OM-004 合单规则 · 高保真交互原型</div>
-    <div class="pb-sub">订单管理 OMS · 策略管理-合单规则 · V1.8（草稿） · 覆盖 P1 规则列表 / P2 规则配置 / P3 规则详情 + D1~D6；按钮与 R-OM32~R-OM39 以模拟数据实现，含手动执行合单、合单引擎模拟（必要条件分组 → 可选条件过滤 → 装载率累加）</div>
+    <div class="pb-sub">订单管理 OMS · 策略管理-合单规则 · V1.11（草稿） · 覆盖 P1 规则列表 / P2 规则配置 / P3 规则详情 + D1~D6；按钮与 R-OM32~R-OM39 以模拟数据实现，含手动执行合单、合单引擎模拟（必要条件分组 → 可选条件过滤 → 装载率累加）</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 规则列表</button>
@@ -352,7 +352,7 @@
   <!-- ═══════════ 左侧菜单 ═══════════ -->
   <aside class="sidebar">
   <div class="sb-brand"><div class="sb-mark">OT</div><strong>OTWB 平台</strong></div>
-  <div class="sb-mod"><span class="arr">▶</span>基础资料</div>
+  <div class="sb-mod"><span class="arr">▶</span>基础资料 MDM</div>
   <div class="sb-modbody collapsed">
     <div class="sb-group"><span class="arr">▶</span>合作伙伴</div>
     <div class="sb-items collapsed">
@@ -365,6 +365,7 @@
       <div class="sb-item nav" onclick="navTo('PRD-MD-003-物料主数据-原型.html')">物料</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-009-物料供应商地址映射-原型.html')">物料供应商地址映射</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-012-包装物料关系-原型.html')">包装物料关系</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-014-托盘主数据-原型.html')">托盘</div>
     </div>
     <div class="sb-group"><span class="arr">▶</span>地点与设施</div>
     <div class="sb-items collapsed">
@@ -376,13 +377,10 @@
   </div>
   <div class="sb-mod open"><span class="arr">▶</span>订单管理 OMS</div>
   <div class="sb-modbody">
+    <div class="sb-item nav" onclick="navTo('PRD-OM-001-订单管理-原型.html')">订单管理</div>
     <div class="sb-group"><span class="arr">▶</span>基础资料</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-OM-006-单据类型-原型.html')">单据类型</div>
-    </div>
-    <div class="sb-group"><span class="arr">▶</span>订单中心</div>
-    <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-OM-001-订单管理-原型.html')">订单管理</div>
     </div>
     <div class="sb-group open"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items">
@@ -394,22 +392,20 @@
   </div>
   <div class="sb-mod"><span class="arr">▶</span>运输管理 TMS</div>
   <div class="sb-modbody collapsed">
+    <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-002-运输计划-原型.html')">运输计划</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-003-配载管理-原型.html')">配载</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-004-运输任务-原型.html')">运输任务</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-007-系统参数配置-原型.html')">系统参数配置</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-013-箱标签追溯-原型.html')">箱标签追溯</div>
     <div class="sb-group"><span class="arr">▶</span>基础资料</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-009-车辆主数据-原型.html')">车辆</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
-    </div>
-    <div class="sb-group"><span class="arr">▶</span>运力管理</div>
-    <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
-    </div>
-    <div class="sb-group"><span class="arr">▶</span>运输管理</div>
-    <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-TM-002-运输计划-原型.html')">运输计划</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-003-配载管理-原型.html')">配载</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-004-运输任务-原型.html')">运输任务</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-011-月台日历-原型.html')">月台日历</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-012-车队主数据-原型.html')">车队</div>
     </div>
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
@@ -418,16 +414,14 @@
   </div>
   <div class="sb-mod"><span class="arr">▶</span>结算管理 BMS</div>
   <div class="sb-modbody collapsed">
-    <div class="sb-group"><span class="arr">▶</span>计费管理</div>
-    <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-BM-001-计费规则配置-原型.html')">计费规则配置</div>
-    </div>
+    <div class="sb-item nav" onclick="navTo('PRD-BM-001-计费规则配置-原型.html')">计费规则配置</div>
+    <div class="sb-item nav" onclick="navTo('PRD-BM-002-结算单-原型.html')">结算单</div>
   </div>
-  <div class="sb-mod"><span class="arr">▶</span>系统管理</div>
+  <div class="sb-mod"><span class="arr">▶</span>移动端 APP</div>
   <div class="sb-modbody collapsed">
-    <div class="sb-items">
-      <div class="sb-item">用户与角色</div>
-    </div>
+    <div class="sb-item nav" onclick="navTo('PRD-APP-001-司机端登录-原型.html')">司机端登录</div>
+    <div class="sb-item nav" onclick="navTo('PRD-APP-002-司机端工作台-原型.html')">司机端工作台</div>
+    <div class="sb-item nav" onclick="navTo('PRD-APP-003-司机端运输任务-原型.html')">司机端运输任务</div>
   </div>
   </aside>
 
@@ -866,10 +860,8 @@ const SCENES = ['零部件','备件','整车','KD','零星领料'];   /* 字典�
 /* 单据类型取自 PRD-OM-006，仅启用类型可选；排序单/退货单为停用预留（历史规则保留展示） */
 const TYPES  = ['ASN','TWD拉动单','调拨单'];
 const TYPES_RESERVED = ['排序单','退货单'];
-const CUSTOMERS = {
-  'C-10001': '上海联创贸易有限公司', 'C-10002': '苏州恒远进出口有限公司',
-  'C-10003': '北京中科华立科技有限公司', 'C-10004': '广州启润实业有限公司'
-};
+/* 收货工厂（PRD-MD-013 模拟数据口径） */
+const FACTORIES = ['上海青浦工厂', '苏州园区工厂', '宁波北仑工厂', '广州黄埔工厂', '武汉东西湖工厂', '合肥高新工厂'];
 const SUPPLIERS = {
   'S-20001': '上海联创供应链有限公司', 'S-20002': '苏州恒远精密制造有限公司',
   'S-20003': '北京中科华立电子有限公司', 'S-20004': '广州启润零部件有限公司'
@@ -895,11 +887,11 @@ const BASE_VEHICLES = {
 const FIXED_CONDS = [
   ['同域/同租户', '订单所属域一致', '系统固定'],
   ['订单状态', '均为「新建」或「已审核」', '系统固定'],
-  ['客户相同', '客户代码一致', '确认字段'],
+  ['收货工厂相同', '收货工厂一致', '确认字段'],
   ['供应商相同', '供应商代码一致且非空（为空→「供应商未匹配」异常）', '系统固定'],
   ['承运商相同', '承运商代码一致且非空（为空→「承运商未匹配」异常）', '确认字段'],
-  ['起始地相同', '地址编码一致', '确认字段'],
-  ['目的地相同', '地址编码一致', '确认字段'],
+  ['发货地址相同', '地址编码一致', '确认字段'],
+  ['收货地址相同', '地址编码一致', '确认字段'],
   ['要求到货时间相同', '到货时间窗开始/结束均一致；无时间窗按「时段宽度」兜底', '确认字段'],
   ['要求提货时间相同', '提货时间窗开始/结束均一致；无时间窗按「时段宽度」兜底', '系统固定'],
   ['单据类型适配', '全部订单类型均在规则所选类型集合内', '确认字段'],
@@ -933,7 +925,7 @@ let rules = [
     execMode:'手动执行', execTime:'', loadBasis:'取较大值', threshold:90,
     base:'厢式货车-4.2米', maxOrders:5, eff:'2026-11-01', exp:'', referenced:false,
     creator:'赵策略', updater:'赵策略', createTime:'2026-11-01 16:20:18', updateTime:'2026-11-01 16:20:18' },
-  { id:'MG-60005', desc:'直送合单（已被 MG-60002 取代，停用留档）', pri:40, enabled:false,
+  { id:'MG-60005', desc:'自送合单（已被 MG-60002 取代，停用留档）', pri:40, enabled:false,
     scenes:['零部件'], types:['ASN','调拨单'], slot:2, modeSame:true, urgSame:true,
     execMode:'定时执行', execTime:'09:00', loadBasis:'取较大值', threshold:95,
     base:'挂车-16米', maxOrders:30, eff:'2026-09-01', exp:'', referenced:false,
@@ -947,80 +939,80 @@ let rules = [
 
 /* ================= 模拟候选订单 ================= */
 const SIM_ORDERS = [
-  /* A 组：零部件 / 同客户·供应商·承运商·起讫·时间窗 */
-  { id:'OM-20261126-0011', scene:'零部件', type:'ASN',        cust:'C-10001', supp:'S-20001', carr:'CY-10001',
+  /* A 组：零部件 / 同收货工厂·供应商·承运商·发货/收货地址·时间窗 */
+  { id:'OM-20261126-0011', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:12.4, wt:2100,
     status:'新建', createTime:'2026-11-26 08:10:00' },
-  { id:'OM-20261126-0012', scene:'零部件', type:'TWD拉动单', cust:'C-10001', supp:'S-20001', carr:'CY-10001',
+  { id:'OM-20261126-0012', scene:'零部件', type:'TWD拉动单', factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:15.2, wt:2600,
     status:'已审核', createTime:'2026-11-26 08:20:00' },
-  { id:'OM-20261126-0013', scene:'零部件', type:'ASN',        cust:'C-10001', supp:'S-20001', carr:'CY-10001',
+  { id:'OM-20261126-0013', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:16.0, wt:2400,
     status:'新建', createTime:'2026-11-26 08:35:00' },
-  { id:'OM-20261126-0014', scene:'零部件', type:'ASN',        cust:'C-10001', supp:'S-20001', carr:'CY-10001',
+  { id:'OM-20261126-0014', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:18.5, wt:3000,
     status:'新建', createTime:'2026-11-26 09:00:00' },
-  { id:'OM-20261126-0015', scene:'零部件', type:'ASN',        cust:'C-10001', supp:'S-20001', carr:'CY-10001',
+  { id:'OM-20261126-0015', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'快递', urgency:'中', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:9.0, wt:1200,
     status:'新建', createTime:'2026-11-26 09:10:00' },
-  { id:'OM-20261126-0016', scene:'零部件', type:'ASN',        cust:'C-10001', supp:'S-20001', carr:'CY-10001',
+  { id:'OM-20261126-0016', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'高', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:8.0, wt:1100,
     status:'新建', createTime:'2026-11-26 09:15:00' },
-  { id:'OM-20261126-0017', scene:'零部件', type:'ASN',        cust:'C-10001', supp:'S-20001', carr:'CY-10001',
+  { id:'OM-20261126-0017', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'是',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:6.0, wt:900,
     status:'新建', createTime:'2026-11-26 09:20:00' },
-  { id:'OM-20261126-0018', scene:'零部件', type:'ASN',        cust:'C-10001', supp:'S-20001', carr:'',
+  { id:'OM-20261126-0018', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:5.0, wt:700,
     status:'新建', createTime:'2026-11-26 09:30:00' },
-  { id:'OM-20261126-0019', scene:'零部件', type:'ASN',        cust:'C-10001', supp:'',         carr:'CY-10001',
+  { id:'OM-20261126-0019', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'',         carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:5.5, wt:800,
     status:'新建', createTime:'2026-11-26 09:35:00' },
-  { id:'OM-20261126-0020', scene:'零部件', type:'ASN',        cust:'C-10001', supp:'S-20001', carr:'CY-10001',
+  { id:'OM-20261126-0020', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:52.0, wt:20000,
     status:'新建', createTime:'2026-11-26 09:40:00' },
-  { id:'OM-20261126-0021', scene:'零部件', type:'ASN',        cust:'C-10001', supp:'S-20001', carr:'CY-10001',
+  { id:'OM-20261126-0021', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 15:00~17:00', vol:10.0, wt:1500,
     status:'新建', createTime:'2026-11-26 09:45:00' },
-  { id:'OM-20261126-0028', scene:'零部件', type:'调拨单',      cust:'C-10001', supp:'S-20001', carr:'CY-10001',
+  { id:'OM-20261126-0028', scene:'零部件', type:'调拨单',      factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:9.0, wt:1300,
     status:'新建', createTime:'2026-11-26 10:05:00' },
   /* B 组：零部件调拨单，规则 MG-60002（体积口径 / 阈值 80% / 4.2 米车） */
-  { id:'OM-20261126-0022', scene:'零部件', type:'调拨单', cust:'C-10003', supp:'S-20002', carr:'CY-10002',
+  { id:'OM-20261126-0022', scene:'零部件', type:'调拨单', factory:'宁波北仑工厂', supp:'S-20002', carr:'CY-10002',
     from:'AD-80007', to:'AD-80003', tmode:'快递', urgency:'中', danger:'否',
     pickWin:'2026-11-27 09:00~11:00', arriveWin:'2026-11-28 10:00~12:00', vol:7.4, wt:1200,
     status:'已审核', createTime:'2026-11-26 10:12:00' },
-  { id:'OM-20261126-0023', scene:'零部件', type:'调拨单', cust:'C-10003', supp:'S-20002', carr:'CY-10002',
+  { id:'OM-20261126-0023', scene:'零部件', type:'调拨单', factory:'宁波北仑工厂', supp:'S-20002', carr:'CY-10002',
     from:'AD-80007', to:'AD-80003', tmode:'快递', urgency:'低', danger:'否',
     pickWin:'2026-11-27 09:00~11:00', arriveWin:'2026-11-28 10:00~12:00', vol:6.8, wt:1100,
     status:'新建', createTime:'2026-11-26 10:18:00' },
   /* C 组：零部件排序单，规则 MG-60004（基准车型缺核定容积） */
-  { id:'OM-20261126-0024', scene:'零部件', type:'排序单', cust:'C-10002', supp:'S-20003', carr:'CY-10001',
+  { id:'OM-20261126-0024', scene:'零部件', type:'排序单', factory:'苏州园区工厂', supp:'S-20003', carr:'CY-10001',
     from:'AD-80006', to:'AD-80002', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 13:00~15:00', arriveWin:'2026-11-29 09:00~11:00', vol:20.0, wt:3000,
     status:'新建', createTime:'2026-11-26 11:00:00' },
-  { id:'OM-20261126-0025', scene:'零部件', type:'排序单', cust:'C-10002', supp:'S-20003', carr:'CY-10001',
+  { id:'OM-20261126-0025', scene:'零部件', type:'排序单', factory:'苏州园区工厂', supp:'S-20003', carr:'CY-10001',
     from:'AD-80006', to:'AD-80002', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 13:00~15:00', arriveWin:'2026-11-29 09:00~11:00', vol:18.0, wt:2800,
     status:'新建', createTime:'2026-11-26 11:05:00' },
   /* D 组：零部件，组内仅 1 张 */
-  { id:'OM-20261126-0026', scene:'零部件', type:'ASN', cust:'C-10004', supp:'S-20004', carr:'CY-10002',
+  { id:'OM-20261126-0026', scene:'零部件', type:'ASN', factory:'上海青浦工厂', supp:'S-20004', carr:'CY-10002',
     from:'AD-80004', to:'AD-80001', tmode:'公路', urgency:'低', danger:'否',
     pickWin:'2026-11-27 10:00~12:00', arriveWin:'2026-11-28 14:00~16:00', vol:20.0, wt:3500,
     status:'新建', createTime:'2026-11-26 12:10:00' },
   /* E：零部件调拨单，匹配 MG-60002 后单张装载率 >100% */
-  { id:'OM-20261126-0027', scene:'零部件', type:'调拨单', cust:'C-10002', supp:'S-20004', carr:'CY-10003',
+  { id:'OM-20261126-0027', scene:'零部件', type:'调拨单', factory:'广州黄埔工厂', supp:'S-20004', carr:'CY-10003',
     from:'AD-80001', to:'AD-80004', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 14:00~16:00', arriveWin:'2026-11-29 14:00~16:00', vol:25.0, wt:4000,
     status:'已审核', createTime:'2026-11-26 13:00:00' }
@@ -1266,7 +1258,7 @@ function simulate(){
         desc:`订单 ${o.id} 单张装载率 ${single.toFixed(1)}%，不参与合单` });
       unmerged.push({ o, why:`单张装载率 ${single.toFixed(1)}% >100%，单独成单（R-OM37）` }); return;
     }
-    const k = [r.id, o.cust, o.supp, o.carr, o.from, o.to, o.pickWin, o.arriveWin].join('|');
+    const k = [r.id, o.factory, o.supp, o.carr, o.from, o.to, o.pickWin, o.arriveWin].join('|');
     if (!buckets.has(k)) buckets.set(k, { rule:r, orders:[] });
     buckets.get(k).orders.push(o);
   });
@@ -1347,7 +1339,7 @@ function runSim(){
           </span>
         </div>
         <div class="grp-sub">
-          客户 ${esc(s.cust)} ${esc(CUSTOMERS[s.cust]||'')} · 供应商 ${esc(s.supp)} ${esc(SUPPLIERS[s.supp]||'')} · 承运商 ${esc(s.carr)} ${esc(CARRIERS[s.carr]||'')} ·
+          收货工厂 ${esc(s.factory)} · 供应商 ${esc(s.supp)} ${esc(SUPPLIERS[s.supp]||'')} · 承运商 ${esc(s.carr)} ${esc(CARRIERS[s.carr]||'')} ·
           ${esc(s.from)} ${esc(ADDRESSES[s.from]||'')} → ${esc(s.to)} ${esc(ADDRESSES[s.to]||'')}<br>
           提货时间窗 ${esc(s.pickWin)} · 到货时间窗 ${esc(s.arriveWin)} · 装载率口径 ${esc(g.rule.loadBasis)} · 基准 ${esc(g.rule.base)}
         </div>
@@ -1371,13 +1363,13 @@ function runSim(){
 
   html += `<div class="sub-h">② 未合并订单<span class="muted" style="font-weight:400;font-size:12px">（保持原单状态，等待下一轮合单或单独发布）</span></div>
     <div class="tbl-wrap"><table class="sub-tb stripe" style="min-width:1000px">
-      <thead><tr><th>订单号</th><th>场景</th><th>单据类型</th><th>客户</th><th>承运商</th><th class="cell-num">体积(m³)</th><th>未合并原因</th></tr></thead>
+      <thead><tr><th>订单号</th><th>场景</th><th>单据类型</th><th>收货工厂</th><th>承运商</th><th class="cell-num">体积(m³)</th><th>未合并原因</th></tr></thead>
       <tbody>${res.unmerged.map(u => `
         <tr>
           <td class="mono">${esc(u.o.id)}</td>
           <td>${esc(u.o.scene)}</td>
           <td>${esc(u.o.type)}</td>
-          <td>${esc(u.o.cust)}</td>
+          <td>${esc(u.o.factory)}</td>
           <td>${u.o.carr ? esc(u.o.carr) : '<span class="bad">（空）</span>'}</td>
           <td class="mono cell-num">${u.o.vol.toFixed(1)}</td>
           <td style="color:var(--sub)">${esc(u.why)}</td>
@@ -1698,7 +1690,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-MD-001-客户主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-OM-001-订单管理-原型.html": "../PRD-OM-001-订单管理-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "PRD-OM-002-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-OM-006-单据类型-原型.html": "../基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html"};
+  var REL={"PRD-OM-001-订单管理-原型.html": "../PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "../基础资料/PRD-OM-006-单据类型-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "PRD-OM-002-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-MD-001-客户主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

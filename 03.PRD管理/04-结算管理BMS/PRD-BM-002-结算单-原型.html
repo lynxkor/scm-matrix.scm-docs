@@ -229,7 +229,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-BM-002 结算单 · 高保真交互原型</div>
-    <div class="pb-sub">OTWB 结算管理 BMS · 按运输任务 / 运输计划 / 订单三维核对运费 · V1.2</div>
+    <div class="pb-sub">OTWB 结算管理 BMS · 按运输任务 / 运输计划 / 订单三维核对运费 · V1.3</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" id="tab-p1" onclick="go('p1')">P1 结算单列表</button>
@@ -245,7 +245,6 @@
     <option value="fin">财务 / 结算员（李结算）</option>
     <option value="supervisor">结算主管（王主管）</option>
     <option value="carrier">承运商操作员（宏图物流 · 王操作员）</option>
-    <option value="customer">客户（零跑汽车 · 赵客户）</option>
   </select>
   <span class="hint" id="role-hint"></span>
   <span style="flex:1"></span>
@@ -267,9 +266,9 @@
       <div class="card-b filters">
         <div class="fitem"><span class="flabel">结算单号</span><input class="txt" id="q-id" placeholder="模糊匹配"></div>
         <div class="fitem"><span class="flabel">结算方向</span>
-          <select class="sel" id="q-dir"><option value="">全部</option><option>应付</option><option>应收</option></select>
+          <select class="sel" id="q-dir"><option value="">全部</option><option>应付</option></select>
         </div>
-        <div class="fitem"><span class="flabel">结算对象</span><input class="txt" id="q-party" placeholder="客户 / 承运商代码或名称"></div>
+        <div class="fitem"><span class="flabel">结算对象</span><input class="txt" id="q-party" placeholder="承运商代码或名称"></div>
         <div class="fitem"><span class="flabel">状态</span>
           <select class="sel" id="q-status"><option value="">全部</option><option>草稿</option><option>待确认</option><option>已确认</option><option>已结算</option><option>已作废</option></select>
         </div>
@@ -305,9 +304,9 @@
     </div>
 
     <div class="note">
-      <b>演示数据：</b>BM-ST-000001 已结算（宏图物流 · 10 月应付）；BM-ST-000002 待确认（宏图物流 · 8 月应付，可切换承运商角色线上确认）；BM-ST-000003 已确认且存在异常任务（誉鼎物流 · 11 月应付，结算禁用，演示“撤销确认→撤回”后自动剔除异常任务）；BM-ST-000004 草稿（零跑汽车 · 11 月应收）；BM-ST-000005 已作废；BM-ST-000006 已结算（浙江金开 · 11 月应收）。<br>
-      <b>新建演示：</b>【新建结算单】默认“应付 · 宏图物流 · 2026-11”，可结算 9 条任务，含一车多计划、一计划多车、多订单合单；E6（TMS-202611-0006）为待核价，需先【核价】才能勾选。计划/订单视图按当前分摊方式（默认毛重）实时计算，三视图合计勾稽一致。<br>
-      <b>权限演示：</b>承运商仅见本承运商应付单并可线上确认；客户仅见本结算客户应收单；结算主管增加撤销确认、作废。<br>
+      <b>演示数据：</b>BM-ST-000001 已结算（宏图物流 · 10 月应付）；BM-ST-000002 待确认（宏图物流 · 8 月应付，可切换承运商角色线上确认）；BM-ST-000003 已确认且存在异常任务；BM-ST-000005 已作废；草稿通过【新建结算单】体验。<br>
+      <b>新建演示：</b>【新建结算单】默认“应付 · 宏图物流 · 2026-11”，可结算 9 条任务，含一车多计划/多订单、一计划按整单拆多车、多订单合单；E6（TMS-202611-0006）为待核价，需先【核价】才能勾选。计划/订单视图按当前分摊方式（默认毛重）实时计算，三视图合计勾稽一致。<br>
+      <b>权限演示：</b>承运商仅见本承运商应付单并可线上确认；结算主管增加撤销确认、作废。<br>
       <b>规则演示：</b>提交后明细与分摊方式锁定并生成快照；结算完成模拟回写 TMS 回单结算状态；已结算终态不可逆；作废释放任务占用。
     </div>
   </section>
@@ -331,13 +330,13 @@
         <div class="grid3">
           <div class="field">
             <label><span class="req">*</span>结算方向</label>
-            <select class="sel" id="wiz-dir" onchange="onWizDirChange()"><option>应付</option><option>应收</option></select>
-            <span class="hint">应付=向承运商支付；应收=向结算客户收取</span>
+            <select class="sel" id="wiz-dir" onchange="onWizDirChange()"><option>应付</option></select>
+            <span class="hint">本期仅应付，向承运商支付</span>
           </div>
           <div class="field">
             <label><span class="req">*</span>结算对象</label>
             <select class="sel" id="wiz-party" onchange="wizSelectionChanged()"></select>
-            <span class="hint" id="wiz-party-hint">应付引用承运商主数据，应收引用客户主数据</span>
+            <span class="hint" id="wiz-party-hint">应付引用承运商主数据（PRD-MD-002）</span>
           </div>
           <div class="field">
             <label><span class="req">*</span>币种</label>
@@ -580,14 +579,14 @@ const pct = n => Number(n || 0).toFixed(2) + '%';
 
 /* ================= 计划 / 订单主数据 ================= */
 const PLANS = {
-  'TP-2026-1101': {main:'OMS-20261101', source:2, customer:'零跑汽车', supplier:'宁德时代', from:'上海安亭', to:'苏州工业园'},
-  'TP-2026-1102': {main:'OMS-20261103', source:3, customer:'零跑汽车', supplier:'博世汽车部件', from:'上海安亭', to:'苏州工业园'},
-  'TP-2026-1103': {main:'OMS-20261106', source:1, customer:'零跑汽车', supplier:'采埃孚', from:'上海安亭', to:'苏州工业园'},
-  'TP-2026-1104': {main:'OMS-20261107', source:1, customer:'零跑汽车', supplier:'大陆集团', from:'宁波北仑', to:'上海安亭'},
-  'TP-2026-1105': {main:'OMS-20261108', source:2, customer:'零跑汽车', supplier:'均胜电子', from:'宁波北仑', to:'上海安亭'},
-  'TP-2026-1106': {main:'OMS-20261110', source:1, customer:'浙江金开', supplier:'宁德时代', from:'金华', to:'杭州'},
-  'TP-2026-1107': {main:'OMS-20261111', source:2, customer:'零跑汽车', supplier:'佛吉亚', from:'苏州工业园', to:'南京'},
-  'TP-2026-1108': {main:'OMS-20261113', source:1, customer:'零跑汽车', supplier:'法雷奥', from:'上海安亭', to:'合肥'}
+  'TP-2026-1101': {main:'OMS-20261101', source:2, factory:'苏州工业园工厂', supplier:'宁德时代', from:'上海安亭', to:'苏州工业园'},
+  'TP-2026-1102': {main:'OMS-20261103', source:3, factory:'苏州工业园工厂', supplier:'博世汽车部件', from:'上海安亭', to:'苏州工业园'},
+  'TP-2026-1103': {main:'OMS-20261106', source:1, factory:'苏州工业园工厂', supplier:'采埃孚', from:'上海安亭', to:'苏州工业园'},
+  'TP-2026-1104': {main:'OMS-20261107', source:1, factory:'上海安亭工厂', supplier:'大陆集团', from:'宁波北仑', to:'上海安亭'},
+  'TP-2026-1105': {main:'OMS-20261108', source:2, factory:'上海安亭工厂', supplier:'均胜电子', from:'宁波北仑', to:'上海安亭'},
+  'TP-2026-1106': {main:'OMS-20261110', source:1, factory:'杭州工厂', supplier:'宁德时代', from:'金华', to:'杭州'},
+  'TP-2026-1107': {main:'OMS-20261111', source:2, factory:'南京工厂', supplier:'佛吉亚', from:'苏州工业园', to:'南京'},
+  'TP-2026-1108': {main:'OMS-20261113', source:1, factory:'合肥工厂', supplier:'法雷奥', from:'上海安亭', to:'合肥'}
 };
 const ORDERS = {
   'OMS-20261101': {plan:'TP-2026-1101', type:'ASN'},
@@ -621,106 +620,88 @@ function mkTask(o) {
 
 const TASKS = [
   /* --- 可结算任务池：应付·宏图物流 / 2026-11 --- */
-  mkTask({id:'TMS-202611-0001', carrier:'宏图物流', customer:'零跑汽车', plate:'沪A·H2301', signAt:'2026-11-05 16:40', from:'上海安亭', to:'苏州工业园', mileage:128,
-    pay:fee('已计价',8860,'按重量','12.900 吨','BM-RL-000031'), recv:fee('已计价',10240,'按重量','12.900 吨','BM-RL-000011'),
+  mkTask({id:'TMS-202611-0001', carrier:'宏图物流', factory:'苏州工业园工厂', plate:'沪A·H2301', signAt:'2026-11-05 16:40', from:'上海安亭', to:'苏州工业园', mileage:128,
+    pay:fee('已计价',8860,'按重量','12.900 吨','BM-RL-000031'),
     units:[u('TP-2026-1101','OMS-20261101',52,5200,18.2),u('TP-2026-1101','OMS-20261102',31,3100,10.5),u('TP-2026-1102','OMS-20261103',46,4600,16.8)]}),
-  mkTask({id:'TMS-202611-0002', carrier:'宏图物流', customer:'零跑汽车', plate:'沪A·H2306', signAt:'2026-11-08 11:25', from:'上海安亭', to:'苏州工业园', mileage:128,
-    pay:fee('已计价',6120,'按体积','28.600 m³','BM-RL-000032'), recv:fee('已计价',7080,'按体积','28.600 m³','BM-RL-000012'),
+  mkTask({id:'TMS-202611-0002', carrier:'宏图物流', factory:'苏州工业园工厂', plate:'沪A·H2306', signAt:'2026-11-08 11:25', from:'上海安亭', to:'苏州工业园', mileage:128,
+    pay:fee('已计价',6120,'按体积','28.600 m³','BM-RL-000032'),
     units:[u('TP-2026-1101','OMS-20261101',28,2800,9.8),u('TP-2026-1101','OMS-20261102',15,1500,5.2),u('TP-2026-1103','OMS-20261106',39,3900,13.6)]}),
-  mkTask({id:'TMS-202611-0003', carrier:'宏图物流', customer:'零跑汽车', plate:'沪B·H7822', signAt:'2026-11-12 18:05', from:'宁波北仑', to:'上海安亭', mileage:220,
-    pay:fee('已计价',4280,'按趟次','1 趟','BM-RL-000033'), recv:fee('已计价',4960,'按趟次','1 趟','BM-RL-000013'),
+  mkTask({id:'TMS-202611-0003', carrier:'宏图物流', factory:'上海安亭工厂', plate:'沪B·H7822', signAt:'2026-11-12 18:05', from:'宁波北仑', to:'上海安亭', mileage:220,
+    pay:fee('已计价',4280,'按趟次','1 趟','BM-RL-000033'),
     units:[u('TP-2026-1104','OMS-20261107',68,6800,22.4)]}),
-  mkTask({id:'TMS-202611-0004', carrier:'宏图物流', customer:'零跑汽车', plate:'沪A·H2301', signAt:'2026-11-15 09:50', from:'上海安亭', to:'苏州工业园', mileage:128,
-    pay:fee('已计价',2960,'按重量','3.400 吨','BM-RL-000031'), recv:fee('已计价',3420,'按重量','3.400 吨','BM-RL-000011'),
+  mkTask({id:'TMS-202611-0004', carrier:'宏图物流', factory:'苏州工业园工厂', plate:'沪A·H2301', signAt:'2026-11-15 09:50', from:'上海安亭', to:'苏州工业园', mileage:128,
+    pay:fee('已计价',2960,'按重量','3.400 吨','BM-RL-000031'),
     units:[u('TP-2026-1102','OMS-20261103',34,3400,11.2)]}),
-  mkTask({id:'TMS-202611-0005', carrier:'宏图物流', customer:'零跑汽车', plate:'沪C·H9018', signAt:'2026-11-18 15:15', from:'宁波北仑', to:'上海安亭', mileage:220,
-    pay:fee('已计价',5180,'按体积','22.800 m³','BM-RL-000032'), recv:fee('已计价',6010,'按体积','22.800 m³','BM-RL-000012'),
+  mkTask({id:'TMS-202611-0005', carrier:'宏图物流', factory:'上海安亭工厂', plate:'沪C·H9018', signAt:'2026-11-18 15:15', from:'宁波北仑', to:'上海安亭', mileage:220,
+    pay:fee('已计价',5180,'按体积','22.800 m³','BM-RL-000032'),
     units:[u('TP-2026-1105','OMS-20261108',45,4500,15.0),u('TP-2026-1105','OMS-20261109',23,2300,7.8)]}),
-  mkTask({id:'TMS-202611-0006', carrier:'宏图物流', customer:'浙江金开', plate:'沪A·H5566', signAt:'2026-11-22 13:30', from:'金华', to:'杭州', mileage:160, podReady:false,
-    pay:fee('待核价',null,'按重量','7.200 吨','—'), recv:fee('已计价',6400,'按重量','7.200 吨','BM-RL-000011'),
+  mkTask({id:'TMS-202611-0006', carrier:'宏图物流', factory:'杭州工厂', plate:'沪A·H5566', signAt:'2026-11-22 13:30', from:'金华', to:'杭州', mileage:160, podReady:false,
+    pay:fee('待核价',null,'按重量','7.200 吨','—'),
     units:[u('TP-2026-1106','OMS-20261110',72,7200,24.0)]}),
-  mkTask({id:'TMS-202611-0007', carrier:'誉鼎物流', customer:'零跑汽车', plate:'浙A·Y1108', signAt:'2026-11-20 17:10', from:'苏州工业园', to:'南京', mileage:210,
-    pay:fee('已计价',4620,'按重量','5.900 吨','BM-RL-000034'), recv:fee('待核价',null,'按重量','5.900 吨','—'),
+  mkTask({id:'TMS-202611-0007', carrier:'誉鼎物流', factory:'南京工厂', plate:'浙A·Y1108', signAt:'2026-11-20 17:10', from:'苏州工业园', to:'南京', mileage:210,
+    pay:fee('已计价',4620,'按重量','5.900 吨','BM-RL-000034'),
     units:[u('TP-2026-1107','OMS-20261111',38,3800,12.5),u('TP-2026-1107','OMS-20261112',21,2100,6.8)]}),
-  mkTask({id:'TMS-202611-0008', carrier:'宏图物流', customer:'零跑汽车', plate:'沪A·H2306', signAt:'2026-11-25 10:05', from:'上海安亭', to:'苏州工业园', mileage:128,
-    pay:fee('已计价',2140,'按重量','2.600 吨','BM-RL-000031'), recv:fee('已计价',2680,'按重量','2.600 吨','BM-RL-000011'),
+  mkTask({id:'TMS-202611-0008', carrier:'宏图物流', factory:'苏州工业园工厂', plate:'沪A·H2306', signAt:'2026-11-25 10:05', from:'上海安亭', to:'苏州工业园', mileage:128,
+    pay:fee('已计价',2140,'按重量','2.600 吨','BM-RL-000031'),
     units:[u('TP-2026-1103','OMS-20261106',26,2600,9.1)]}),
-  mkTask({id:'TMS-202611-0009', carrier:'宏图物流', customer:'零跑汽车', plate:'沪D·H6621', signAt:'2026-11-10 08:45', from:'宁波北仑', to:'上海安亭', mileage:220,
-    pay:fee('已计价',3300,'按趟次','1 趟','BM-RL-000033'), recv:fee('已计价',3880,'按趟次','1 趟','BM-RL-000013'),
+  mkTask({id:'TMS-202611-0009', carrier:'宏图物流', factory:'上海安亭工厂', plate:'沪D·H6621', signAt:'2026-11-10 08:45', from:'宁波北仑', to:'上海安亭', mileage:220,
+    pay:fee('已计价',3300,'按趟次','1 趟','BM-RL-000033'),
     units:[u('TP-2026-1105','OMS-20261108',32,3200,10.6)]}),
-  mkTask({id:'TMS-202611-0010', carrier:'宏图物流', customer:'零跑汽车', plate:'沪D·H6621', signAt:'2026-11-26 19:35', from:'上海安亭', to:'合肥', mileage:420,
-    pay:fee('已计价',2460,'按里程','420.0 km','BM-RL-000035'), recv:fee('已计价',3020,'按里程','420.0 km','BM-RL-000015'),
+  mkTask({id:'TMS-202611-0010', carrier:'宏图物流', factory:'合肥工厂', plate:'沪D·H6621', signAt:'2026-11-26 19:35', from:'上海安亭', to:'合肥', mileage:420,
+    pay:fee('已计价',2460,'按里程','420.0 km','BM-RL-000035'),
     units:[u('TP-2026-1108','OMS-20261113',31,3100,10.2)]}),
 
   /* --- 已结算：宏图物流 / 2026-10 --- */
-  mkTask({id:'TMS-202610-0001', carrier:'宏图物流', customer:'零跑汽车', plate:'沪A·H2301', signAt:'2026-10-06 16:20', from:'上海安亭', to:'苏州工业园', mileage:128, status:'已完成',
-    pay:fee('已计价',9200), recv:fee('已计价',9200),
+  mkTask({id:'TMS-202610-0001', carrier:'宏图物流', factory:'苏州工业园工厂', plate:'沪A·H2301', signAt:'2026-10-06 16:20', from:'上海安亭', to:'苏州工业园', mileage:128, status:'已完成',
+    pay:fee('已计价',9200),
     units:[u('TP-2026-1101','OMS-20261101',50,5000,17.5),u('TP-2026-1101','OMS-20261102',30,3000,10.2)]}),
-  mkTask({id:'TMS-202610-0002', carrier:'宏图物流', customer:'零跑汽车', plate:'沪A·H2306', signAt:'2026-10-12 12:10', from:'上海安亭', to:'苏州工业园', mileage:128, status:'已完成',
-    pay:fee('已计价',4800), recv:fee('已计价',4800),
+  mkTask({id:'TMS-202610-0002', carrier:'宏图物流', factory:'苏州工业园工厂', plate:'沪A·H2306', signAt:'2026-10-12 12:10', from:'上海安亭', to:'苏州工业园', mileage:128, status:'已完成',
+    pay:fee('已计价',4800),
     units:[u('TP-2026-1101','OMS-20261101',26,2600,9.1)]}),
-  mkTask({id:'TMS-202610-0003', carrier:'宏图物流', customer:'零跑汽车', plate:'沪B·H7822', signAt:'2026-10-18 18:30', from:'上海安亭', to:'苏州工业园', mileage:128, status:'已完成',
-    pay:fee('已计价',7600), recv:fee('已计价',7600),
+  mkTask({id:'TMS-202610-0003', carrier:'宏图物流', factory:'苏州工业园工厂', plate:'沪B·H7822', signAt:'2026-10-18 18:30', from:'上海安亭', to:'苏州工业园', mileage:128, status:'已完成',
+    pay:fee('已计价',7600),
     units:[u('TP-2026-1102','OMS-20261103',42,4200,15.3)]}),
-  mkTask({id:'TMS-202610-0004', carrier:'宏图物流', customer:'零跑汽车', plate:'沪C·H9018', signAt:'2026-10-26 09:15', from:'宁波北仑', to:'上海安亭', mileage:220, status:'已完成',
-    pay:fee('已计价',6300), recv:fee('已计价',6300),
+  mkTask({id:'TMS-202610-0004', carrier:'宏图物流', factory:'上海安亭工厂', plate:'沪C·H9018', signAt:'2026-10-26 09:15', from:'宁波北仑', to:'上海安亭', mileage:220, status:'已完成',
+    pay:fee('已计价',6300),
     units:[u('TP-2026-1104','OMS-20261107',62,6200,20.5)]}),
 
   /* --- 待确认：宏图物流 / 2026-08 --- */
-  mkTask({id:'TMS-202608-0001', carrier:'宏图物流', customer:'零跑汽车', plate:'沪A·H2301', signAt:'2026-08-07 14:20', from:'上海安亭', to:'苏州工业园', mileage:128, status:'已完成',
-    pay:fee('已计价',3200), recv:fee('已计价',3200),
+  mkTask({id:'TMS-202608-0001', carrier:'宏图物流', factory:'苏州工业园工厂', plate:'沪A·H2301', signAt:'2026-08-07 14:20', from:'上海安亭', to:'苏州工业园', mileage:128, status:'已完成',
+    pay:fee('已计价',3200),
     units:[u('TP-2026-1103','OMS-20261106',38,3800,13.2)]}),
-  mkTask({id:'TMS-202608-0002', carrier:'宏图物流', customer:'零跑汽车', plate:'沪B·H7822', signAt:'2026-08-15 10:40', from:'宁波北仑', to:'上海安亭', mileage:220, status:'已完成',
-    pay:fee('已计价',4500), recv:fee('已计价',4500),
+  mkTask({id:'TMS-202608-0002', carrier:'宏图物流', factory:'上海安亭工厂', plate:'沪B·H7822', signAt:'2026-08-15 10:40', from:'宁波北仑', to:'上海安亭', mileage:220, status:'已完成',
+    pay:fee('已计价',4500),
     units:[u('TP-2026-1104','OMS-20261107',52,5200,17.2)]}),
-  mkTask({id:'TMS-202608-0003', carrier:'宏图物流', customer:'浙江金开', plate:'沪C·H9018', signAt:'2026-08-24 17:05', from:'金华', to:'杭州', mileage:160, status:'已完成',
-    pay:fee('已计价',2800), recv:fee('已计价',2800),
+  mkTask({id:'TMS-202608-0003', carrier:'宏图物流', factory:'杭州工厂', plate:'沪C·H9018', signAt:'2026-08-24 17:05', from:'金华', to:'杭州', mileage:160, status:'已完成',
+    pay:fee('已计价',2800),
     units:[u('TP-2026-1106','OMS-20261110',56,5600,18.6)]}),
 
   /* --- 已确认 + 异常：誉鼎物流 / 2026-11 --- */
-  mkTask({id:'TMS-202611-0101', carrier:'誉鼎物流', customer:'零跑汽车', plate:'浙A·Y1108', signAt:'2026-11-06 15:30', from:'苏州工业园', to:'南京', mileage:210,
-    pay:fee('已计价',5400), recv:fee('已计价',5400),
+  mkTask({id:'TMS-202611-0101', carrier:'誉鼎物流', factory:'南京工厂', plate:'浙A·Y1108', signAt:'2026-11-06 15:30', from:'苏州工业园', to:'南京', mileage:210,
+    pay:fee('已计价',5400),
     units:[u('TP-2026-1107','OMS-20261111',39,3900,12.8),u('TP-2026-1107','OMS-20261112',22,2200,7.2)]}),
-  mkTask({id:'TMS-202611-0102', carrier:'誉鼎物流', customer:'零跑汽车', plate:'浙A·Y2231', signAt:'2026-11-11 09:20', from:'上海安亭', to:'苏州工业园', mileage:128, revoked:true,
-    pay:fee('已计价',3900), recv:fee('已计价',3900),
+  mkTask({id:'TMS-202611-0102', carrier:'誉鼎物流', factory:'苏州工业园工厂', plate:'浙A·Y2231', signAt:'2026-11-11 09:20', from:'上海安亭', to:'苏州工业园', mileage:128, revoked:true,
+    pay:fee('已计价',3900),
     units:[u('TP-2026-1103','OMS-20261106',41,4100,14.3)]}),
-  mkTask({id:'TMS-202611-0103', carrier:'誉鼎物流', customer:'浙江金开', plate:'浙A·Y7788', signAt:'2026-11-19 16:55', from:'金华', to:'杭州', mileage:160,
-    pay:fee('已计价',6100), recv:fee('已计价',6100),
+  mkTask({id:'TMS-202611-0103', carrier:'誉鼎物流', factory:'杭州工厂', plate:'浙A·Y7788', signAt:'2026-11-19 16:55', from:'金华', to:'杭州', mileage:160,
+    pay:fee('已计价',6100),
     units:[u('TP-2026-1106','OMS-20261110',69,6900,22.9)]}),
 
-  /* --- 草稿（应收）：零跑汽车 / 2026-11 --- */
-  mkTask({id:'TMS-202611-0201', carrier:'誉鼎物流', customer:'零跑汽车', plate:'沪A·H2301', signAt:'2026-11-07 17:20', from:'上海安亭', to:'苏州工业园', mileage:128,
-    pay:fee('已计价',7800), recv:fee('已计价',9800),
-    units:[u('TP-2026-1101','OMS-20261101',54,5400,18.9),u('TP-2026-1101','OMS-20261102',33,3300,11.2)]}),
-  mkTask({id:'TMS-202611-0202', carrier:'誉鼎物流', customer:'零跑汽车', plate:'浙A·Y1108', signAt:'2026-11-14 11:45', from:'苏州工业园', to:'南京', mileage:210,
-    pay:fee('已计价',5000), recv:fee('已计价',6200),
-    units:[u('TP-2026-1107','OMS-20261111',36,3600,11.9)]}),
-  mkTask({id:'TMS-202611-0203', carrier:'誉鼎物流', customer:'零跑汽车', plate:'沪D·H6621', signAt:'2026-11-21 20:10', from:'上海安亭', to:'合肥', mileage:420,
-    pay:fee('已计价',2800), recv:fee('已计价',3400),
-    units:[u('TP-2026-1108','OMS-20261113',31,3100,10.2)]}),
-
   /* --- 已作废：誉鼎物流 / 2026-09 --- */
-  mkTask({id:'TMS-202609-0001', carrier:'誉鼎物流', customer:'零跑汽车', plate:'浙A·Y1108', signAt:'2026-09-09 10:30', from:'宁波北仑', to:'上海安亭', mileage:220, status:'已完成',
-    pay:fee('已计价',4200), recv:fee('已计价',4200),
+  mkTask({id:'TMS-202609-0001', carrier:'誉鼎物流', factory:'上海安亭工厂', plate:'浙A·Y1108', signAt:'2026-09-09 10:30', from:'宁波北仑', to:'上海安亭', mileage:220, status:'已完成',
+    pay:fee('已计价',4200),
     units:[u('TP-2026-1105','OMS-20261108',43,4300,14.4)]}),
-  mkTask({id:'TMS-202609-0002', carrier:'誉鼎物流', customer:'零跑汽车', plate:'浙A·Y2231', signAt:'2026-09-20 15:10', from:'苏州工业园', to:'南京', mileage:210, status:'已完成',
-    pay:fee('已计价',3900), recv:fee('已计价',3900),
+  mkTask({id:'TMS-202609-0002', carrier:'誉鼎物流', factory:'南京工厂', plate:'浙A·Y2231', signAt:'2026-09-20 15:10', from:'苏州工业园', to:'南京', mileage:210, status:'已完成',
+    pay:fee('已计价',3900),
     units:[u('TP-2026-1107','OMS-20261112',29,2900,9.5)]}),
 
-  /* --- 已结算（应收）：浙江金开 / 2026-11 --- */
-  mkTask({id:'TMS-202611-0301', carrier:'誉鼎物流', customer:'浙江金开', plate:'沪A·H5566', signAt:'2026-11-08 14:05', from:'金华', to:'杭州', mileage:160,
-    pay:fee('已计价',12000), recv:fee('已计价',14600),
-    units:[u('TP-2026-1106','OMS-20261110',81,8100,26.7)]}),
-  mkTask({id:'TMS-202611-0302', carrier:'誉鼎物流', customer:'浙江金开', plate:'沪B·H7822', signAt:'2026-11-16 10:35', from:'金华', to:'杭州', mileage:160,
-    pay:fee('已计价',9800), recv:fee('已计价',11900),
-    units:[u('TP-2026-1106','OMS-20261110',66,6600,21.8)]})
 ];
 
 /* 自动补齐基数与规则号 */
 TASKS.forEach(t => {
   const sumW = t.units.reduce((s, x) => s + x.w, 0);
   const sumV = t.units.reduce((s, x) => s + x.v, 0);
-  ['pay', 'recv'].forEach(k => {
+  ['pay'].forEach(k => {
     const f = t[k];
     if (!f) return;
     if (!f.base) {
@@ -749,25 +730,17 @@ const BILLS = [
     confirm:{method:'线下代录', person:'王主管', at:'2026-11-26 10:10', opinion:'承运商已线下确认', files:['誉鼎物流-11月结算确认单.pdf']},
     anomaly:true, anomalyTask:'TMS-202611-0102', anomalyAt:'2026-11-27 09:15',
     anomalyNote:'任务 TMS-202611-0102 的回单已撤销签收，结算单置异常，禁止结算', remark:''},
-  {id:'BM-ST-000004', dir:'应收', party:'零跑汽车', period:['2026-11-01','2026-11-30'], status:'草稿', method:'按毛重',
-    creator:'李结算', createdAt:'2026-11-29 11:05', tasks:['TMS-202611-0201','TMS-202611-0202','TMS-202611-0203'], anomaly:false, remark:'11 月应收待提交'},
   {id:'BM-ST-000005', dir:'应付', party:'誉鼎物流', period:['2026-09-01','2026-09-30'], status:'已作废', method:'按毛重',
     creator:'李结算', createdAt:'2026-10-08 09:30', tasks:['TMS-202609-0001','TMS-202609-0002'], anomaly:false,
     voidedAt:'2026-10-09 11:20', voidedBy:'王主管', voidReason:'周期归属错误，重新按 9 月对账口径生成', remark:''},
-  {id:'BM-ST-000006', dir:'应收', party:'浙江金开', period:['2026-11-01','2026-11-30'], status:'已结算', method:'按毛重',
-    creator:'李结算', createdAt:'2026-11-20 14:10', tasks:['TMS-202611-0301','TMS-202611-0302'],
-    submittedAt:'2026-11-21 09:15', submittedBy:'李结算',
-    confirm:{method:'线上确认', person:'陈客户', at:'2026-11-23 15:40', opinion:'同意', files:[]},
-    settledAt:'2026-11-26 10:00', settledBy:'李结算', settleDate:'2026-11-26', anomaly:false, remark:''}
 ];
 
 /* ================= 状态 ================= */
-const ROLE_NAMES = {fin:'李结算', supervisor:'王主管', carrier:'王操作员', customer:'赵客户'};
+const ROLE_NAMES = {fin:'李结算', supervisor:'王主管', carrier:'王操作员'};
 const ROLE_HINTS = {
   fin:'财务/结算员：可新建、提交、撤回、线下确认、结算；撤销确认与作废需切换结算主管。',
   supervisor:'结算主管：在财务权限上增加撤销确认、作废，可处理异常结算单。',
-  carrier:'承运商（宏图物流）：仅见本承运商应付结算单，可线上确认，不可新建/编辑。',
-  customer:'客户（零跑汽车）：仅见本结算客户应收结算单，可线上确认。'
+  carrier:'承运商（宏图物流）：仅见本承运商应付结算单，可线上确认，不可新建/编辑。'
 };
 let role = 'fin';
 let currentBillId = null;
@@ -785,7 +758,7 @@ function defaultWiz() {
 function isFin() { return role === 'fin' || role === 'supervisor'; }
 function isSuper() { return role === 'supervisor'; }
 function roleName() { return ROLE_NAMES[role] || '系统'; }
-function dkey(dir) { return dir === '应付' ? 'pay' : 'recv'; }
+function dkey(dir) { return 'pay'; }
 function taskById(id) { return TASKS.find(t => t.id === id); }
 function billById(id) { return BILLS.find(b => b.id === id); }
 
@@ -793,7 +766,6 @@ function billById(id) { return BILLS.find(b => b.id === id); }
 function canSee(b) {
   if (!b) return false;
   if (role === 'carrier') return b.dir === '应付' && b.party === '宏图物流';
-  if (role === 'customer') return b.dir === '应收' && b.party === '零跑汽车';
   return true;
 }
 function visibleBills() { return BILLS.filter(canSee); }
@@ -801,7 +773,6 @@ function canConfirm(b) {
   if (!b || b.status !== '待确认') return false;
   if (isFin()) return true;
   if (role === 'carrier') return b.dir === '应付' && b.party === '宏图物流';
-  if (role === 'customer') return b.dir === '应收' && b.party === '零跑汽车';
   return false;
 }
 function canSettle(b) { return isFin() && b && b.status === '已确认' && !b.anomaly; }
@@ -860,14 +831,14 @@ function buildAllocation(taskIds, dir, method) {
   const plans = {}, orders = {};
   units.forEach(x => {
     const pm = PLANS[x.p];
-    if (!plans[x.p]) plans[x.p] = {id:x.p, main:pm.main, source:pm.source, customer:pm.customer,
+    if (!plans[x.p]) plans[x.p] = {id:x.p, main:pm.main, source:pm.source, factory:pm.factory,
       supplier:pm.supplier, from:pm.from, to:pm.to, taskSet:new Set(), pcs:0, w:0, v:0, amount:0};
     plans[x.p].taskSet.add(x.task);
     plans[x.p].pcs += x.pcs; plans[x.p].w += x.w; plans[x.p].v += x.v; plans[x.p].amount += x.amount;
 
     const om = ORDERS[x.o], op = PLANS[om.plan];
     if (!orders[x.o]) orders[x.o] = {id:x.o, type:om.type, planSet:new Set(), taskSet:new Set(),
-      customer:op.customer, supplier:op.supplier, from:op.from, to:op.to, pcs:0, w:0, v:0, amount:0};
+      factory:op.factory, supplier:op.supplier, from:op.from, to:op.to, pcs:0, w:0, v:0, amount:0};
     orders[x.o].planSet.add(x.p); orders[x.o].taskSet.add(x.task);
     orders[x.o].pcs += x.pcs; orders[x.o].w += x.w; orders[x.o].v += x.v; orders[x.o].amount += x.amount;
   });
@@ -1019,12 +990,10 @@ function fillWizForm() {
   ['wiz-err1','wiz-err2','wiz-err3'].forEach(id => $('#' + id).textContent = '');
 }
 function fillPartyOptions() {
-  const list = wiz.dir === '应付' ? ['宏图物流','誉鼎物流'] : ['零跑汽车','浙江金开'];
+  const list = ['宏图物流','誉鼎物流'];
   if (list.indexOf(wiz.party) < 0) wiz.party = list[0];
   $('#wiz-party').innerHTML = list.map(x => '<option' + (x === wiz.party ? ' selected' : '') + '>' + x + '</option>').join('');
-  $('#wiz-party-hint').textContent = wiz.dir === '应付'
-    ? '应付引用承运商主数据（PRD-MD-002）'
-    : '应收引用客户主数据，结算对象为计划客户对应的结算客户（PRD-MD-001）';
+  $('#wiz-party-hint').textContent = '应付引用承运商主数据（PRD-MD-002）';
 }
 function onWizDirChange() {
   wiz.dir = $('#wiz-dir').value;
@@ -1120,7 +1089,7 @@ function wizEligible() {
   return TASKS.filter(t => {
     const f = t[dkey(wiz.dir)];
     if (!f) return false;
-    const party = wiz.dir === '应付' ? t.carrier : t.customer;
+    const party = t.carrier;
     if (party !== wiz.party) return false;
     const d = t.signAt.slice(0, 10);
     if (wiz.start && d < wiz.start) return false;
@@ -1163,7 +1132,7 @@ function taskQty(t) {
   return t.units.reduce((a, x) => ({pcs:a.pcs + x.pcs, w:a.w + x.w, v:a.v + x.v}), {pcs:0, w:0, v:0});
 }
 function taskPlanCount(t) { return new Set(t.units.map(x => x.p)).size; }
-function otherParty(t) { return wiz.dir === '应付' ? t.carrier : t.customer; }
+function otherParty(t) { return t.carrier; }
 
 function renderWizardTable() {
   if (wiz.step !== 2) return;
@@ -1188,7 +1157,7 @@ function renderWizardTable() {
 
   if (wiz.view === 'task') {
     $('#wiz-table').innerHTML = '<table><thead><tr>' +
-      '<th style="width:34px"></th><th>运输任务 / 车牌</th><th>任务状态</th><th>起止地</th>' +
+      '<th style="width:34px"></th><th>运输任务 / 车牌</th><th>任务状态</th><th>发货/收货地址</th>' +
       '<th>回单 / 签收</th><th>计划</th><th>任务量</th><th>计费口径</th><th>命中规则</th>' +
       '<th>运费状态</th><th class="right">运费金额</th><th>操作</th></tr></thead><tbody>' +
       tasks.map(t => {
@@ -1217,12 +1186,12 @@ function renderWizardTable() {
       : Array.from(new Set(tasks.flatMap(t => t.units.map(x => x.o)))).sort();
     if (wiz.view === 'plan') {
       $('#wiz-table').innerHTML = '<table><thead><tr>' +
-        '<th style="width:34px"></th><th>运输计划 / 主单</th><th>客户 / 供应商</th><th>起止地</th>' +
+        '<th style="width:34px"></th><th>运输计划 / 主单</th><th>收货工厂 / 供应商</th><th>发货/收货地址</th>' +
         '<th>任务（已选/可结算）</th><th>本单量（已选）</th><th class="right">预计分摊运费</th><th class="right">占比</th>' +
         '</tr></thead><tbody>' + ids.map(pid => planGroupRow(pid, tasks)).join('') + '</tbody></table>';
     } else {
       $('#wiz-table').innerHTML = '<table><thead><tr>' +
-        '<th style="width:34px"></th><th>OMS 订单 / 类型</th><th>客户 / 供应商</th><th>起止地</th>' +
+        '<th style="width:34px"></th><th>OMS 订单 / 类型</th><th>收货工厂 / 供应商</th><th>发货/收货地址</th>' +
         '<th>计划 / 任务</th><th>本单量（已选）</th><th class="right">预计分摊运费</th><th class="right">占比</th>' +
         '</tr></thead><tbody>' + ids.map(oid => orderGroupRow(oid, tasks)).join('') + '</tbody></table>';
     }
@@ -1267,7 +1236,7 @@ function planGroupRow(pid, tasks) {
     '<td><input type="checkbox" class="chk" data-group="plan|' + pid + '" data-total="' + selectable.length + '" data-sel="' + selSelectable.length + '"' +
       (selectable.length && selSelectable.length === selectable.length ? ' checked' : '') + (selectable.length ? '' : ' disabled') + '></td>' +
     '<td class="two-line"><b class="mono">' + pid + '</b><small>主单 ' + pm.main + ' · 来源 ' + pm.source + ' 单</small></td>' +
-    '<td class="two-line"><span>' + esc(pm.customer) + '</span><small>' + esc(pm.supplier) + '</small></td>' +
+    '<td class="two-line"><span>' + esc(pm.factory) + '</span><small>' + esc(pm.supplier) + '</small></td>' +
     '<td>' + esc(pm.from) + ' → ' + esc(pm.to) + '</td>' +
     '<td>' + sel.length + ' / ' + g.length + (g.some(t => t[dkey(wiz.dir)].st === '待核价') ? ' <span class="tag yellow">含待核价</span>' : '') + '</td>' +
     '<td class="two-line"><span>' + int(st.pcs) + ' 件</span><small>' + fmt3(st.w / 1000) + ' 吨 · ' + fmt3(st.v) + ' m³</small></td>' +
@@ -1287,7 +1256,7 @@ function orderGroupRow(oid, tasks) {
     '<td><input type="checkbox" class="chk" data-group="order|' + oid + '" data-total="' + selectable.length + '" data-sel="' + selSelectable.length + '"' +
       (selectable.length && selSelectable.length === selectable.length ? ' checked' : '') + (selectable.length ? '' : ' disabled') + '></td>' +
     '<td class="two-line"><b class="mono">' + oid + '</b><small>' + esc(om.type) + '</small></td>' +
-    '<td class="two-line"><span>' + esc(pm.customer) + '</span><small>' + esc(pm.supplier) + '</small></td>' +
+    '<td class="two-line"><span>' + esc(pm.factory) + '</span><small>' + esc(pm.supplier) + '</small></td>' +
     '<td>' + esc(pm.from) + ' → ' + esc(pm.to) + '</td>' +
     '<td>' + st.planCount + ' 计划 / ' + g.length + ' 任务</td>' +
     '<td class="two-line"><span>' + int(st.pcs) + ' 件</span><small>' + fmt3(st.w / 1000) + ' 吨 · ' + fmt3(st.v) + ' m³</small></td>' +
@@ -1304,8 +1273,8 @@ function renderWizardSummary() {
   $('#wiz-summary').innerHTML =
     '<div class="group-summary">' +
       '<div class="sum-card"><div class="l">运输任务</div><div class="n">' + t.tasks + '</div><div class="s">金额唯一来源</div></div>' +
-      '<div class="sum-card"><div class="l">运输计划</div><div class="n">' + t.plans + '</div><div class="s">一计划可拆多车</div></div>' +
-      '<div class="sum-card"><div class="l">OMS 订单</div><div class="n">' + t.orders + '</div><div class="s">覆盖合单 / 一车多计划</div></div>' +
+      '<div class="sum-card"><div class="l">运输计划</div><div class="n">' + t.plans + '</div><div class="s">一计划可按整单拆多车</div></div>' +
+      '<div class="sum-card"><div class="l">OMS 订单</div><div class="n">' + t.orders + '</div><div class="s">覆盖合单 / 一车多计划多订单</div></div>' +
       '<div class="sum-card"><div class="l">运费合计</div><div class="n amount">' + money(t.fee) + '</div><div class="s">' + wiz.method + ' 分摊</div></div>' +
     '</div>' +
     '<div class="grid2" style="gap:0 24px">' +
@@ -1321,7 +1290,7 @@ function renderWizardSummary() {
     '</div>';
 
   $('#wiz-preview').innerHTML = '<table><thead><tr>' +
-    '<th>运输任务号</th><th>车牌号</th><th>承运商</th><th>起止地</th><th>实际签收</th><th>计划数</th>' +
+    '<th>运输任务号</th><th>车牌号</th><th>承运商</th><th>发货/收货地址</th><th>实际签收</th><th>计划数</th>' +
     '<th>任务量</th><th>运输里程</th><th>计费口径</th><th>命中规则</th><th>运费状态</th><th class="right">运费金额</th>' +
     '</tr></thead><tbody>' +
     (tasks.length ? tasks.map(x => {
@@ -1519,7 +1488,7 @@ function p3TaskTable(b, alloc) {
     if (!t) return '';
     const f = t[dkey(b.dir)] || {};
     const q = taskQty(t);
-    const other = b.dir === '应付' ? t.carrier : t.customer;
+    const other = t.carrier;
     const ops = b.status === '草稿' && isFin()
       ? (f.st === '待核价' ? '<button class="act" onclick="openPrice(\'' + t.id + '\',false)">核价</button> ' : '') +
         '<button class="act danger" onclick="removeTask(\'' + t.id + '\')">移除</button>'
@@ -1542,7 +1511,7 @@ function p3TaskTable(b, alloc) {
   const sum = round2(alloc.units.reduce((s, x) => s + x.amount, 0));
   return '<div class="tab-toolbar"><span>按运输任务 · 金额唯一来源 · 一车可装多张计划</span><span style="flex:1"></span><span>' + b.tasks.length + ' 条</span></div>' +
     '<div class="scroll-x"><table><thead><tr>' +
-      '<th>运输任务 / 车牌 / 承运商（客户）</th><th>任务状态</th><th>起止地</th><th>回单 / 签收</th><th>计划数</th>' +
+      '<th>运输任务 / 车牌 / 承运商</th><th>任务状态</th><th>发货/收货地址</th><th>回单 / 签收</th><th>计划数</th>' +
       '<th>任务量</th><th>运输里程</th><th>计费口径</th><th>命中规则</th><th>运费状态</th><th class="right">运费金额</th><th>操作</th>' +
     '</tr></thead><tbody>' + (rows || '<tr><td class="empty" colspan="12">暂无任务明细</td></tr>') + '</tbody>' +
     '<tfoot><tr><td colspan="10">合计</td><td class="right amount">' + money(sum) + '</td><td></td></tr></tfoot></table></div>';
@@ -1552,7 +1521,7 @@ function p3PlanTable(b, alloc) {
   const rows = alloc.planArr.map(p =>
     '<tr>' +
       '<td class="two-line"><b class="mono">' + p.id + '</b><small>主单 ' + p.main + ' · 来源 ' + p.source + ' 单</small></td>' +
-      '<td class="two-line"><span>' + esc(p.customer) + '</span><small>' + esc(p.supplier) + '</small></td>' +
+      '<td class="two-line"><span>' + esc(p.factory) + '</span><small>' + esc(p.supplier) + '</small></td>' +
       '<td>' + esc(p.from) + ' → ' + esc(p.to) + '</td>' +
       '<td>' + p.tasks + ' 张</td>' +
       '<td class="two-line"><span>' + int(p.pcs) + ' 件</span><small>' + fmt3(p.w / 1000) + ' 吨 · ' + fmt3(p.v) + ' m³</small></td>' +
@@ -1563,7 +1532,7 @@ function p3PlanTable(b, alloc) {
   ).join('');
   return '<div class="tab-toolbar"><span>按运输计划 · 金额为「' + esc(b.method) + '」分摊结果，仅用于核对；结算以任务视图为准</span><span style="flex:1"></span><span>' + alloc.planArr.length + ' 张</span></div>' +
     '<div class="scroll-x"><table><thead><tr>' +
-      '<th>运输计划 / 主单</th><th>客户 / 供应商</th><th>起止地</th><th>关联任务数</th><th>本单量</th><th class="right">分摊运费</th><th class="right">占比</th><th>关联明细</th>' +
+      '<th>运输计划 / 主单</th><th>收货工厂 / 供应商</th><th>发货/收货地址</th><th>关联任务数</th><th>本单量</th><th class="right">分摊运费</th><th class="right">占比</th><th>关联明细</th>' +
     '</tr></thead><tbody>' + (rows || '<tr><td class="empty" colspan="8">暂无计划数据</td></tr>') + '</tbody>' +
     '<tfoot><tr><td colspan="5">合计</td><td class="right amount">' + money(total) + '</td><td class="right">100.00%</td><td></td></tr></tfoot></table></div>';
 }
@@ -1572,7 +1541,7 @@ function p3OrderTable(b, alloc) {
   const rows = alloc.orderArr.map(o =>
     '<tr>' +
       '<td class="two-line"><b class="mono">' + o.id + '</b><small>' + esc(o.type) + '</small></td>' +
-      '<td class="two-line"><span>' + esc(o.customer) + '</span><small>' + esc(o.supplier) + '</small></td>' +
+      '<td class="two-line"><span>' + esc(o.factory) + '</span><small>' + esc(o.supplier) + '</small></td>' +
       '<td>' + esc(o.from) + ' → ' + esc(o.to) + '</td>' +
       '<td>' + o.planCount + ' 计划 / ' + o.taskCount + ' 任务</td>' +
       '<td class="two-line"><span>' + int(o.pcs) + ' 件</span><small>' + fmt3(o.w / 1000) + ' 吨 · ' + fmt3(o.v) + ' m³</small></td>' +
@@ -1583,7 +1552,7 @@ function p3OrderTable(b, alloc) {
   ).join('');
   return '<div class="tab-toolbar"><span>按订单 · 金额为「' + esc(b.method) + '」分摊结果，仅用于核对；订单可跨计划 / 任务</span><span style="flex:1"></span><span>' + alloc.orderArr.length + ' 个</span></div>' +
     '<div class="scroll-x"><table><thead><tr>' +
-      '<th>OMS 订单 / 类型</th><th>客户 / 供应商</th><th>起止地</th><th>计划 / 任务</th><th>本单量</th><th class="right">分摊运费</th><th class="right">占比</th><th>关联明细</th>' +
+      '<th>OMS 订单 / 类型</th><th>收货工厂 / 供应商</th><th>发货/收货地址</th><th>计划 / 任务</th><th>本单量</th><th class="right">分摊运费</th><th class="right">占比</th><th>关联明细</th>' +
     '</tr></thead><tbody>' + (rows || '<tr><td class="empty" colspan="8">暂无订单数据</td></tr>') + '</tbody>' +
     '<tfoot><tr><td colspan="5">合计</td><td class="right amount">' + money(total) + '</td><td class="right">100.00%</td><td></td></tr></tfoot></table></div>';
 }

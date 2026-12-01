@@ -72,17 +72,9 @@
   .ops{display:flex;gap:10px;white-space:nowrap}
   .empty-row td{text-align:center;color:var(--muted);padding:36px 0}
 
-  /* 抽屉 */
-  .mask{position:fixed;inset:0;z-index:50;background:rgba(10,14,10,.38);opacity:0;pointer-events:none;transition:opacity var(--t-fast)}
-  .mask.show{opacity:1;pointer-events:auto}
-  .drawer{position:fixed;right:0;top:0;height:100%;width:min(720px,94vw);z-index:51;background:#fff;
-    box-shadow:var(--shadow-lg);display:grid;grid-template-rows:auto 1fr auto;transform:translateX(100%);
-    transition:transform .2s ease}
-  .drawer.open{transform:none}
-  .drawer-h{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
-  .drawer-h h3{font-size:16px;color:var(--ink)}
-  .drawer-b{padding:18px 20px;overflow-y:auto}
-  .drawer-f{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+  /* P2 规则编辑弹窗：新增/编辑共用（居中弹窗） */
+  .modal.xl{width:min(980px,96vw);display:flex;flex-direction:column;overflow:hidden}
+  .modal.xl .modal-b{overflow-y:auto}
 
   .form-section{margin-bottom:22px}
   .form-section:last-child{margin-bottom:0}
@@ -175,7 +167,6 @@
           <span class="flabel">费率合同</span>
           <select class="sel" id="fContract">
             <option value="">全部合同</option>
-            <option value="HT-2026-001">HT-2026-001 零跑汽车运输服务合同</option>
             <option value="HT-2026-002">HT-2026-002 宏图物流运输服务合同</option>
           </select>
         </div>
@@ -208,7 +199,6 @@
           <span class="flabel">结算方向</span>
           <select class="sel" id="fDir">
             <option value="">全部</option>
-            <option value="应收">应收</option>
             <option value="应付">应付</option>
           </select>
         </div>
@@ -254,14 +244,14 @@
   </div>
 </div>
 
-<!-- ==================== P2 规则编辑抽屉 ==================== -->
-<div class="mask" data-mask="drawer"></div>
-<div class="drawer" data-drawer>
-  <div class="drawer-h">
-    <h3 id="drawerTitle">新增计费规则</h3>
-    <button class="icon-close" data-close-drawer aria-label="关闭">×</button>
-  </div>
-  <div class="drawer-b">
+<!-- ==================== P2 规则编辑弹窗（新增/编辑共用） ==================== -->
+<div class="modal-mask" data-modal="rule">
+  <div class="modal xl">
+    <div class="modal-h">
+      <h3 id="ruleModalTitle">新增计费规则</h3>
+      <button class="icon-close" data-close-rule aria-label="关闭">×</button>
+    </div>
+    <div class="modal-b">
     <!-- 基本信息 -->
     <div class="form-section">
       <div class="fs-title">基本信息</div>
@@ -270,7 +260,6 @@
           <label><span class="req">*</span>费率合同</label>
           <select class="sel" id="eContract">
             <option value="">请选择费率合同</option>
-            <option value="HT-2026-001">HT-2026-001 零跑汽车运输服务合同（应收）</option>
             <option value="HT-2026-002">HT-2026-002 宏图物流运输服务合同（应付）</option>
           </select>
           <span class="hint" id="contractDir">选择合同后带出结算方向与结算对象</span>
@@ -424,9 +413,10 @@
       <div class="err" id="formErr" style="margin-top:10px"></div>
     </div>
   </div>
-  <div class="drawer-f">
-    <button class="btn" data-close-drawer>取消</button>
-    <button class="btn primary" data-action="save-rule">保存</button>
+    <div class="modal-f">
+      <button class="btn" data-close-rule>取消</button>
+      <button class="btn primary" data-action="save-rule">保存</button>
+    </div>
   </div>
 </div>
 
@@ -441,7 +431,7 @@
       <div class="grid3">
         <div class="field">
           <label><span class="req">*</span>结算方向</label>
-          <select class="sel" id="cDir"><option value="应收">应收</option><option value="应付">应付</option></select>
+          <select class="sel" id="cDir"><option value="应付">应付</option></select>
         </div>
         <div class="field">
           <label><span class="req">*</span>计费模式</label>
@@ -549,28 +539,27 @@
 
   /* ---------------- 费率合同 ---------------- */
   var CONTRACTS = {
-    'HT-2026-001': { name:'零跑汽车运输服务合同', dir:'应收', party:'零跑汽车有限公司', currency:'CNY' },
     'HT-2026-002': { name:'宏图物流运输服务合同', dir:'应付', party:'宏图物流有限公司', currency:'CNY' }
   };
 
   /* ---------------- 计费规则 mock ---------------- */
   var RULES = [
-    { id:'BM-RL-000001', name:'华东重货阶梯价（厢式/牵引）', contract:'HT-2026-001', dir:'应收', mode:'weight',
+    { id:'BM-RL-000001', name:'华东重货阶梯价（厢式/牵引）', contract:'HT-2026-002', dir:'应付', mode:'weight',
       vehicles:['厢式货车','牵引车'], route:'', unit:'吨', defaultPrice:780, startKm:0, minFee:0,
       tiers:[{from:0,to:5,price:800},{from:5,to:10,price:750},{from:10,to:null,price:700}],
       vehiclePrices:{}, priority:10, start:'2026-01-01', end:'2026-12-31', status:'启用', remark:'' },
-    { id:'BM-RL-000002', name:'轻抛货按立方计价', contract:'HT-2026-001', dir:'应收', mode:'volume',
+    { id:'BM-RL-000002', name:'轻抛货按立方计价', contract:'HT-2026-002', dir:'应付', mode:'volume',
       vehicles:[], route:'', unit:'立方米', defaultPrice:120, startKm:0, minFee:300,
       tiers:[{from:0,to:10,price:120},{from:10,to:null,price:110}],
       vehiclePrices:{}, priority:20, start:'2026-01-01', end:'2026-12-31', status:'启用', remark:'' },
-    { id:'BM-RL-000003', name:'城际整车按里程', contract:'HT-2026-001', dir:'应收', mode:'mileage',
+    { id:'BM-RL-000003', name:'城际整车按里程', contract:'HT-2026-002', dir:'应付', mode:'mileage',
       vehicles:[], route:'', unit:'公里', defaultPrice:6.5, startKm:20, minFee:500,
       tiers:[], vehiclePrices:{'冷藏车':8.2,'厢式货车':6.5}, priority:30, start:'2026-01-01', end:'2026-12-31', status:'启用', remark:'' },
-    { id:'BM-RL-000004', name:'上海—苏州往返包趟', contract:'HT-2026-001', dir:'应收', mode:'trip',
+    { id:'BM-RL-000004', name:'上海—苏州往返包趟', contract:'HT-2026-002', dir:'应付', mode:'trip',
       vehicles:[], route:'RT-SH-SZ', unit:'趟', defaultPrice:0, startKm:0, minFee:0,
       tiers:[], vehiclePrices:{}, tripDir:'往返', oneWay:1000, round:1800,
       priority:5, start:'2026-01-01', end:'2026-12-31', status:'启用', remark:'指定路线一个来回 1800 元' },
-    { id:'BM-RL-000005', name:'宏图物流整车重货价（应付）', contract:'HT-2026-002', dir:'应付', mode:'weight',
+    { id:'BM-RL-000005', name:'宏图物流整车重货价', contract:'HT-2026-002', dir:'应付', mode:'weight',
       vehicles:['厢式货车','牵引车','挂车'], route:'', unit:'吨', defaultPrice:680, startKm:0, minFee:0,
       tiers:[], vehiclePrices:{'厢式货车':650,'牵引车':700}, priority:100, start:'2026-01-01', end:'2026-12-31', status:'启用', remark:'' }
   ];
@@ -626,7 +615,7 @@
     var rows=RULES.filter(matches).sort(function(a,b){ return a.priority-b.priority || a.id.localeCompare(b.id); });
     $('#ruleCount').textContent='共 '+rows.length+' 条';
     var html=rows.map(function(r){
-      var dirTag=r.dir==='应收'?'green':'blue';
+      var dirTag='blue';
       var stTag=r.status==='启用'?'green':'gray';
       var veh=r.vehicles.length?r.vehicles.join('、'):'全部车型';
       var route=r.route?(ROUTES[r.route]||r.route):'—';
@@ -653,22 +642,20 @@
     $('#ruleBody').innerHTML=html;
   }
 
-  /* ---------------- 抽屉 ---------------- */
+  /* ---------------- 规则编辑弹窗 ---------------- */
   var draft=null;
-  function openDrawer(rule){
+  function openRuleModal(rule){
     draft = rule ? JSON.parse(JSON.stringify(rule)) : {
-      id:'', name:'', contract:'', dir:'应收', mode:'weight', vehicles:[], route:'', unit:'吨',
+      id:'', name:'', contract:'', dir:'应付', mode:'weight', vehicles:[], route:'', unit:'吨',
       defaultPrice:'', startKm:0, minFee:'', tiers:[], vehiclePrices:{}, priority:100,
       start:'2026-01-01', end:'2026-12-31', status:'启用', remark:'', tripDir:'往返', oneWay:'', round:''
     };
-    $('#drawerTitle').textContent = rule ? '编辑计费规则 · '+rule.id : '新增计费规则';
+    $('#ruleModalTitle').textContent = rule ? '编辑计费规则 · '+rule.id : '新增计费规则';
     fillForm();
-    $('[data-mask="drawer"]').classList.add('show');
-    $('[data-drawer]').classList.add('open');
+    $('[data-modal="rule"]').classList.add('show');
   }
-  function closeDrawer(){
-    $('[data-mask="drawer"]').classList.remove('show');
-    $('[data-drawer]').classList.remove('open');
+  function closeRuleModal(){
+    $('[data-modal="rule"]').classList.remove('show');
   }
   function fillForm(){
     $('#eContract').value=draft.contract;
@@ -742,7 +729,7 @@
     }).join('');
   }
 
-  /* 抽屉内输入同步 */
+  /* 弹窗内输入同步 */
   document.addEventListener('input', function(e){
     var t=e.target;
     if (!t.dataset || t.dataset.k==null) return;
@@ -815,7 +802,7 @@
     draft.minFee = Number(draft.minFee)||0;
     draft.oneWay = Number(draft.oneWay)||0;
     draft.round = Number(draft.round)||0;
-    draft.dir = CONTRACTS[draft.contract] ? CONTRACTS[draft.contract].dir : '应收';
+    draft.dir = CONTRACTS[draft.contract] ? CONTRACTS[draft.contract].dir : '应付';
     if (!draft.tiers) draft.tiers=[];
 
     if (draft.id) {
@@ -827,12 +814,12 @@
       draft.id='BM-RL-'+String(max+1).padStart(6,'0');
       RULES.push(draft); toast('规则已新增');
     }
-    closeDrawer(); renderList();
+    closeRuleModal(); renderList();
   }
 
   /* ---------------- 试算 ---------------- */
   function resetCalcForm(rule){
-    $('#cDir').value = rule ? rule.dir : '应收';
+    $('#cDir').value = rule ? rule.dir : '应付';
     $('#cMode').value = rule ? rule.mode : 'weight';
     if (rule && rule.route) $('#cRoute').value = rule.route;
     if (rule && rule.tripDir) $('#cTripDir').value = rule.tripDir;
@@ -943,14 +930,14 @@
   /* ---------------- 事件 ---------------- */
   var pendingDisableId=null;
   document.addEventListener('click', function(e){
-    var t=e.target.closest('[data-action],[data-edit],[data-toggle],[data-calc-rule],[data-close-drawer],[data-close-modal],[data-del-tier],[data-del-vp],[data-vehicle],[data-mode],[data-goto],[data-mask]');
+    var t=e.target.closest('[data-action],[data-edit],[data-toggle],[data-calc-rule],[data-close-rule],[data-close-modal],[data-del-tier],[data-del-vp],[data-vehicle],[data-mode],[data-goto],[data-modal]');
     if (!t) return;
 
-    if (t.dataset.mask==='drawer') { closeDrawer(); return; }
+    if (t.dataset.modal==='rule' && t===e.target) { closeRuleModal(); return; }
     if (t.dataset.goto==='list') { closeModal('calc'); closeModal('confirm'); return; }
-    if (t.hasAttribute('data-close-drawer')) { closeDrawer(); return; }
+    if (t.hasAttribute('data-close-rule')) { closeRuleModal(); return; }
     if (t.hasAttribute('data-close-modal')) { $$('.modal-mask').forEach(function(m){ m.classList.remove('show'); }); return; }
-    if (t.dataset.edit) { var r1=RULES.find(function(x){return x.id===t.dataset.edit;}); if(r1) openDrawer(r1); return; }
+    if (t.dataset.edit) { var r1=RULES.find(function(x){return x.id===t.dataset.edit;}); if(r1) openRuleModal(r1); return; }
     if (t.dataset.calcRule) { var r2=RULES.find(function(x){return x.id===t.dataset.calcRule;}); if(r2) openCalc(r2); return; }
     if (t.dataset.toggle) {
       var r3=RULES.find(function(x){return x.id===t.dataset.toggle;});
@@ -981,7 +968,7 @@
         $('#fContract').value=''; $('#fName').value=''; $('#fMode').value=''; $('#fVehicle').value='';
         $('#fDir').value=''; $('#fStatus').value='启用';
         readFilters(); renderList(); break;
-      case 'new-rule': openDrawer(null); break;
+      case 'new-rule': openRuleModal(null); break;
       case 'save-rule': saveRule(); break;
       case 'add-tier':
         if (draft.mode==='trip') { toast('按趟次不维护阶梯'); break; }

@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD-OM-001 订单管理 · 高保真交互原型</title>
+<style>
+  /* ============================================================
+     设计令牌 — 对齐 lcdesign-web（LC Design）视觉基线
+     主色 #009100 · 正文 14px · 表头 #F8F7F7 · 圆角 4/8px
+     ============================================================ */
+  :root {
+    --bg: #F8F8F8; --panel: #FFFFFF; --sidebar-bg: #FFFFFF;
+    --ink: #0A0E0A; --sub: #3B3E3B; --muted: #9D9F9D;
+    --line: #E6E6E5; --line-soft: #F8F7F7;
+    --brand: #009100; --brand-hover: #00A800; --brand-dark: #007400;
+    --brand-weak: #E9FAEB; --brand-edge: #B7E0B9;
+    --red: #B91919; --red-weak: #F8E8E8;
+    --yellow: #C8A12B; --yellow-weak: #FAF6EA;
+    --blue: #2261DD; --blue-weak: #E9EEF9;
+    --shadow: 0 4px 10px rgba(10, 14, 10, .12);
+    --shadow-lg: 0 10px 24px rgba(10, 14, 10, .15);
+    --radius: 8px; --radius-sm: 4px; --radius-pill: 999px;
+    --t-fast: .15s ease;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { color: var(--sub); background: var(--bg); line-height: 1.5;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+         font-size: 14px; }
+  button, select, textarea, input { font: inherit; }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+  .mono { font-family: "SF Mono", Consolas, monospace; font-size: 13px; }
+  .muted { color: var(--muted); }
+
+  /* ===== 原型导航条（文档信息 + 界面切换） ===== */
+  .proto-bar { position: sticky; top: 0; z-index: 95; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+               min-height: 64px; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+  .proto-bar .pb-t { font-size: 16px; font-weight: 600; color: var(--ink); }
+  .proto-bar .pb-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .ptabs { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+  .ptab { height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-sm); background: transparent;
+          color: var(--sub); font-size: 14px; transition: all var(--t-fast); }
+  .ptab:hover { background: var(--line-soft); color: var(--brand); }
+  .ptab.active { background: var(--brand-weak); color: var(--brand); font-weight: 600; }
+
+  /* ===== 平台框架：左侧菜单 + 顶栏 + 内容 ===== */
+  .app { display: flex; min-height: calc(100vh - 64px); }
+  .sidebar { width: 200px; flex-shrink: 0; background: var(--sidebar-bg); border-right: 1px solid var(--line);
+             padding: 12px 8px; position: sticky; top: 64px; height: calc(100vh - 64px); overflow-y: auto; }
+  .sb-brand { display: flex; gap: 8px; align-items: center; height: 40px; padding: 0 8px 8px; }
+  .sb-mark { width: 28px; height: 28px; border-radius: var(--radius-sm); display: grid; place-items: center;
+             color: #fff; font-weight: 600; font-size: 12px; background: var(--brand); }
+  .sb-brand strong { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .sb-group { color: var(--muted); font-size: 12px; padding: 12px 8px 4px; }
+  .sb-item { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px;
+             border-radius: var(--radius-sm); font-size: 14px; color: var(--sub); transition: all var(--t-fast); }
+  .sb-item:hover { background: var(--line-soft); color: var(--brand); }
+  .sb-item.active { background: var(--brand-weak); color: var(--brand); font-weight: 500; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { min-height: 56px; background: #fff; border-bottom: 1px solid var(--line);
+            display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 16px;
+            position: sticky; top: 64px; z-index: 90; }
+  .page-head { display: flex; align-items: baseline; gap: 16px; min-width: 0; flex-wrap: wrap; }
+  .page-title { font-size: 16px; font-weight: 500; color: var(--ink); }
+  .page-sub { font-size: 14px; color: var(--sub); }
+  .user-chip { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--sub); }
+  .user-chip .ava { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+                    color: #fff; font-size: 12px; font-weight: 600; background: var(--brand); }
+  .content { flex: 1; padding: 16px 16px 24px; min-width: 0; }
+
+  /* ===== 卡片 ===== */
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
+  .card-h { min-height: 48px; padding: 0 16px; border-bottom: 1px solid var(--line-soft); font-weight: 600; font-size: 14px;
+            color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-b { padding: 16px; }
+
+  /* ===== 按钮（LC Design 基线：32px / 14px / 4px 圆角） ===== */
+  .btn { height: 32px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+         color: var(--sub); background: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+         font-size: 14px; line-height: 1; transition: all var(--t-fast); }
+  .btn:hover { border-color: var(--brand); color: var(--brand); }
+  .btn:focus-visible { outline: 2px solid var(--brand-weak); outline-offset: 1px; }
+  .btn.primary { color: #fff; border-color: var(--brand); background: var(--brand); }
+  .btn.primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); color: #fff; }
+  .btn.danger { color: #fff; border-color: var(--red); background: var(--red); }
+  .btn.danger:hover { opacity: .9; color: #fff; }
+  .btn.sm { height: 28px; padding: 0 10px; font-size: 13px; }
+
+  /* ===== 表格（14px / #F8F7F7 表头 / stripe） ===== */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--sub); }
+  th, td { padding: 12px; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: middle; }
+  th { color: var(--sub); background: var(--line-soft); font-weight: 600; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  tbody tr { transition: background var(--t-fast); }
+  tbody tr:hover { background: var(--line-soft); }
+  table.stripe tbody tr:nth-child(even) { background: #FCFBFB; }
+  tbody tr.selected, tbody tr.selected:hover { background: var(--brand-weak); }
+  .c-check { text-align: center; width: 40px; }
+
+  /* ===== 行内操作列（与工具栏同编号按钮共用逻辑） ===== */
+  .c-act { white-space: nowrap; }
+  .act { border: 0; background: none; padding: 0; height: auto; font-size: 13px; line-height: 20px;
+         color: var(--brand); text-decoration: none; transition: color var(--t-fast); }
+  .act:hover { color: var(--brand-hover); text-decoration: underline; }
+  .act:focus-visible { outline: 2px solid var(--brand-weak); outline-offset: 2px; border-radius: 2px; }
+  .act.danger { color: var(--red); }
+  .act.danger:hover { color: #D32020; text-decoration: underline; }
+  .act-sep { color: var(--line); margin: 0 6px; font-size: 12px; }
+  td.empty { text-align: center; color: var(--muted); padding: 32px 12px; }
+  .link { color: var(--brand); text-decoration: none; }
+  .link:hover { text-decoration: underline; }
+
+  /* ===== 标签（tag effect="light"） ===== */
+  .status { display: inline-flex; align-items: center; gap: 4px; height: 22px; border-radius: var(--radius-sm);
+            padding: 0 10px; border: 1px solid transparent; font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .status.green { color: var(--brand); background: var(--brand-weak); border-color: var(--brand-edge); }
+  .status.gray { color: var(--sub); background: var(--line-soft); border-color: var(--line); }
+  .status.blue { color: var(--blue); background: var(--blue-weak); border-color: #D6E0F5; }
+  .status.yellow { color: #8C6D12; background: var(--yellow-weak); border-color: #EFE3BF; }
+  .status.red { color: var(--red); background: var(--red-weak); border-color: #F0D0D0; }
+  .tag-urgent { display: inline-flex; align-items: center; height: 20px; border-radius: var(--radius-sm); padding: 0 8px;
+                font-size: 12px; font-weight: 600; color: var(--red); background: var(--red-weak); border: 1px solid #F0D0D0; }
+  .tag-no { color: var(--muted); }
+
+  /* ===== 查询区 ===== */
+  .qgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 24px; }
+  .qitem { display: flex; align-items: center; gap: 8px; }
+  .qlabel { width: 96px; text-align: right; font-size: 14px; color: var(--sub); flex-shrink: 0; }
+  .qact { display: flex; gap: 8px; align-items: center; justify-content: flex-start; }
+  .qrange { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+  .qrange .txt { min-width: 0; }
+
+  /* ===== 输入控件（32px / 14px / 4px 圆角） ===== */
+  .txt, .sel { width: 100%; height: 32px; padding: 0 12px; border: 1px solid var(--line);
+               border-radius: var(--radius-sm); font-size: 14px; color: var(--sub); background: #fff; outline: none;
+               transition: border-color var(--t-fast); }
+  .txt::placeholder, .ta::placeholder { color: var(--muted); }
+  .txt:focus, .sel:focus, .ta:focus { border-color: var(--brand); }
+  .txt:disabled { background: var(--bg); color: var(--muted); cursor: not-allowed; }
+  .sel:disabled { background: var(--bg); color: var(--muted); cursor: not-allowed; }
+  .ta { width: 100%; min-height: 72px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+        font-size: 14px; color: var(--sub); background: #fff; outline: none; resize: vertical; transition: border-color var(--t-fast); }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); margin: 0; }
+  .txt.sm, .sel.sm { height: 28px; padding: 0 8px; font-size: 13px; }
+
+  /* ===== 工具栏 / 分页（total/sizes/prev/pager/next/jumper，右对齐） ===== */
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line-soft); }
+  .toolbar .sep { width: 1px; height: 16px; background: var(--line); margin: 0 4px; }
+  .pager { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 12px 16px;
+           color: var(--sub); font-size: 14px; flex-wrap: wrap; }
+  .pager b { color: var(--ink); font-weight: 600; }
+  .pg-btn { min-width: 24px; height: 24px; padding: 0 6px; border: 1px solid var(--line); background: #fff; border-radius: var(--radius-sm);
+            font-size: 13px; color: var(--sub); }
+  .pg-btn:hover { border-color: var(--brand); color: var(--brand); }
+  .pg-btn.active { border-color: var(--brand); color: var(--brand); font-weight: 600; }
+  .pg-sel { height: 28px; width: auto; padding: 0 8px; font-size: 13px; }
+  .pg-jump { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  .pg-input { width: 44px; height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+              text-align: center; color: var(--sub); background: #fff; outline: none; }
+  .pg-input:focus { border-color: var(--brand); }
+
+  /* ===== P2 表单弹窗（分区纵向折叠 + 明细子表行内编辑） ===== */
+  .modal.xl { width: 1120px; max-width: 96vw; max-height: 88vh; display: flex; flex-direction: column; }
+  .modal.xl .modal-b { flex: 1; overflow-y: auto; padding: 16px; }
+  .sec { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; background: #fff; overflow: hidden; }
+  .sec-h { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; background: var(--line-soft);
+           font-weight: 600; font-size: 14px; color: var(--ink); cursor: pointer; user-select: none; transition: background var(--t-fast); }
+  .sec-h:hover { background: var(--brand-weak); }
+  .sec-h .arrow { font-size: 10px; color: var(--brand); transition: transform var(--t-fast); display: inline-block; }
+  .sec.closed .arrow { transform: rotate(-90deg); }
+  .sec-h .cnt { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 400; }
+  .sec-b { padding: 16px; border-top: 1px solid var(--line-soft); }
+  .sec.closed .sec-b { display: none; }
+  .fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+  .fitem { display: flex; align-items: flex-start; }
+  .flabel { width: 112px; text-align: right; padding-right: 12px; color: var(--sub); font-size: 14px;
+            flex-shrink: 0; line-height: 32px; }
+  .flabel .req { color: var(--red); margin-right: 4px; }
+  .fctrl { flex: 1; min-width: 0; }
+  .span2 { grid-column: 1 / -1; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+  .radio { display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; line-height: 32px; cursor: pointer; font-size: 14px; color: var(--sub); }
+  .form-f { min-height: 56px; padding: 0 16px; border-top: 1px solid var(--line); display: flex; align-items: center;
+            justify-content: flex-end; gap: 8px; background: #fff; }
+  .sub-tb-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+  .sub-tb-bar .hint { margin: 0 0 0 auto; }
+  .sub-tb-wrap { overflow-x: auto; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); }
+  .sub-tb { min-width: 1290px; }
+  .sub-tb th, .sub-tb td { padding: 8px; }
+  .sub-tb th { font-size: 13px; background: var(--line-soft); }
+  .sub-tb td .txt, .sub-tb td .sel { font-size: 13px; }
+  .cell-ro { font-size: 13px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cell-num { text-align: right; }
+  .totals-bar { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; padding: 10px 12px; margin-top: 12px;
+                background: var(--line-soft); border: 1px solid var(--line-soft); border-radius: var(--radius-sm);
+                font-size: 13px; color: var(--sub); }
+  .totals-bar b { color: var(--ink); font-weight: 600; }
+
+  /* ===== P3 详情页 ===== */
+  .dcard { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
+  .dcard-t { min-height: 44px; padding: 0 16px; background: var(--line-soft); border-bottom: 1px solid var(--line-soft);
+             font-weight: 600; font-size: 14px; color: var(--ink); display: flex; gap: 8px; align-items: center; }
+  .dcard-b { padding: 16px; }
+  .subtabs { display: flex; gap: 4px; align-items: flex-end; }
+  .subtab { border: 0; background: none; padding: 12px 14px; font-size: 14px; color: var(--muted);
+            border-bottom: 2px solid transparent; cursor: pointer; font-family: inherit; }
+  .subtab:hover { color: var(--ink); }
+  .subtab.active { color: var(--brand); border-bottom-color: var(--brand); font-weight: 600; }
+  .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .detail-field { padding: 12px; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); background: #FCFBFB; }
+  .detail-field span { display: block; color: var(--muted); font-size: 12px; }
+  .detail-field strong { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--ink); word-break: break-all; }
+  .detail-field .mono { font-size: 13px; }
+  .d-tb-wrap { overflow-x: auto; }
+  .d-tb { min-width: 1100px; }
+  .d-tb td, .d-tb th { padding: 10px 12px; font-size: 13px; }
+  .p3-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .p3-head .ttl { font-size: 16px; font-weight: 600; color: var(--ink); }
+  .p3-head .acts { margin-left: auto; display: flex; gap: 8px; }
+
+  /* ===== 订单流程节点链路（P3，R-OM42/43） ===== */
+  .flow-meta { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .flow-meta .mono { color: var(--sub); }
+  .flow-chain { display: flex; align-items: flex-start; overflow-x: auto; padding: 6px 4px 14px; }
+  .flow-node { position: relative; flex: 1 0 92px; min-width: 92px; text-align: center; padding-top: 30px; }
+  .flow-node::before { content: ""; position: absolute; top: 9px; left: 0; right: 0; height: 2px; background: var(--line); }
+  .flow-node:first-child::before { left: 50%; }
+  .flow-node:last-child::before { right: 50%; }
+  .flow-node.done::before, .flow-node.current::before { background: var(--brand); }
+  .flow-node .dot { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 20px; height: 20px;
+                    border-radius: 50%; background: #fff; border: 2px solid var(--line); display: grid; place-items: center;
+                    font-size: 11px; line-height: 1; color: var(--muted); }
+  .flow-node.done .dot { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .flow-node.current .dot { border-color: var(--blue); color: var(--blue); box-shadow: 0 0 0 4px var(--blue-weak); }
+  .flow-node.fail .dot { border-color: var(--red); color: var(--red); background: var(--red-weak); }
+  .flow-node.skip .dot { border-style: dashed; }
+  .flow-node.stop .dot { border-color: var(--line); color: var(--muted); background: var(--line-soft); }
+  .flow-node .nm { font-size: 12.5px; font-weight: 500; color: var(--ink); }
+  .flow-node.pending .nm, .flow-node.stop .nm { color: var(--muted); font-weight: 400; }
+  .flow-node.skip .nm { color: var(--muted); text-decoration: line-through; }
+  .flow-node .st { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; }
+  .flow-node.current .st { color: var(--blue); }
+  .flow-node.fail .st { color: var(--red); }
+  .flow-tip { margin-top: 10px; font-size: 12px; color: var(--muted); }
+
+  /* ===== 弹窗（header 52 / footer 56 / 8px 圆角） ===== */
+  .mask { position: fixed; inset: 0; background: rgba(10, 14, 10, .4); display: flex; align-items: flex-start;
+          justify-content: center; padding-top: 10vh; z-index: 100; }
+  .modal { width: 500px; max-width: 92vw; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-lg);
+           animation: pop .18s ease; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } }
+  .modal-h { min-height: 52px; padding: 0 20px; font-weight: 600; font-size: 16px; color: var(--ink);
+             border-bottom: 1px solid var(--line-soft); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .dlg-tag { font-size: 12px; font-weight: 500; font-family: "SF Mono", Consolas, monospace;
+             background: var(--brand-weak); color: var(--brand); border-radius: var(--radius-sm); padding: 2px 8px; }
+  .modal-x { border: 0; background: none; color: var(--muted); font-size: 16px; line-height: 1; }
+  .modal-x:hover { color: var(--ink); }
+  .modal-b { padding: 20px; font-size: 14px; color: var(--sub); line-height: 1.6; }
+  .modal-f { min-height: 56px; padding: 0 20px; border-top: 1px solid var(--line-soft); display: flex;
+             align-items: center; justify-content: flex-end; gap: 8px; }
+  .modal-warn { display: flex; gap: 12px; align-items: flex-start; }
+  .warn-ic { width: 26px; height: 26px; border-radius: 50%; background: var(--yellow-weak); color: var(--yellow);
+             font-weight: 600; display: grid; place-items: center; flex-shrink: 0; font-size: 14px; }
+  .warn-ic.red { background: var(--red-weak); color: var(--red); }
+  .result-box { margin-top: 12px; background: var(--yellow-weak); border: 1px solid #EFE3BF; border-radius: var(--radius-sm); padding: 12px; }
+  .result-box a { color: var(--blue); }
+  .upload-box { border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: 20px; text-align: center;
+                color: var(--muted); font-size: 13px; background: #FCFBFB; }
+  .radio-line { display: flex; align-items: center; gap: 6px; margin: 8px 0; cursor: pointer; }
+
+  /* ===== Toast（顶部居中，LC message 风格） ===== */
+  #toast { position: fixed; left: 50%; top: 80px; transform: translateX(-50%); z-index: 300;
+           display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .toast-item { padding: 10px 16px; border-radius: var(--radius-sm); color: #fff; font-size: 14px;
+                box-shadow: var(--shadow); animation: tin .2s ease; max-width: 80vw; }
+  @keyframes tin { from { opacity: 0; transform: translateY(-8px); } }
+  .toast-info { background: var(--sub); }
+  .toast-success { background: var(--brand); }
+  .toast-error { background: var(--red); }
+  .toast-warn { background: var(--yellow); }
+  .note-strip { border: 1px solid var(--brand-edge); background: #F6FBF6; border-radius: var(--radius);
+                padding: 12px 16px; font-size: 14px; color: var(--sub); line-height: 1.6; }
+
+  /* ===== 侧栏三级导航（模块→组→项，可折叠＋可跳转；演示导航） ===== */
+  .sb-mod { display:flex; align-items:center; gap:6px; padding:8px; margin-top:6px; font-size:13px; font-weight:600;
+            color:var(--ink); cursor:pointer; user-select:none; border-radius:var(--radius-sm); }
+  .sb-mod:hover { background:var(--line-soft); color:var(--brand); }
+  .sb-mod .arr, .sb-group .arr { font-size:9px; display:inline-block; transition:transform .15s ease; color:var(--muted); }
+  .sb-mod.open .arr, .sb-group.open .arr { transform:rotate(90deg); }
+  .sb-modbody.collapsed, .sb-items.collapsed { display:none; }
+  .sb-group { display:flex; align-items:center; gap:6px; cursor:pointer; user-select:none; }
+  .sb-group:hover { color:var(--brand); }
+  .sb-item { min-height:30px; font-size:13.5px; }
+  .sb-item.nav { cursor:pointer; }
+  .sb-item.nav:hover { background:var(--line-soft); color:var(--brand); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ 原型导航条 ═══════════ -->
+<div class="proto-bar">
+  <div>
+    <div class="pb-t">PRD-OM-001 订单管理 · 高保真交互原型</div>
+    <div class="pb-sub">订单管理 OMS · 订单中心-订单管理 · V1.23（草稿） · 收货工厂 + 包装物料关系（PRD-MD-012）· 订单明细箱标签子表（D7）· P3 明细/箱标签/流程子 Tab · 箱标签按明细行关联与【追溯】 · 自送/循环取货-专车/循环取货-拼车/分段 · 原型 P1/P2/P3 + D1~D7</div>
+  </div>
+  <div class="ptabs">
+    <button class="ptab active" data-k="p1">P1 订单列表</button>
+    <button class="ptab" data-k="p2">P2 表单弹窗</button>
+    <button class="ptab" data-k="p3">P3 订单详情</button>
+  </div>
+</div>
+
+<div class="app">
+  <!-- ═══════════ 左侧菜单 ═══════════ -->
+  <aside class="sidebar">
+  <div class="sb-brand"><div class="sb-mark">OT</div><strong>OTWB 平台</strong></div>
+  <div class="sb-mod"><span class="arr">▶</span>基础资料 MDM</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-group"><span class="arr">▶</span>合作伙伴</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-001-客户主数据-原型.html')">客户</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-002-承运商主数据-原型.html')">承运商</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-004-供应商主数据-原型.html')">供应商</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>货物与包装</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-003-物料主数据-原型.html')">物料</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-009-物料供应商地址映射-原型.html')">物料供应商地址映射</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-012-包装物料关系-原型.html')">包装物料关系</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-014-托盘主数据-原型.html')">托盘</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>地点与设施</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-007-地址主数据-原型.html')">地址</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-008-月台主数据-原型.html')">月台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-010-区域主数据-原型.html')">区域</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-013-工厂主数据-原型.html')">工厂</div>
+    </div>
+  </div>
+  <div class="sb-mod open"><span class="arr">▶</span>订单管理 OMS</div>
+  <div class="sb-modbody">
+    <div class="sb-item nav active" onclick="navTo('PRD-OM-001-订单管理-原型.html')">订单管理</div>
+    <div class="sb-group"><span class="arr">▶</span>基础资料</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-006-单据类型-原型.html')">单据类型</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>策略管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-002-承运商分配规则-原型.html')">承运商分配规则</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-003-订单流程配置-原型.html')">订单流程配置</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-004-合单规则-原型.html')">合单规则</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-005-合单监控-原型.html')">合单监控</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>运输管理 TMS</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-002-运输计划-原型.html')">运输计划</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-003-配载管理-原型.html')">配载</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-004-运输任务-原型.html')">运输任务</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-007-系统参数配置-原型.html')">系统参数配置</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-013-箱标签追溯-原型.html')">箱标签追溯</div>
+    <div class="sb-group"><span class="arr">▶</span>基础资料</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-009-车辆主数据-原型.html')">车辆</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-011-月台日历-原型.html')">月台日历</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-012-车队主数据-原型.html')">车队</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>策略管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-005-路线匹配规则-原型.html')">路线匹配规则</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>结算管理 BMS</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-item nav" onclick="navTo('PRD-BM-001-计费规则配置-原型.html')">计费规则配置</div>
+    <div class="sb-item nav" onclick="navTo('PRD-BM-002-结算单-原型.html')">结算单</div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>移动端 APP</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-item nav" onclick="navTo('PRD-APP-001-司机端登录-原型.html')">司机端登录</div>
+    <div class="sb-item nav" onclick="navTo('PRD-APP-002-司机端工作台-原型.html')">司机端工作台</div>
+    <div class="sb-item nav" onclick="navTo('PRD-APP-003-司机端运输任务-原型.html')">司机端运输任务</div>
+  </div>
+  </aside>
+
+  <!-- ═══════════ 主区域 ═══════════ -->
+  <main class="main">
+    <div class="topbar">
+      <div class="page-head">
+        <span class="page-title">订单管理</span>
+        <span class="page-sub">订单管理 / 订单中心 / 订单管理 · 统一接单：SRM ASN、WMS 拉动、调拨、EDI、OpenAPI、手工、Excel</span>
+      </div>
+      <div class="user-chip"><div class="ava">李</div>订单员 · 李四</div>
+    </div>
+
+    <div class="content">
+
+      <!-- ═══════════ P1 订单列表 ═══════════ -->
+      <section id="screen-p1">
+        <div class="card">
+          <div class="card-b">
+            <div class="qgrid">
+              <div class="qitem"><div class="qlabel">OMS订单号</div><input class="txt mono" id="q-ono" placeholder="支持模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">采购订单号</div><input class="txt mono" id="q-pono" placeholder="支持模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">外部订单号</div><input class="txt mono" id="q-extno" placeholder="支持模糊匹配（含明细行）"></div>
+              <div class="qitem"><div class="qlabel">订单来源</div>
+                <select class="sel" id="q-source">
+                  <option>全部</option><option>手工录入</option><option>Excel导入</option><option>EDI</option>
+                  <option>OpenAPI</option><option>SRM</option><option>WMS</option><option>LWMS</option>
+                </select></div>
+              <div class="qitem"><div class="qlabel">订单场景</div>
+                <select class="sel" id="q-scene">
+                  <option>全部</option><option>零部件</option><option>备件</option><option>整车</option><option>KD</option><option>零星领料</option>
+                </select></div>
+              <div class="qitem"><div class="qlabel">订单类型</div>
+                <select class="sel" id="q-type">
+                  <option>全部</option><option>ASN</option><option>TWD拉动单</option><option>调拨单</option><option>排序单</option><option>退货单</option>
+                </select></div>
+              <div class="qitem"><div class="qlabel">收货工厂</div><input class="txt" id="q-factory" placeholder="工厂名称模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">供应商</div><input class="txt" id="q-supp" placeholder="代码/名称模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">承运商</div><input class="txt" id="q-carr" placeholder="代码/名称模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">订单状态</div>
+                <select class="sel" id="q-status">
+                  <option>全部</option><option>新建</option><option>已审核</option><option>已发布</option>
+                  <option>发布失败</option><option>执行中</option><option>已完成</option><option>已关闭</option><option>已取消</option>
+                </select></div>
+              <div class="qitem"><div class="qlabel">紧急度</div>
+                <select class="sel" id="q-urgency"><option>全部</option><option>低</option><option>中</option><option>高</option><option>紧急</option></select></div>
+              <div class="qitem"><div class="qlabel">运输方式</div>
+                <select class="sel" id="q-tmode">
+                  <option>全部</option><option>公路</option><option>快递</option><option>铁路</option><option>水运</option><option>航空</option>
+                </select></div>
+              <div class="qitem"><div class="qlabel">要求到货日期</div>
+                <div class="qrange"><input class="txt" type="date" id="q-date1" title="开始日期"><span class="muted">~</span><input class="txt" type="date" id="q-date2" title="结束日期"></div></div>
+              <div class="qact" style="margin-top:8px">
+                <button class="btn primary" onclick="renderList()">查 询</button>
+                <button class="btn" onclick="resetQuery()">重 置</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">订单列表 <span class="muted" style="font-weight:400;font-size:11px">P1 主界面</span></div>
+          <div class="toolbar">
+            <button class="btn primary" onclick="tb('add')">＋ 新增</button>
+            <button class="btn" onclick="tb('delete')">删除</button>
+            <span class="sep"></span>
+            <button class="btn" onclick="tb('audit')">审核</button>
+            <button class="btn" onclick="tb('publish')">发布</button>
+            <button class="btn" onclick="tb('close')">关闭</button>
+            <span class="sep"></span>
+            <button class="btn" onclick="tb('import')">导入</button>
+            <button class="btn" onclick="tb('export')">导出</button>
+          </div>
+          <table class="stripe">
+            <thead>
+              <tr>
+                <th class="c-check"><input type="checkbox" id="ck-all"></th>
+                <th>OMS订单号</th><th>订单状态</th><th>订单类型</th><th>订单场景</th><th>订单来源</th>
+                <th>外部订单号</th><th>收货工厂</th><th>供应商名称</th><th>承运商名称</th><th>发货地址 → 收货地址</th><th>运输方式</th>
+                <th>要求到货日期</th><th>紧急度</th><th>创建时间</th><th style="width:260px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="p1-tbody"></tbody>
+          </table>
+          <div class="pager">
+            <span>共 <b id="p1-count">0</b> 条</span>
+            <span class="muted">已勾选 <b id="p1-selcount">0</b> 条</span>
+            <select class="sel pg-sel" aria-label="每页条数">
+              <option>10 条/页</option><option>20 条/页</option><option>50 条/页</option>
+            </select>
+            <button class="pg-btn" aria-label="上一页">‹</button>
+            <button class="pg-btn active">1</button>
+            <button class="pg-btn" aria-label="下一页">›</button>
+            <span class="pg-jump">前往 <input class="pg-input" value="1" aria-label="页码"> 页</span>
+          </div>
+        </div>
+
+        <div class="note-strip">
+          <b>规则演示数据：</b>①行内操作按行状态条件显示（新建：编辑/删除/审核/发布/匹配承运商/取消；已审核：编辑/取消审核/发布/匹配承运商/取消；已发布：撤销发布/关闭；执行中：关闭）；②R-OM13 紧急度管控——紧急度为高/紧急的行以红色标签展示，要求到货日期≤1 天且未发布的高/紧急订单整行黄色预警（OM-20261125-0008）；③R-OM11 关闭校验——OM-20261121-0002（执行中，下游已生成运单）关闭被拦截；④R-OM09 撤销发布——OM-20261120-0001（已发布，下游未执行）可撤销并回退至发布前状态；⑤R-OM15 订单类型取自单据类型主数据（PRD-OM-006），排序单、退货单为停用预留（P2 下拉置灰不可选）；⑥R-OM24 承运商自动匹配——OM-20261122-0004（整车调拨，上海青浦→广州黄埔/公路，承运商空）行内【匹配承运商】命中 CR-60003 轮询回填 CY-10005/CY-10002；OM-20261122-0003（备件＋快递，无适配规则）无命中，承运商留空走 TMS 调度；新建零部件订单（华东区域＋公路）保存时自动命中 CR-60001（PRD-OM-002 规则引擎）；⑦R-OM40 发布失败重推——OM-20261126-0009（发布失败，TMS 供应商校验失败）行内【重推】后置已发布；⑧R-OM42/R-OM43 订单流程——不同订单按类型/运输方式命中不同流程链路（ASN 公路含配载与回单、ASN 快递不经配载、TWD拉动单与调拨单各自链路），P3 详情展示流程快照与节点执行状态：OM-20261120-0001（已发布）停在配载计划、OM-20261121-0002（执行中）停在送达、OM-20261123-0005（已完成）回单节点已跳过、OM-20261126-0009（发布失败）订单发布节点失败、OM-20261124-0006（已关闭）关闭前节点标记跳过、OM-20261125-0007（已取消）节点终止。
+        </div>
+      </section>
+
+      <!-- ═══════════ P3 订单详情 ═══════════ -->
+      <section id="screen-p3" class="hidden">
+        <div class="p3-head">
+          <span class="ttl" id="p3-title">订单详情</span>
+          <span id="p3-status"></span>
+          <div class="acts">
+            <button class="btn primary" id="p3-edit-btn" onclick="p3Edit()">编辑</button>
+            <button class="btn" onclick="switchScreen('p1')">返回</button>
+          </div>
+        </div>
+        <div class="dcard">
+          <div class="dcard-t">基本信息</div>
+          <div class="dcard-b"><div class="detail-grid" id="p3-base"></div></div>
+        </div>
+        <div class="dcard">
+          <div class="dcard-t" style="padding-left:6px">
+            <div class="subtabs" id="p3-tabs">
+              <button class="subtab active" data-tab="lines" onclick="p3Tab('lines')">订单明细<span class="muted" style="font-weight:400;font-size:12px" id="p3-line-cnt"></span></button>
+              <button class="subtab" data-tab="tags" onclick="p3Tab('tags')">箱标签明细<span class="muted" style="font-weight:400;font-size:12px" id="p3-tag-cnt"></span></button>
+              <button class="subtab" data-tab="flow" onclick="p3Tab('flow')">订单流程</button>
+            </div>
+          </div>
+          <div class="dcard-b">
+            <div id="p3-tab-lines">
+              <div class="d-tb-wrap"><table class="d-tb" id="p3-lines"></table></div>
+              <div class="totals-bar" id="p3-totals"></div>
+            </div>
+            <div id="p3-tab-tags" class="hidden">
+              <div id="p3-tag-filter"></div>
+              <div class="d-tb-wrap"><table class="d-tb" id="p3-tags"></table></div>
+              <div class="hint" style="margin-top:8px">箱标签以子表关联订单明细行（1:n），发布时按订单快照下发下游系统，供提货/交接扫码核对（R-OM52）</div>
+            </div>
+            <div id="p3-tab-flow" class="hidden">
+              <div class="flow-meta" id="p3-flow-meta" style="margin-bottom:8px"></div>
+              <div class="flow-chain" id="p3-flow-chain"></div>
+              <div class="d-tb-wrap"><table class="d-tb" id="p3-flow-table"></table></div>
+              <div class="flow-tip" id="p3-flow-tip"></div>
+            </div>
+          </div>
+        </div>
+        <div class="dcard">
+          <div class="dcard-t">系统信息</div>
+          <div class="dcard-b"><div class="detail-grid" id="p3-sys"></div></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════ P2 新增/编辑订单（弹窗表单 · 分区折叠 · 明细子表行内编辑） ═══════════ -->
+<div class="mask hidden" id="dlg-p2" style="padding-top:60px">
+  <div class="modal xl">
+    <div class="modal-h"><span id="p2-title">新增订单</span>
+      <span class="dlg-tag" id="p2-tag">P2 新增模式</span>
+      <span id="p2-status" style="margin-left:8px"></span>
+      <span style="flex:1"></span>
+      <span class="muted" style="font-weight:400;font-size:11px;margin-right:10px">分区纵向展示 · 点击标题栏折叠/展开</span>
+      <button class="modal-x" onclick="cancelForm()">✕</button>
+    </div>
+    <div class="modal-b">
+
+      <!-- 分区1 基本信息 -->
+      <div class="sec">
+        <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>基本信息<span class="cnt">必填：订单类型、发货地址、收货工厂、收货地址、要求提货/到货日期</span></div>
+        <div class="sec-b">
+          <div class="fgrid">
+            <div class="fitem"><div class="flabel">OMS订单号</div>
+              <div class="fctrl"><input class="txt mono" id="f-ono" disabled placeholder="保存后自动生成">
+                <div class="hint">系统按单号规则生成，域内唯一（R-OM01），保存后不可修改</div></div></div>
+            <div class="fitem"><div class="flabel">采购订单号</div>
+              <div class="fctrl"><input class="txt mono" id="f-pono" maxlength="30" placeholder="关联的采购订单号（ERP/SRM）" oninput="markDirty()"></div></div>
+            <div class="fitem"><div class="flabel">订单来源<span class="muted" style="font-size:11px">（只读）</span></div>
+              <div class="fctrl">
+                <select class="sel" id="f-source" disabled>
+                  <option>手工录入</option><option>Excel导入</option><option>EDI</option>
+                  <option>OpenAPI</option><option>SRM</option><option>WMS</option><option>LWMS</option>
+                </select>
+                <div class="hint">系统按接入通道自动判定，一期只读不可修改（R-OM41）：手工新建默认「手工录入」，Excel 导入为「Excel导入」，SRM/WMS/LWMS/EDI/OpenAPI 按接口通道赋值；系统接入时外部订单号必填（R-OM02）</div></div></div>
+            <div class="fitem"><div class="flabel"><span class="req">*</span>外部订单号</div>
+              <div class="fctrl"><input class="txt mono" id="f-extno" maxlength="30" placeholder="上游单号：ASN号/拉动单号/调拨单号" oninput="markDirty()">
+                <div class="hint">用于上游追溯；明细行默认带出该值，行级可单独修改（R-OM02）</div></div></div>
+            <div class="fitem"><div class="flabel">订单场景<span class="muted" style="font-size:11px">（只读）</span></div>
+              <div class="fctrl">
+                <select class="sel" id="f-scene" disabled>
+                  <option>零部件</option><option>备件</option><option>整车</option><option>KD</option><option>零星领料</option>
+                </select>
+                <div class="hint">一期固定为「零部件」，不可修改（R-OM41）；字典值备件/整车/KD/零星领料后续版本启用</div></div></div>
+            <div class="fitem"><div class="flabel"><span class="req">*</span>订单类型</div>
+              <div class="fctrl">
+                <select class="sel" id="f-type" onchange="markDirty()">
+                  <option value="">请选择</option>
+                  <option>ASN</option><option>TWD拉动单</option><option>调拨单</option>
+                  <option disabled>排序单（预留）</option><option disabled>退货单（预留）</option>
+                </select>
+                <div class="hint">引用单据类型主数据（PRD-OM-006）；仅启用类型可选，排序单/退货单为停用预留（R-OM15）</div></div></div>
+            <div class="fitem"><div class="flabel">供应商代码</div>
+              <div class="fctrl"><select class="sel" id="f-supp" onchange="onSuppChange()">
+                <option value="">请选择供应商（供应商主数据）</option>
+              </select>
+              <div class="hint">所有场景（含整车）必填（R-OM03）</div></div></div>
+            <div class="fitem"><div class="flabel">供应商名称</div>
+              <div class="fctrl"><input class="txt" id="f-suppname" disabled placeholder="按供应商代码带出"></div></div>
+            <div class="fitem"><div class="flabel">承运商代码</div>
+              <div class="fctrl">
+                <select class="sel" id="f-carr" onchange="onCarrChange()">
+                  <option value="">不指定（调度环节指派回填）</option>
+                </select>
+                <div class="hint">可空；由 TMS 调度/配载环节指派后回填（R-OM03）</div></div></div>
+            <div class="fitem"><div class="flabel">承运商名称</div>
+              <div class="fctrl"><input class="txt" id="f-carrname" disabled placeholder="按承运商代码带出"></div></div>
+            <div class="fitem"><div class="flabel"><span class="req">*</span>发货地址</div>
+              <div class="fctrl">
+                <select class="sel" id="f-from" onchange="markDirty()">
+                  <option value="">请选择发货地址（地址主数据）</option>
+                </select></div></div>
+            <div class="fitem"><div class="flabel"><span class="req">*</span>收货工厂</div>
+              <div class="fctrl">
+                <select class="sel" id="f-factory" onchange="onFactoryChange()">
+                  <option value="">请选择收货工厂</option>
+                </select>
+                <div class="hint">引用工厂主数据（PRD-MD-013）；收货地址按其工厂地址自动带出；包装物料关系按「收货工厂+物料」匹配（R-OM51）</div></div></div>
+            <div class="fitem"><div class="flabel"><span class="req">*</span>收货地址</div>
+              <div class="fctrl">
+                <select class="sel" id="f-to" disabled>
+                  <option value="">选择收货工厂后自动带出</option>
+                </select>
+                <div class="hint">按收货工厂在工厂主数据中的地址自动带出，只读；不可与发货地址为同一地址（R-OM04）</div></div></div>
+            <div class="fitem"><div class="flabel">运输方式</div>
+              <div class="fctrl">
+                <select class="sel" id="f-tmode" onchange="markDirty()">
+                  <option value="">请选择（数据字典）</option>
+                  <option>公路</option><option>快递</option><option>铁路</option><option>水运</option><option>航空</option>
+                </select>
+                <div class="hint">承运商分配规则匹配条件之一（PRD-OM-002，R-OM20）；V1.1 新增</div></div></div>
+            <div class="fitem"><div class="flabel">计划开始日期</div>
+              <div class="fctrl"><input class="txt" type="date" id="f-plandate" onchange="markDirty()">
+                <div class="hint">订单计划开始执行（提货发运）的日期，≤要求提货开始时间日期（R-OM05）</div></div></div>
+            <div class="fitem"><div class="flabel"><span class="req">*</span>要求提货开始时间</div>
+              <div class="fctrl"><input class="txt" type="datetime-local" id="f-pickstart" onchange="onPickStartChange()">
+                <div class="hint">日期+时段合并；TMS 运输计划直接继承（R-OM05）</div></div></div>
+            <div class="fitem"><div class="flabel"><span class="req">*</span>要求提货结束时间</div>
+              <div class="fctrl"><input class="txt" type="datetime-local" id="f-pickend" onchange="markDirty()"></div></div>
+            <div class="fitem"><div class="flabel"><span class="req">*</span>要求到货开始时间</div>
+              <div class="fctrl"><input class="txt" type="datetime-local" id="f-arrivestart" onchange="markDirty()">
+                <div class="hint">日期+时段合并；≥要求提货结束时间（R-OM05）</div></div></div>
+            <div class="fitem"><div class="flabel"><span class="req">*</span>要求到货结束时间</div>
+              <div class="fctrl"><input class="txt" type="datetime-local" id="f-arriveend" onchange="markDirty()"></div></div>
+            <div class="fitem"><div class="flabel"><span class="req">*</span>紧急度</div>
+              <div class="fctrl">
+                <select class="sel" id="f-urgency" onchange="markDirty()">
+                  <option>低</option><option selected>中</option><option>高</option><option>紧急</option>
+                </select>
+                <div class="hint">数据字典：低/中/高/紧急，默认中；高/紧急订单列表高亮、推送 TMS 后优先排车（R-OM13）</div></div></div>
+            <div class="fitem span2"><div class="flabel">备注</div>
+              <div class="fctrl"><textarea class="ta" id="f-remark" maxlength="500" placeholder="订单补充说明（紧急插单、异常说明等）" oninput="markDirty()"></textarea></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分区2 订单明细（子表行内编辑） -->
+      <div class="sec">
+        <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>订单明细<span class="cnt" id="sec-line-cnt">0 行</span></div>
+        <div class="sec-b">
+          <div class="sub-tb-bar">
+            <button class="btn sm primary" onclick="lineAdd()">＋ 新增行</button>
+            <button class="btn sm" onclick="lineDel()">删除行</button>
+            <span class="hint">选择物料后按收货工厂+物料匹配包装物料关系，带出包装器具/装箱数量；录入数量后自动计算件数/体积/净重/毛重（R-OM07），可手工覆盖；箱标签较多时按行【查看箱标签】只读打开 D7、【维护】编辑子表；箱标签号订单内唯一且数量不可大于件数（R-OM52）</span>
+          </div>
+          <div class="sub-tb-wrap">
+            <table class="sub-tb">
+              <thead>
+                <tr>
+                  <th class="c-check"><input type="checkbox" onchange="toggleAll(this, '#line-tbody')"></th>
+                  <th style="width:48px">行号</th>
+                  <th style="width:170px">物料编码</th><th style="width:150px">物料名称</th><th style="width:60px">计量单位</th>
+                  <th style="width:90px">订单数量</th><th style="width:170px">包装物料关系</th>
+                  <th style="width:70px">件数</th><th style="width:95px">包装体积(m³)</th><th style="width:95px">净重(kg)</th><th style="width:95px">毛重(kg)</th>
+                  <th style="width:190px">箱标签</th>
+                  <th style="width:130px">外部订单号</th><th style="width:95px">外部订单行号</th>
+                </tr>
+              </thead>
+              <tbody id="line-tbody"></tbody>
+            </table>
+          </div>
+          <div class="totals-bar" id="line-totals"></div>
+        </div>
+      </div>
+
+    </div>
+    <div class="form-f">
+      <button class="btn primary" onclick="saveForm()">保 存</button>
+      <button class="btn" onclick="cancelForm()">取 消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ D1 删除确认框 ═══════════ -->
+<div class="mask hidden" id="dlg-d1">
+  <div class="modal" style="width:440px">
+    <div class="modal-h">删除确认 <span class="dlg-tag">B03→D1</span>
+      <button class="modal-x" onclick="closeModal('dlg-d1')">✕</button></div>
+    <div class="modal-b"><div class="modal-warn">
+      <div class="warn-ic red">!</div>
+      <div id="d1-msg">删除后订单不可恢复（订单号保留不复用），确认删除？</div></div>
+      <div class="hint" style="margin-top:8px">仅新建状态且未推送下游的订单可删除（R-OM10）</div></div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-d1')">取 消</button>
+      <button class="btn danger" onclick="deleteConfirm()">删 除</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ D2 取消确认框 ═══════════ -->
+<div class="mask hidden" id="dlg-d2">
+  <div class="modal" style="width:440px">
+    <div class="modal-h">取消订单确认 <span class="dlg-tag">B10→D2</span>
+      <button class="modal-x" onclick="closeModal('dlg-d2')">✕</button></div>
+    <div class="modal-b"><div class="modal-warn">
+      <div class="warn-ic red">!</div>
+      <div id="d2-msg">取消后订单作废且不可恢复，确认取消？</div></div>
+      <div class="hint" style="margin-top:8px">仅新建/已审核状态可取消；已发布订单需先撤销发布（R-OM12）</div></div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-d2')">取 消</button>
+      <button class="btn danger" onclick="cancelOrderConfirm()">确认取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ D3 关闭确认框 ═══════════ -->
+<div class="mask hidden" id="dlg-d3">
+  <div class="modal" style="width:460px">
+    <div class="modal-h">关闭订单确认 <span class="dlg-tag">B09→D3</span>
+      <button class="modal-x" onclick="closeModal('dlg-d3')">✕</button></div>
+    <div class="modal-b"><div class="modal-warn">
+      <div class="warn-ic">!</div>
+      <div id="d3-msg">关闭后订单终止后续执行且不可逆，确认关闭？</div></div>
+      <div class="hint" style="margin-top:8px">关闭前校验下游：已生成运单的订单不可直接关闭，需先在 TMS 处理运输单据（R-OM11）</div></div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-d3')">取 消</button>
+      <button class="btn primary" onclick="closeOrderConfirm()">确认关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ D4 导入弹窗 ═══════════ -->
+<div class="mask hidden" id="dlg-d4">
+  <div class="modal" style="width:520px">
+    <div class="modal-h">导入订单 <span class="dlg-tag">B11→D4</span>
+      <button class="modal-x" onclick="closeModal('dlg-d4')">✕</button></div>
+    <div class="modal-b">
+      <div class="hint" style="margin-bottom:12px">导入模板含「订单」与「订单明细」两个工作表，按 OMS 订单号＋行号关联，明细工作表含箱标签列（多个以分号分隔，导入时拆分为箱标签子表记录）；导入校验同手工新建（含 R-OM52 箱标签唯一与数量校验），校验失败的单据整单不入库（R-OM16）</div>
+      <div class="upload-box" id="d4-box">
+        将文件拖到此处，或
+        <button class="btn sm" onclick="doImport()">点击上传</button>
+        <div class="hint" style="margin-top:6px">仅支持 .xlsx / .xls 文件，单次≤1000 单</div>
+      </div>
+      <div class="result-box hidden" id="d4-result">
+        <b>导入完成：</b>成功 2 单，失败 1 单<br>
+        <span class="hint">失败原因：第 7 行订单数量必须大于0（R-OM06）</span><br>
+        <a href="javascript:void(0)" onclick="toast('错误明细已下载','info')">下载错误明细</a>
+      </div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" onclick="downloadTpl()">下载模板</button>
+      <span style="flex:1"></span>
+      <button class="btn" onclick="closeModal('dlg-d4')">关 闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ D5 导出弹窗 ═══════════ -->
+<div class="mask hidden" id="dlg-d5">
+  <div class="modal" style="width:460px">
+    <div class="modal-h">导出订单 <span class="dlg-tag">B12→D5</span>
+      <button class="modal-x" onclick="closeModal('dlg-d5')">✕</button></div>
+    <div class="modal-b">
+      <div style="margin-bottom:8px">导出范围：</div>
+      <label class="radio-line"><input type="radio" name="d5-scope" value="sel" checked>当前勾选记录（<b id="d5-cnt">0</b> 条）</label>
+      <label class="radio-line"><input type="radio" name="d5-scope" value="query">当前查询条件（<b id="d5-querycnt">0</b> 条）</label>
+      <label class="radio-line"><input type="radio" name="d5-scope" value="all">全部订单（<b id="d5-allcnt">0</b> 条）</label>
+      <div class="hint" style="margin-top:12px">导出内容含主表字段与订单明细（两个工作表）</div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-d5')">取 消</button>
+      <button class="btn primary" onclick="doExport()">导 出</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ D6 撤销发布确认框 ═══════════ -->
+<div class="mask hidden" id="dlg-d6">
+  <div class="modal" style="width:480px">
+    <div class="modal-h">撤销发布确认 <span class="dlg-tag">B08→D6</span>
+      <button class="modal-x" onclick="closeModal('dlg-d6')">✕</button></div>
+    <div class="modal-b"><div class="modal-warn">
+      <div class="warn-ic">!</div>
+      <div id="d6-msg">撤销发布后订单回退至发布前状态，下游发货订单将同步撤销，确认执行？</div></div>
+      <div class="hint" style="margin-top:8px">仅下游发货订单未执行（未配载、未生成运单）时可撤销（R-OM09）</div></div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-d6')">取 消</button>
+      <button class="btn primary" onclick="unpublishConfirm()">确认撤销</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ D7 箱标签维护 ═══════════ -->
+<div class="mask hidden" id="dlg-d7">
+  <div class="modal" style="width:640px">
+    <div class="modal-h"><span id="d7-title">箱标签维护</span> <span class="dlg-tag" id="d7-tag">B28→D7</span>
+      <button class="modal-x" onclick="closeTagDlg()">✕</button></div>
+    <div class="modal-b">
+      <div class="modal-warn" style="border-color:var(--brand-edge);background:var(--brand-weak)">
+        <div class="warn-ic" style="background:var(--brand)">i</div>
+        <div id="d7-info">订单明细行箱标签</div></div>
+      <div class="sub-tb-bar" style="margin-top:12px" id="d7-bar">
+        <button class="btn sm primary" id="d7-add" onclick="tagAdd()">＋ 新增行</button>
+        <button class="btn sm" id="d7-del" onclick="tagDel()">删除行</button>
+        <span class="hint">箱标签号由 WMS/标签打印系统生成，扫码或手工输入；订单内唯一，数量不可大于件数（R-OM52）</span>
+      </div>
+      <div class="sub-tb-wrap">
+        <table class="sub-tb" style="min-width:0">
+          <thead><tr>
+            <th class="c-check"><input type="checkbox" onchange="toggleAll(this,'#tag-tbody')"></th>
+            <th style="width:56px">序号</th><th>箱标签号 *</th><th style="width:180px">备注</th>
+          </tr></thead>
+          <tbody id="tag-tbody"></tbody>
+        </table>
+      </div>
+      <div class="hint" id="d7-cnt" style="margin-top:8px"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" id="d7-cancel" onclick="closeTagDlg()">取 消</button>
+      <button class="btn primary" id="d7-save" onclick="saveTagDlg()">确 定</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 离开确认（B14） ═══════════ -->
+<div class="mask hidden" id="dlg-leave">
+  <div class="modal" style="width:420px">
+    <div class="modal-h">离开确认 <span class="dlg-tag">B14</span>
+      <button class="modal-x" onclick="closeModal('dlg-leave')">✕</button></div>
+    <div class="modal-b"><div class="modal-warn">
+      <div class="warn-ic">!</div><div id="leave-msg">存在未保存的修改，确定离开？</div></div></div>
+    <div class="modal-f">
+      <button class="btn primary" onclick="closeModal('dlg-leave')">继续编辑</button>
+      <button class="btn" onclick="leaveConfirm()">确定离开</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================= 工具 ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function now(){ const d=new Date(), p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; }
+function today(){ const d=new Date(), p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
+function r3(n){ return Math.round(n * 1000) / 1000; }
+function toast(msg, type){ type = type || 'info';
+  const d = document.createElement('div'); d.className = 'toast-item toast-' + type; d.textContent = msg;
+  $('#toast').appendChild(d);
+  setTimeout(()=>{ d.style.transition='opacity .3s'; d.style.opacity='0'; setTimeout(()=>d.remove(), 300); }, 2800); }
+function openModal(id){ $('#'+id).classList.remove('hidden'); }
+function closeModal(id){ $('#'+id).classList.add('hidden'); }
+function getRadio(name){ const r = document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : null; }
+function setRadio(name, v){ $$(`input[name="${name}"]`).forEach(r => r.checked = r.value === v); }
+function toggleAll(src, tbodySel){ $$(tbodySel + ' .row-check').forEach(c => c.checked = src.checked); }
+function statusTag(s){
+  const cls = { '新建':'gray', '已审核':'blue', '已发布':'green', '发布失败':'red', '执行中':'yellow', '已完成':'green', '已关闭':'gray', '已取消':'red' }[s] || 'gray';
+  return `<span class="status ${cls}">${esc(s)}</span>`;
+}
+
+/* ================= 模拟主数据（引用 MDM 各册原型模拟数据口径） ================= */
+const SUPPLIERS = {
+  'S-20001': { name:'上海联创供应链有限公司' },
+  'S-20002': { name:'苏州恒远精密制造有限公司' },
+  'S-20003': { name:'北京中科华立电子有限公司' },
+  'S-20004': { name:'广州启润零部件有限公司' }
+};
+const CARRIERS = {
+  'CY-10001': { name:'华通快运（华东）' },
+  'CY-10002': { name:'恒邦物流（苏州）' },
+  'CY-10003': { name:'顺达车队（成都）' },
+  'CY-10005': { name:'万川物流（深圳）' }
+};
+/* 地址主数据（引用 PRD-MD-007，编码/名称与其模拟数据一致） */
+const ADDRESSES = {
+  'AD-80001': { name:'上海青浦工厂' },
+  'AD-80002': { name:'苏州园区收货点' },
+  'AD-80003': { name:'宁波北仑港仓' },
+  'AD-80004': { name:'广州黄埔配送中心' },
+  'AD-80006': { name:'武汉东西湖仓' },
+  'AD-80007': { name:'合肥高新收货点' }
+};
+/* 工厂主数据（PRD-MD-013；名称→工厂地址，收货工厂带出收货地址） */
+const FACTORIES = {
+  '上海青浦工厂': 'AD-80001',
+  '苏州园区工厂': 'AD-80002',
+  '宁波北仑工厂': 'AD-80003',
+  '广州黄埔工厂': 'AD-80004',
+  '武汉东西湖工厂': 'AD-80006',
+  '合肥高新工厂': 'AD-80007'
+};
+const factoryAddr = f => FACTORIES[f] || '';
+const factoryOfAddr = addr => Object.keys(FACTORIES).find(k => FACTORIES[k] === addr) || '';
+/* 包装物料关系（PRD-MD-012，收货工厂+物料；演示按物料唯一） */
+const REL = {
+  'M-30001': { id:'PR-M30001', name:'纸箱（中）', stdQty:24, volPer:0.036, netPer:0.285, tare:0.35 },
+  'M-30002': { id:'PR-M30002', name:'出口木托盘', stdQty:4,  volPer:0.18,  netPer:85,    tare:25 },
+  'M-30003': { id:'PR-M30003', name:'纸箱（中）', stdQty:24, volPer:0.036, netPer:6.5,   tare:0.35 },
+  'M-30004': { id:'PR-M30004', name:'纸箱（大）', stdQty:12, volPer:0.096, netPer:2.4,   tare:0.6 },
+  'M-30005': { id:'PR-M30005', name:'塑料周转筐', stdQty:30, volPer:0.067, netPer:6.8,   tare:2.2 },
+  'M-30007': { id:'PR-M30007', name:'纸箱（中）', stdQty:24, volPer:0.036, netPer:0.31,  tare:0.35 }
+};
+/* 物料主数据（PRD-MD-003；不维护规格/净重/包装） */
+const MATERIALS = {
+  'M-30001': { name:'无线蓝牙耳机 X3 Pro', unit:'件' },
+  'M-30002': { name:'智能温控柜 800L',     unit:'台' },
+  'M-30003': { name:'锂电池组 48V 20Ah',   unit:'组' },
+  'M-30004': { name:'伺服驱动器 S2',       unit:'台' },
+  'M-30005': { name:'工业铝型材 4040',     unit:'根' },
+  'M-30007': { name:'精密不锈钢轴承 6204', unit:'个' }
+};
+function relOf(mat){ return REL[mat] || null; }
+
+/* ================= 承运商分配规则引擎（引用 PRD-OM-002 · R-OM17~R-OM24 演示） ================= */
+/* 区域主数据（引用 PRD-MD-010 模拟数据口径） */
+const REGIONS = {
+  'AR-30001': { name:'华东一区',   priority:10, addrs:['AD-80001','AD-80002','AD-80007'], enabled:true },
+  'AR-30002': { name:'华东港口区', priority:20, addrs:['AD-80003'], enabled:true },
+  'AR-30003': { name:'华南配送区', priority:30, addrs:['AD-80004'], enabled:true },
+  'AR-30004': { name:'西南转运区', priority:40, addrs:[], enabled:true },
+  'AR-30005': { name:'华中枢纽区', priority:50, addrs:['AD-80006'], enabled:true },
+  'AR-30006': { name:'深圳备援区', priority:99, addrs:['AD-80004'], enabled:false }
+};
+function regionOf(addr){ return Object.keys(REGIONS)
+  .filter(k => REGIONS[k].enabled && REGIONS[k].addrs.includes(addr))
+  .sort((a,b) => REGIONS[a].priority - REGIONS[b].priority)[0] || ''; }
+/* 分配规则（与 PRD-OM-002 原型模拟规则一致：含停用/过期规则的完整遍历） */
+const CAR_RULES = [
+  { id:'CR-60001', name:'华东零部件干线承运', pri:10, scenes:['零部件'], types:['全部'],
+    assign:'唯一指定', eff:'2026-11-01', exp:'', enabled:true,
+    conds:[ {f:'发货区域', op:'属于', vs:['AR-30001','AR-30002']}, {f:'运输方式', op:'等于', v:'公路'} ],
+    results:['CY-10001'] },
+  { id:'CR-60007', name:'华东加急快递临时规则', pri:15, scenes:['全部'], types:['全部'],
+    assign:'唯一指定', eff:'2026-11-10', exp:'2026-11-20', enabled:true,
+    conds:[ {f:'发货区域', op:'等于', v:'AR-30001'}, {f:'紧急度', op:'等于', v:'高'} ],
+    results:['CY-10001'] },
+  { id:'CR-60002', name:'苏州园区加急快递', pri:20, scenes:['全部'], types:['全部'],
+    assign:'唯一指定', eff:'2026-11-05', exp:'', enabled:true,
+    conds:[ {f:'收货地址', op:'等于', v:'AD-80002'}, {f:'紧急度', op:'等于', v:'高'}, {f:'运输方式', op:'等于', v:'快递'} ],
+    results:['CY-10001'] },
+  { id:'CR-60003', name:'华南配送区轮询承运', pri:30, scenes:['全部'], types:['全部'],
+    assign:'多承运商轮询', eff:'2026-11-01', exp:'', enabled:true,
+    conds:[ {f:'收货区域', op:'等于', v:'AR-30003'} ],
+    results:['CY-10005','CY-10002'] },
+  { id:'CR-60004', name:'公路干线比例分配', pri:40, scenes:['全部'], types:['全部'],
+    assign:'按比例分配', eff:'2026-11-10', exp:'', enabled:true,
+    conds:[ {f:'运输方式', op:'等于', v:'公路'} ],
+    pcts:[ {c:'CY-10001', p:60}, {c:'CY-10002', p:40} ] },
+  { id:'CR-60005', name:'零星领料兜底承运', pri:999, scenes:['零星领料'], types:['全部'],
+    assign:'唯一指定', eff:'2026-11-01', exp:'', enabled:true,
+    conds:[ {f:'收货区域', op:'不为空'} ],
+    results:['CY-10003'] }
+];
+let rrCounter = 0;   /* 轮询计数器（R-OM22 演示） */
+function elemOf(o, f){
+  if (f === '发货区域') return regionOf(o.from);
+  if (f === '收货区域') return regionOf(o.to);
+  if (f === '发货地址') return o.from;
+  if (f === '收货地址') return o.to;
+  if (f === '运输方式') return o.tmode || '';
+  if (f === '收货工厂') return o.factory;
+  if (f === '紧急度') return o.urgency || '中';
+  return '';
+}
+function evalCarCond(c, o){
+  const v = elemOf(o, c.f);
+  if (c.op === '属于') return (c.vs || []).includes(v);
+  if (c.op === '不为空') return !!v;
+  return v === c.v;
+}
+/* 订单承运商匹配（R-OM17~R-OM22）：返回 { rule, carr, how } 或 null */
+function matchOrder(o){
+  const td = today();
+  const sorted = [...CAR_RULES].sort((a,b) => a.pri - b.pri || a.id.localeCompare(b.id));
+  for (const r of sorted) {
+    if (!r.enabled) continue;                                   /* R-OM19 已停用 */
+    if (!(r.eff <= td && (!r.exp || td <= r.exp))) continue;    /* R-OM19 不在有效期 */
+    if (!(r.scenes.includes('全部') || r.scenes.includes(o.scene))) continue;
+    if (!(r.types.includes('全部') || r.types.includes(o.type))) continue;
+    if (!r.conds.every(c => evalCarCond(c, o))) continue;       /* R-OM20 条件 AND */
+    /* 命中（首个命中生效，R-OM21）→ 按指派方式回填（R-OM22） */
+    let carr, how;
+    if (r.assign === '唯一指定') { carr = r.results[0]; how = '唯一指定'; }
+    else if (r.assign === '多承运商轮询') { carr = r.results[rrCounter++ % r.results.length]; how = '轮询'; }
+    else { let x = Math.random() * 100, acc = 0;
+      for (const w of r.pcts) { acc += w.p; if (x < acc) { carr = w.c; break; } }
+      carr = carr || r.pcts[r.pcts.length - 1].c; how = '比例加权'; }
+    return { rule: r, carr, how };
+  }
+  return null;   /* 无命中：承运商留空走 TMS 调度（R-OM24） */
+}
+
+/* ================= 订单流程配置模拟（PRD-OM-003，R-OM42） ================= */
+/* 节点顺序与 PRD-OM-003 单据链路一致：订单创建为固定起点，不同流程按需跳过节点 */
+const FLOW_DEFS = {
+  'FL-ASN-HIGHWAY': { code:'FL-ASN-HIGHWAY', name:'零部件 ASN 公路标准流程', version:'V3',
+    nodes:[ ['audit','订单审核'], ['publish','订单发布'], ['delivery','发货订单生成'], ['load','配载计划'],
+            ['waybill','运单生成'], ['pickup','提货'], ['arrive','送达'], ['sign','签收'], ['receipt','回单'], ['close','订单关闭'] ] },
+  'FL-ASN-EXPRESS': { code:'FL-ASN-EXPRESS', name:'零部件 ASN 快递流程', version:'V2',
+    nodes:[ ['audit','订单审核'], ['publish','订单发布'], ['delivery','发货订单生成'],
+            ['waybill','运单生成'], ['pickup','提货'], ['sign','签收'], ['receipt','回单'] ] },
+  'FL-TWD': { code:'FL-TWD', name:'TWD拉动单公路流程', version:'V3',
+    nodes:[ ['audit','订单审核'], ['publish','订单发布'], ['delivery','发货订单生成'], ['load','配载计划'],
+            ['waybill','运单生成'], ['pickup','提货'], ['arrive','送达'], ['sign','签收'], ['receipt','回单'] ] },
+  'FL-TRANSFER': { code:'FL-TRANSFER', name:'调拨单公路流程', version:'V1',
+    nodes:[ ['audit','订单审核'], ['publish','订单发布'], ['delivery','发货订单生成'],
+            ['waybill','运单生成'], ['pickup','提货'], ['arrive','送达'], ['sign','签收'] ] },
+  'SYS-DEFAULT': { code:'SYS-DEFAULT', name:'系统默认流程', version:'V1',
+    nodes:[ ['audit','订单审核'], ['publish','订单发布'], ['delivery','发货订单生成'], ['load','配载计划'],
+            ['waybill','运单生成'], ['pickup','提货'], ['arrive','送达'], ['sign','签收'], ['receipt','回单'], ['close','订单关闭'] ] }
+};
+const FLOW_NODE_META = {
+  audit:    { mode:'手工', required:true,  op:'李四',          off:2   },
+  publish:  { mode:'手工', required:true,  op:'李四',          off:1   },
+  delivery: { mode:'自动', required:true,  op:'系统',          off:0.3 },
+  load:     { mode:'自动', required:true,  op:'系统(TMS事件)', off:0.5 },
+  waybill:  { mode:'自动', required:true,  op:'系统(TMS事件)', off:1   },
+  pickup:   { mode:'自动', required:true,  op:'系统(TMS事件)', off:5   },
+  arrive:   { mode:'自动', required:false, op:'系统(TMS事件)', off:20  },
+  sign:     { mode:'自动', required:true,  op:'系统(TMS事件)', off:1   },
+  receipt:  { mode:'自动', required:false, op:'系统(TMS事件)', off:2   },
+  close:    { mode:'手工', required:true,  op:'李四',          off:1   }
+};
+function pickFlow(type, mode){
+  if (type === 'ASN') return mode === '快递' ? FLOW_DEFS['FL-ASN-EXPRESS'] : FLOW_DEFS['FL-ASN-HIGHWAY'];
+  if (type === 'TWD拉动单') return FLOW_DEFS['FL-TWD'];
+  if (type === '调拨单') return FLOW_DEFS['FL-TRANSFER'];
+  return FLOW_DEFS['SYS-DEFAULT'];
+}
+function snapshotFlow(o, at){
+  const def = pickFlow(o.type, o.tmode);
+  return { code:def.code, name:def.name, version:def.version, matchedAt: at || now(),
+           nodes: def.nodes.map(n => ({ key:n[0], name:n[1] })) };
+}
+function flowOf(o){ return o.flow || snapshotFlow(o, o.createTime); }
+
+/* 节点状态推导（R-OM43）：按订单状态确定已完成节点，定位当前节点 */
+const FLOW_DONE_BY_STATUS = {
+  '新建': [], '已审核': ['audit'], '已发布': ['audit','publish','delivery'],
+  '执行中': ['audit','publish','delivery','load','waybill','pickup'],
+  '已完成': null, '发布失败': ['audit'],
+  '已关闭': ['audit','publish','delivery','close'], '已取消': []
+};
+const FLOW_STATUS_LABEL = { done:'已完成', current:'进行中', pending:'待执行', skip:'已跳过', fail:'失败', stop:'已终止' };
+const FLOW_STATUS_TAG = { done:'green', current:'blue', pending:'gray', skip:'yellow', fail:'red', stop:'gray' };
+function parseDT(s){ if (!s) return null; const d = new Date(String(s).replace(' ', 'T')); return isNaN(d) ? null : d; }
+function fmtDT(d){ const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+function addHours(s, h){ const d = parseDT(s); return d ? fmtDT(new Date(d.getTime() + h * 3600 * 1000)) : (s || ''); }
+function fmtDur(a, b){ const x = parseDT(a), y = parseDT(b); if (!x || !y) return '—';
+  const h = Math.max(0, (y - x) / 3600000);
+  if (h < 1) return Math.round(h * 60) + 'min';
+  return (h < 24 ? (Math.round(h * 10) / 10) + 'h' : (Math.round(h / 24 * 10) / 10) + 'd'); }
+function flowView(o){
+  const flow = flowOf(o), skips = o.flowSkips || {}, done = FLOW_DONE_BY_STATUS[o.status];
+  const all = [{ key:'create', name:'订单创建' }].concat(flow.nodes);
+  let clock = o.createTime || '', lastDoneAt = '', currentFound = false;
+  const nodes = all.map((n, idx) => {
+    const meta = n.key === 'create'
+      ? { mode:'自动', required:true, op:'系统', off:0 }
+      : (FLOW_NODE_META[n.key] || { mode:'自动', required:false, op:'系统', off:1 });
+    let st;
+    if (n.key === 'create') st = 'done';
+    else if (o.status === '已取消') st = 'stop';
+    else if (o.status === '发布失败' && n.key === 'publish') { st = 'fail'; currentFound = true; }
+    else if (o.status === '已完成') st = skips[n.key] ? 'skip' : 'done';
+    else if (done && done.includes(n.key)) st = 'done';
+    else if (o.status === '已关闭') st = (n.key === 'close') ? 'done' : 'skip';
+    else if (skips[n.key]) st = 'skip';
+    else if (!currentFound) { st = 'current'; currentFound = true; }
+    else st = 'pending';
+
+    let at = '', op = '—', dura = '—', remark = '';
+    if (st === 'done') {
+      if (n.key === 'close' && o.status === '已关闭') at = o.updateTime;
+      else { clock = addHours(clock || o.createTime, meta.off); at = clock; }
+      op = n.key === 'create' ? '系统' : meta.op;
+      if (lastDoneAt) dura = fmtDur(lastDoneAt, at);
+      lastDoneAt = at;
+    } else if (st === 'skip') {
+      at = (skips[n.key] && skips[n.key].at) || (o.status === '已关闭' ? o.updateTime : '');
+      op = (skips[n.key] && skips[n.key].by) || '系统';
+      remark = (skips[n.key] && skips[n.key].reason) || (o.status === '已关闭' ? '订单关闭，未执行该节点' : '');
+    } else if (st === 'fail') {
+      at = o.lastRetryAt || o.updateTime || '';
+      op = '系统(TMS)';
+      remark = o.failReason || '节点执行失败';
+    }
+    return { key:n.key, name:n.name, mode:meta.mode, required:meta.required, st,
+             stLabel:FLOW_STATUS_LABEL[st], at, op, dura, remark };
+  });
+  const doneCount = nodes.filter(n => n.st === 'done').length;
+  const cur = nodes.find(n => n.st === 'current');
+  return { flow, nodes, doneCount, currentName: cur ? cur.name : '' };
+}
+
+/* ================= 模拟订单（主表 + 子表） ================= */
+let orders = [
+  { id:'OM-20261120-0001', poNo:'PO-2026-77310', extNo:'SRM-ASN-2026-118203', source:'SRM', scene:'零部件', type:'ASN',
+    supp:'S-20001', carr:'CY-10001', from:'AD-80003', to:'AD-80001',
+    tmode:'公路',
+   planDate:'2026-11-21', pickDate:'2026-11-21', arriveDate:'2026-11-23', urgency:'中', pickTime:'08:00~10:00', arriveTime:'14:00~16:00',
+    status:'已发布', publishedFrom:'已审核', planned:false, waybill:false,
+    remark:'SRM 推送，含 3 个物料行', creator:'李四', updater:'李四',
+    createTime:'2026-11-20 09:12:33', updateTime:'2026-11-21 08:30:00',
+    lines:[
+      { no:10, mat:'M-30001', qty:240, pkg:'PKG-002', tags:[{code:'BX-20261120-0001',remark:''},{code:'BX-20261120-0002',remark:''}], extNo:'SRM-ASN-2026-118203', extLine:'10' },
+      { no:20, mat:'M-30003', qty:48,  pkg:'PKG-002', tags:[{code:'BX-20261120-0003',remark:''},{code:'BX-20261120-0004',remark:''}], extNo:'SRM-ASN-2026-118203', extLine:'20' },
+      { no:30, mat:'M-30007', qty:600, pkg:'PKG-002', tags:[{code:'BX-20261120-0005',remark:''},{code:'BX-20261120-0006',remark:''}], extNo:'SRM-ASN-2026-118203', extLine:'30' }
+    ] },
+  { id:'OM-20261121-0002', poNo:'', extNo:'TWD-PULL-88271', source:'WMS', scene:'零部件', type:'TWD拉动单',
+    supp:'S-20001', carr:'CY-10002', from:'AD-80002', to:'AD-80006',
+    tmode:'公路',
+   planDate:'2026-11-24', pickDate:'2026-11-24', arriveDate:'2026-11-24', urgency:'高', pickTime:'08:00~10:00', arriveTime:'14:00~16:00',
+    status:'执行中', planned:true, waybill:true,
+    remark:'产线紧急拉动，优先排车', creator:'王五', updater:'系统(TMS事件)',
+    createTime:'2026-11-21 14:05:47', updateTime:'2026-11-24 10:20:11',
+    lines:[
+      { no:10, mat:'M-30004', qty:36, pkg:'PKG-001', tags:[{code:'BX-20261121-0001',remark:''},{code:'BX-20261121-0002',remark:''},{code:'BX-20261121-0003',remark:''}], extNo:'TWD-PULL-88271', extLine:'10' },
+      { no:20, mat:'M-30005', qty:90, pkg:'PKG-005', tags:[{code:'BX-20261121-0004',remark:''},{code:'BX-20261121-0005',remark:''},{code:'BX-20261121-0006',remark:''}], extNo:'TWD-PULL-88271', extLine:'20' }
+    ] },
+  { id:'OM-20261122-0003', poNo:'', extNo:'', source:'手工录入', scene:'零部件', type:'ASN',
+    supp:'S-20002', carr:'', from:'AD-80007', to:'AD-80003',
+    tmode:'快递',
+   planDate:'2026-11-26', pickDate:'2026-11-26', arriveDate:'2026-11-28', urgency:'高', pickTime:'08:00~10:00', arriveTime:'14:00~16:00',
+    status:'新建',
+    remark:'备件补货，手工建单', creator:'李四', updater:'李四',
+    createTime:'2026-11-22 16:40:12', updateTime:'2026-11-22 16:40:12',
+    lines:[
+      { no:10, mat:'M-30002', qty:8, pkg:'PKG-003', extNo:'', extLine:'' }
+    ] },
+  { id:'OM-20261122-0004', poNo:'', extNo:'DB-2026-0291', source:'LWMS', scene:'零部件', type:'调拨单',
+    supp:'S-20004', carr:'', from:'AD-80001', to:'AD-80004',
+    tmode:'公路',
+   planDate:'2026-11-26', pickDate:'2026-11-26', arriveDate:'2026-11-27', urgency:'低', pickTime:'08:00~10:00', arriveTime:'14:00~16:00',
+    status:'已审核',
+    remark:'', creator:'王五', updater:'王五',
+    createTime:'2026-11-22 17:22:08', updateTime:'2026-11-23 09:15:40',
+    lines:[
+      { no:10, mat:'M-30002', qty:16, pkg:'PKG-003', extNo:'DB-2026-0291', extLine:'10' },
+      { no:20, mat:'M-30004', qty:24, pkg:'PKG-001', extNo:'DB-2026-0291', extLine:'20' }
+    ] },
+  { id:'OM-20261123-0005', poNo:'', extNo:'TWD-PULL-88190', source:'WMS', scene:'零部件', type:'TWD拉动单',
+    supp:'S-20003', carr:'CY-10003', from:'AD-80006', to:'AD-80002',
+    tmode:'公路',
+   planDate:'2026-11-24', pickDate:'2026-11-24', arriveDate:'2026-11-24', urgency:'中', pickTime:'08:00~10:00', arriveTime:'14:00~16:00',
+    status:'已完成', flowSkips:{ receipt:{ at:'2026-11-24 17:40:00', by:'系统(TMS事件)', reason:'电子签收，无需纸质回单' } },
+    remark:'', creator:'王五', updater:'系统(TMS事件)',
+    createTime:'2026-11-23 10:15:40', updateTime:'2026-11-24 18:02:55',
+    lines:[
+      { no:10, mat:'M-30005', qty:150, pkg:'PKG-005', extNo:'TWD-PULL-88190', extLine:'10' },
+      { no:20, mat:'M-30001', qty:480, pkg:'PKG-002', extNo:'TWD-PULL-88190', extLine:'20' }
+    ] },
+  { id:'OM-20261124-0006', poNo:'PO-2026-77102', extNo:'SRM-ASN-2026-117654', source:'EDI', scene:'零部件', type:'ASN',
+    supp:'S-20004', carr:'CY-10001', from:'AD-80004', to:'AD-80001',
+    tmode:'公路',
+   planDate:'2026-11-25', pickDate:'2026-11-25', arriveDate:'2026-11-26', urgency:'低', pickTime:'08:00~10:00', arriveTime:'14:00~16:00',
+    status:'已关闭',
+    remark:'计划变更，订单终止', creator:'李四', updater:'李四',
+    createTime:'2026-11-24 11:36:25', updateTime:'2026-11-24 15:44:02',
+    lines:[
+      { no:10, mat:'M-30007', qty:1200, pkg:'PKG-002', extNo:'SRM-ASN-2026-117654', extLine:'10' },
+      { no:20, mat:'M-30003', qty:96,   pkg:'PKG-002', extNo:'SRM-ASN-2026-117654', extLine:'20' },
+      { no:30, mat:'M-30004', qty:60,   pkg:'PKG-001', extNo:'SRM-ASN-2026-117654', extLine:'30' }
+    ] },
+  { id:'OM-20261125-0007', poNo:'', extNo:'', source:'手工录入', scene:'零部件', type:'调拨单',
+    supp:'S-20002', carr:'', from:'AD-80001', to:'AD-80007',
+    tmode:'公路',
+   planDate:'2026-11-26', pickDate:'2026-11-26', arriveDate:'2026-11-26', urgency:'中', pickTime:'08:00~10:00', arriveTime:'14:00~16:00',
+    status:'已取消',
+    remark:'需求取消', creator:'王五', updater:'王五',
+    createTime:'2026-11-25 08:50:19', updateTime:'2026-11-25 09:10:33',
+    lines:[
+      { no:10, mat:'M-30005', qty:30, pkg:'PKG-005', extNo:'', extLine:'' }
+    ] },
+  { id:'OM-20261125-0008', poNo:'PO-2026-77455', extNo:'SRM-ASN-2026-118377', source:'Excel导入', scene:'零部件', type:'ASN',
+    supp:'S-20001', carr:'', from:'AD-80003', to:'AD-80001',
+    tmode:'公路',
+   planDate:'2026-11-25', pickDate:'2026-11-25', arriveDate:'2026-11-26', urgency:'紧急', pickTime:'08:00~10:00', arriveTime:'14:00~16:00',
+    status:'新建',
+    remark:'Excel 批量导入；两行分别对应两张 ASN（合流示例）', creator:'李四', updater:'李四',
+    createTime:'2026-11-25 09:30:02', updateTime:'2026-11-25 09:30:02',
+    lines:[
+      { no:10, mat:'M-30001', qty:720, pkg:'PKG-002', extNo:'SRM-ASN-2026-118377', extLine:'10' },
+      { no:20, mat:'M-30007', qty:300, pkg:'PKG-002', extNo:'SRM-ASN-2026-118390', extLine:'5' }
+    ] },
+  { id:'OM-20261126-0009', poNo:'', extNo:'SRM-ASN-2026-118888', source:'SRM', scene:'零部件', type:'ASN',
+    supp:'S-20001', carr:'CY-10001', from:'AD-80003', to:'AD-80001',
+    tmode:'公路', planDate:'2026-11-27', pickDate:'2026-11-27', arriveDate:'2026-11-27',
+    pickTime:'08:00~10:00', arriveTime:'14:00~16:00', urgency:'高',
+    status:'发布失败', failReason:'TMS 运输计划生成失败：供应商编码未同步', retryCount:3, lastRetryAt:'2026-11-26 15:25:00', planned:false, waybill:false,
+    remark:'发布失败演示：OMS 推送成功、TMS 生成失败，可点【重推】', creator:'李四', updater:'系统(TMS)',
+    createTime:'2026-11-26 15:20:00', updateTime:'2026-11-26 15:20:10',
+    lines:[ { no:10, mat:'M-30001', qty:120, pkg:'PKG-002', extNo:'SRM-ASN-2026-118888', extLine:'10' } ] }
+];
+
+/* V1.6：要求提货/到货日期+时段合并为开始/结束时间（兼容旧数据派生） */
+orders.forEach(o => {
+  function win(date, time, defStart, defEnd){
+    const [a,b] = String(time || '').split('~');
+    return [ (date || '') + 'T' + (a || defStart), (date || '') + 'T' + (b || defEnd) ];
+  }
+  if (!o.pickStart) { const [a,b] = win(o.pickDate, o.pickTime, '08:00', '10:00'); o.pickStart = a; o.pickEnd = b; }
+  if (!o.arriveStart) { const [a,b] = win(o.arriveDate, o.arriveTime, '14:00', '16:00'); o.arriveStart = a; o.arriveEnd = b; }
+});
+/* V1.8：订单保存时按订单流程配置匹配并记录快照（R-OM42） */
+orders.forEach(o => { o.flow = snapshotFlow(o, o.createTime); o.factory = o.factory || factoryOfAddr(o.to) || '上海青浦工厂'; });
+
+/* ================= 明细自动计算（R-OM07） ================= */
+function calcLine(ln){
+  const r = relOf(ln.mat) || {};
+  const qty = Number(ln.qty) || 0;
+  const pcs = Math.ceil(qty / (r.stdQty || 1)) || 0;
+  const vol = r3(pcs * (r.volPer || 0));
+  const net = r3(qty * (r.netPer || 0));
+  const gross = r3(net + pcs * (r.tare || 0));
+  return { pcs, vol, net, gross };
+}
+function totalsOf(ord){
+  const t = { pcs:0, vol:0, net:0, gross:0 };
+  ord.lines.forEach(ln => { const c = calcLine(ln);
+    t.pcs += Number(ln.pcs ?? c.pcs) || 0; t.vol += Number(ln.vol ?? c.vol) || 0;
+    t.net += Number(ln.net ?? c.net) || 0; t.gross += Number(ln.gross ?? c.gross) || 0; });
+  t.vol = r3(t.vol); t.net = r3(t.net); t.gross = r3(t.gross);
+  return t;
+}
+/* 手工覆盖值缓存在行上：ln.pcs/vol/net/gross（为空则取自动计算值） */
+function lineVal(ln){
+  const c = calcLine(ln);
+  return { pcs: ln.pcs ?? c.pcs, vol: ln.vol ?? c.vol, net: ln.net ?? c.net, gross: ln.gross ?? c.gross };
+}
+/* 箱标签多值拆分（分号/逗号/空白，R-OM52） */
+function tagList(v){ return String(v || '').split(/[;；,，\s]+/).map(s => s.trim()).filter(Boolean); }
+
+/* ================= 状态 ================= */
+let sel = new Set();          // P1 勾选的 OMS 订单号
+let pending = [];             // D1/D2/D3/D6 待操作的订单号
+let editingId = null;         // P2 编辑模式订单号（null=新增）
+let draft = null;             // P2 工作副本
+let formDirty = false;        // B14 未保存提示
+let currentDetailId = null;   // P3 当前订单
+
+/* ================= 界面切换 ================= */
+function switchScreen(k){
+  $$('.screen, section[id^="screen-"]').forEach(x => x.classList.add('hidden'));
+  $('#screen-' + k).classList.remove('hidden');
+  $$('.ptab').forEach(t => t.classList.toggle('active', t.dataset.k === k));
+}
+function toggleSec(h){ h.parentElement.classList.toggle('closed'); }
+
+/* ================= P1 列表 ================= */
+function getFiltered(){
+  const q = { ono: $('#q-ono').value.trim().toLowerCase(), pono: $('#q-pono').value.trim().toLowerCase(),
+              extno: $('#q-extno').value.trim().toLowerCase(), source: $('#q-source').value,
+              scene: $('#q-scene').value, type: $('#q-type').value,
+              factory: $('#q-factory').value.trim(), supp: $('#q-supp').value.trim(), carr: $('#q-carr').value.trim(),
+              status: $('#q-status').value, urgency: $('#q-urgency').value,
+              tmode: $('#q-tmode').value,
+              d1: $('#q-date1').value, d2: $('#q-date2').value };
+  return orders.filter(o =>
+    (!q.ono || o.id.toLowerCase().includes(q.ono)) &&
+    (!q.pono || (o.poNo || '').toLowerCase().includes(q.pono)) &&
+    (!q.extno || (o.extNo || '').toLowerCase().includes(q.extno) ||
+      o.lines.some(l => (l.extNo || '').toLowerCase().includes(q.extno))) &&
+    (q.source === '全部' || o.source === q.source) &&
+    (q.scene === '全部' || o.scene === q.scene) &&
+    (q.type === '全部' || o.type === q.type) &&
+    (!q.factory || (o.factory || '').includes(q.factory)) &&
+    (!q.supp || ((SUPPLIERS[o.supp] || {}).name || '').includes(q.supp) || (o.supp || '').toLowerCase().includes(q.supp.toLowerCase())) &&
+    (!q.carr || o.carr === '' && false || ((CARRIERS[o.carr] || {}).name || '').includes(q.carr) || (o.carr || '').toLowerCase().includes(q.carr.toLowerCase())) &&
+    (q.status === '全部' || o.status === q.status) &&
+    (q.urgency === '全部' || o.urgency === q.urgency) &&
+    (q.tmode === '全部' || (o.tmode || '') === q.tmode) &&
+    (!q.d1 || o.arriveDate >= q.d1) &&
+    (!q.d2 || o.arriveDate <= q.d2));
+}
+function renderList(){
+  const list = getFiltered();
+  const td = today();
+  $('#p1-tbody').innerHTML = list.map(o => {
+    const carrName = o.carr ? (CARRIERS[o.carr] || {}).name || '—' : '—';
+    const route = `${(ADDRESSES[o.from] || {}).name || o.from} → ${(ADDRESSES[o.to] || {}).name || o.to}`;
+    /* R-OM13：要求到货日期≤1天且未发布的加急订单黄色预警 */
+    const warn = (o.urgency === '高' || o.urgency === '紧急') && (o.status === '新建' || o.status === '已审核') && o.arriveDate <= addDays(td, 1);
+    const acts = rowActs(o);
+    return `<tr data-id="${esc(o.id)}" class="${sel.has(o.id) ? 'selected' : ''}" style="${warn ? 'background:var(--yellow-weak)' : ''}">
+      <td class="c-check"><input type="checkbox" class="row-check" ${sel.has(o.id) ? 'checked' : ''} onchange="rowSel('${esc(o.id)}', this.checked)"></td>
+      <td class="mono"><a class="link" href="javascript:void(0)" onclick="openDetail('${esc(o.id)}')">${esc(o.id)}</a></td>
+      <td>${statusTag(o.status)}${o.status === '发布失败' ? `<div class="muted" style="font-size:11px" title="${esc(o.failReason || '')}">重推 ${o.retryCount || 0} 次</div>` : ''}</td>
+      <td>${esc(o.type)}</td>
+      <td>${esc(o.scene)}</td>
+      <td>${esc(o.source)}</td>
+      <td class="mono">${o.extNo ? esc(o.extNo) : '<span class="tag-no">—</span>'}</td>
+      <td>${esc(o.factory || '—')}</td>
+      <td>${o.supp ? esc((SUPPLIERS[o.supp] || {}).name || o.supp) : '<span class="tag-no">—</span>'}</td>
+      <td>${esc(carrName)}</td>
+      <td>${esc(route)}</td>
+      <td>${esc(o.tmode || '—')}</td>
+      <td class="mono">${esc(o.arriveDate)}${warn ? ' <span class="status yellow">临近</span>' : ''}</td>
+      <td>${(o.urgency === '高' || o.urgency === '紧急') ? `<span class="tag-urgent">${o.urgency}</span>` : `<span class="tag-no">${o.urgency}</span>`}</td>
+      <td class="mono">${esc(o.createTime)}</td>
+      <td class="c-act">${acts}</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="16" class="empty">无符合条件的订单</td></tr>`;
+  $('#p1-count').textContent = list.length;
+  $('#p1-selcount').textContent = sel.size;
+}
+function addDays(ds, n){ const d = new Date(ds.replace(/-/g, '/')); d.setDate(d.getDate() + n);
+  const p = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
+function rowActs(o){
+  const S = o.status, A = [];
+  const link = (label, fn, cls) => `<button class="act ${cls || ''}" onclick="${fn}">${label}</button>`;
+  A.push(link('详情', `openDetail('${esc(o.id)}')`));
+  if (S === '新建' || S === '已审核' || S === '发布失败') A.push(link('编辑', `actEdit('${esc(o.id)}')`));
+  if (S === '新建') A.push(link('删除', `actDelete('${esc(o.id)}')`, 'danger'));
+  if (S === '新建') A.push(link('审核', `actAudit('${esc(o.id)}')`));
+  if (S === '已审核') A.push(link('取消审核', `actCancelAudit('${esc(o.id)}')`));
+  if (S === '新建' || S === '已审核') A.push(link('发布', `actPublish('${esc(o.id)}')`));
+  if (S === '新建' || S === '已审核') A.push(link('匹配承运商', `actMatch('${esc(o.id)}')`));
+  if (S === '发布失败') A.push(link('重推', `actRetry('${esc(o.id)}')`));
+  if (S === '已发布') A.push(link('撤销发布', `actUnpublish('${esc(o.id)}')`));
+  if (S === '已发布' || S === '执行中') A.push(link('关闭', `actClose('${esc(o.id)}')`));
+  if (S === '新建' || S === '已审核' || S === '发布失败') A.push(link('取消', `actCancelOrder('${esc(o.id)}')`, 'danger'));
+  return A.join('<span class="act-sep">|</span>');
+}
+function rowSel(id, on){ on ? sel.add(id) : sel.delete(id); renderList(); }
+$('#ck-all').addEventListener('change', e => {
+  const list = getFiltered();
+  e.target.checked ? list.forEach(o => sel.add(o.id)) : sel.clear();
+  renderList();
+});
+function resetQuery(){
+  ['q-ono','q-pono','q-extno','q-factory','q-supp','q-carr','q-date1','q-date2'].forEach(id => $('#'+id).value = '');
+  ['q-source','q-scene','q-type','q-status','q-urgency'].forEach(id => $('#'+id).selectedIndex = 0);
+  renderList();
+}
+
+/* ================= 工具栏（批量） ================= */
+function tb(k){
+  if (k === 'add') { openForm('new'); return; }
+  if (k === 'import') { openModal('dlg-d4'); $('#d4-result').classList.add('hidden'); return; }
+  if (k === 'export') {
+    $('#d5-cnt').textContent = sel.size;
+    $('#d5-querycnt').textContent = getFiltered().length;
+    $('#d5-allcnt').textContent = orders.length;
+    openModal('dlg-d5'); return;
+  }
+  if (sel.size === 0) { toast('请至少勾选 1 条记录', 'warn'); return; }
+  const arr = [...sel].map(id => orders.find(o => o.id === id)).filter(Boolean);
+  if (k === 'delete') {
+    if (arr.some(o => o.status !== '新建')) { toast('仅新建状态订单可删除（R-OM10）', 'error'); return; }
+    pending = arr.map(o => o.id);
+    $('#d1-msg').innerHTML = `删除后订单不可恢复（订单号保留不复用），确认删除选中的 <b>${arr.length}</b> 张订单？`;
+    openModal('dlg-d1');
+  } else if (k === 'audit') {
+    const bad = arr.filter(o => o.status !== '新建');
+    if (bad.length) { toast(`存在 ${bad.length} 张非新建状态订单，不可审核（R-OM08）`, 'error'); return; }
+    arr.forEach(o => { o.status = '已审核'; o.updateTime = now(); o.updater = '李四'; });
+    toast(`已审核 ${arr.length} 张订单`, 'success');
+    sel.clear(); renderList();
+  } else if (k === 'publish') {
+    const bad = arr.filter(o => o.status !== '新建' && o.status !== '已审核');
+    if (bad.length) { toast(`存在 ${bad.length} 张不可发布的订单（仅新建/已审核可发布，R-OM09）`, 'error'); return; }
+    let matched = 0;
+    arr.forEach(o => { o.publishedFrom = o.status; o.status = '已发布'; o.planned = false; o.waybill = false;
+      o.updateTime = now(); o.updater = '李四';
+      /* R-OM24：发布时承运商为空则自动匹配回填 */
+      if (!o.carr) { const m = matchOrder(o); if (m) { o.carr = m.carr; matched++; } } });
+    toast(`已发布 ${arr.length} 张订单并推送 TMS 生成发货订单`, 'success');
+    if (matched) toast(`其中 ${matched} 张订单已自动匹配承运商（R-OM24）`, 'info');
+    sel.clear(); renderList();
+  } else if (k === 'close') {
+    const bad = arr.filter(o => o.status !== '已发布' && o.status !== '执行中');
+    if (bad.length) { toast(`存在 ${bad.length} 张不可关闭的订单（仅已发布/执行中可关闭，R-OM11）`, 'error'); return; }
+    pending = arr.map(o => o.id);
+    $('#d3-msg').innerHTML = `关闭后订单终止后续执行且不可逆，确认关闭选中的 <b>${arr.length}</b> 张订单？`;
+    openModal('dlg-d3');
+  }
+}
+
+/* ================= 行内操作 ================= */
+function actEdit(id){
+  const o = orders.find(x => x.id === id); if (!o) return;
+  if (!['新建','已审核','发布失败'].includes(o.status)) { toast('已发布订单不可编辑（R-OM14）', 'error'); return; }
+  openForm('edit', id);
+}
+function actDelete(id){
+  pending = [id];
+  $('#d1-msg').innerHTML = `删除后订单不可恢复（订单号保留不复用），确认删除订单 <b class="mono">${esc(id)}</b>？`;
+  openModal('dlg-d1');
+}
+function actAudit(id){
+  const o = orders.find(x => x.id === id); if (!o) return;
+  if (o.status !== '新建') { toast('仅新建状态订单可审核（R-OM08）', 'error'); return; }
+  o.status = '已审核'; o.updateTime = now(); o.updater = '李四';
+  toast(`订单 ${id} 审核成功`, 'success'); renderList();
+}
+function actCancelAudit(id){
+  const o = orders.find(x => x.id === id); if (!o) return;
+  if (o.status !== '已审核') { toast('仅已审核状态订单可取消审核（R-OM08）', 'error'); return; }
+  o.status = '新建'; o.updateTime = now(); o.updater = '李四';
+  toast(`订单 ${id} 已取消审核，回退至新建`, 'success'); renderList();
+}
+function actPublish(id){
+  const o = orders.find(x => x.id === id); if (!o) return;
+  if (o.status !== '新建' && o.status !== '已审核') { toast('仅新建/已审核状态订单可发布（R-OM09）', 'error'); return; }
+  o.publishedFrom = o.status; o.status = '已发布'; o.planned = false; o.waybill = false;
+  o.updateTime = now(); o.updater = '李四';
+  /* R-OM24：发布时承运商为空则自动匹配回填 */
+  if (!o.carr) { const m = matchOrder(o);
+    if (m) { o.carr = m.carr; toast(`订单 ${id} 发布成功，已按规则 ${m.rule.id} 自动匹配承运商：${m.carr} ${CARRIERS[m.carr].name}`, 'success'); renderList(); return; } }
+  toast(`订单 ${id} 发布成功，已推送 TMS 生成发货订单`, 'success'); renderList();
+}
+function actRetry(id){
+  const o = orders.find(x => x.id === id); if (!o) return;
+  if (o.status !== '发布失败') { toast('仅发布失败订单可重推（R-OM40）', 'error'); return; }
+  o.status = '已发布'; o.failReason = ''; o.retryCount = (o.retryCount || 0) + 1; o.lastRetryAt = now();
+  o.updateTime = now(); o.updater = '李四';
+  toast(`订单 ${id} 重推成功，已推送 TMS 生成运输计划`, 'success'); renderList();
+}
+function actUnpublish(id){
+  pending = [id];
+  $('#d6-msg').innerHTML = `撤销发布后订单 <b class="mono">${esc(id)}</b> 回退至发布前状态，下游发货订单将同步撤销，确认执行？`;
+  openModal('dlg-d6');
+}
+/* 行内【匹配承运商】（B26，R-OM24）：按 PRD-OM-002 规则引擎重新匹配并回填 */
+function actMatch(id){
+  const o = orders.find(x => x.id === id); if (!o) return;
+  if (o.status !== '新建' && o.status !== '已审核') { toast('仅新建/已审核状态订单可匹配承运商', 'error'); return; }
+  const m = matchOrder(o);
+  if (m) {
+    o.carr = m.carr; o.updateTime = now(); o.updater = '李四';
+    toast(`已按规则 ${m.rule.id} ${m.rule.name} 匹配承运商：${m.carr} ${CARRIERS[m.carr].name}（${m.how}，R-OM24）`, 'success');
+  } else {
+    toast('无命中承运商分配规则，承运商留空，由调度环节指派（R-OM24）', 'warn');
+  }
+  renderList();
+}
+function actClose(id){
+  pending = [id];
+  $('#d3-msg').innerHTML = `关闭后订单 <b class="mono">${esc(id)}</b> 终止后续执行且不可逆，确认关闭？`;
+  openModal('dlg-d3');
+}
+function actCancelOrder(id){
+  pending = [id];
+  $('#d2-msg').innerHTML = `取消后订单 <b class="mono">${esc(id)}</b> 作废且不可恢复，确认取消？`;
+  openModal('dlg-d2');
+}
+
+/* ================= 确认框 ================= */
+function deleteConfirm(){
+  const arr = pending.map(id => orders.find(o => o.id === id)).filter(Boolean);
+  if (arr.some(o => o.status !== '新建')) { toast('仅新建状态订单可删除（R-OM10）', 'error'); closeModal('dlg-d1'); return; }
+  orders = orders.filter(o => !pending.includes(o.id));
+  pending.forEach(id => sel.delete(id));
+  toast(`已删除 ${arr.length} 张订单`, 'success');
+  pending = []; closeModal('dlg-d1'); renderList();
+}
+function cancelOrderConfirm(){
+  const arr = pending.map(id => orders.find(o => o.id === id)).filter(Boolean);
+  arr.forEach(o => { o.status = '已取消'; o.updateTime = now(); o.updater = '李四'; });
+  toast(`已取消 ${arr.length} 张订单`, 'success');
+  pending = []; closeModal('dlg-d2'); renderList();
+}
+function closeOrderConfirm(){
+  const arr = pending.map(id => orders.find(o => o.id === id)).filter(Boolean);
+  const blocked = arr.filter(o => o.waybill);
+  if (blocked.length) { toast(`订单 ${blocked[0].id}：下游已生成运单，请先处理运输单据（R-OM11）`, 'error'); closeModal('dlg-d3'); return; }
+  arr.forEach(o => { o.status = '已关闭'; o.updateTime = now(); o.updater = '李四'; });
+  toast(`已关闭 ${arr.length} 张订单`, 'success');
+  pending = []; closeModal('dlg-d3'); renderList();
+}
+function unpublishConfirm(){
+  const arr = pending.map(id => orders.find(o => o.id === id)).filter(Boolean);
+  const blocked = arr.filter(o => o.planned);
+  if (blocked.length) { toast(`订单 ${blocked[0].id}：下游发货订单已执行，不可撤销发布（R-OM09）`, 'error'); closeModal('dlg-d6'); return; }
+  arr.forEach(o => { o.status = o.publishedFrom || '已审核'; o.planned = false; o.waybill = false;
+    o.updateTime = now(); o.updater = '李四'; });
+  toast(`已撤销发布，订单回退至发布前状态，下游发货订单同步撤销`, 'success');
+  pending = []; closeModal('dlg-d6'); renderList();
+}
+
+/* ================= P2 表单 ================= */
+function fillOptions(){
+  $('#f-supp').innerHTML = '<option value="">请选择供应商（供应商主数据）</option>' +
+    Object.keys(SUPPLIERS).map(k => `<option value="${k}">${k} ${esc(SUPPLIERS[k].name)}</option>`).join('');
+  $('#f-carr').innerHTML = '<option value="">不指定（调度环节指派回填）</option>' +
+    Object.keys(CARRIERS).map(k => `<option value="${k}">${k} ${esc(CARRIERS[k].name)}</option>`).join('');
+  $('#f-from').innerHTML = '<option value="">请选择发货地址（地址主数据）</option>' +
+    Object.keys(ADDRESSES).map(k => `<option value="${k}">${k} ${esc(ADDRESSES[k].name)}</option>`).join('');
+  $('#f-to').innerHTML = '<option value="">请选择收货地址（地址主数据）</option>' +
+    Object.keys(ADDRESSES).map(k => `<option value="${k}">${k} ${esc(ADDRESSES[k].name)}</option>`).join('');
+  $('#f-factory').innerHTML = '<option value="">请选择收货工厂</option>' +
+    Object.keys(FACTORIES).map(k => `<option value="${k}">${k}</option>`).join('');
+}
+function onFactoryChange(){
+  const f = $('#f-factory').value;
+  const addr = factoryAddr(f);
+  $('#f-to').value = addr || '';
+  markDirty();
+}
+function onSuppChange(){ $('#f-suppname').value = ($('#f-supp').value ? SUPPLIERS[$('#f-supp').value].name : ''); markDirty(); }
+function onCarrChange(){ $('#f-carrname').value = ($('#f-carr').value ? CARRIERS[$('#f-carr').value].name : ''); markDirty(); }
+function onPickStartChange(){ if (!$('#f-plandate').value && $('#f-pickstart').value) $('#f-plandate').value = $('#f-pickstart').value.slice(0,10); markDirty(); }
+function markDirty(){ formDirty = true; }
+
+function openForm(mode, id){
+  const src = mode === 'edit' ? orders.find(o => o.id === id) : null;
+  editingId = mode === 'edit' ? id : null;
+  draft = {
+    poNo: src ? src.poNo : '', extNo: src ? src.extNo : '',
+    source: src ? src.source : '手工录入', scene: src ? src.scene : '零部件', type: src ? src.type : '',
+    factory: src ? (src.factory || factoryOfAddr(src.to) || Object.keys(FACTORIES)[0]) : Object.keys(FACTORIES)[0],
+    supp: src ? (src.supp || '') : '', carr: src ? src.carr : '', from: src ? src.from : '', to: src ? src.to : '',
+    tmode: src ? src.tmode : '',
+    planDate: src ? src.planDate : '',
+    pickStart: src ? src.pickStart : today() + 'T08:00',
+    pickEnd: src ? src.pickEnd : today() + 'T10:00',
+    arriveStart: src ? src.arriveStart : today() + 'T14:00',
+    arriveEnd: src ? src.arriveEnd : today() + 'T16:00',
+    urgency: src ? (src.urgency || '中') : '中', remark: src ? src.remark : '',
+    status: src ? src.status : '新建',
+    lines: src ? src.lines.map(l => ({ ...l, tags: (l.tags || []).map(t => ({ ...t })) })) : []
+  };
+  $('#p2-title').textContent = mode === 'edit' ? `编辑订单 · ${id}` : '新增订单';
+  $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
+  $('#p2-status').innerHTML = mode === 'edit' ? statusTag(draft.status) : '';
+  $('#f-ono').value = src ? src.id : '';
+  $('#f-pono').value = draft.poNo; $('#f-extno').value = draft.extNo;
+  $('#f-source').value = draft.source; $('#f-scene').value = draft.scene; $('#f-type').value = draft.type;
+  $('#f-supp').value = draft.supp; onSuppChange();
+  $('#f-carr').value = draft.carr; onCarrChange();
+  $('#f-from').value = draft.from;
+  $('#f-factory').value = draft.factory || factoryOfAddr(draft.to) || Object.keys(FACTORIES)[0];
+  $('#f-to').value = factoryAddr($('#f-factory').value) || draft.to;
+  $('#f-tmode').value = draft.tmode;
+  $('#f-plandate').value = draft.planDate;
+  $('#f-pickstart').value = draft.pickStart; $('#f-pickend').value = draft.pickEnd;
+  $('#f-arrivestart').value = draft.arriveStart; $('#f-arriveend').value = draft.arriveEnd;
+  $('#f-urgency').value = draft.urgency || '中';
+  $('#f-remark').value = draft.remark;
+  formDirty = false;
+  renderLines();
+  const mb = $('#dlg-p2 .modal-b'); if (mb) mb.scrollTop = 0;
+  openModal('dlg-p2');
+}
+function cancelForm(){
+  if (formDirty) { openModal('dlg-leave'); return; }
+  closeModal('dlg-p2');
+}
+function leaveConfirm(){ closeModal('dlg-leave'); closeModal('dlg-p2'); }
+
+/* ---------- 明细子表 ---------- */
+function renderLines(){
+  const t = $('#line-tbody');
+  t.innerHTML = draft.lines.map((ln, i) => {
+    const m = MATERIALS[ln.mat] || {}, v = lineVal(ln);
+    const matOpts = '<option value="">请选择物料</option>' +
+      Object.keys(MATERIALS).map(k => `<option value="${k}" ${ln.mat === k ? 'selected' : ''}>${k} ${esc(MATERIALS[k].name)}</option>`).join('');
+    const r = relOf(ln.mat);
+    return `<tr>
+      <td class="c-check"><input type="checkbox" class="row-check"></td>
+      <td class="mono">${esc(ln.no)}</td>
+      <td><select class="sel sm mono" onchange="onMat(${i}, this.value)">${matOpts}</select></td>
+      <td><div class="cell-ro" title="${esc(m.name || '')}">${esc(m.name || '—')}</div></td>
+      <td><div class="cell-ro">${esc(m.unit || '—')}</div></td>
+      <td><input class="txt sm mono cell-num" type="number" min="0" step="0.001" value="${ln.qty ?? ''}" onchange="onQty(${i}, this.value)"></td>
+      <td><div class="cell-ro" title="${r ? esc(r.id) : ''}">${r ? esc(r.name) : '<span class="muted">未维护包装关系</span>'}</div></td>
+      <td><input class="txt sm mono cell-num" type="number" min="0" step="1" value="${v.pcs}" onchange="onManual(${i}, 'pcs', this.value)"></td>
+      <td><input class="txt sm mono cell-num" type="number" min="0" step="0.001" value="${v.vol}" onchange="onManual(${i}, 'vol', this.value)"></td>
+      <td><input class="txt sm mono cell-num" type="number" min="0" step="0.001" value="${v.net}" onchange="onManual(${i}, 'net', this.value)"></td>
+      <td><input class="txt sm mono cell-num" type="number" min="0" step="0.001" value="${v.gross}" onchange="onManual(${i}, 'gross', this.value)"></td>
+      <td>${(ln.tags || []).length ? `<span class="mono">${ln.tags.length}</span> 个 <button class="btn sm" style="height:22px;padding:0 6px" onclick="openTagDlg(${i}, true)">查看箱标签</button> <button class="btn sm" style="height:22px;padding:0 6px" onclick="openTagDlg(${i}, false)">维护</button>` : `<button class="btn sm" style="height:22px;padding:0 8px" onclick="openTagDlg(${i}, false)">关联箱标签</button>`}</td>
+      <td><input class="txt sm mono" value="${esc(ln.extNo || '')}" onchange="onLineField(${i}, 'extNo', this.value)" placeholder="默认带出主表"></td>
+      <td><input class="txt sm mono" value="${esc(ln.extLine || '')}" onchange="onLineField(${i}, 'extLine', this.value)"></td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="14" class="empty">暂无明细行，点击【＋ 新增行】维护订单明细</td></tr>`;
+  $('#sec-line-cnt').textContent = `${draft.lines.length} 行`;
+  renderTotals();
+}
+function renderTotals(){
+  const t = totalsOf(draft);
+  $('#line-totals').innerHTML =
+    `<span>合计：<b>${t.pcs}</b> 件</span><span>包装体积 <b>${t.vol}</b> m³</span>` +
+    `<span>净重 <b>${t.net}</b> kg</span><span>毛重 <b>${t.gross}</b> kg</span>` +
+    `<span class="muted" style="margin-left:auto">行合计口径（R-OM07），配载吨位/体积约束依据</span>`;
+}
+function nextLineNo(){ return draft.lines.length ? Math.max(...draft.lines.map(l => l.no)) + 10 : 10; }
+function lineAdd(){
+  draft.lines.push({ no: nextLineNo(), mat:'', qty:'', pkg:'', tags:[], extNo: $('#f-extno').value.trim(), extLine:'' });
+  formDirty = true; renderLines();
+  const rows = $$('#line-tbody tr'); if (rows.length) rows[rows.length - 1].scrollIntoView({ block: 'nearest' });
+}
+function lineDel(){
+  const idx = $$('#line-tbody .row-check').map((c, i) => c.checked ? i : -1).filter(i => i >= 0);
+  if (!idx.length) { toast('请先勾选要删除的明细行', 'warn'); return; }
+  draft.lines = draft.lines.filter((_, i) => !idx.includes(i));
+  formDirty = true; renderLines();
+}
+function onMat(i, v){
+  const ln = draft.lines[i]; ln.mat = v;
+  if (v && MATERIALS[v]) { delete ln.pcs; delete ln.vol; delete ln.net; delete ln.gross; }
+  formDirty = true; renderLines();
+}
+
+function onQty(i, v){
+  const ln = draft.lines[i]; ln.qty = v;
+  delete ln.pcs; delete ln.vol; delete ln.net; delete ln.gross;   /* 重新自动计算并覆盖手工值（R-OM07） */
+  formDirty = true; renderLines();
+}
+function onManual(i, k, v){ draft.lines[i][k] = v === '' ? '' : Number(v); formDirty = true; renderTotals(); }
+function onLineField(i, k, v){ draft.lines[i][k] = v; formDirty = true; }
+
+/* ---------- D7 箱标签子表（R-OM52；查看只读 / 维护可编辑） ---------- */
+let tagLineIdx = -1, tagDraft = [], tagViewMode = false;
+function openTagDlg(i, view){
+  const ln = draft.lines[i]; if (!ln) return;
+  if (!view && (!ln.mat || !(Number(ln.qty) > 0))) { toast('请先选择物料并填写订单数量，再维护箱标签', 'warn'); return; }
+  if (view && !(ln.tags || []).length) { toast('该明细行尚未关联箱标签', 'warn'); return; }
+  tagLineIdx = i; tagViewMode = !!view;
+  tagDraft = (ln.tags || []).map(t => ({ code: t.code || '', remark: t.remark || '' }));
+  $('#d7-title').textContent = tagViewMode ? '箱标签查看' : '箱标签维护';
+  $('#d7-tag').textContent = tagViewMode ? 'B32→D7' : 'B28→D7';
+  $('#d7-add').classList.toggle('hidden', tagViewMode);
+  $('#d7-del').classList.toggle('hidden', tagViewMode);
+  $('#d7-save').classList.toggle('hidden', tagViewMode);
+  $('#d7-cancel').textContent = tagViewMode ? '关 闭' : '取 消';
+  $('#d7-info').innerHTML = `订单明细 · 第 <b>${esc(ln.no)}</b> 行 · 物料 <b>${esc((MATERIALS[ln.mat] || {}).name || ln.mat)}</b> · 件数 <b>${esc(lineVal(ln).pcs)}</b> · 已关联 <b>${tagDraft.length}</b> 个箱标签`;
+  renderTagDlg();
+  openModal('dlg-d7');
+}
+function renderTagDlg(){
+  const ln = draft.lines[tagLineIdx] || {};
+  const pcs = Number(lineVal(ln).pcs || 0);
+  const ro = tagViewMode ? 'readonly' : '';
+  $('#tag-tbody').innerHTML = tagDraft.map((t, i) => `<tr>
+    <td class="c-check"><input type="checkbox" class="row-check" ${tagViewMode ? 'disabled' : ''}></td>
+    <td class="mono">${i + 1}</td>
+    <td><input class="txt sm mono" value="${esc(t.code)}" ${ro} oninput="tagDraft[${i}].code=this.value" placeholder="扫码/输入箱标签号"></td>
+    <td><input class="txt sm" value="${esc(t.remark)}" ${ro} oninput="tagDraft[${i}].remark=this.value" placeholder="选填"></td>
+  </tr>`).join('') || `<tr><td colspan="4" class="empty">尚未关联箱标签：点击【新增行】扫码或输入箱标签号</td></tr>`;
+  $('#d7-cnt').innerHTML = `已关联 <b>${tagDraft.length}</b> / 件数 <b>${pcs}</b>；箱标签号须在订单内唯一（R-OM52）${tagViewMode ? '；当前为只读查看模式' : ''}`;
+}
+function tagAdd(){
+  const ln = draft.lines[tagLineIdx] || {};
+  const pcs = Number(lineVal(ln).pcs || 0);
+  if (tagDraft.length >= pcs) { toast(`箱标签数量不可大于件数（${pcs}，R-OM52）`, 'error'); return; }
+  tagDraft.push({ code:'', remark:'' });
+  renderTagDlg();
+  const inputs = $$('#tag-tbody input.txt'); if (inputs.length) inputs[inputs.length - 2].focus();
+}
+function tagDel(){
+  const idx = $$('#tag-tbody .row-check').map((c, i) => c.checked ? i : -1).filter(i => i >= 0);
+  if (!idx.length) { toast('请先勾选要删除的箱标签行', 'warn'); return; }
+  idx.sort((a, b) => b - a).forEach(i => tagDraft.splice(i, 1));
+  renderTagDlg();
+}
+function saveTagDlg(){
+  const ln = draft.lines[tagLineIdx]; if (!ln) return;
+  const codes = tagDraft.map(t => (t.code || '').trim());
+  if (codes.some(v => !v)) { toast('请填写箱标签号（R-OM52）', 'error'); return; }
+  const seen = new Set();
+  for (const c of codes) {
+    if (seen.has(c)) { toast(`箱标签 ${c} 重复关联（R-OM52）`, 'error'); return; }
+    seen.add(c);
+  }
+  const other = new Map();
+  draft.lines.forEach((l, i) => { if (i === tagLineIdx) return; (l.tags || []).forEach(t => other.set((t.code || '').trim(), l.no)); });
+  for (const c of codes) {
+    if (other.has(c)) { toast(`箱标签 ${c} 已关联到第 ${other.get(c)} 行（R-OM52）`, 'error'); return; }
+  }
+  const pcs = Number(lineVal(ln).pcs || 0);
+  if (codes.length > pcs) { toast(`箱标签数量不可大于件数（${pcs}，R-OM52）`, 'error'); return; }
+  ln.tags = tagDraft.map(t => ({ code: (t.code || '').trim(), remark: (t.remark || '').trim() }));
+  formDirty = true;
+  closeModal('dlg-d7'); renderLines();
+  toast(`第 ${ln.no} 行箱标签已更新（${ln.tags.length} 个）`, 'success');
+}
+function closeTagDlg(){ closeModal('dlg-d7'); tagLineIdx = -1; tagDraft = []; tagViewMode = false; }
+
+/* ---------- 保存（B13）校验与提交 ---------- */
+function isSystemSource(s){ return ['SRM','WMS','LWMS','EDI','OpenAPI'].includes(s); }
+function saveForm(){
+  const src = $('#f-source').value, ext = $('#f-extno').value.trim();
+  /* R-OM02 */
+  if (isSystemSource(src) && !ext) { toast('系统接入订单的外部订单号不可为空（R-OM02）', 'error'); return; }
+  if (!$('#f-type').value) { toast('请选择订单类型', 'error'); return; }
+  if (!$('#f-supp').value) { toast('请选择供应商（R-OM03）', 'error'); return; }
+  if (!$('#f-from').value) { toast('请选择发货地址', 'error'); return; }
+  const factory = $('#f-factory').value;
+  if (!factory) { toast('请选择收货工厂（R-OM51）', 'error'); return; }
+  const to = factoryAddr(factory);
+  if (!to) { toast('收货工厂未维护有效地址，无法带出收货地址（R-OM03）', 'error'); return; }
+  if ($('#f-from').value === to) { toast('发货地址与收货地址不可相同（R-OM04）', 'error'); return; }
+  const pickStart = $('#f-pickstart').value, pickEnd = $('#f-pickend').value;
+  const arriveStart = $('#f-arrivestart').value, arriveEnd = $('#f-arriveend').value;
+  const plan = $('#f-plandate').value;
+  if (!pickStart || !pickEnd || !arriveStart || !arriveEnd) { toast('请完整填写要求提货/到货时间窗', 'error'); return; }
+  if (pickStart >= pickEnd) { toast('要求提货开始时间须早于结束时间（R-OM05）', 'error'); return; }
+  if (arriveStart >= arriveEnd) { toast('要求到货开始时间须早于结束时间（R-OM05）', 'error'); return; }
+  if (pickEnd > arriveStart) { toast('要求提货结束时间不可晚于要求到货开始时间（R-OM05）', 'error'); return; }
+  const pick = pickStart.slice(0, 10), arrive = arriveStart.slice(0, 10);
+  if (plan && plan > pick) { toast('计划开始日期不可晚于要求提货开始时间（R-OM05）', 'error'); return; }
+  /* R-OM06 */
+  if (!draft.lines.length) { toast('请至少维护一行订单明细（R-OM06）', 'error'); return; }
+  for (const ln of draft.lines) {
+    if (!ln.mat) { toast(`第 ${ln.no} 行：请选择物料编码（R-OM06）`, 'error'); return; }
+    if (!(Number(ln.qty) > 0)) { toast(`第 ${ln.no} 行：订单数量必须大于0（R-OM06）`, 'error'); return; }
+    if (!relOf(ln.mat)) { toast(`第 ${ln.no} 行：该收货工厂+物料未维护包装物料关系（R-OM51）`, 'error'); return; }
+    if (!(Number(lineVal(ln).pcs) > 0)) { toast(`第 ${ln.no} 行：件数必须大于0（R-OM07）`, 'error'); return; }
+    if (isSystemSource(src) && !(ln.extNo || '').trim()) { toast(`第 ${ln.no} 行：系统接入订单明细的外部订单号不可为空（R-OM02）`, 'error'); return; }
+  }
+  /* R-OM52 箱标签子表：订单内唯一、数量不大于件数 */
+  const tagOwner = new Map();
+  for (const ln of draft.lines) {
+    const tags = ln.tags || [], seen = new Set();
+    for (const t of tags) {
+      const code = (t.code || '').trim();
+      if (!code) { toast(`第 ${ln.no} 行：请填写箱标签号（R-OM52）`, 'error'); return; }
+      if (seen.has(code)) { toast(`第 ${ln.no} 行：箱标签 ${code} 重复关联（R-OM52）`, 'error'); return; }
+      seen.add(code);
+      if (tagOwner.has(code)) { toast(`箱标签 ${code} 已关联到第 ${tagOwner.get(code)} 行（R-OM52）`, 'error'); return; }
+      tagOwner.set(code, ln.no);
+    }
+    if (tags.length > Number(lineVal(ln).pcs || 0)) { toast(`第 ${ln.no} 行：箱标签数量不可大于件数（R-OM52）`, 'error'); return; }
+  }
+  /* 提交 */
+  const urgency = $('#f-urgency').value;
+  if (editingId) {
+    const o = orders.find(x => x.id === editingId);
+    Object.assign(o, { poNo: $('#f-pono').value.trim(), extNo: ext, source: src,
+      scene: $('#f-scene').value, type: $('#f-type').value,
+      supp: $('#f-supp').value, carr: $('#f-carr').value,
+      from: $('#f-from').value, to: to, factory: factory, tmode: $('#f-tmode').value,
+      planDate: plan, pickDate: pick, arriveDate: arrive, pickStart, pickEnd, arriveStart, arriveEnd, urgency,
+      remark: $('#f-remark').value.trim(),
+      lines: draft.lines.map(l => ({ ...l })), updateTime: now(), updater: '李四' });
+    o.flow = snapshotFlow(o, now());   /* R-OM42：保存时重新匹配并记录流程快照 */
+    toast(`订单 ${o.id} 保存成功`, 'success');
+  } else {
+    /* R-OM01 单号规则：OM+日期+4位流水 */
+    const seq = orders.length + 1;
+    const id = `OM-${today().replace(/-/g, '')}-${String(seq).padStart(4, '0')}`;
+    orders.unshift({ id, poNo: $('#f-pono').value.trim(), extNo: ext, source: src,
+      scene: $('#f-scene').value, type: $('#f-type').value,
+      supp: $('#f-supp').value, carr: $('#f-carr').value,
+      from: $('#f-from').value, to: to, factory: factory, tmode: $('#f-tmode').value,
+      planDate: plan, pickDate: pick, arriveDate: arrive, pickStart, pickEnd, arriveStart, arriveEnd, urgency,
+      status: '新建', remark: $('#f-remark').value.trim(),
+      creator: '李四', updater: '李四', createTime: now(), updateTime: now(),
+      lines: draft.lines.map(l => ({ ...l })) });
+    orders[0].flow = snapshotFlow(orders[0], orders[0].createTime);   /* R-OM42：保存时匹配流程并记录快照 */
+    /* R-OM24：订单保存时自动匹配承运商（PRD-OM-002 规则引擎） */
+    const m = matchOrder(orders[0]);
+    if (m) { orders[0].carr = m.carr;
+      toast(`订单 ${id} 保存成功，已按规则 ${m.rule.id} 自动匹配承运商：${m.carr} ${CARRIERS[m.carr].name}`, 'success'); }
+    else toast(`订单 ${id} 保存成功（无命中承运商规则，承运商留空由调度指派）`, 'success');
+  }
+  formDirty = false; closeModal('dlg-p2'); switchScreen('p1'); renderList();
+}
+
+/* ================= P3 详情 ================= */
+function openDetail(id){
+  const o = orders.find(x => x.id === id); if (!o) return;
+  currentDetailId = id;
+  $('#p3-title').textContent = `订单详情 · ${id}`;
+  $('#p3-status').innerHTML = statusTag(o.status);
+  $('#p3-edit-btn').classList.toggle('hidden', !(o.status === '新建' || o.status === '已审核'));
+  const F = (label, val, mono) => `<div class="detail-field"><span>${label}</span><strong class="${mono ? 'mono' : ''}">${val}</strong></div>`;
+  const dash = v => v ? esc(v) : '—';
+  $('#p3-base').innerHTML =
+    F('OMS订单号', `<span class="mono">${esc(o.id)}</span>`) +
+    F('订单状态', statusTag(o.status)) +
+    (o.status === '发布失败' && o.failReason ? F('发布失败原因', esc(o.failReason)) : '') +
+    F('重推次数', esc(o.retryCount || 0)) +
+    F('最近重推时间', esc(o.lastRetryAt || '—')) +
+    F('订单类型', esc(o.type)) + F('订单场景', esc(o.scene)) +
+    F('订单来源', esc(o.source)) + F('采购订单号', dash(o.poNo)) +
+    F('外部订单号', dash(o.extNo)) +
+    F('供应商', o.supp ? `<span class="mono">${esc(o.supp)}</span>　${esc((SUPPLIERS[o.supp] || {}).name || '')}` : '—') +
+    F('承运商', o.carr ? `<span class="mono">${esc(o.carr)}</span>　${esc((CARRIERS[o.carr] || {}).name || '')}` : '—（调度环节指派）') +
+    F('发货地址', `<span class="mono">${esc(o.from)}</span>　${esc((ADDRESSES[o.from] || {}).name || '')}`) +
+    F('收货地址', `<span class="mono">${esc(o.to)}</span>　${esc((ADDRESSES[o.to] || {}).name || '')}`) +
+    F('收货工厂', esc(o.factory || '—')) +
+    F('运输方式', esc(o.tmode || '—')) +
+    F('计划开始日期', `<span class="mono">${esc(o.planDate || '—')}</span>`) +
+    F('要求提货开始时间', `<span class="mono">${esc((o.pickStart || '—').replace('T',' '))}</span>`) +
+    F('要求提货结束时间', `<span class="mono">${esc((o.pickEnd || '—').replace('T',' '))}</span>`) +
+    F('要求到货开始时间', `<span class="mono">${esc((o.arriveStart || '—').replace('T',' '))}</span>`) +
+    F('要求到货结束时间', `<span class="mono">${esc((o.arriveEnd || '—').replace('T',' '))}</span>`) +
+    F('紧急度', (o.urgency === '高' || o.urgency === '紧急') ? `<span class="tag-urgent">${o.urgency}</span>` : `<span class="tag-no">${o.urgency}</span>`) +
+    `<div class="detail-field" style="grid-column:1/-1"><span>备注</span><strong>${dash(o.remark)}</strong></div>`;
+  $('#p3-line-cnt').textContent = `（${o.lines.length} 行）`;
+  $('#p3-lines').innerHTML = `
+    <thead><tr>
+      <th>行号</th><th>物料编码</th><th>物料名称</th><th>计量单位</th><th>订单数量</th><th>包装代码</th>
+      <th>件数</th><th>包装体积(m³)</th><th>净重(kg)</th><th>毛重(kg)</th><th>箱标签</th><th>外部订单号</th><th>外部订单行号</th>
+    </tr></thead>
+    <tbody>` + o.lines.map(ln => {
+      const m = MATERIALS[ln.mat] || {}, r = relOf(ln.mat), v = lineVal(ln);
+      return `<tr>
+        <td class="mono">${esc(ln.no)}</td>
+        <td class="mono">${esc(ln.mat)}</td>
+        <td>${esc(m.name || '—')}</td>
+        <td>${esc(m.unit || '—')}</td>
+        <td class="mono cell-num">${esc(ln.qty)}</td>
+        <td>${r ? esc(r.name) + ' <span class="muted mono" style="font-size:11px">' + esc(r.id) + '</span>' : '—'}</td>
+        <td class="mono cell-num">${esc(v.pcs)}</td>
+        <td class="mono cell-num">${esc(v.vol)}</td>
+        <td class="mono cell-num">${esc(v.net)}</td>
+        <td class="mono cell-num">${esc(v.gross)}</td>
+        <td class="mono">${(ln.tags || []).length ? `${ln.tags.length} 个 <a href="javascript:;" onclick="p3Tab('tags', ${ln.no})" style="font-size:11px">查看</a>` : '<span class="muted">—</span>'}</td>
+        <td class="mono">${dash(ln.extNo)}</td>
+        <td class="mono">${dash(ln.extLine)}</td>
+      </tr>`;
+    }).join('') + `</tbody>`;
+  const t = totalsOf(o);
+  $('#p3-totals').innerHTML =
+    `<span>合计：<b>${t.pcs}</b> 件</span><span>包装体积 <b>${t.vol}</b> m³</span>` +
+    `<span>净重 <b>${t.net}</b> kg</span><span>毛重 <b>${t.gross}</b> kg</span>`;
+  /* V1.18/V1.21：箱标签子表明细（按所属订单明细行） */
+  p3TagLineNo = null;
+  renderP3Tags();
+  /* V1.8：订单流程快照 + 节点链路与执行状态（R-OM42/R-OM43） */
+  const fv = flowView(o);
+  $('#p3-flow-meta').innerHTML =
+    `<span class="mono">${esc(fv.flow.code)}</span> · ${esc(fv.flow.version)} · ${esc(fv.flow.name)}` +
+    ` · 匹配时间 <span class="mono">${esc(fv.flow.matchedAt)}</span> · 节点进度 ${fv.doneCount}/${fv.nodes.length}`;
+  const DOT = { done:'✓', current:'●', fail:'!', skip:'–', stop:'×', pending:'○' };
+  $('#p3-flow-chain').innerHTML = fv.nodes.map(n => {
+    const sub = n.st === 'done' && n.at ? n.at.slice(5, 16) : n.stLabel;
+    const tip = n.name + ' · ' + n.stLabel + (n.at ? ' · ' + n.at : '') + (n.remark ? ' · ' + n.remark : '');
+    return `<div class="flow-node ${n.st}" title="${esc(tip)}">
+      <span class="dot">${DOT[n.st]}</span>
+      <div class="nm">${esc(n.name)}</div>
+      <div class="st">${esc(sub)}</div>
+    </div>`;
+  }).join('');
+  $('#p3-flow-table').innerHTML =
+    `<thead><tr><th>序号</th><th>单据节点</th><th>执行方式</th><th>是否必经</th><th>节点状态</th>
+      <th>完成时间</th><th>操作人</th><th>耗时</th><th>备注</th></tr></thead><tbody>` +
+    fv.nodes.map((n, i) => `<tr>
+      <td class="mono">${i + 1}</td><td>${esc(n.name)}</td><td>${esc(n.mode)}</td><td>${n.required ? '是' : '否'}</td>
+      <td><span class="status ${FLOW_STATUS_TAG[n.st]}">${n.stLabel}</span></td>
+      <td class="mono">${n.at ? esc(n.at) : '—'}</td><td>${esc(n.op)}</td><td class="mono">${esc(n.dura)}</td>
+      <td class="muted">${n.remark ? esc(n.remark) : '—'}</td></tr>`).join('') + `</tbody>`;
+  $('#p3-flow-tip').textContent = fv.flow.code === 'SYS-DEFAULT'
+    ? '未匹配到定制流程，已使用系统默认流程（R-OM42）；节点状态由业务事件驱动回写（R-OM43）。'
+    : `流程快照：${fv.flow.code} ${fv.flow.version}，流程配置后续变更不追溯本订单（R-OM42）；节点状态由业务事件驱动回写（R-OM43）。`;
+  $('#p3-sys').innerHTML =
+    F('创建人', esc(o.creator)) + F('创建时间', `<span class="mono">${esc(o.createTime)}</span>`) +
+    F('最后更新人', esc(o.updater)) + F('最后更新时间', `<span class="mono">${esc(o.updateTime)}</span>`);
+  p3Tab('lines');
+  switchScreen('p3');
+}
+let p3TagLineNo = null;
+function p3Tab(k, lineNo){
+  if (k === 'tags') p3TagLineNo = (lineNo === undefined ? null : lineNo);
+  $$('#p3-tabs .subtab').forEach(b => b.classList.toggle('active', b.dataset.tab === k));
+  ['lines', 'tags', 'flow'].forEach(x => $('#p3-tab-' + x).classList.toggle('hidden', x !== k));
+  if (k === 'tags') renderP3Tags();
+}
+function p3TagFilter(no){ p3TagLineNo = no; renderP3Tags(); }
+function renderP3Tags(){
+  const o = orders.find(x => x.id === currentDetailId); if (!o || !$('#p3-tags')) return;
+  const rows = [];
+  o.lines.forEach(ln => {
+    if (p3TagLineNo != null && ln.no !== p3TagLineNo) return;
+    (ln.tags || []).forEach(t => rows.push({ no: ln.no, mat: ln.mat, pcs: lineVal(ln).pcs, code: t.code, remark: t.remark }));
+  });
+  $('#p3-tag-cnt').textContent = `（${rows.length} 个）`;
+  $('#p3-tag-filter').innerHTML = p3TagLineNo == null ? '' :
+    `<div class="hint" style="margin-bottom:8px">仅显示第 <b class="mono">${esc(p3TagLineNo)}</b> 行的箱标签 <button class="btn sm" style="height:22px;padding:0 8px" onclick="p3TagFilter(null)">查看全部</button></div>`;
+  $('#p3-tags').innerHTML = `<thead><tr><th style="width:100px">所属明细行</th><th>物料</th><th style="width:70px">件数</th><th>箱标签号</th><th>备注</th><th style="width:60px">操作</th></tr></thead><tbody>` +
+    (rows.map(t => `<tr><td class="mono">第 ${esc(t.no)} 行</td><td>${esc((MATERIALS[t.mat] || {}).name || t.mat)}</td>
+      <td class="mono cell-num">${esc(t.pcs)}</td><td class="mono">${esc(t.code)}</td><td>${t.remark ? esc(t.remark) : '—'}</td>
+      <td><a class="link" href="../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html?label=${encodeURIComponent(t.code)}" target="_blank">追溯</a></td></tr>`).join('') ||
+      '<tr><td colspan="6" class="empty">未关联箱标签</td></tr>') + '</tbody>';
+}
+function p3Edit(){ if (currentDetailId) openForm('edit', currentDetailId); }
+
+/* ================= D4/D5 ================= */
+function downloadTpl(){ toast('导入模板已下载（订单 + 订单明细 两个工作表）', 'info'); }
+function doImport(){
+  $('#d4-result').classList.remove('hidden');
+  toast('导入完成：成功 2 单，失败 1 单（失败单据整单不入库，R-OM16）', 'warn');
+}
+function doExport(){
+  const scope = getRadio('d5-scope');
+  const label = scope === 'sel' ? '当前勾选记录' : scope === 'query' ? '当前查询条件' : '全部订单';
+  closeModal('dlg-d5');
+  toast(`已按「${label}」创建导出任务，可在下载中心获取（含订单明细）`, 'success');
+}
+
+/* ================= 顶部页签切换 ================= */
+$$('.ptab').forEach(t => t.addEventListener('click', () => {
+  const k = t.dataset.k;
+  if (k === 'p2') { openForm(editingId ? 'edit' : 'new', editingId || undefined); return; }
+  if (k === 'p3') { openDetail(currentDetailId || orders[0].id); return; }
+  switchScreen(k);
+}));
+
+/* ================= 弹窗遮罩点击关闭 ================= */
+$$('.mask').forEach(m => m.addEventListener('click', e => {
+  if (e.target !== m) return;
+  if (m.id === 'dlg-p2') { cancelForm(); return; }
+  m.classList.add('hidden');
+}));
+
+/* ================= 初始化 ================= */
+fillOptions();
+renderList();
+</script>
+
+<script>
+/* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
+(function(){
+  var REL={"PRD-OM-001-订单管理-原型.html": "PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "基础资料/PRD-OM-006-单据类型-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "策略管理/PRD-OM-002-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-001-客户主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html"};
+  window.navTo=function(f){
+    if(window.parent&&window.parent!==window){
+      try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}
+      try{ window.parent.postMessage({otwbNav:f},'*'); return; }catch(e){}
+    }
+    if(REL[f]) location.href=REL[f];
+  };
+  document.querySelectorAll('.sb-mod,.sb-group').forEach(function(h){
+    h.addEventListener('click',function(){
+      var body=h.nextElementSibling; if(!body) return;
+      var willCollapse=!body.classList.contains('collapsed');
+      body.classList.toggle('collapsed',willCollapse);
+      h.classList.toggle('open',!willCollapse);
+    });
+  });
+})();
+</script>
+</body>
+</html>

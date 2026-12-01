@@ -116,7 +116,7 @@
     <div class="brand-mark">OT</div>
     <div>
       <div class="brand-t">基础资料 MDM · 原型演示</div>
-      <div class="brand-s">10 个高保真交互原型 · 单文件离线可运行；司机 / 车辆 / 路线已迁至「运输管理 TMS → 基础资料」</div>
+      <div class="brand-s">11 个高保真交互原型 · 单文件离线可运行；司机 / 车辆 / 路线已迁至「运输管理 TMS → 基础资料」</div>
     </div>
   </div>
   <div class="divider"></div>
@@ -167,12 +167,14 @@ const PROTOS = [
     file:'货物与包装/PRD-MD-003-物料主数据-原型.html', desc:'物料档案、规格净重、包装、SN管理、危险品标识、授权租户' },
   { id:'PRD-MD-009', name:'物料供应商地址映射', version:'V1.7', rules:'R-MD71~75、R-MD107', group:'货物与包装',
     file:'货物与包装/PRD-MD-009-物料供应商地址映射-原型.html', desc:'物料 + 供应商唯一映射取货地址、工厂与运输类型，用于采购带出与运输类型判定' },
-  { id:'PRD-MD-012', name:'包装物料关系', version:'V1.2', rules:'R-MD90~95', group:'货物与包装',
-    file:'货物与包装/PRD-MD-012-包装物料关系-原型.html', desc:'工厂 + 物料的包装器具与托盘规格：装箱数量、包装长宽高与净重、单托收容箱数、托盘长宽高' },
+  { id:'PRD-MD-012', name:'包装物料关系', version:'V1.6', rules:'R-MD90~95、108、114、115', group:'货物与包装',
+    file:'货物与包装/PRD-MD-012-包装物料关系-原型.html', desc:'工厂 + 物料的包装器具与托盘规格：装箱数量、包装长宽高与净重、单托收容箱数、托盘长宽高；可选引用托盘主数据，【匹配托盘】按包装尺寸批量回写未维护的托盘编号' },
+  { id:'PRD-MD-014', name:'托盘主数据', version:'V1.0', rules:'R-MD109~113', group:'货物与包装',
+    file:'货物与包装/PRD-MD-014-托盘主数据-原型.html', desc:'托盘规格与适配箱型：托盘长宽高、可装箱型长宽高、每层箱数、最高堆垛层数；自动计算箱托比例与满托总高' },
   { id:'PRD-MD-007', name:'地址主数据', version:'V1.2', rules:'R-MD57~65', group:'地点与设施',
     file:'地点与设施/PRD-MD-007-地址主数据-原型.html', desc:'地址、联系信息、电子围栏与经纬度自动定位、提货指引、授权租户' },
-  { id:'PRD-MD-008', name:'月台主数据', version:'V1.1', rules:'R-MD66~70', group:'地点与设施',
-    file:'地点与设施/PRD-MD-008-月台主数据-原型.html', desc:'月台档案、所属地址、可预约时间段明细（星期/时段/容量）' },
+  { id:'PRD-MD-008', name:'月台主数据', version:'V1.5', rules:'R-MD66~70、R-MD108', group:'地点与设施',
+    file:'地点与设施/PRD-MD-008-月台主数据-原型.html', desc:'月台档案、所属地址与工厂编码；月台明细已删除，作息由月台日历（PRD-TM-011）按工厂＋月份维护' },
   { id:'PRD-MD-010', name:'区域主数据', version:'V1.1', rules:'R-MD76~81', group:'地点与设施',
     file:'地点与设施/PRD-MD-010-区域主数据-原型.html', desc:'区域定义、优先级、地址划分与适用租户；一个地址在一个租户下仅属一个区域' },
   { id:'PRD-MD-013', name:'工厂主数据', version:'V1.1', rules:'R-MD96~99', group:'地点与设施',

@@ -9,12 +9,14 @@
 产物：
     04.演示包/OTWB原型演示/index.html     统一登录页（单文件，零外部依赖）
     04.演示包/OTWB原型演示/app.html       原型演示总览（登录后进入）
-    04.演示包/OTWB原型演示/prototypes/    全部原型 HTML（平铺）
-    04.演示包/OTWB原型演示/docs/          对应 PRD Markdown
+    04.演示包/OTWB原型演示/prototypes/    全部原型 HTML（按 03.PRD管理 目录分层）
+    04.演示包/OTWB原型演示/docs/          对应 PRD Markdown（同目录分层）
     04.演示包/OTWB原型演示/README.txt     演示说明
     04.演示包/OTWB原型演示.zip            同内容压缩包（含顶层文件夹）
 
-新增原型后：在本文件 CATALOG 中追加一条元数据即可；未收录的原型会被自动发现并兜底打包。
+目录与清单均按源目录自动生成：模块＝03.PRD管理 顶层目录、分组＝其子目录（顶层文件归「根目录」）；
+新增原型只需放入源目录即可，无需登记。CATALOG 仅用于补充演示文案（desc/rules/名称覆盖），
+缺失条目不影响收录。
 """
 from __future__ import annotations
 
@@ -33,7 +35,7 @@ LOGIN_SRC = ROOT / "02.原型管理" / "登录门户" / "OTWB-Web登录-原型.h
 OUT_NAME = "OTWB原型演示"
 OUT = HERE / OUT_NAME
 ZIP = HERE / f"{OUT_NAME}.zip"
-PKG_VERSION = "V1.4"
+PKG_VERSION = "V1.5"
 BUILD_DATE = date.today().isoformat()
 
 # ======================= 模块定义（展示顺序） =======================
@@ -41,7 +43,7 @@ MODULES = [
     {
         "code": "MDM", "short": "基础", "name": "基础资料 MDM", "en": "Master Data Management",
         "accent": "#009100", "weak": "#E9FAEB",
-        "desc": "客户、供应商、承运商、地址、物料等 10 类主数据统一管理，一处维护、全服务共用",
+        "desc": "客户、供应商、承运商、地址、物料、托盘等 11 类主数据统一管理，一处维护、全服务共用",
     },
     {
         "code": "OMS", "short": "订单", "name": "订单管理 OMS", "en": "Order Management",
@@ -81,11 +83,14 @@ CATALOG = [
      "rules": "R-MD27、30~35",
      "desc": "物料档案、物料组、计量单位、SN 管理、危险品标识与类别、授权租户；不维护规格与包装，规格/包装见包装物料关系"},
     {"id": "PRD-MD-012", "module": "MDM", "group": "货物与包装", "name": "包装物料关系",
-     "rules": "R-MD90~95、108",
-     "desc": "工厂 + 物料的规格与包装唯一来源：装箱数量、包装长宽高、包装自重、单位物料净重、包装体积、单托收容箱数、托盘规格；下游订单/计划按收货工厂+物料引用并快照"},
+     "rules": "R-MD90~95、108、114、115",
+     "desc": "工厂 + 物料的规格与包装唯一来源：装箱数量、包装长宽高、包装自重、单位物料净重、包装体积、单托收容箱数、托盘规格；可选引用托盘主数据带出托盘规格与箱托比例（R-MD114）；【匹配托盘】按包装尺寸批量回写未维护的托盘编号（R-MD115）；下游订单/计划按收货工厂+物料引用并快照"},
+    {"id": "PRD-MD-014", "module": "MDM", "group": "货物与包装", "name": "托盘主数据",
+     "rules": "R-MD109~113",
+     "desc": "托盘规格与适配箱型：托盘长宽高、可装箱型长宽高、每层箱数、最高堆垛层数；自动计算箱托比例（箱/托）与满托总高，供包装物料关系引用"},
     {"id": "PRD-MD-009", "module": "MDM", "group": "货物与包装", "name": "物料供应商地址映射",
      "rules": "R-MD71~75、107",
-     "desc": "物料 + 供应商唯一映射取货地址、工厂与运输类型（直送/分段运输/循环取货），用于采购带出与订单运输类型判定"},
+     "desc": "物料 + 供应商唯一映射取货地址、工厂与运输类型（自送/循环取货-专车/循环取货-拼车/分段），用于采购带出与订单运输类型判定"},
     {"id": "PRD-MD-007", "module": "MDM", "group": "地点与设施", "name": "地址主数据",
      "rules": "R-MD57~65",
      "desc": "地址、联系信息、电子围栏与经纬度自动定位、提货指引、授权租户"},
@@ -93,8 +98,8 @@ CATALOG = [
      "rules": "R-MD76~81",
      "desc": "区域定义、优先级、地址划分与适用租户；一个地址在一个租户下仅属一个区域"},
     {"id": "PRD-MD-008", "module": "MDM", "group": "地点与设施", "name": "月台主数据",
-     "rules": "R-MD66~70、R-MD108",
-     "desc": "月台档案、所属地址与工厂编码、可预约时间段明细（星期 / 时段 / 容量）"},
+     "rules": "R-MD66~67、R-MD69~70、R-MD108",
+     "desc": "月台档案、所属地址与工厂编码；月台明细已删除，预约时段由预约模块维护"},
     {"id": "PRD-MD-013", "module": "MDM", "group": "地点与设施", "name": "工厂主数据",
      "rules": "R-MD96~99",
      "desc": "工厂编码与地址信息；地址引用地址主数据，工厂编码唯一、保存后不可修改"},
@@ -104,7 +109,7 @@ CATALOG = [
      "rules": "R-OM46~R-OM49",
      "desc": "单据类型主数据：单据编码 / 名称 / 适用场景 / 是否启用；一期场景固定零部件，供订单类型、流程配置与合单规则统一引用"},
     {"id": "PRD-OM-001", "module": "OMS", "group": "订单中心", "name": "订单管理",
-     "desc": "全渠道接单：主子表订单、多类型、订单来源按通道判定、场景固定零部件、收货工厂带出目的地、包装物料关系、运输类型判定、审核发布、承运商匹配、发布失败重推、订单流程链路与节点状态、导入导出"},
+     "desc": "全渠道接单：主子表订单、多类型、订单来源按通道判定、场景固定零部件、收货工厂带出收货地址、包装物料关系、运输类型判定、审核发布、承运商匹配、发布失败重推、订单流程链路与节点状态、导入导出"},
     {"id": "PRD-OM-002", "module": "OMS", "group": "策略管理", "name": "承运商分配规则",
      "desc": "规则优先级与首个命中；区域 / 地址 / 运输方式 / 客户 / 紧急度条件式匹配；唯一指定 / 轮询 / 按比例分配"},
     {"id": "PRD-OM-003", "module": "OMS", "group": "策略管理", "name": "订单流程配置",
@@ -123,23 +128,33 @@ CATALOG = [
      "desc": "车辆档案、VIN / 车牌 / GPS、核定载质量与容积、证照与危化品资质、司机列表与主驾；原 PRD-MD-006 迁入"},
     {"id": "PRD-TM-010", "module": "TMS", "group": "基础资料", "name": "路线主数据",
      "rules": "R-MD82~89、104",
-     "desc": "路线定义（分段 / 循环取货）、环线途经地、起讫地、运输时效与优先级、匹配预览；原 PRD-MD-011 迁入"},
+     "desc": "路线定义（自送/循环取货-专车/循环取货-拼车/循环配送-专车/循环配送-拼车/分段）、覆盖区域与拼车车队、发货/收货地址、运输时效与优先级、匹配预览；原 PRD-MD-011 迁入"},
+    {"id": "PRD-TM-012", "module": "TMS", "group": "基础资料", "name": "车队主数据",
+     "rules": "R-TM97~R-TM104",
+     "desc": "承运商名下车辆的运力分组：车队归属承运商、车辆同源、一车一队；循环取货-拼车路线必选车队，随计划/任务带出"},
+    {"id": "PRD-TM-011", "module": "TMS", "group": "基础资料", "name": "月台日历",
+     "rules": "R-TM89~96",
+     "desc": "按收货工厂＋月份维护月度作息（一厂一月一张启用日历）：当月逐日维护日期类型与班次，历史月份只读；按日期输出可预约时间窗口（无当月日历兜底 7×24）供入场协同引用，含窗口预览"},
     {"id": "PRD-TM-001", "module": "TMS", "group": "运力管理", "name": "运力池管理",
      "desc": "按车辆 + 司机展开的实时运力监控；五态状态机；当前运单追溯；标记 / 解除维修"},
     {"id": "PRD-TM-002", "module": "TMS", "group": "运输管理", "name": "运输计划",
-     "rules": "R-TM11~22、45~46、78~83",
-     "desc": "直送/分段运输（自动拆段）/循环取货；计划头＋段＋停靠点；每段独立任务/承运商、段间交接；路线匹配与人工变更、部分配载、配载明细、导出"},
+     "rules": "R-TM11~22、45~46、78~83、106~107",
+     "desc": "自送/分段（自动拆段）/循环取货-专车/循环取货-拼车；计划头＋段＋停靠点；每段独立任务/承运商、段间交接；路线匹配与人工变更、部分配载、配载明细；箱标签快照、按标签号反查与追溯、导出"},
     {"id": "PRD-TM-003", "module": "TMS", "group": "运输管理", "name": "配载管理",
-     "rules": "R-TM23~32",
-     "desc": "按计划段配载；循环取货多停靠点装货；分段换车/换承运商交接；行×件数配载、超载阻断、混装与危险品校验、继续配载与取消回退"},
+     "rules": "R-TM23~32、88",
+     "desc": "按计划段配载；一单一车（OMS 订单整单同车，一车可装多订单）；循环取货-专车/拼车多停靠点装货；分段换车/换承运商交接；单订单超载阻断、混装与危险品校验、继续配载与取消回退"},
     {"id": "PRD-TM-004", "module": "TMS", "group": "运输管理", "name": "运输任务",
-     "rules": "R-TM33~44、86~87",
-     "desc": "任务按计划段生成；循环取货多停靠点、逐点提货；段间交接；四页签详情；提货/签收/回单/结案；更换司机/车辆/目的地；GPS 轨迹与回放"},
+     "rules": "R-TM33~44、86~87、108~109",
+     "desc": "任务按计划段生成；循环取货-专车/拼车多停靠点、逐点提货；段间交接；四页签详情；提货/签收/回单/结案；更换司机/车辆/收货地址；箱标签继承与按停靠点归属、状态回写与追溯；GPS 轨迹与回放"},
     {"id": "PRD-TM-005", "module": "TMS", "group": "策略管理", "name": "路线匹配规则",
      "rules": "R-TM47~54、84~85",
-     "desc": "路线匹配策略：显式规则→内置自动匹配→未命中处理；分段路线组成有向图自动拆段，循环取货按工厂＋途经地匹配；系统参数在 PRD-TM-007 维护，含匹配测试"},
+     "desc": "路线匹配策略：显式规则→内置自动匹配→未命中处理；分段路线组成有向图自动拆段，循环取货-专车按工厂/仓库命中、拼车按覆盖区域匹配；系统参数在 PRD-TM-007 维护，含匹配测试"},
     {"id": "PRD-TM-006", "module": "TMS", "group": "运输管理", "name": "回单管理",
-     "desc": "回单凭证管理：回单上传/补传/审核、签收状态与关联单据、附件与里程明细、超期未回单提醒"},
+     "rules": "R-TM55~65、110~111",
+     "desc": "回单凭证管理：回单上传/补传/审核、签收状态与关联单据、附件与里程明细、箱标签核对与异常归属、超期未回单提醒"},
+    {"id": "PRD-TM-013", "module": "TMS", "group": "运输管理", "name": "箱标签追溯",
+     "rules": "R-TM112~115",
+     "desc": "以箱标签号为主键，一屏追溯 OMS 订单→运输计划→运输任务→回单全链路；链路时间线、节点明细、关联单据与异常记录；只读实时聚合、不做扫码核对"},
     {"id": "PRD-TM-007", "module": "TMS", "group": "系统设置", "name": "系统参数配置",
      "rules": "R-TM66~77",
      "desc": "TMS 全局参数中心：路线匹配、计划重试、自动拆段（策略/段数/交接缓冲）、循环取货组单、运力池刷新、在途跟踪参数统一维护"},
@@ -161,7 +176,7 @@ CATALOG = [
      "desc": "登录后底部导航主框架：任务（当前/待执行）、消息（超时提醒等）、我的（个人信息维护）"},
     {"id": "PRD-APP-003", "module": "APP", "group": "司机端", "name": "司机端运输任务",
      "rules": "R-APP22~R-APP33",
-     "desc": "直送/循环取货任务详情；循环取货按取货点逐点提货（工厂→供应商→工厂）；扫码双重校验+装车照片提货；签收结果+回单照片送达"},
+     "desc": "自送/循环取货-专车/循环取货-拼车任务详情；循环取货按取货点逐点提货（工厂→供应商→工厂）；扫码双重校验+装车照片提货；签收结果+回单照片送达"},
 ]
 
 # ======================= 工具函数 =======================
@@ -185,15 +200,42 @@ def parse_md_meta(md_path: Path | None) -> dict:
     return meta
 
 
-def detect_module(path: Path) -> str:
-    s = str(path)
-    if "TMS-APP" in s:
+# ======================= 目录 → 模块 / 分组 =======================
+MODULE_BY_DIR = {
+    "01-基础资料MDM": "MDM",
+    "02-订单管理OMS": "OMS",
+    "03-运输管理TMS": "TMS",
+    "04-结算管理BMS": "BMS",
+}
+MODULE_ORDER = {"MDM": 0, "OMS": 1, "TMS": 2, "BMS": 3, "APP": 4}
+GROUP_ORDER = {
+    "MDM": ["合作伙伴", "货物与包装", "地点与设施"],
+    "OMS": ["根目录", "基础资料", "策略管理"],
+    "TMS": ["根目录", "基础资料", "策略管理"],
+    "BMS": ["根目录"],
+    "APP": ["TMS-APP"],
+}
+ROOT_GROUP = "根目录"
+
+
+def module_of(rel: Path) -> str:
+    """按源目录顶层文件夹判定模块；TMS-APP 子目录归入司机端 APP。"""
+    parts = rel.parts
+    top = parts[0] if parts else ""
+    if top == "03-运输管理TMS" and "TMS-APP" in parts:
         return "APP"
-    if "03-运输管理TMS" in s:
-        return "TMS"
-    if "02-订单管理OMS" in s:
-        return "OMS"
-    return "MDM"
+    return MODULE_BY_DIR.get(top, top)
+
+
+def group_of(rel: Path) -> str:
+    """分组＝模块下的子目录；模块顶层文件归「根目录」。"""
+    parts = rel.parts
+    return parts[1] if len(parts) > 2 else ROOT_GROUP
+
+
+def group_rank(module: str, group: str) -> tuple[int, str]:
+    order = GROUP_ORDER.get(module, [])
+    return (order.index(group) if group in order else len(order), group)
 
 
 def collect_sources() -> tuple[dict[str, Path], dict[str, Path]]:
@@ -213,76 +255,68 @@ def collect_sources() -> tuple[dict[str, Path], dict[str, Path]]:
 
 
 def build_entries(htmls: dict[str, Path], docs: dict[str, Path]) -> list[dict]:
+    """按源目录扫描全部原型并生成清单；CATALOG 仅补充演示文案。"""
+    meta_by_id = {item["id"]: item for item in CATALOG}
     entries: list[dict] = []
-    seen: set[str] = set()
-    for item in CATALOG:
-        pid = item["id"]
-        html = htmls.get(pid)
-        if not html:
-            print(f"[警告] 清单中的原型不存在，已跳过：{pid}")
-            continue
-        md = docs.get(pid)
-        md_meta = parse_md_meta(md)
-        name = item.get("name") or md_meta["name"] or re.sub(
-            r"^PRD-[A-Z]+-\d+-|-原型\.html$", "", html.name)
-        entry = {
-            "id": pid,
-            "name": name,
-            "module": item["module"],
-            "group": item["group"],
-            "desc": item.get("desc", ""),
-            "rules": item.get("rules", ""),
-            "version": md_meta["version"],
-            "file": html.name,
-            "doc": md.name if md else "",
-            "_src_html": html,
-            "_src_md": md,
-        }
-        entries.append(entry)
-        seen.add(pid)
+    known_modules = {m["code"] for m in MODULES}
 
-    # 兜底：未收录进 CATALOG 的原型也一并打包，避免遗漏
-    for pid, html in sorted(htmls.items()):
-        if pid in seen:
-            continue
+    for pid, html in htmls.items():
         md = docs.get(pid)
         md_meta = parse_md_meta(md)
-        name = md_meta["name"] or re.sub(r"^PRD-[A-Z]+-\d+-|-原型\.html$", "", html.name)
+        rel = html.relative_to(SRC_PRD)
+        module = module_of(rel)
+        meta = meta_by_id.get(pid, {})
+        name = meta.get("name") or md_meta["name"] or re.sub(
+            r"^PRD-[A-Z]+-\d+-|-原型\.html$", "", html.name)
         entries.append({
             "id": pid,
             "name": name,
-            "module": detect_module(html),
-            "group": "未分组",
-            "desc": "（待补充说明）",
-            "rules": "",
+            "module": module,
+            "group": group_of(rel),
+            "desc": meta.get("desc", ""),
+            "rules": meta.get("rules", ""),
             "version": md_meta["version"],
-            "file": html.name,
-            "doc": md.name if md else "",
+            "file": html.name,                       # 原型内 navTo 以文件名发送跳转
+            "path": rel.as_posix(),                  # 演示包 prototypes/ 下的相对路径
+            "doc": md.relative_to(SRC_PRD).as_posix() if md else "",
             "_src_html": html,
             "_src_md": md,
         })
-        print(f"[提示] 自动收录未登记原型：{pid} {name}")
+        if module not in known_modules:
+            MODULES.append({
+                "code": module, "short": "其他", "name": module, "en": "",
+                "accent": "#6B7280", "weak": "#F3F4F6",
+                "desc": "未在源目录顶层登记的模块",
+            })
+            known_modules.add(module)
+            print(f"[提示] 自动登记未识别模块目录：{module}")
+
+    for pid in meta_by_id:
+        if pid not in htmls:
+            print(f"[提示] CATALOG 文案条目无对应原型（不影响打包）：{pid}")
+
+    entries.sort(key=lambda e: (
+        MODULE_ORDER.get(e["module"], 99),
+        group_rank(e["module"], e["group"]),
+        e["id"],
+    ))
     return entries
 
 
 def copy_assets(entries: list[dict]) -> None:
-    proto_dir = OUT / "prototypes"
-    doc_dir = OUT / "docs"
-    proto_dir.mkdir(parents=True, exist_ok=True)
-    doc_dir.mkdir(parents=True, exist_ok=True)
+    """按源目录层级复制：prototypes/ 与 docs/ 均镜像 03.PRD管理 目录树。
+
+    目录结构与源一致，原型内的 REL 相对跳转无需改写；app.html 通过 path 打开。
+    """
     for e in entries:
-        dst = proto_dir / e["file"]
-        # 原型内左侧菜单的跨目录相对路径在演示包（扁平目录）中不可用：
-        # 改写 REL 映射为同级文件名，使 iframe 内菜单点击可直接跳转
+        dst = OUT / "prototypes" / e["path"]
+        dst.parent.mkdir(parents=True, exist_ok=True)
         html = e["_src_html"].read_text(encoding="utf-8")
-        m = re.search(r"var REL=(\{.*?\});", html)
-        if m:
-            names = [n for n in set(re.findall(r'"([^"\/]+?-原型\.html)"', m.group(1)))]
-            flat = {n: n for n in names}
-            html = html.replace(m.group(0), "var REL=" + json.dumps(flat, ensure_ascii=False) + ";")
         dst.write_text(html, encoding="utf-8")
         if e["_src_md"]:
-            shutil.copy2(e["_src_md"], doc_dir / e["doc"])
+            mdst = OUT / "docs" / e["doc"]
+            mdst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(e["_src_md"], mdst)
 
 
 def write_readme(entries: list[dict]) -> None:
@@ -316,7 +350,7 @@ def write_readme(entries: list[dict]) -> None:
         "",
         "四、演示建议路线",
         "登录：统一登录页（index.html）→ 演示总览（app.html）",
-        "基础资料：客户 / 承运商 / 供应商 → 物料 / 包装物料关系 → 地址 / 区域 / 月台 / 工厂",
+        "基础资料：客户 / 承运商 / 供应商 → 物料 / 包装物料关系 / 托盘 → 地址 / 区域 / 月台 / 工厂",
         "订单：订单管理（接单）→ 承运商分配规则 → 订单流程配置",
         "运输基础资料：司机 / 车辆 / 路线",
         "运输：运力池管理（看运力）→ 运输计划（合单计划 / 配载）→ 运输任务 → 回单",
@@ -602,8 +636,8 @@ const DATA = /*__DATA__*/;
 
 const PROTOS = DATA.protos;
 
-/* 原型内左侧菜单跳转：演示包为扁平目录，原型内的相对路径不可用，
-   由父窗口按文件名匹配后切换 iframe（原型内 navTo() 调此函数） */
+/* 原型内左侧菜单跳转：原型内 navTo() 以文件名通知父窗口，
+   由父窗口按文件名匹配后切换 iframe（目录分层不影响匹配） */
 window.navFromProto = function (file) {
   const i = PROTOS.findIndex(p => p.file === file);
   if (i >= 0) load(i);
@@ -719,7 +753,7 @@ function renderOverview() {
     <div class="hero">
       <div class="hero-eyebrow">OTWB 业务中台 · 产品原型</div>
       <h1>一体化物流业务中台 · 高保真原型演示</h1>
-      <p class="hero-sub">覆盖基础资料、订单、运输三大服务；${PROTOS.length} 个交互原型全部为单文件 HTML，CSS / JS 内联、零外部依赖，可完全离线演示。</p>
+      <p class="hero-sub">覆盖基础资料、订单、运输、结算四大服务；${PROTOS.length} 个交互原型全部为单文件 HTML，CSS / JS 内联、零外部依赖，可完全离线演示。</p>
       <div class="hero-stats">
         <span class="stat"><b>${MODULES.length}</b>个业务模块</span>
         <span class="stat"><b>${PROTOS.length}</b>个高保真原型</span>
@@ -790,7 +824,7 @@ function load(idx, pushHash) {
   wrap.querySelectorAll('iframe').forEach(f => f.remove());
 
   const f = document.createElement('iframe');
-  f.src = 'prototypes/' + p.file;
+  f.src = 'prototypes/' + p.path;
   f.title = p.id + ' ' + p.name;
   f.setAttribute('allowfullscreen', 'true');
   wrap.appendChild(f);
@@ -846,11 +880,11 @@ $('btnDoc').addEventListener('click', () => {
 });
 $('btnNew').addEventListener('click', () => {
   const p = PROTOS[current];
-  if (p) window.open('prototypes/' + p.file, '_blank');
+  if (p) window.open('prototypes/' + p.path, '_blank');
 });
 $('hintOpen').addEventListener('click', () => {
   const p = PROTOS[current];
-  if (p) window.open('prototypes/' + p.file, '_blank');
+  if (p) window.open('prototypes/' + p.path, '_blank');
 });
 $('hintClose').addEventListener('click', () => { $('hint').hidden = true; });
 $('btnLogout').addEventListener('click', () => {
@@ -937,7 +971,7 @@ def write_index(entries: list[dict]) -> None:
             {
                 "id": e["id"], "name": e["name"], "module": e["module"], "group": e["group"],
                 "desc": e["desc"], "rules": e["rules"], "version": e["version"],
-                "file": e["file"], "doc": e["doc"],
+                "file": e["file"], "path": e["path"], "doc": e["doc"],
             }
             for e in entries
         ],
