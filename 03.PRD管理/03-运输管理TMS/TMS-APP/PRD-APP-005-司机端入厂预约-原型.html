@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD-APP-005 司机端入厂预约 · 高保真交互原型</title>
+<style>
+  :root{
+    --bg:#EEF0EE;--phone:#F7F8F7;--card:#fff;--ink:#0A0E0A;--sub:#3B3E3B;--muted:#9D9F9D;
+    --line:#E6E6E5;--line-soft:#F8F7F7;--brand:#009100;--brand-dark:#007400;--brand-weak:#E9FAEB;--brand-edge:#B7E0B9;
+    --red:#B91919;--red-weak:#F8E8E8;--yellow:#C8A12B;--yellow-weak:#FAF6EA;--blue:#2261DD;--blue-weak:#E9EEF9;
+    --orange:#B26B00;--orange-weak:#FFF4E5;--shadow:0 8px 24px rgba(10,14,10,.14);
+    --radius:10px;--radius-sm:6px;--radius-pill:999px;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--sub);font-size:14px;line-height:1.5;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 12px 40px}
+  button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+  .demo-bar{width:min(900px,100%);display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .demo-title{font-size:16px;font-weight:600;color:var(--ink)}
+  .demo-sub{font-size:12px;color:var(--muted)}
+  .demo-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:var(--radius-sm);padding:7px 12px;font-size:13px;color:var(--sub)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+  .btn.sm{padding:5px 10px;font-size:12px}
+  .phone{width:375px;height:812px;background:var(--phone);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .navbar{height:50px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 12px;gap:8px;flex:none}
+  .nav-back{border:0;background:none;font-size:24px;line-height:1;color:var(--sub);width:28px}
+  .nav-title{font-size:16px;font-weight:600;color:var(--ink)}
+  .nav-sub{font-size:11px;color:var(--muted)}
+  .content{flex:1;overflow:auto;padding:12px 12px 84px}
+  .hidden{display:none!important}
+  .muted{color:var(--muted)}.mono{font-family:"SF Mono",Consolas,monospace;font-size:12px}
+  .tag{display:inline-flex;align-items:center;height:21px;padding:0 8px;border-radius:var(--radius-pill);font-size:11px;white-space:nowrap}
+  .tag.green{background:var(--brand-weak);color:var(--brand-dark);border:1px solid var(--brand-edge)}
+  .tag.gray{background:#F1F1F1;color:#666;border:1px solid var(--line)}
+  .tag.red{background:var(--red-weak);color:var(--red);border:1px solid #E7BDBD}
+  .tag.yellow{background:var(--yellow-weak);color:#8A6E14;border:1px solid #E7DBB2}
+  .tag.blue{background:var(--blue-weak);color:var(--blue);border:1px solid #BFD0F0}
+  .tag.orange{background:var(--orange-weak);color:var(--orange);border:1px solid #F0D4AE}
+  .summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  .sum{background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 6px;text-align:center}
+  .sum .n{font-size:20px;font-weight:600;color:var(--ink)}
+  .sum .l{font-size:11px;color:var(--muted)}
+  .appt{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+  .appt:active{background:var(--line-soft)}
+  .appt-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .appt-slot{font-weight:600;color:var(--ink);font-family:"SF Mono",Consolas,monospace;font-size:13px}
+  .appt-factory{font-size:15px;font-weight:600;color:var(--ink);margin:3px 0}
+  .appt-meta{font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+  .appt-arrive{font-size:12px;color:var(--sub);margin-top:6px;padding-top:6px;border-top:1px dashed #EFEFEF}
+  .empty{background:#fff;border:1px dashed var(--line);border-radius:var(--radius);padding:36px 12px;text-align:center;color:var(--muted);font-size:13px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+  .card-t{padding:10px 12px;font-weight:600;color:var(--ink);font-size:13px;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;gap:6px}
+  .card-b{padding:10px 12px}
+  .kv{display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed #F0F0F0;font-size:13px}
+  .kv:last-child{border-bottom:0}
+  .kv .k{width:86px;flex:none;color:var(--muted);font-size:12px}
+  .kv .v{color:var(--ink);min-width:0;word-break:break-all}
+  .hero{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+  .hero h3{font-size:17px;color:var(--ink);margin:4px 0}
+  .hero .sub{font-size:12px;color:var(--muted)}
+  .guide{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #F0F0F0;font-size:13px}
+  .guide:last-child{border-bottom:0}
+  .guide .ic{width:28px;height:28px;border-radius:6px;background:var(--blue-weak);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+  .guide .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .actbar{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;flex:none}
+  .btn-big{flex:1;height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:600;color:var(--sub)}
+  .btn-big.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn-big:disabled{opacity:.45;cursor:not-allowed}
+  .hint{font-size:12px;color:var(--muted);line-height:1.7}
+  .warn{font-size:12px;color:#8C6D12;background:var(--yellow-weak);border:1px solid #EFE3C2;border-radius:var(--radius-sm);padding:8px 10px;line-height:1.7}
+  .mask{position:absolute;inset:0;background:rgba(10,14,10,.35);display:flex;align-items:flex-end;z-index:20}
+  .sheet{width:100%;background:#fff;border-radius:16px 16px 0 0;padding:12px 14px 18px;max-height:78%;overflow:auto}
+  .sheet-h{display:flex;align-items:center;font-size:16px;font-weight:600;color:var(--ink);margin-bottom:12px}
+  .sheet-h .x{margin-left:auto;border:0;background:none;font-size:20px;color:var(--muted)}
+  .form-row{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+  .form-row label{font-size:12px;color:var(--sub)}
+  .txt{border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 10px;background:#fff;font-size:14px;width:100%}
+  .dlgmask{position:absolute;inset:0;background:rgba(10,14,10,.35);display:flex;align-items:center;justify-content:center;z-index:30;padding:24px}
+  .dlg{width:100%;background:#fff;border-radius:14px;padding:18px;text-align:center}
+  .dlg .ic{width:44px;height:44px;border-radius:50%;background:var(--brand-weak);color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 10px}
+  .dlg h5{font-size:16px;color:var(--ink);margin-bottom:6px}
+  .dlg p{font-size:13px;color:var(--sub);line-height:1.7}
+  .dlg .btns{margin-top:14px}
+  .dlg .btns button{width:100%;height:42px;border-radius:8px;border:0;background:var(--brand);color:#fff;font-size:15px;font-weight:600}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:rgba(10,14,10,.88);color:#fff;padding:9px 14px;border-radius:8px;font-size:13px;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="demo-bar">
+  <div>
+    <div class="demo-title">PRD-APP-005 司机端入厂预约 · 高保真交互原型</div>
+    <div class="demo-sub">V1.3 · 演示基准时间 2026-12-01 12:50 · 司机 张建国（宏图物流 · 沪AD12345）</div>
+  </div>
+  <div class="demo-actions">
+    <button class="btn" onclick="location.href='PRD-APP-002-司机端工作台-原型.html'">返回工作台原型</button>
+    <button class="btn primary" onclick="autoCheckin()">模拟 GPS 进入工厂围栏</button>
+  </div>
+</div>
+
+<div class="phone">
+  <div class="navbar">
+    <button class="nav-back" onclick="back()">‹</button>
+    <div>
+      <div class="nav-title" id="nav-title">入厂预约</div>
+      <div class="nav-sub" id="nav-sub">查看预约、入场指引与到场</div>
+    </div>
+  </div>
+
+  <!-- P1 列表 -->
+  <div class="content" id="screen-p1">
+    <div class="summary" id="summary"></div>
+    <div id="list"></div>
+    <div class="hint" style="margin-top:10px">提示：车辆进入工厂电子围栏或司机打卡定位在围栏内会自动到场；未自动识别时可在预约详情手动到场。</div>
+  </div>
+
+  <!-- P2 详情 -->
+  <div class="content hidden" id="screen-p2">
+    <div class="hero" id="p2-hero"></div>
+    <div class="card"><div class="card-t">预约信息</div><div class="card-b" id="p2-info"></div></div>
+    <div class="card"><div class="card-t">关联运输任务</div><div class="card-b" id="p2-tasks"></div></div>
+    <div class="card"><div class="card-t">入场指引</div><div class="card-b" id="p2-guide"></div></div>
+    <div class="card"><div class="card-t">到场记录</div><div class="card-b" id="p2-arrive"></div></div>
+    <div class="warn" id="p2-warn" style="margin-bottom:10px"></div>
+  </div>
+
+  <div class="actbar" id="actbar"></div>
+
+  <!-- D1 到场登记 -->
+  <div class="mask hidden" id="dlg-checkin">
+    <div class="sheet">
+      <div class="sheet-h">到场登记<button class="x" onclick="closeModal('dlg-checkin')">✕</button></div>
+      <div class="form-row"><label>预约号 / 车牌</label><input class="txt mono" id="d1-id" disabled></div>
+      <div class="form-row"><label><span style="color:var(--red)">*</span>实际到场时间</label><input class="txt" id="d1-time" value="2026-12-01 12:50"></div>
+      <div class="form-row"><label>当前定位</label>
+        <div class="card" style="margin:0"><div class="card-b" style="padding:8px 10px">
+          <div class="kv"><div class="k">经纬度</div><div class="v mono">121.166300, 31.292800</div></div>
+          <div class="kv"><div class="k">地址</div><div class="v">上海青浦工厂 · 1号门</div></div>
+          <div class="kv"><div class="k">精度 / 来源</div><div class="v">8 m · 司机APP</div></div>
+        </div></div>
+      </div>
+      <div class="form-row"><label>备注</label><input class="txt" id="d1-remark" placeholder="选填"></div>
+      <div class="hint">提交后将写入预约到场记录（来源=司机打卡）；已自动到场的预约无需重复登记。</div>
+      <div style="margin-top:12px"><button class="btn-big primary" style="width:100%" onclick="doCheckin()">确认到场</button></div>
+    </div>
+  </div>
+
+  <!-- D2 结果 -->
+  <div class="dlgmask hidden" id="dlg-result">
+    <div class="dlg">
+      <div class="ic" id="r-ic">✓</div>
+      <h5 id="r-title">到场成功</h5>
+      <p id="r-msg"></p>
+      <div class="btns"><button onclick="closeModal('dlg-result')">知道了</button></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function openModal(id){$('#'+id).classList.remove('hidden');}
+function closeModal(id){$('#'+id).classList.add('hidden');}
+const NOW='2026-12-01 12:50';
+let currentId=null;
+
+let APTS=[
+  {id:'APT-20261201-0001',status:'已预约',factory:'上海青浦工厂',dock:'1号卸货月台',date:'2026-12-01',start:'13:00',end:'13:30',op:'卸货',plate:'沪AD12345',driver:'张建国',carrier:'宏图物流',tasks:['TT-20261129-0005'],pcs:120,vol:24.5,wt:1800,eta:'12:50',arrive:'',arriveSource:'',address:'上海市青浦区华新镇华志路 88 号',guidance:['青浦工厂入场指引.pdf','厂区路线图.png']},
+  {id:'APT-20261201-0002',status:'已到场',factory:'上海青浦工厂',dock:'1号卸货月台',date:'2026-12-01',start:'12:00',end:'12:30',op:'卸货',plate:'沪AG33333',driver:'李师傅',carrier:'金开运输',tasks:['TT-20261129-0015'],pcs:40,vol:9,wt:600,eta:'11:50',arrive:'2026-12-01 12:05',arriveSource:'任务到达',address:'上海市青浦区华新镇华志路 88 号',guidance:['青浦工厂入场指引.pdf']},
+  {id:'APT-20261201-0003',status:'已爽约',factory:'上海青浦工厂',dock:'2号卸货月台',date:'2026-12-01',start:'11:00',end:'11:30',op:'卸货',plate:'沪AF22222',driver:'张建国',carrier:'宏图物流',tasks:['TT-20261129-0005'],pcs:60,vol:14,wt:900,eta:'10:50',arrive:'',arriveSource:'',address:'上海市青浦区华新镇华志路 88 号',guidance:['青浦工厂入场指引.pdf']},
+  {id:'APT-20261130-0004',status:'已完成',factory:'合肥·智造基地一工厂',dock:'A区卸货月台',date:'2026-11-30',start:'09:00',end:'09:30',op:'卸货',plate:'沪AE11111',driver:'吴刚',carrier:'宏图物流',tasks:['TT-20261129-0008'],pcs:80,vol:16,wt:1200,eta:'08:45',arrive:'2026-11-30 09:05',arriveSource:'司机打卡',address:'安徽省合肥市经开区智造大道 1 号',guidance:['合肥一厂入场地图.pdf']}
+];
+
+function statusTag(s){
+  const m={'已预约':'blue','已到场':'green','已完成':'gray','已取消':'gray','已爽约':'red'};
+  return `<span class="tag ${m[s]||'gray'}">${esc(s)}</span>`;
+}
+function current(){return APTS.find(a=>a.id===currentId);}
+function withinWindow(a){
+  const t=(h,m)=>h*60+m;
+  const [sh,sm]=a.start.split(':').map(Number),[eh,em]=a.end.split(':').map(Number);
+  const now=t(12,50);
+  return now>=t(sh,sm)-30&&now<=t(eh,em)+30;
+}
+function renderSummary(){
+  const counts={ '已预约':0,'已到场':0,'已爽约':0,'已完成':0 };
+  APTS.forEach(a=>{if(counts[a.status]!=null)counts[a.status]++;});
+  $('#summary').innerHTML=`
+    <div class="sum"><div class="n" style="color:var(--blue)">${counts['已预约']}</div><div class="l">待入场</div></div>
+    <div class="sum"><div class="n" style="color:var(--brand)">${counts['已到场']}</div><div class="l">已到场</div></div>
+    <div class="sum"><div class="n" style="color:var(--red)">${counts['已爽约']}</div><div class="l">已爽约</div></div>
+    <div class="sum"><div class="n" style="color:var(--muted)">${counts['已完成']}</div><div class="l">已完成</div></div>`;
+}
+function renderList(){
+  renderSummary();
+  const pri={'已预约':0,'已到场':1,'已爽约':2,'已完成':3,'已取消':4};
+  $('#list').innerHTML=APTS.length?APTS.slice().sort((a,b)=>((pri[a.status]??9)-(pri[b.status]??9))||(a.date+a.start).localeCompare(b.date+b.start)).map(a=>`
+    <div class="appt" onclick="openDetail('${a.id}')">
+      <div class="appt-top">${statusTag(a.status)}<span class="appt-slot">${esc(a.date)} ${a.start}~${a.end}</span></div>
+      <div class="appt-factory">${esc(a.factory)} · ${esc(a.dock)}</div>
+      <div class="appt-meta"><span>${esc(a.op)}</span><span>${esc(a.plate)}</span><span>${esc(a.driver)}</span></div>
+      <div class="appt-meta"><span>任务 ${a.tasks.length?esc(a.tasks.join('、')):'—'}</span></div>
+      <div class="appt-arrive">${a.arrive?('到场：'+esc(a.arrive)+'（'+esc(a.arriveSource)+'）'):'尚未到场'}</div>
+    </div>`).join(''):'<div class="empty">暂无入厂预约</div>';
+}
+function openDetail(id){
+  currentId=id;const a=current();if(!a)return;
+  $('#nav-title').textContent='预约详情';$('#nav-sub').textContent=a.id;
+  $('#screen-p1').classList.add('hidden');$('#screen-p2').classList.remove('hidden');
+  $('#p2-hero').innerHTML=`${statusTag(a.status)}<h3>${esc(a.factory)} · ${esc(a.dock)}</h3>
+    <div class="sub mono">${esc(a.date)} ${a.start}~${a.end} · ${esc(a.op)}</div>
+    <div class="sub" style="margin-top:4px">预约号 <span class="mono">${esc(a.id)}</span></div>`;
+  $('#p2-info').innerHTML=
+    kv('车牌 / 司机',`${esc(a.plate)} / ${esc(a.driver)}`)+
+    kv('承运商',esc(a.carrier))+
+    kv('可到场时间',`${a.start} 前 30 分钟 ~ ${a.end} 后 30 分钟`)+
+    kv('预计到场',esc(a.eta||'—'))+
+    kv('货物摘要',`${a.pcs} 件 · ${a.vol} m³ · ${a.wt} kg`)+
+    kv('工厂地址',esc(a.address));
+  $('#p2-tasks').innerHTML=a.tasks.length?a.tasks.map(t=>`<div class="kv"><div class="k">任务号</div><div class="v mono">${esc(t)}</div></div>`).join(''):'<div class="hint">未关联运输任务</div>';
+  $('#p2-guide').innerHTML=a.guidance.map((g,i)=>`<div class="guide"><div class="ic">📄</div><div class="nm">${esc(g)}</div><button class="btn sm" onclick="toast('演示：查看/下载 ${esc(g)}')">查看</button></div>`).join('')+
+    `<div style="margin-top:10px"><button class="btn" style="width:100%" onclick="toast('演示：唤起系统地图导航至工厂')">导航至 ${esc(a.factory)}</button></div>`;
+  $('#p2-arrive').innerHTML=a.arrive?
+    kv('实际到场',esc(a.arrive))+kv('到场来源',esc(a.arriveSource))+
+    `<div class="hint" style="margin-top:6px">已到场；如自动识别有误，请联系调度在预约工作台处理。</div>`
+    :'<div class="hint">尚未到场。车辆进入工厂电子围栏或司机打卡定位在围栏内将自动到场。</div>';
+  const warn=$('#p2-warn');
+  if(a.status==='已预约'){
+    warn.classList.remove('hidden');
+    warn.textContent=withinWindow(a)?'当前在可到场时间内；若尚未自动识别，可点击下方【到场登记】手动兜底。':'当前不在可到场时间；到场登记暂不可用，请联系调度。';
+  }else if(a.status==='已爽约'){
+    warn.classList.remove('hidden');warn.textContent='预约已爽约；请联系调度在预约工作台恢复或重新预约。';
+  }else if(a.status==='已取消'){
+    warn.classList.remove('hidden');warn.textContent='预约已取消；如需入场请联系调度重新预约。';
+  }else{warn.classList.add('hidden');}
+  renderActs(a);
+  $('#actbar').classList.remove('hidden');
+}
+function kv(k,v){return `<div class="kv"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`;}
+function renderActs(a){
+  if(a.status==='已预约'){
+    const ok=withinWindow(a);
+    $('#actbar').innerHTML=`<button class="btn-big primary" ${ok?'':'disabled'} onclick="openCheckin()">到场登记</button>`;
+  }else{
+    $('#actbar').innerHTML=`<button class="btn-big" onclick="back()">返回列表</button>`;
+  }
+}
+function back(){
+  currentId=null;$('#screen-p2').classList.add('hidden');$('#screen-p1').classList.remove('hidden');
+  $('#nav-title').textContent='入厂预约';$('#nav-sub').textContent='查看预约、入场指引与到场';
+  $('#actbar').classList.add('hidden');
+  renderList();
+}
+function openCheckin(){
+  const a=current();if(!a||a.status!=='已预约'){toast('当前预约不可到场');return;}
+  if(!withinWindow(a)){toast('当前不在可到场时间，请联系调度');return;}
+  $('#d1-id').value=a.id+' / '+a.plate;$('#d1-remark').value='';openModal('dlg-checkin');
+}
+function doCheckin(){
+  const a=current();if(!a)return;
+  const t=$('#d1-time').value.trim();
+  if(!t){toast('请填写实际到场时间');return;}
+  a.status='已到场';a.arrive=t;a.arriveSource='司机打卡';
+  closeModal('dlg-checkin');openResult(true,'到场成功',`预约 <b>${esc(a.id)}</b> 已置「已到场」<br>到场时间：${esc(t)} · 来源：司机打卡<br>已写入预约到场记录`);
+  renderList();openDetail(a.id);
+}
+function autoCheckin(){
+  const a=APTS.find(x=>x.status==='已预约');
+  if(!a){toast('暂无待入场预约');return;}
+  a.status='已到场';a.arrive=NOW;a.arriveSource='任务到达';
+  openResult(true,'自动到场成功',`预约 <b>${esc(a.id)}</b> 已自动置「已到场」<br>到场时间：${esc(NOW)} · 来源：任务到达（工厂电子围栏）<br>演示：真实环境由任务到达节点/司机打卡定位在围栏内触发。`);
+  renderList();
+  if(currentId===a.id)openDetail(a.id);
+}
+function openResult(ok,title,msg){
+  $('#r-ic').textContent=ok?'✓':'!';$('#r-ic').style.background=ok?'var(--brand-weak)':'var(--red-weak)';$('#r-ic').style.color=ok?'var(--brand)':'var(--red)';
+  $('#r-title').textContent=title;$('#r-msg').innerHTML=msg;openModal('dlg-result');
+}
+renderList();
+$('#actbar').classList.add('hidden');
+/* 从任务详情跳转（?task=运输任务号）：直接打开该任务关联的预约详情 */
+(function(){
+  const q=new URLSearchParams(location.search);
+  const task=q.get('task');
+  if(task){
+    const a=APTS.find(x=>x.tasks.includes(task));
+    if(a)openDetail(a.id);
+    else toast('该任务暂无入厂预约');
+  }
+})();
+</script>
+</body>
+</html>

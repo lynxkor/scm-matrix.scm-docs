@@ -511,7 +511,7 @@
         </div>
 
         <div class="note-strip">
-          <b>演示导引：</b>①R-OM32 编码——新增时输入重复编码「MG-60001」提示已存在，编辑时编码只读；②R-OM33 优先级——列表按优先级升序，MG-60001 与 MG-60007 同为优先级 10，按编码升序 MG-60001 先命中（监控侧对同优先级重叠出 RULE_CONFLICT 警告）；③R-OM34 合并矩阵——MG-60001 勾选「ASN ⇄ TWD拉动单」，该两类可互合；零部件「调拨单」不在 MG-60001 集合内，匹配 MG-60002 后组内仅 1 张不合并；④MG-60006 已过期、MG-60005 已停用，均不参与；⑤R-OM37 装载率——模拟中 MG-60001 组累加到 96.9%（阈值 85%）即停止，其余订单本轮不再并入；⑥MG-60004 基准车型「牵引车-6×4」缺核定容积，模拟产生「基准车型缺容量」严重异常；⑦点击【合单引擎模拟】查看 18 张候选订单的完整分组与异常。
+          <b>演示导引：</b>①R-OM32 编码——新增时输入重复编码「MG-60001」提示已存在，编辑时编码只读；②R-OM33 优先级——列表按优先级升序，MG-60001 与 MG-60007 同为优先级 10，按编码升序 MG-60001 先命中（监控侧对同优先级重叠出 RULE_CONFLICT 警告）；③R-OM34 合并矩阵——MG-60001 勾选「ASN ⇄ TWD拉动单」，该两类可互合；零部件「调拨单」不在 MG-60001 集合内，匹配 MG-60002 后组内仅 1 张不合并；④MG-60006 已过期、MG-60005 已停用，均不参与；⑤R-OM37 装载率——模拟中 MG-60001 组累加到 96.9%（阈值 85%）即停止，其余订单本轮不再并入；⑥MG-60004 基准车型「牵引车-6×4」缺核定容积，模拟产生「基准车型缺容量」严重异常；⑦点击【合单引擎模拟】查看 17 张已审核候选订单的完整分组与异常（1 张新建订单 OM-20261126-0014 不参与）。
         </div>
       </section>
 
@@ -781,11 +781,11 @@
 <div class="mask hidden" id="dlg-d5" style="padding-top:4vh">
   <div class="modal" style="width:1180px;max-width:97vw;max-height:92vh;display:flex;flex-direction:column">
     <div class="modal-h">合单引擎模拟 <span class="dlg-tag">B09→D5</span>
-      <span class="muted" style="font-weight:400;font-size:12px;margin-left:8px">对 18 张候选订单执行 R-OM33~R-OM39：规则命中 → 必要条件分组 → 可选条件过滤 → 装载率累加</span>
+      <span class="muted" style="font-weight:400;font-size:12px;margin-left:8px">对 18 张演示订单执行 R-OM33~R-OM39（候选=已审核 17 张）：规则命中 → 必要条件分组 → 可选条件过滤 → 装载率累加</span>
       <button class="modal-x" onclick="closeModal('dlg-d5')">✕</button></div>
     <div class="modal-b" style="flex:1;overflow-y:auto">
       <div class="calc-bar" style="margin-bottom:12px">
-        <span>候选订单池：<b>18</b> 张（状态=新建/已审核，未参与过合单）</span>
+        <span>候选订单池：<b>17</b> 张（状态=已审核，未参与过合单；另 1 张新建不参与）</span>
         <span>订单场景：<b>零部件（一期固定）</b></span>
         <span>基准日：<b class="mono">2026-11-27</b></span>
         <span style="margin-left:auto"></span>
@@ -805,7 +805,7 @@
     <div class="modal-b">
       <div class="modal-warn">
         <div class="warn-ic">!</div>
-        <div>将按当前<b>启用且在有效期内</b>的规则立即执行一次合单，候选订单为同域内状态「新建/已审核」且未参与过合单的订单。</div>
+        <div>将按当前<b>启用且在有效期内</b>的规则立即执行一次合单，候选订单为同域内状态「已审核」且未参与过合单的订单（新建订单须先审核）。</div>
       </div>
       <div class="hint" style="margin-top:10px">执行过程加锁，同一订单在一次合单中只被合并一次，重复触发不重复合并（R-OM38）；执行结果写入合单监控（PRD-OM-005）</div>
       <div class="result-box hidden" id="run-result"></div>
@@ -886,9 +886,9 @@ const BASE_VEHICLES = {
 /* 合单必要条件（系统固定，规则不可关闭） */
 const FIXED_CONDS = [
   ['同域/同租户', '订单所属域一致', '系统固定'],
-  ['订单状态', '均为「新建」或「已审核」', '系统固定'],
+  ['订单状态', '均为「已审核」（新建订单须先审核，直接发布订单不参与合单）', '系统固定'],
   ['收货工厂相同', '收货工厂一致', '确认字段'],
-  ['供应商相同', '供应商代码一致且非空（为空→「供应商未匹配」异常）', '系统固定'],
+  ['供应商非空（可多供应商）', '每张订单供应商代码非空，不要求组内一致（支持多供应商多取货点；为空→「供应商未匹配」异常）', '系统固定'],
   ['承运商相同', '承运商代码一致且非空（为空→「承运商未匹配」异常）', '确认字段'],
   ['发货地址相同', '地址编码一致', '确认字段'],
   ['收货地址相同', '地址编码一致', '确认字段'],
@@ -939,11 +939,11 @@ let rules = [
 
 /* ================= 模拟候选订单 ================= */
 const SIM_ORDERS = [
-  /* A 组：零部件 / 同收货工厂·供应商·承运商·发货/收货地址·时间窗 */
+  /* A 组：零部件 / 同收货工厂·承运商·发货/收货地址·时间窗（供应商可不同） */
   { id:'OM-20261126-0011', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:12.4, wt:2100,
-    status:'新建', createTime:'2026-11-26 08:10:00' },
+    status:'已审核', createTime:'2026-11-26 08:10:00' },
   { id:'OM-20261126-0012', scene:'零部件', type:'TWD拉动单', factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:15.2, wt:2600,
@@ -951,7 +951,7 @@ const SIM_ORDERS = [
   { id:'OM-20261126-0013', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:16.0, wt:2400,
-    status:'新建', createTime:'2026-11-26 08:35:00' },
+    status:'已审核', createTime:'2026-11-26 08:35:00' },
   { id:'OM-20261126-0014', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:18.5, wt:3000,
@@ -959,35 +959,35 @@ const SIM_ORDERS = [
   { id:'OM-20261126-0015', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'快递', urgency:'中', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:9.0, wt:1200,
-    status:'新建', createTime:'2026-11-26 09:10:00' },
+    status:'已审核', createTime:'2026-11-26 09:10:00' },
   { id:'OM-20261126-0016', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'高', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:8.0, wt:1100,
-    status:'新建', createTime:'2026-11-26 09:15:00' },
+    status:'已审核', createTime:'2026-11-26 09:15:00' },
   { id:'OM-20261126-0017', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'是',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:6.0, wt:900,
-    status:'新建', createTime:'2026-11-26 09:20:00' },
+    status:'已审核', createTime:'2026-11-26 09:20:00' },
   { id:'OM-20261126-0018', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:5.0, wt:700,
-    status:'新建', createTime:'2026-11-26 09:30:00' },
+    status:'已审核', createTime:'2026-11-26 09:30:00' },
   { id:'OM-20261126-0019', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'',         carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:5.5, wt:800,
-    status:'新建', createTime:'2026-11-26 09:35:00' },
+    status:'已审核', createTime:'2026-11-26 09:35:00' },
   { id:'OM-20261126-0020', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:52.0, wt:20000,
-    status:'新建', createTime:'2026-11-26 09:40:00' },
+    status:'已审核', createTime:'2026-11-26 09:40:00' },
   { id:'OM-20261126-0021', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 15:00~17:00', vol:10.0, wt:1500,
-    status:'新建', createTime:'2026-11-26 09:45:00' },
+    status:'已审核', createTime:'2026-11-26 09:45:00' },
   { id:'OM-20261126-0028', scene:'零部件', type:'调拨单',      factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:9.0, wt:1300,
-    status:'新建', createTime:'2026-11-26 10:05:00' },
+    status:'已审核', createTime:'2026-11-26 10:05:00' },
   /* B 组：零部件调拨单，规则 MG-60002（体积口径 / 阈值 80% / 4.2 米车） */
   { id:'OM-20261126-0022', scene:'零部件', type:'调拨单', factory:'宁波北仑工厂', supp:'S-20002', carr:'CY-10002',
     from:'AD-80007', to:'AD-80003', tmode:'快递', urgency:'中', danger:'否',
@@ -996,21 +996,21 @@ const SIM_ORDERS = [
   { id:'OM-20261126-0023', scene:'零部件', type:'调拨单', factory:'宁波北仑工厂', supp:'S-20002', carr:'CY-10002',
     from:'AD-80007', to:'AD-80003', tmode:'快递', urgency:'低', danger:'否',
     pickWin:'2026-11-27 09:00~11:00', arriveWin:'2026-11-28 10:00~12:00', vol:6.8, wt:1100,
-    status:'新建', createTime:'2026-11-26 10:18:00' },
+    status:'已审核', createTime:'2026-11-26 10:18:00' },
   /* C 组：零部件排序单，规则 MG-60004（基准车型缺核定容积） */
   { id:'OM-20261126-0024', scene:'零部件', type:'排序单', factory:'苏州园区工厂', supp:'S-20003', carr:'CY-10001',
     from:'AD-80006', to:'AD-80002', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 13:00~15:00', arriveWin:'2026-11-29 09:00~11:00', vol:20.0, wt:3000,
-    status:'新建', createTime:'2026-11-26 11:00:00' },
+    status:'已审核', createTime:'2026-11-26 11:00:00' },
   { id:'OM-20261126-0025', scene:'零部件', type:'排序单', factory:'苏州园区工厂', supp:'S-20003', carr:'CY-10001',
     from:'AD-80006', to:'AD-80002', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 13:00~15:00', arriveWin:'2026-11-29 09:00~11:00', vol:18.0, wt:2800,
-    status:'新建', createTime:'2026-11-26 11:05:00' },
+    status:'已审核', createTime:'2026-11-26 11:05:00' },
   /* D 组：零部件，组内仅 1 张 */
   { id:'OM-20261126-0026', scene:'零部件', type:'ASN', factory:'上海青浦工厂', supp:'S-20004', carr:'CY-10002',
     from:'AD-80004', to:'AD-80001', tmode:'公路', urgency:'低', danger:'否',
     pickWin:'2026-11-27 10:00~12:00', arriveWin:'2026-11-28 14:00~16:00', vol:20.0, wt:3500,
-    status:'新建', createTime:'2026-11-26 12:10:00' },
+    status:'已审核', createTime:'2026-11-26 12:10:00' },
   /* E：零部件调拨单，匹配 MG-60002 后单张装载率 >100% */
   { id:'OM-20261126-0027', scene:'零部件', type:'调拨单', factory:'广州黄埔工厂', supp:'S-20004', carr:'CY-10003',
     from:'AD-80001', to:'AD-80004', tmode:'公路', urgency:'中', danger:'否',
@@ -1234,7 +1234,7 @@ function sigDiff(a, b, r){
 function simulate(){
   const unmerged = [], exceptions = [], buckets = new Map();
   SIM_ORDERS.forEach(o => {
-    if (o.status !== '新建' && o.status !== '已审核') { unmerged.push({ o, why:'订单状态不参与合单（R-OM35）' }); return; }
+    if (o.status !== '已审核') { unmerged.push({ o, why:`订单状态为「${o.status}」，仅已审核订单参与合单（R-OM35/Q09）` }); return; }
     if (!o.supp) {
       exceptions.push({ code:'SUPP_MISSING', level:EXC_LEVEL.SUPP_MISSING, objType:'订单', objNo:o.id,
         desc:`订单 ${o.id} 供应商为空，未参与合单` });
@@ -1258,7 +1258,7 @@ function simulate(){
         desc:`订单 ${o.id} 单张装载率 ${single.toFixed(1)}%，不参与合单` });
       unmerged.push({ o, why:`单张装载率 ${single.toFixed(1)}% >100%，单独成单（R-OM37）` }); return;
     }
-    const k = [r.id, o.factory, o.supp, o.carr, o.from, o.to, o.pickWin, o.arriveWin].join('|');
+    const k = [r.id, o.factory, o.carr, o.from, o.to, o.pickWin, o.arriveWin].join('|');
     if (!buckets.has(k)) buckets.set(k, { rule:r, orders:[] });
     buckets.get(k).orders.push(o);
   });
@@ -1650,7 +1650,7 @@ function confirmRun(){
   toast(`已提交手动合单任务 ${batch}`, 'info');
   setTimeout(() => {
     box.innerHTML = `<b>执行完成（模拟）</b><br>
-      候选订单 18 张 · 成功合单 2 组 · 合并订单 5 张 · 异常 4 条（严重 1 / 警告 2 / 提示 1）<br>
+      候选订单 17 张（已审核）· 成功合单 2 组 · 合并订单 5 张 · 异常 4 条（严重 1 / 警告 2 / 提示 1）<br>
       <a class="link" href="PRD-OM-005-合单监控-原型.html" target="_blank">前往合单监控查看执行记录与异常 →</a>`;
     toast('手动合单执行完成：2 组 / 5 张', 'success');
   }, 1200);

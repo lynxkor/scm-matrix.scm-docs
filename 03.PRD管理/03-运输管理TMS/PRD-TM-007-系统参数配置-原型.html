@@ -133,7 +133,7 @@
     </div>
 
     <div class="stats">
-      <div class="stat"><div class="n" id="st-total">19</div><div class="l">参数总数</div><div class="d">4 个分组 · 首批 19 项</div></div>
+      <div class="stat"><div class="n" id="st-total">26</div><div class="l">参数总数</div><div class="d">5 个分组 · 首批 26 项</div></div>
       <div class="stat"><div class="n" id="st-changed">0</div><div class="l">已调整</div><div class="d">当前值≠默认值</div></div>
       <div class="stat"><div class="n" id="st-last" style="font-size:15px;line-height:1.6">—</div><div class="l">最近变更</div><div class="d" id="st-last-by">—</div></div>
     </div>
@@ -142,7 +142,7 @@
       <div class="card-b">
         <div class="filters">
           <div class="fitem"><div class="flabel">参数分组</div>
-            <select class="sel" id="q-group"><option value="">全部</option><option>计划与策略</option><option>配载与装载</option><option>运力监控</option><option>在途跟踪</option></select></div>
+            <select class="sel" id="q-group"><option value="">全部</option><option>计划与策略</option><option>配载与装载</option><option>运力监控</option><option>在途跟踪</option><option>入场协同</option></select></div>
           <div class="fitem"><div class="flabel">参数关键词</div><input class="txt" id="q-kw" placeholder="参数编码 / 名称，模糊匹配"></div>
           <div class="fitem"><div class="flabel">生效方式</div>
             <select class="sel" id="q-effect"><option value="">全部</option><option>即时生效</option><option>下次刷新生效</option><option>下次进入生效</option><option>新计划生效</option></select></div>
@@ -253,7 +253,7 @@ function nowStr(){const d=new Date(),p=n=>String(n).padStart(2,'0');
 
 /* ================= 模拟数据 ================= */
 let CURRENT_ROLE='系统管理员';
-const GROUP_ORDER=['计划与策略','配载与装载','运力监控','在途跟踪'];
+const GROUP_ORDER=['计划与策略','配载与装载','运力监控','在途跟踪','入场协同'];
 const params=[
   {code:'TM_ROUTE_MATCH_ENABLED',name:'路线匹配策略开关',summary:'路线匹配总开关；停用后新计划不做任何匹配',group:'计划与策略',type:'开关',value:'启用',def:'启用',
    options:['启用','停用'],effect:'新计划生效',source:'PRD-TM-005 ',range:'启用/停用',unit:'',
@@ -311,7 +311,28 @@ const params=[
    impact:'最新定位时间距当前超过该阈值，运输任务展示「信号异常」；不改变任务状态、不阻断流转。'},
   {code:'TM_TRACK_RETENTION_DAYS',name:'轨迹回放保留天数',summary:'轨迹回放最多可查多少天',group:'在途跟踪',type:'整数',value:'90',def:'90',
    options:[],effect:'即时生效',source:'PRD-TM-004 ',range:'7~365 天',unit:'天',min:7,max:365,
-   impact:'控制轨迹回放可查询范围；不得超过 GPS 平台实际留存天数，超出部分按实际可查数据展示。'}
+   impact:'控制轨迹回放可查询范围；不得超过 GPS 平台实际留存天数，超出部分按实际可查数据展示。'},
+  {code:'TM_APPT_SLOT_MINUTES',name:'预约时段粒度（分钟）',summary:'预约容量看板与时段选择的切分粒度',group:'入场协同',type:'枚举',value:'30',def:'30',
+   options:['15','30','60'],effect:'即时生效',source:'PRD-TM-014 ',range:'15/30/60 分钟',unit:'分钟',
+   impact:'预约时段按该粒度切分；修改后看板与新建预约按新粒度，已产生预约保留原时段。'},
+  {code:'TM_APPT_DEFAULT_CAPACITY',name:'默认时段容量（车）',summary:'月台+时段未配置容量时的默认值',group:'入场协同',type:'整数',value:'2',def:'2',
+   options:[],effect:'即时生效',source:'PRD-TM-014 ',range:'1~99 车',unit:'车',min:1,max:99,
+   impact:'仅对未配置时段容量配置的工厂/月台/时段生效。'},
+  {code:'TM_APPT_OPEN_DAYS',name:'预约可提前天数',summary:'今日起可预约的未来天数',group:'入场协同',type:'整数',value:'30',def:'30',
+   options:[],effect:'即时生效',source:'PRD-TM-014 ',range:'1~365 天',unit:'天',min:1,max:365,
+   impact:'超出天数的日期不可新建预约；已产生预约不受影响。'},
+  {code:'TM_APPT_ARRIVE_EARLY_MIN',name:'可提前到场分钟数',summary:'时段开始前多少分钟可登记到场',group:'入场协同',type:'整数',value:'30',def:'30',
+   options:[],effect:'即时生效',source:'PRD-TM-014 ',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
+   impact:'早于可到场开始时间需调度确认；自动到场同样受此窗口约束。'},
+  {code:'TM_APPT_ARRIVE_LATE_MIN',name:'可迟到到场分钟数',summary:'时段结束后多少分钟内仍可登记到场',group:'入场协同',type:'整数',value:'30',def:'30',
+   options:[],effect:'即时生效',source:'PRD-TM-014 ',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
+   impact:'晚于可到场结束时间需调度确认。'},
+  {code:'TM_APPT_NO_SHOW_MIN',name:'爽约判定分钟数',summary:'时段结束后多久仍未到场判爽约',group:'入场协同',type:'整数',value:'30',def:'30',
+   options:[],effect:'即时生效',source:'PRD-TM-014 ',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
+   impact:'系统定时任务按「时段结束＋该分钟数」置已爽约并释放容量。'},
+  {code:'TM_APPT_AUTO_CHECKIN',name:'自动到场开关',summary:'任务到达围栏/司机打卡是否自动到场',group:'入场协同',type:'开关',value:'启用',def:'启用',
+   options:['启用','停用'],effect:'即时生效',source:'PRD-TM-014 ',range:'启用/停用',unit:'',
+   impact:'启用时任务到达工厂围栏或司机打卡定位在围栏内自动匹配预约并置已到场；关闭时仅人工登记。'}
 ];
 let history={
   TM_CAPACITY_REFRESH_SECONDS:[

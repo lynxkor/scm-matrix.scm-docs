@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD-TM-014 预约工作台 · 高保真交互原型</title>
+<style>
+  :root{
+    --bg:#F8F8F8;--panel:#fff;--ink:#0A0E0A;--sub:#3B3E3B;--muted:#9D9F9D;
+    --line:#E6E6E5;--line-soft:#F8F7F7;--brand:#009100;--brand-hover:#00A800;--brand-dark:#007400;
+    --brand-weak:#E9FAEB;--brand-edge:#B7E0B9;--red:#B91919;--red-weak:#F8E8E8;
+    --yellow:#C8A12B;--yellow-weak:#FAF6EA;--blue:#2261DD;--blue-weak:#E9EEF9;
+    --orange:#B26B00;--orange-weak:#FFF4E5;--gray-weak:#F2F2F1;
+    --shadow:0 4px 10px rgba(10,14,10,.10);--shadow-lg:0 10px 24px rgba(10,14,10,.16);
+    --radius:8px;--radius-sm:4px;--radius-pill:999px;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{color:var(--sub);background:var(--bg);line-height:1.5;font-size:14px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
+  button,select,textarea,input{font:inherit;color:inherit}button{cursor:pointer}
+  .hidden{display:none!important}.mono{font-family:"SF Mono",Consolas,monospace;font-size:13px;white-space:nowrap}
+  .muted{color:var(--muted)}.req{color:var(--red);margin-right:2px}
+  .proto-bar{position:sticky;top:0;z-index:95;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    min-height:64px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line)}
+  .pb-t{font-size:16px;font-weight:600;color:var(--ink)}
+  .pb-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .pb-code{font-size:12px;color:var(--brand);font-weight:600;background:var(--brand-weak);
+    border:1px solid var(--brand-edge);border-radius:var(--radius-pill);padding:2px 10px;margin-left:6px}
+  .ptabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+  .ptab{height:32px;padding:0 12px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--sub);font-size:14px}
+  .ptab:hover{background:var(--line-soft);color:var(--brand)}
+  .ptab.active{background:var(--brand-weak);color:var(--brand);font-weight:600}
+  .role-wrap{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+  .role-wrap select{height:30px;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;padding:0 8px;color:var(--sub)}
+  .wrap{max-width:1480px;margin:0 auto;padding:16px 20px 32px}
+  .page-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .page-title{font-size:18px;font-weight:600;color:var(--ink)}
+  .page-sub{font-size:13px;color:var(--muted)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+  .card-h{min-height:46px;padding:0 16px;border-bottom:1px solid var(--line-soft);font-weight:600;font-size:14px;
+    color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card-b{padding:14px 16px}.card-b.p0{padding:0}
+  .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;align-items:end}
+  .fitem{display:flex;flex-direction:column;gap:5px}
+  .flabel{font-size:12px;color:var(--sub)}
+  .fctrl{display:flex;align-items:center;gap:6px}
+  .txt,.sel{height:32px;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;padding:0 10px;width:100%}
+  .txt:focus,.sel:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-weak)}
+  textarea.txt{height:76px;padding:8px 10px;resize:vertical}
+  .btn{height:32px;padding:0 14px;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;color:var(--sub);
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;line-height:1}
+  .btn:hover{border-color:var(--brand);color:var(--brand)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+  .btn.primary:hover{background:var(--brand-hover);color:#fff}
+  .btn.danger{color:var(--red);border-color:#E7BDBD}
+  .btn.sm{height:28px;padding:0 10px;font-size:13px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:middle}
+  th{background:var(--line-soft);font-weight:600;color:var(--sub);white-space:nowrap;border-bottom:1px solid var(--line)}
+  tr:hover td{background:var(--line-soft)}
+  td.empty{text-align:center;color:var(--muted);padding:30px 12px}
+  .link{color:var(--blue);text-decoration:none;background:none;border:0;padding:0;font-size:13px}
+  .link:hover{text-decoration:underline}
+  .act{border:0;background:none;padding:0;color:var(--blue);font-size:13px;white-space:nowrap}
+  .act:hover{text-decoration:underline}.act:disabled{color:var(--muted);cursor:not-allowed;text-decoration:none}
+  .act.danger{color:var(--red)}
+  .c-act{display:flex;gap:10px;flex-wrap:nowrap;white-space:nowrap}
+  .tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:var(--radius-pill);font-size:12px;white-space:nowrap}
+  .tag.green{background:var(--brand-weak);color:var(--brand-dark);border:1px solid var(--brand-edge)}
+  .tag.gray{background:var(--gray-weak);color:var(--sub);border:1px solid var(--line)}
+  .tag.red{background:var(--red-weak);color:var(--red);border:1px solid #E7BDBD}
+  .tag.yellow{background:var(--yellow-weak);color:#8A6E14;border:1px solid #E7DBB2}
+  .tag.blue{background:var(--blue-weak);color:var(--blue);border:1px solid #BFD0F0}
+  .tag.orange{background:var(--orange-weak);color:var(--orange);border:1px solid #F0D4AE}
+  .workbench{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+  .subtabs{display:flex;gap:2px;align-items:center;border-bottom:1px solid var(--line);margin-bottom:12px}
+  .subtab{height:38px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:none;color:var(--sub);font-size:14px}
+  .subtab:hover{color:var(--brand)}
+  .subtab.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  .subtab .cnt{font-size:12px;color:var(--muted);font-weight:400}
+  .board-head{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line-soft);background:#FCFCFC}
+  .cal-grid{border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;background:#fff}
+  .cal-head,.cal-row,.cal-gap{display:grid;align-items:stretch}
+  .cal-head .ch-cell{background:var(--line-soft);font-weight:600;color:var(--sub);font-size:12.5px;
+    padding:8px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line-soft)}
+  .cal-head .ch-cell:last-child{border-right:0}
+  .cal-time{background:#FCFCFC;padding:6px 10px;border-bottom:1px solid var(--line-soft);
+    border-right:1px solid var(--line-soft);display:flex;flex-direction:column;justify-content:center}
+  .cal-cell{min-height:46px;padding:6px 10px;border-bottom:1px solid var(--line-soft);
+    border-right:1px solid var(--line-soft);cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:1px}
+  .cal-row .cal-cell:last-child{border-right:0}
+  .cal-cell .cc-num{font-size:13px;font-weight:600;color:var(--ink)}
+  .cal-cell .cc-lbl{font-size:11px}
+  .cc-rem{font-size:11px;color:var(--brand-dark)}
+  .cal-cell.avail{background:var(--brand-weak)}
+  .cal-cell.avail .cc-lbl{color:var(--brand-dark)}
+  .cal-cell.avail:hover{box-shadow:inset 0 0 0 2px var(--brand)}
+  .cal-cell.full{background:var(--red-weak)}
+  .cal-cell.full .cc-lbl{color:var(--red)}
+  .cal-cell.full:hover{box-shadow:inset 0 0 0 2px var(--red)}
+  .cal-cell.over{background:var(--orange-weak)}
+  .cal-cell.over .cc-lbl{color:var(--orange)}
+  .cal-cell.over:hover{box-shadow:inset 0 0 0 2px var(--orange)}
+  .cal-cell.past{background:#FAFAFA;opacity:.6;cursor:not-allowed}
+  .cal-cell.past .cc-lbl{color:var(--muted)}
+  .cal-gap{background:#FAFAFA;border-bottom:1px solid var(--line-soft)}
+  .cal-gap .cg-time{font-size:12px;color:var(--muted);padding:4px 10px;border-right:1px solid var(--line-soft)}
+  .cal-gap .cg-label{grid-column:2/-1;font-size:12px;color:var(--muted);padding:4px 10px}
+  .board-note{padding:10px 14px;font-size:12px;color:var(--muted);line-height:1.7;border-top:1px solid var(--line-soft)}
+  .warn{font-size:12px;color:#8C6D12;background:var(--yellow-weak);border:1px solid #EFE3C2;border-radius:var(--radius-sm);padding:9px 10px;line-height:1.7}
+  .warn.red{color:var(--red);background:var(--red-weak);border-color:#E7BDBD}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}
+  .kv{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed #EFEFEF;font-size:13px}
+  .kv:last-child{border-bottom:0}
+  .kv .k{width:120px;flex:none;color:var(--muted)}
+  .kv .v{color:var(--ink);min-width:0;word-break:break-all}
+  .mask{position:fixed;inset:0;z-index:120;background:rgba(10,14,10,.4);display:flex;align-items:flex-start;justify-content:center;padding:60px 16px 30px;overflow:auto}
+  .modal{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow-lg);width:min(720px,96vw);overflow:hidden}
+  .modal.wide{width:min(980px,96vw)}
+  .modal-h{min-height:52px;padding:0 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);font-weight:600;color:var(--ink)}
+  .modal-x{margin-left:auto;border:0;background:none;font-size:18px;color:var(--muted)}
+  .modal-b{padding:16px;max-height:70vh;overflow:auto}
+  .modal-f{padding:12px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;background:#FCFCFC}
+  .form-row{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+  .form-row label{font-size:12px;color:var(--sub)}
+  .hint{font-size:12px;color:var(--muted);line-height:1.7}
+  .cap-panel{border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;background:#FCFCFC}
+  .cap-panel b{color:var(--ink)}
+  .toast{position:fixed;right:20px;bottom:20px;z-index:200;display:flex;flex-direction:column;gap:8px}
+  .toast .t{background:#0A0E0A;color:#fff;padding:9px 14px;border-radius:6px;font-size:13px;box-shadow:var(--shadow)}
+  .toast .t.ok{background:#1B5E20}.toast .t.err{background:#B91919}.toast .t.warn{background:#8C6D12}
+  .note{font-size:12px;color:var(--muted);line-height:1.7}
+  @media(max-width:1100px){.filters{grid-template-columns:repeat(2,1fr)}.workbench{grid-template-columns:1fr}.grid3{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:720px){.filters,.grid2,.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="proto-bar">
+  <div>
+    <div class="pb-t">PRD-TM-014 预约工作台 · 高保真交互原型<span class="pb-code">V1.6</span></div>
+    <div class="pb-sub">运输管理 → 入场协同 → 预约工作台 · 月台日历窗口 + 时段容量日历视图（单工厂当日 · 行=时段 · 列=月台 · 格子明细） + 到场管理 · 演示基准日 2026-12-01</div>
+  </div>
+  <div class="role-wrap">视角
+    <select id="role" onchange="switchRole()">
+      <option value="sched">调度员</option>
+      <option value="base">基地物流</option>
+      <option value="carrier">承运商（只读）</option>
+    </select>
+  </div>
+  <div class="ptabs">
+    <button class="ptab active" id="tab-p1" onclick="showScreen('p1')">P1 预约工作台</button>
+    <button class="ptab" id="tab-p4" onclick="showScreen('p4')">P4 时段容量配置</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- ================= P1 预约工作台 ================= -->
+  <section id="screen-p1">
+    <div class="page-head">
+      <div class="page-title">预约工作台</div>
+      <div class="page-sub">一车一次入场作业 · 预约必须在月台日历可预约窗口内 · 时段容量实时占用</div>
+      <div class="toolbar">
+        <button class="btn primary" id="btn-new" onclick="openForm()">新建预约</button>
+        <button class="btn" onclick="showScreen('p4')">容量配置</button>
+        <button class="btn" onclick="openExport()">导出</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-b">
+        <div class="filters">
+          <div class="fitem"><div class="flabel">预约日期</div><input class="txt" type="date" id="q-date" value="2026-12-01" onchange="renderAll()"></div>
+          <div class="fitem"><div class="flabel">工厂</div><select class="sel" id="q-factory" onchange="onQueryFactory()"></select></div>
+          <div class="fitem"><div class="flabel">月台</div><select class="sel" id="q-dock" onchange="renderAll()"></select></div>
+          <div class="fitem"><div class="flabel">预约状态</div>
+            <select class="sel" id="q-status" onchange="renderList()"><option value="">全部</option><option>已预约</option><option>已到场</option><option>已完成</option><option>已取消</option><option>已爽约</option></select></div>
+          <div class="fitem"><div class="flabel">作业类型</div>
+            <select class="sel" id="q-op" onchange="renderList()"><option value="">全部</option><option>提货</option><option>卸货</option><option>装卸</option></select></div>
+          <div class="fitem"><div class="flabel">预约来源</div>
+            <select class="sel" id="q-source" onchange="renderList()"><option value="">全部</option><option>运输任务</option><option>手工创建</option><option>承运商申请</option></select></div>
+          <div class="fitem"><div class="flabel">承运商</div><input class="txt" id="q-carrier" oninput="renderList()" placeholder="代码/名称"></div>
+          <div class="fitem"><div class="flabel">车牌号</div><input class="txt" id="q-plate" oninput="renderList()" placeholder="模糊匹配"></div>
+          <div class="fitem"><div class="flabel">运输任务号</div><input class="txt" id="q-task" oninput="renderList()" placeholder="模糊匹配"></div>
+          <div class="fitem"><div class="flabel">&nbsp;</div>
+            <div class="fctrl"><button class="btn primary" onclick="renderAll()">查询</button><button class="btn" onclick="resetQuery()">重置</button></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subtabs">
+      <button class="subtab active" id="sub-board" onclick="switchP1Tab('board')">时段容量看板</button>
+      <button class="subtab" id="sub-list" onclick="switchP1Tab('list')">预约列表 <span class="cnt" id="list-count2"></span></button>
+    </div>
+
+    <div class="workbench">
+      <div class="card" id="pane-board" style="margin-bottom:0">
+        <div class="card-h">时段容量看板 <span class="muted" id="board-sub" style="font-weight:400"></span></div>
+        <div class="board-head">
+          <div class="fctrl">
+            <select class="sel" id="b-factory" onchange="onBoardFactory()"></select>
+          </div>
+          <div class="hint" id="board-date-hint"></div>
+        </div>
+        <div class="card-b" id="board" style="max-height:640px;overflow:auto"></div>
+        <div class="board-note">日历视图：行=可预约时段、列=该工厂启用月台；点击格子打开时段明细（D8），可查看该时段预约并新建预约；已满时段默认阻断，调度可超容放行；无当月日历不兜底，请先维护月台日历。</div>
+      </div>
+
+      <div class="card hidden" id="pane-list" style="margin-bottom:0">
+        <div class="card-h">预约列表 <span class="muted" id="list-count" style="font-weight:400"></span>
+          <span style="flex:1"></span>
+          <span class="hint">按预约日期＋时段排序；已取消/已爽约保留记录</span></div>
+        <div class="card-b p0" style="overflow:auto">
+          <table>
+            <thead><tr>
+              <th>预约号</th><th>状态</th><th>日期 / 时段</th><th>工厂 / 月台</th><th>车牌 / 司机</th>
+              <th>承运商</th><th>作业</th><th>关联任务</th><th>货物摘要</th><th>来源</th><th>到场时间</th><th>操作</th>
+            </tr></thead>
+            <tbody id="list-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="note" style="margin-top:12px">
+      演示说明：⓪「时段容量看板 / 预约列表」以子 Tab 切换，默认看板；①时段容量看板为<b>日历视图</b>（单工厂＋当日）：行=可预约时段、列=该工厂启用月台，格子展示已约/容量与状态——可预约（绿）/已满（红）/超容（橙）/已过（灰），窗口间隔显示「非作业窗口」行；点击格子打开 D8 时段明细，可查看该时段预约（点击预约号跳详情）并直接【新建预约】；②默认 2026-12-01（周二）上海青浦工厂：08:00~08:30 D-01 已满（1/1），08:30~09:00 D-01 有一张已到场，12:00~13:00 为非作业窗口行；③南京·智造基地二工厂未维护 2026-12 日历，日历显示「未维护日历」并阻断新建，提示先到月台日历维护；④演示数据覆盖已预约、已到场、已完成、已取消、已爽约五种状态；⑤调度可超容放行、爽约恢复与容量配置；基地物流不可超容/配置；承运商只读本承运商。
+    </div>
+  </section>
+
+  <!-- ================= P3 预约详情 ================= -->
+  <section id="screen-p3" class="hidden">
+    <div class="page-head">
+      <button class="btn" onclick="showScreen('p1')">← 返回</button>
+      <div class="page-title" id="p3-title">预约详情</div>
+      <span id="p3-tags"></span>
+      <div class="toolbar" id="p3-acts"></div>
+    </div>
+    <div class="card"><div class="card-h">预约信息</div><div class="card-b"><div class="grid3" id="p3-info"></div></div></div>
+    <div class="card"><div class="card-h">关联运输任务</div>
+      <div class="card-b p0" style="overflow:auto"><table><thead><tr><th>运输任务号</th><th>运输计划/订单</th><th>任务状态</th><th>件数</th><th>体积(m³)</th><th>毛重(kg)</th></tr></thead><tbody id="p3-tasks"></tbody></table></div>
+    </div>
+    <div class="card"><div class="card-h">变更 / 操作记录</div>
+      <div class="card-b p0" style="overflow:auto"><table><thead><tr><th>#</th><th>操作类型</th><th>变更前</th><th>变更后</th><th>原因</th><th>操作人 / 时间</th></tr></thead><tbody id="p3-logs"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ================= P4 容量配置 ================= -->
+  <section id="screen-p4" class="hidden">
+    <div class="page-head">
+      <div class="page-title">时段容量配置</div>
+      <div class="page-sub">按「工厂＋月台＋适用星期＋时段」配置容量；未配置时段取默认容量</div>
+      <div class="toolbar">
+        <button class="btn primary" onclick="openCapForm()">新增配置</button>
+        <button class="btn" onclick="showScreen('p1')">返回工作台</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-b"><div class="filters">
+        <div class="fitem"><div class="flabel">工厂</div><select class="sel" id="c-factory" onchange="renderCaps()"></select></div>
+        <div class="fitem"><div class="flabel">月台</div><select class="sel" id="c-dock" onchange="renderCaps()"></select></div>
+      </div></div>
+    </div>
+    <div class="card">
+      <div class="card-h">容量配置 <span class="muted" id="cap-count" style="font-weight:400"></span></div>
+      <div class="card-b p0" style="overflow:auto">
+        <table><thead><tr><th>工厂</th><th>月台</th><th>适用星期</th><th>时段</th><th>容量</th><th>是否启用</th><th>更新时间</th><th>操作</th></tr></thead>
+        <tbody id="cap-body"></tbody></table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ P2 新建/编辑预约 ============ -->
+<div class="mask hidden" id="dlg-form">
+  <div class="modal wide">
+    <div class="modal-h"><span id="f-title">新建预约</span><span class="hint" id="f-mode"></span>
+      <button class="modal-x" onclick="closeModal('dlg-form')">✕</button></div>
+    <div class="modal-b">
+      <div class="grid2">
+        <div class="form-row"><label><span class="req">*</span>预约来源</label>
+          <select class="sel" id="f-source" onchange="onSourceChange()"><option>运输任务</option><option>手工创建</option><option>承运商申请</option></select></div>
+        <div class="form-row"><label>关联运输任务</label>
+          <select class="sel" id="f-task" onchange="onTaskChange()"></select>
+          <div class="hint">来源=运输任务时必选；自动带出车牌/司机/承运商/供应商/货物</div></div>
+        <div class="form-row"><label><span class="req">*</span>工厂</label><select class="sel" id="f-factory" onchange="onFormFactory()"></select></div>
+        <div class="form-row"><label><span class="req">*</span>月台</label><select class="sel" id="f-dock" onchange="onFormFactory()"></select></div>
+        <div class="form-row"><label><span class="req">*</span>预约日期</label><input class="txt" type="date" id="f-date" onchange="refreshSlots()"></div>
+        <div class="form-row"><label><span class="req">*</span>时段</label><select class="sel" id="f-slot" onchange="refreshCap()"></select></div>
+        <div class="form-row"><label><span class="req">*</span>作业类型</label><select class="sel" id="f-op"><option>卸货</option><option>提货</option><option>装卸</option></select></div>
+        <div class="form-row"><label><span class="req">*</span>车牌号</label><input class="txt" id="f-plate" placeholder="如 沪AD12345"></div>
+        <div class="form-row"><label>司机</label><input class="txt" id="f-driver" placeholder="选填"></div>
+        <div class="form-row"><label>承运商</label><input class="txt" id="f-carrier" placeholder="选填"></div>
+        <div class="form-row"><label>供应商</label><input class="txt" id="f-supplier" placeholder="选填"></div>
+        <div class="form-row"><label>预计到场时间</label><input class="txt" type="datetime-local" id="f-eta"></div>
+      </div>
+      <div class="form-row"><label>货物摘要</label><input class="txt" id="f-cargo" readonly placeholder="按关联任务汇总"></div>
+      <div class="form-row"><label>备注</label><textarea class="txt" id="f-remark" maxlength="200" placeholder="选填，≤200 字"></textarea></div>
+      <div class="cap-panel" id="f-cap"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-form')">取消</button>
+      <button class="btn primary" id="f-save" onclick="saveForm()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- D1 取消 -->
+<div class="mask hidden" id="dlg-cancel">
+  <div class="modal" style="width:460px">
+    <div class="modal-h">取消预约<span class="mono muted" id="d1-id" style="font-weight:400"></span><button class="modal-x" onclick="closeModal('dlg-cancel')">✕</button></div>
+    <div class="modal-b">
+      <div class="form-row"><label><span class="req">*</span>取消原因</label><textarea class="txt" id="d1-reason" maxlength="200" placeholder="必填，≤200 字；取消后释放时段容量"></textarea></div>
+      <div class="hint">仅已预约可取消；已到场/已完成/已爽约不可取消；取消记录保留。</div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeModal('dlg-cancel')">返回</button><button class="btn primary" onclick="doCancel()">确认取消</button></div>
+  </div>
+</div>
+
+<!-- D2 到场登记 -->
+<div class="mask hidden" id="dlg-checkin">
+  <div class="modal" style="width:480px">
+    <div class="modal-h">到场登记<span class="mono muted" id="d2-id" style="font-weight:400"></span><button class="modal-x" onclick="closeModal('dlg-checkin')">✕</button></div>
+    <div class="modal-b">
+      <div class="form-row"><label><span class="req">*</span>实际到场时间</label><input class="txt" type="datetime-local" id="d2-time"></div>
+      <div class="form-row"><label><span class="req">*</span>到场来源</label><select class="sel" id="d2-source"><option>人工登记</option><option>任务到达</option><option>司机打卡</option></select></div>
+      <div class="form-row"><label>备注</label><textarea class="txt" id="d2-remark" maxlength="200" placeholder="选填"></textarea></div>
+      <div class="hint" id="d2-window"></div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeModal('dlg-checkin')">取消</button><button class="btn primary" onclick="doCheckin()">确认到场</button></div>
+  </div>
+</div>
+
+<!-- D3 完成 -->
+<div class="mask hidden" id="dlg-complete">
+  <div class="modal" style="width:460px">
+    <div class="modal-h">完成确认<span class="mono muted" id="d3-id" style="font-weight:400"></span><button class="modal-x" onclick="closeModal('dlg-complete')">✕</button></div>
+    <div class="modal-b">
+      <div class="form-row"><label><span class="req">*</span>实际完成时间</label><input class="txt" type="datetime-local" id="d3-time"></div>
+      <div class="form-row"><label>备注</label><textarea class="txt" id="d3-remark" maxlength="200" placeholder="选填"></textarea></div>
+      <div class="hint">完成时间须 ≥ 到场时间且不晚于当前；完成后预约终态。</div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeModal('dlg-complete')">取消</button><button class="btn primary" onclick="doComplete()">确认完成</button></div>
+  </div>
+</div>
+
+<!-- D4 超容放行 -->
+<div class="mask hidden" id="dlg-over">
+  <div class="modal" style="width:460px">
+    <div class="modal-h">超容放行<span class="muted" style="font-weight:400">需调度权限</span><button class="modal-x" onclick="closeModal('dlg-over')">✕</button></div>
+    <div class="modal-b">
+      <div class="warn">当前时段已约满，超容放行将突破月台容量，请确认调度安排。</div>
+      <div class="form-row" style="margin-top:10px"><label><span class="req">*</span>超容原因</label><textarea class="txt" id="d4-reason" maxlength="200" placeholder="必填，≤200 字；留痕"></textarea></div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeModal('dlg-over')">取消</button><button class="btn primary" onclick="doOverbook()">确认放行</button></div>
+  </div>
+</div>
+
+<!-- D5 导出 -->
+<div class="mask hidden" id="dlg-export">
+  <div class="modal" style="width:420px">
+    <div class="modal-h">导出<button class="modal-x" onclick="closeModal('dlg-export')">✕</button></div>
+    <div class="modal-b">
+      <div class="form-row"><label>导出范围</label>
+        <select class="sel" id="d5-range"><option>当前查询条件结果</option><option>全部预约</option></select></div>
+      <div class="hint">导出列与预约列表一致，另附关联任务、变更记录摘要；文件带操作人与时间水印。</div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeModal('dlg-export')">取消</button><button class="btn primary" onclick="doExport()">确认导出</button></div>
+  </div>
+</div>
+
+<!-- D7 恢复到场 -->
+<div class="mask hidden" id="dlg-restore">
+  <div class="modal" style="width:460px">
+    <div class="modal-h">恢复到场<span class="mono muted" id="d7-id" style="font-weight:400"></span><button class="modal-x" onclick="closeModal('dlg-restore')">✕</button></div>
+    <div class="modal-b">
+      <div class="warn">仅调度可恢复已爽约预约；恢复不回占已释放容量。</div>
+      <div class="form-row" style="margin-top:10px"><label><span class="req">*</span>实际到场时间</label><input class="txt" type="datetime-local" id="d7-time"></div>
+      <div class="form-row"><label><span class="req">*</span>恢复原因</label><textarea class="txt" id="d7-reason" maxlength="200" placeholder="必填，≤200 字；留痕"></textarea></div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeModal('dlg-restore')">取消</button><button class="btn primary" onclick="doRestore()">确认恢复</button></div>
+  </div>
+</div>
+
+<!-- D6 容量配置编辑 -->
+<div class="mask hidden" id="dlg-cap">
+  <div class="modal" style="width:560px">
+    <div class="modal-h"><span id="c-title">新增容量配置</span><button class="modal-x" onclick="closeModal('dlg-cap')">✕</button></div>
+    <div class="modal-b">
+      <div class="grid2">
+        <div class="form-row"><label><span class="req">*</span>工厂</label><select class="sel" id="c-f" onchange="onCapFactory()"></select></div>
+        <div class="form-row"><label><span class="req">*</span>月台</label><select class="sel" id="c-d"></select></div>
+        <div class="form-row"><label><span class="req">*</span>时段开始</label><input class="txt" type="time" id="c-start" step="1800"></div>
+        <div class="form-row"><label><span class="req">*</span>时段结束</label><input class="txt" type="time" id="c-end" step="1800"></div>
+        <div class="form-row"><label><span class="req">*</span>容量（车）</label><input class="txt" type="number" min="1" id="c-cap"></div>
+        <div class="form-row"><label>是否启用</label><select class="sel" id="c-en"><option>是</option><option>否</option></select></div>
+      </div>
+      <div class="form-row"><label><span class="req">*</span>适用星期</label>
+        <div id="c-weeks" style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px"></div>
+      </div>
+      <div class="form-row"><label>备注</label><input class="txt" id="c-remark" maxlength="200"></div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeModal('dlg-cap')">取消</button><button class="btn primary" onclick="saveCap()">保存</button></div>
+  </div>
+</div>
+
+<!-- D8 时段明细 -->
+<div class="mask hidden" id="dlg-slot">
+  <div class="modal" style="width:720px">
+    <div class="modal-h"><span id="d8-title">时段明细</span><button class="modal-x" onclick="closeModal('dlg-slot')">✕</button></div>
+    <div class="modal-b">
+      <div class="cap-panel" id="d8-info" style="margin-bottom:12px"></div>
+      <table><thead><tr><th>预约号</th><th>状态</th><th>车牌 / 司机</th><th>承运商</th><th>作业</th><th>来源</th><th>到场时间</th></tr></thead>
+      <tbody id="d8-body"></tbody></table>
+      <div class="hint" id="d8-hint" style="margin-top:10px"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-slot')">关闭</button>
+      <button class="btn primary" id="d8-new" onclick="slotNew()">新建预约</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 工具 ================= */
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg,type){const b=$('#toast'),t=document.createElement('div');t.className='t '+(type||'');t.textContent=msg;b.appendChild(t);setTimeout(()=>t.remove(),3200);}
+function openModal(id){$('#'+id).classList.remove('hidden');}
+function closeModal(id){$('#'+id).classList.add('hidden');}
+const pad2=n=>String(n).padStart(2,'0');
+const TODAY='2026-12-01';
+const SLOT_MIN=30, DEFAULT_CAP=2;
+const DOW=['周日','周一','周二','周三','周四','周五','周六'];
+function dowOf(ds){return new Date(ds+'T00:00:00').getDay();}
+function dowName(ds){return DOW[dowOf(ds)];}
+function tMin(t){const[a,b]=String(t).split(':').map(Number);return a*60+b;}
+function minT(m){return pad2(Math.floor(m/60))+':'+pad2(m%60);}
+function fmtNow(){return '2026-12-01 10:30';}
+function weekdayNo(ds){const d=dowOf(ds);return d===0?7:d;}
+
+/* ================= 数据 ================= */
+const FACTORIES=[
+  {code:'F-20001',name:'上海青浦工厂'},
+  {code:'F-20002',name:'合肥·智造基地一工厂'},
+  {code:'F-20003',name:'金华金东一厂'},
+  {code:'F-20004',name:'南京·智造基地二工厂'},
+  {code:'F-20005',name:'杭州钱塘工厂'}
+];
+const DOCKS=[
+  {code:'D-01',name:'1号卸货月台',factory:'F-20001',enabled:true},
+  {code:'D-02',name:'2号卸货月台',factory:'F-20001',enabled:true},
+  {code:'D-03',name:'A区卸货月台',factory:'F-20002',enabled:true},
+  {code:'D-04',name:'1号月台',factory:'F-20003',enabled:true},
+  {code:'D-05',name:'1号月台',factory:'F-20005',enabled:true},
+  {code:'D-06',name:'1号月台',factory:'F-20004',enabled:true}
+];
+const TASKS=[
+  {id:'TT-20261129-0005',plate:'沪AD12345',driver:'张建国',carrier:'宏图物流',supplier:'宁波华翔电子',factory:'F-20001',pcs:120,vol:24.5,wt:1800,status:'待提货',op:'卸货'},
+  {id:'TT-20261129-0008',plate:'沪AE11111',driver:'吴刚',carrier:'宏图物流',supplier:'上海延锋座椅系统',factory:'F-20002',pcs:80,vol:16.0,wt:1200,status:'待提货',op:'卸货'},
+  {id:'TT-20261129-0012',plate:'沪AH66666',driver:'蒋涛',carrier:'宏图物流',supplier:'宁波华翔电子',factory:'F-20003',pcs:60,vol:12.0,wt:900,status:'运输中',op:'卸货'},
+  {id:'TT-20261129-0015',plate:'沪AG33333',driver:'李师傅',carrier:'金开运输',supplier:'杭州弹簧厂',factory:'F-20001',pcs:40,vol:9.0,wt:600,status:'待提货',op:'卸货'}
+];
+const factoryName=c=>(FACTORIES.find(f=>f.code===c)||{}).name||c;
+const dockName=c=>(DOCKS.find(d=>d.code===c)||{}).name||c;
+const docksOf=f=>DOCKS.filter(d=>d.factory===f&&d.enabled);
+
+/* 月台日历窗口（简化演示，对齐 PRD-TM-011 R-TM93） */
+function windowsFor(factory,date){
+  if(factory==='F-20004') return null;                 // 未维护日历
+  const dow=dowOf(date);
+  if(dow===0||dow===6) return [];                      // 休息日
+  if(factory==='F-20001'&&date==='2026-12-31') return [['08:00','12:00']];
+  if(factory==='F-20003'&&date==='2026-12-12') return [['08:30','14:00']];
+  const map={
+    'F-20001':[['08:00','12:00'],['13:00','17:30']],
+    'F-20002':[['08:00','17:00']],
+    'F-20003':[['08:30','11:30'],['12:30','16:30']],
+    'F-20005':[['08:00','17:00']]
+  };
+  return map[factory]||null;
+}
+function slotsFor(factory,date){
+  const ws=windowsFor(factory,date);
+  if(!ws) return null;
+  const out=[];
+  ws.forEach(w=>{for(let m=tMin(w[0]);m+SLOT_MIN<=tMin(w[1]);m+=SLOT_MIN)out.push({start:minT(m),end:minT(m+SLOT_MIN)});});
+  return out;
+}
+/* 容量配置：工厂+月台+星期+时段 */
+let CAPS=[
+  {id:'CAP-01',factory:'F-20001',dock:'D-01',weeks:[1,2,3,4,5],start:'08:00',end:'08:30',cap:1,enabled:true,updater:'王调度',updateTime:'2026-11-30 09:00'},
+  {id:'CAP-02',factory:'F-20001',dock:'D-01',weeks:[1,2,3,4,5],start:'08:30',end:'10:00',cap:2,enabled:true,updater:'王调度',updateTime:'2026-11-30 09:00'},
+  {id:'CAP-03',factory:'F-20001',dock:'D-02',weeks:[1,2,3,4,5],start:'13:00',end:'14:00',cap:2,enabled:true,updater:'王调度',updateTime:'2026-11-30 09:00'},
+  {id:'CAP-04',factory:'F-20002',dock:'D-03',weeks:[1,2,3,4,5,6],start:'08:00',end:'10:00',cap:2,enabled:true,updater:'李调度',updateTime:'2026-11-30 10:00'},
+  {id:'CAP-05',factory:'F-20003',dock:'D-04',weeks:[1,2,3,4,5],start:'10:00',end:'11:00',cap:1,enabled:true,updater:'李调度',updateTime:'2026-11-30 10:00'}
+];
+function capOf(factory,dock,date,start){
+  const w=weekdayNo(date);
+  const c=CAPS.find(x=>x.enabled&&x.factory===factory&&x.dock===dock&&x.weeks.includes(w)&&x.start===start);
+  return c?c.cap:DEFAULT_CAP;
+}
+/* 预约数据 */
+let APTS=[
+  {id:'APT-20261201-0001',status:'已预约',source:'运输任务',factory:'F-20001',dock:'D-01',date:'2026-12-01',start:'08:00',end:'08:30',op:'卸货',plate:'沪AD12345',driver:'张建国',carrier:'宏图物流',supplier:'宁波华翔电子',tasks:['TT-20261129-0005'],pcs:120,vol:24.5,wt:1800,eta:'2026-12-01T07:50',arrive:'',arriveSource:'',complete:'',change:0,cancelReason:'',createBy:'王调度',createAt:'2026-11-30 10:12',
+   logs:[{type:'创建',before:'',after:'2026-12-01 08:00~08:30',reason:'',by:'王调度',at:'2026-11-30 10:12'}]},
+  {id:'APT-20261201-0002',status:'已到场',source:'运输任务',factory:'F-20001',dock:'D-01',date:'2026-12-01',start:'08:30',end:'09:00',op:'卸货',plate:'沪AG33333',driver:'李师傅',carrier:'金开运输',supplier:'杭州弹簧厂',tasks:['TT-20261129-0015'],pcs:40,vol:9.0,wt:600,eta:'2026-12-01T08:20',arrive:'2026-12-01 08:35',arriveSource:'任务到达',complete:'',change:0,cancelReason:'',createBy:'李调度',createAt:'2026-11-30 10:20',
+   logs:[{type:'创建',before:'',after:'2026-12-01 08:30~09:00',reason:'',by:'李调度',at:'2026-11-30 10:20'},{type:'到场',before:'已预约',after:'已到场',reason:'任务到达工厂围栏自动到场',by:'系统',at:'2026-12-01 08:35'}]},
+  {id:'APT-20261201-0003',status:'已预约',source:'手工创建',factory:'F-20001',dock:'D-01',date:'2026-12-01',start:'09:00',end:'09:30',op:'装卸',plate:'沪B88888',driver:'王师傅',carrier:'誉鼎物流',supplier:'—',tasks:[],pcs:30,vol:6.0,wt:500,eta:'2026-12-01T08:50',arrive:'',arriveSource:'',complete:'',change:0,cancelReason:'',createBy:'张调度',createAt:'2026-11-30 15:00',
+   logs:[{type:'创建',before:'',after:'2026-12-01 09:00~09:30',reason:'',by:'张调度',at:'2026-11-30 15:00'}]},
+  {id:'APT-20261201-0004',status:'已完成',source:'运输任务',factory:'F-20002',dock:'D-03',date:'2026-12-01',start:'09:00',end:'09:30',op:'卸货',plate:'沪AE11111',driver:'吴刚',carrier:'宏图物流',supplier:'上海延锋座椅系统',tasks:['TT-20261129-0008'],pcs:80,vol:16,wt:1200,eta:'2026-12-01T08:45',arrive:'2026-12-01 09:05',arriveSource:'司机打卡',complete:'2026-12-01 09:40',change:0,cancelReason:'',createBy:'李调度',createAt:'2026-11-30 11:00',
+   logs:[{type:'创建',before:'',after:'2026-12-01 09:00~09:30',reason:'',by:'李调度',at:'2026-11-30 11:00'},{type:'到场',before:'已预约',after:'已到场',reason:'司机打卡定位在工厂围栏内',by:'系统',at:'2026-12-01 09:05'},{type:'完成',before:'已到场',after:'已完成',reason:'',by:'吴刚',at:'2026-12-01 09:40'}]},
+  {id:'APT-20261201-0005',status:'已爽约',source:'运输任务',factory:'F-20003',dock:'D-04',date:'2026-12-01',start:'10:00',end:'10:30',op:'卸货',plate:'沪AH66666',driver:'蒋涛',carrier:'宏图物流',supplier:'宁波华翔电子',tasks:['TT-20261129-0012'],pcs:60,vol:12,wt:900,eta:'2026-12-01T09:50',arrive:'',arriveSource:'',complete:'',change:0,cancelReason:'',createBy:'李调度',createAt:'2026-11-30 14:00',
+   logs:[{type:'创建',before:'',after:'2026-12-01 10:00~10:30',reason:'',by:'李调度',at:'2026-11-30 14:00'},{type:'爽约',before:'已预约',after:'已爽约',reason:'超过时段结束＋30 分钟未到场',by:'系统',at:'2026-12-01 11:00'}]},
+  {id:'APT-20261201-0006',status:'已取消',source:'运输任务',factory:'F-20001',dock:'D-02',date:'2026-12-01',start:'13:00',end:'13:30',op:'卸货',plate:'沪AD67890',driver:'韩磊',carrier:'宏图物流',supplier:'上海延锋座椅系统',tasks:['TT-20261129-0008'],pcs:80,vol:16,wt:1200,eta:'2026-12-01T12:45',arrive:'',arriveSource:'',complete:'',change:0,cancelReason:'任务取消',createBy:'张调度',createAt:'2026-11-30 16:00',
+   logs:[{type:'创建',before:'',after:'2026-12-01 13:00~13:30',reason:'',by:'张调度',at:'2026-11-30 16:00'},{type:'取消',before:'已预约',after:'已取消',reason:'任务取消',by:'张调度',at:'2026-11-30 17:10'}]},
+  {id:'APT-20261201-0007',status:'已预约',source:'运输任务',factory:'F-20001',dock:'D-02',date:'2026-12-01',start:'13:30',end:'14:00',op:'卸货',plate:'沪AF22222',driver:'郑晓峰',carrier:'宏图物流',supplier:'宁波华翔电子',tasks:['TT-20261129-0005'],pcs:60,vol:14,wt:900,eta:'2026-12-01T13:15',arrive:'',arriveSource:'',complete:'',change:0,cancelReason:'',createBy:'张调度',createAt:'2026-11-30 16:20',
+   logs:[{type:'创建',before:'',after:'2026-12-01 13:30~14:00',reason:'',by:'张调度',at:'2026-11-30 16:20'}]}
+];
+let role='sched';
+let currentId=null;
+let draft=null, editingId=null;
+
+function statusTag(s){
+  const m={'已预约':'blue','已到场':'green','已完成':'gray','已取消':'gray','已爽约':'red'};
+  return `<span class="tag ${m[s]||'gray'}">${esc(s)}</span>`;
+}
+function sourceTag(s){
+  const m={'运输任务':'blue','手工创建':'gray','承运商申请':'yellow'};
+  return `<span class="tag ${m[s]||'gray'}">${esc(s)}</span>`;
+}
+function isActive(s){return ['已预约','已到场','已完成'].includes(s);}
+function canSched(){return role==='sched';}
+function canOperate(a){return role==='sched'||(role==='base'&&a.carrier!=='—');}
+function visibleApts(){
+  const arr=role==='carrier'?APTS.filter(a=>a.carrier==='宏图物流'):APTS;
+  return arr;
+}
+function overlap(a,b){return a.start<b.end&&b.start<a.end;}
+
+/* ================= 初始化 ================= */
+function initSelects(){
+  const fopts=FACTORIES.map(f=>`<option value="${f.code}">${f.code} ${esc(f.name)}</option>`).join('');
+  ['q-factory','b-factory','f-factory','c-f','c-factory'].forEach(id=>{const el=$('#'+id);if(el)el.innerHTML=(id==='q-factory'||id==='c-factory'?'<option value="">全部工厂</option>':'')+fopts;});
+  $('#q-factory').value='F-20001'; $('#b-factory').value='F-20001'; $('#c-factory').value='';
+  $('#f-task').innerHTML='<option value="">请选择运输任务</option>'+TASKS.map(t=>`<option value="${t.id}">${t.id} · ${t.plate} · ${t.status}</option>`).join('');
+  $('#c-weeks').innerHTML=[1,2,3,4,5,6,7].map(w=>`<label><input type="checkbox" value="${w}" checked> 周${'一二三四五六日'[w-1]}</label>`).join('');
+  syncDocks('q-factory','q-dock',true);
+  syncDocks('c-factory','c-dock',true);
+  renderAll(); renderCaps();
+}
+function syncDocks(fSel,dSel,allOption){
+  const f=$('#'+fSel).value;
+  const ds=docksOf(f);
+  $('#'+dSel).innerHTML=(allOption?'<option value="">全部月台</option>':'')+ds.map(d=>`<option value="${d.code}">${d.code} ${esc(d.name)}</option>`).join('');
+  if(!allOption&&ds.length)$('#'+dSel).value=ds[0].code;
+  if(allOption&&f==='F-20001')$('#'+dSel).value='D-01';
+}
+function onQueryFactory(){syncDocks('q-factory','q-dock',true);renderAll();}
+function onBoardFactory(){renderBoard();}
+function switchRole(){
+  role=$('#role').value;
+  $('#btn-new').disabled=role==='carrier';
+  renderAll();
+  if(currentId&&!$('#screen-p3').classList.contains('hidden'))openDetail(currentId);
+}
+
+/* ================= P1 子 Tab：时段容量看板 / 预约列表 ================= */
+function switchP1Tab(k){
+  const board=k==='board';
+  $('#pane-board').classList.toggle('hidden',!board);
+  $('#pane-list').classList.toggle('hidden',board);
+  $('#sub-board').classList.toggle('active',board);
+  $('#sub-list').classList.toggle('active',!board);
+  if(board)renderBoard(); else renderList();
+}
+
+/* ================= P1 列表 ================= */
+function renderAll(){renderBoard();renderList();}
+function filtered(){
+  const d=$('#q-date').value, f=$('#q-factory').value, dk=$('#q-dock').value;
+  const st=$('#q-status').value, op=$('#q-op').value, src=$('#q-source').value;
+  const carr=$('#q-carrier').value.trim(), plate=$('#q-plate').value.trim(), task=$('#q-task').value.trim();
+  return visibleApts().filter(a=>
+    (!d||a.date===d)&&(!f||a.factory===f)&&(!dk||a.dock===dk)&&(!st||a.status===st)&&
+    (!op||a.op===op)&&(!src||a.source===src)&&(!carr||a.carrier.includes(carr))&&
+    (!plate||a.plate.includes(plate))&&(!task||a.tasks.some(t=>t.includes(task)))
+  ).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+}
+function resetQuery(){
+  $('#q-date').value=TODAY;$('#q-factory').value='F-20001';syncDocks('q-factory','q-dock',true);
+  ['q-status','q-op','q-source'].forEach(id=>$('#'+id).value='');
+  ['q-carrier','q-plate','q-task'].forEach(id=>$('#'+id).value='');
+  renderAll();toast('已重置查询条件','info');
+}
+function renderList(){
+  const rows=filtered();
+  $('#list-count').textContent=`（共 ${rows.length} 条）`;
+  const c2=$('#list-count2'); if(c2)c2.textContent=`（${rows.length}）`;
+  const body=$('#list-body');
+  if(!rows.length){body.innerHTML='<tr><td class="empty" colspan="12">暂无匹配预约</td></tr>';return;}
+  body.innerHTML=rows.map(a=>{
+    const acts=[`<button class="act" onclick="openDetail('${a.id}')">详情</button>`];
+    if(a.status==='已预约'&&canOperate(a)){
+      acts.push(`<button class="act" onclick="openForm('${a.id}')">改约</button>`);
+      acts.push(`<button class="act danger" onclick="openCancel('${a.id}')">取消</button>`);
+      acts.push(`<button class="act" onclick="openCheckin('${a.id}')">到场</button>`);
+    }
+    if(a.status==='已到场'&&canOperate(a))acts.push(`<button class="act" onclick="openComplete('${a.id}')">完成</button>`);
+    if(a.status==='已爽约'&&canSched())acts.push(`<button class="act" onclick="openRestore('${a.id}')">恢复到场</button>`);
+    return `<tr>
+      <td class="mono"><a class="link" href="javascript:void(0)" onclick="openDetail('${a.id}')">${esc(a.id)}</a></td>
+      <td>${statusTag(a.status)}</td>
+      <td>${esc(a.date)}<div class="muted">${a.start}~${a.end}</div></td>
+      <td>${esc(factoryName(a.factory))}<div class="muted">${esc(dockName(a.dock))}</div></td>
+      <td>${esc(a.plate)}<div class="muted">${esc(a.driver||'—')}</div></td>
+      <td>${esc(a.carrier||'—')}</td>
+      <td>${esc(a.op)}</td>
+      <td class="mono">${a.tasks.length?esc(a.tasks.join('、')):'<span class="muted">—</span>'}</td>
+      <td>${a.pcs} 件<div class="muted">${a.vol} m³ · ${a.wt} kg</div></td>
+      <td>${sourceTag(a.source)}</td>
+      <td class="mono">${a.arrive||'<span class="muted">—</span>'}</td>
+      <td><div class="c-act">${acts.join('')}</div></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ================= 容量日历（单工厂＋当日：行=时段、列=月台） ================= */
+function renderBoard(){
+  const f=$('#b-factory').value, date=$('#q-date').value;
+  const sub=$('#board-sub'), board=$('#board');
+  const fname=factoryName(f);
+  sub.textContent=`${esc(fname)} · ${date} ${dowName(date)} · 日历视图`;
+  $('#board-date-hint').textContent=`单工厂当日视图 · 行=时段（${SLOT_MIN} 分钟）· 列=启用月台 · 点击格子查看时段明细`;
+  if(!f){board.innerHTML='<div class="warn">请选择工厂</div>';return;}
+  const ws=windowsFor(f,date);
+  if(ws===null){
+    board.innerHTML=`<div class="warn red"><b>未维护日历</b><br>${esc(fname)} ${date.slice(0,7)} 未维护启用月台日历，无可预约窗口。<br><a class="link" href="../基础资料/PRD-TM-011-月台日历-原型.html" target="_blank">去维护月台日历</a> 后再预约。</div>`;
+    return;
+  }
+  if(!ws.length){board.innerHTML='<div class="warn">当日无可预约窗口（休息日/节假日）</div>';return;}
+  const docks=docksOf(f);
+  if(!docks.length){board.innerHTML='<div class="warn">该工厂无启用月台，请先维护月台主数据</div>';return;}
+  const cols=`100px repeat(${docks.length},minmax(110px,1fr))`;
+  let html=`<div class="cal-grid"><div class="cal-head" style="grid-template-columns:${cols}"><div class="ch-cell">时段</div>`;
+  docks.forEach(d=>{html+=`<div class="ch-cell"><span class="mono">${d.code}</span><div class="muted" style="font-size:11px">${esc(d.name)}</div></div>`;});
+  html+='</div>';
+  let prevEnd='';
+  slotsFor(f,date).forEach(s=>{
+    if(prevEnd&&s.start!==prevEnd){
+      html+=`<div class="cal-gap" style="grid-template-columns:${cols}"><div class="cg-time">${prevEnd}~${s.start}</div><div class="cg-label">非作业窗口（无可预约时段）</div></div>`;
+    }
+    prevEnd=s.end;
+    html+=`<div class="cal-row" style="grid-template-columns:${cols}"><div class="cal-time"><span class="mono">${s.start}</span><div class="muted" style="font-size:11px">~ ${s.end}</div></div>`;
+    docks.forEach(d=>{
+      const cap=capOf(f,d.code,date,s.start);
+      const used=APTS.filter(a=>a.factory===f&&a.dock===d.code&&a.date===date&&a.start===s.start&&isActive(a.status)&&!a.restored).length;
+      const rem=cap-used;
+      const past=(date<TODAY)||(date===TODAY&&tMin(s.end)<=tMin('10:30'));
+      const cls=past?'past':(rem<0?'over':(rem===0?'full':'avail'));
+      const lbl=past?'已过':(rem<0?'超容':(rem===0?'已满':'可预约'));
+      const extra=(!past&&rem>0)?`<span class="cc-rem">余 ${rem}</span>`:(rem<0?`<span class="cc-rem" style="color:var(--orange)">已超容 ${-rem}</span>`:'');
+      const click=past?'':` onclick="openSlotDetail('${f}','${d.code}','${date}','${s.start}','${s.end}')"`;
+      html+=`<div class="cal-cell ${cls}"${click}><span class="cc-num">${used}/${cap}</span><span class="cc-lbl">${lbl}</span>${extra}</div>`;
+    });
+    html+='</div>';
+  });
+  board.innerHTML=html+'</div>';
+}
+/* D8 时段明细：查看该时段（工厂+月台+日期）预约明细并可新建预约 */
+let slotCtx=null;
+function openSlotDetail(f,dk,date,start,end){
+  slotCtx={f,dk,date,start,end};
+  const cap=capOf(f,dk,date,start);
+  const used=APTS.filter(a=>a.factory===f&&a.dock===dk&&a.date===date&&a.start===start&&isActive(a.status)&&!a.restored).length;
+  const rem=cap-used;
+  const apts=APTS.filter(a=>a.factory===f&&a.dock===dk&&a.date===date&&a.start===start);
+  $('#d8-title').textContent=`时段明细 · ${start}~${end} · ${dockName(dk)}`;
+  const st=rem<0?'<span class="tag orange">超容</span>':rem===0?'<span class="tag red">已满</span>':'<span class="tag green">可预约</span>';
+  $('#d8-info').innerHTML=`<b>${esc(factoryName(f))}</b> · <span class="mono">${dk} ${esc(dockName(dk))}</span> · <span class="mono">${date} ${start}~${end}</span>　容量 <b>${cap}</b> · 占用 <b>${used}</b> · 剩余 <b>${Math.max(0,rem)}</b> ${st}`;
+  $('#d8-body').innerHTML=apts.length?apts.map(a=>`<tr>
+      <td class="mono"><a class="link" href="javascript:void(0)" onclick="closeModal('dlg-slot');openDetail('${a.id}')">${esc(a.id)}</a></td>
+      <td>${statusTag(a.status)}</td>
+      <td>${esc(a.plate)}<div class="muted">${esc(a.driver||'—')}</div></td>
+      <td>${esc(a.carrier||'—')}</td><td>${esc(a.op)}</td><td>${sourceTag(a.source)}</td>
+      <td class="mono">${a.arrive||'<span class="muted">—</span>'}</td>
+    </tr>`).join(''):'<tr><td class="empty" colspan="7">该时段暂无预约记录</td></tr>';
+  $('#d8-new').disabled=(rem<=0&&!canSched())||role==='carrier';
+  $('#d8-hint').textContent=rem<=0
+    ?(canSched()?'该时段已约满：调度可在新建预约中【超容放行】。':'该时段已约满，仅调度可超容放行。')
+    :'点击【新建预约】自动带入该工厂/月台/日期/时段。';
+  openModal('dlg-slot');
+}
+function slotNew(){
+  const c=slotCtx; if(!c)return;
+  closeModal('dlg-slot');
+  openForm(null,{factory:c.f,dock:c.dk,date:c.date,start:c.start,end:c.end});
+}
+
+/* ================= P2 新建/编辑 ================= */
+function taskById(id){return TASKS.find(t=>t.id===id);}
+function openForm(id,preset){
+  editingId=id||null;
+  if(id){
+    const a=APTS.find(x=>x.id===id); if(!a)return;
+    if(a.status!=='已预约'){toast('仅已预约可改约','err');return;}
+    draft=JSON.parse(JSON.stringify(a));
+  }else{
+    draft={id:'',status:'已预约',source:'运输任务',factory:(preset&&preset.factory)||$('#b-factory').value,dock:(preset&&preset.dock)||((docksOf((preset&&preset.factory)||$('#b-factory').value)[0]||{}).code||''),date:(preset&&preset.date)||$('#q-date').value,start:(preset&&preset.start)||'',end:(preset&&preset.end)||'',op:'卸货',plate:'',driver:'',carrier:'',supplier:'',tasks:[],pcs:0,vol:0,wt:0,eta:'',arrive:'',arriveSource:'',complete:'',change:0,cancelReason:'',createBy:'王调度',createAt:fmtNow(),logs:[],overbook:false};
+  }
+  $('#f-title').textContent=id?'改约预约':'新建预约';
+  $('#f-mode').textContent=id?`${id} · 改约次数 ${draft.change}`:'';
+  $('#f-source').value=draft.source;
+  $('#f-factory').innerHTML=FACTORIES.map(f=>`<option value="${f.code}" ${f.code===draft.factory?'selected':''}>${f.code} ${esc(f.name)}</option>`).join('');
+  syncDocks('f-factory','f-dock',false);
+  $('#f-dock').innerHTML=docksOf(draft.factory).map(d=>`<option value="${d.code}" ${d.code===draft.dock?'selected':''}>${d.code} ${esc(d.name)}</option>`).join('');
+  $('#f-date').value=draft.date;
+  $('#f-op').value=draft.op;
+  $('#f-plate').value=draft.plate||'';
+  $('#f-driver').value=draft.driver||'';
+  $('#f-carrier').value=draft.carrier||'';
+  $('#f-supplier').value=draft.supplier||'';
+  $('#f-eta').value=draft.eta||'';
+  $('#f-remark').value=draft.remark||'';
+  $('#f-cargo').value=draft.pcs?`${draft.pcs} 件 · ${draft.vol} m³ · ${draft.wt} kg`:'';
+  $('#f-task').innerHTML='<option value="">请选择运输任务</option>'+TASKS.map(t=>`<option value="${t.id}" ${draft.tasks.includes(t.id)?'selected':''}>${t.id} · ${t.plate} · ${t.status}</option>`).join('');
+  onSourceChange(true);
+  refreshSlots();
+  if(draft.start)$('#f-slot').value=draft.start;
+  refreshCap();
+  openModal('dlg-form');
+}
+function onSourceChange(silent){
+  draft.source=$('#f-source').value;
+  const isTask=draft.source==='运输任务';
+  $('#f-task').disabled=!isTask;
+  if(!isTask){$('#f-task').value='';}
+}
+function onTaskChange(){
+  const t=taskById($('#f-task').value); if(!t)return;
+  draft.tasks=[t.id]; draft.plate=t.plate; draft.driver=t.driver; draft.carrier=t.carrier; draft.supplier=t.supplier;
+  draft.factory=t.factory; draft.op=t.op; draft.pcs=t.pcs; draft.vol=t.vol; draft.wt=t.wt;
+  draft.overbook=false;
+  $('#f-plate').value=t.plate;$('#f-driver').value=t.driver;$('#f-carrier').value=t.carrier;$('#f-supplier').value=t.supplier;
+  $('#f-op').value=t.op;$('#f-cargo').value=`${t.pcs} 件 · ${t.vol} m³ · ${t.wt} kg`;
+  $('#f-factory').value=t.factory; syncDocks('f-factory','f-dock',false);
+  if(docksOf(t.factory).length)$('#f-dock').value=docksOf(t.factory)[0].code;
+  refreshSlots(); refreshCap();
+}
+function onFormFactory(){
+  const f=$('#f-factory').value;
+  const cur=$('#f-dock').value;
+  draft.factory=f;
+  const ds=docksOf(f);
+  $('#f-dock').innerHTML=ds.map(d=>`<option value="${d.code}" ${d.code===cur?'selected':''}>${d.code} ${esc(d.name)}</option>`).join('');
+  if(!ds.some(d=>d.code===cur))$('#f-dock').value=ds[0]?.code||'';
+  draft.dock=$('#f-dock').value;
+  draft.overbook=false;
+  refreshSlots(); refreshCap();
+}
+function refreshSlots(){
+  const f=$('#f-factory').value,d=$('#f-date').value;
+  draft.factory=f;draft.date=d;
+  const ws=windowsFor(f,d);
+  const sel=$('#f-slot');
+  if(ws===null){
+    sel.innerHTML='<option value="">未维护日历，无可预约窗口</option>';
+    draft.start='';draft.end='';
+    $('#f-cap').innerHTML=`<div class="warn red"><b>未维护日历</b>：该工厂当月未维护启用月台日历，不能预约。请先到 <a class="link" href="../基础资料/PRD-TM-011-月台日历-原型.html" target="_blank">月台日历</a> 维护该月日历。</div>`;
+    $('#f-save').disabled=true;
+    return;
+  }
+  const slots=slotsFor(f,d)||[];
+  sel.innerHTML='<option value="">请选择时段</option>'+slots.map(s=>`<option value="${s.start}">${s.start}~${s.end}</option>`).join('');
+  if(draft.start&&slots.some(s=>s.start===draft.start))sel.value=draft.start;
+  else if(draft.start){draft.start='';draft.end='';}
+  refreshCap();
+}
+function refreshCap(){
+  const f=$('#f-factory').value,dk=$('#f-dock').value,d=$('#f-date').value,st=$('#f-slot').value;
+  draft.factory=f;draft.dock=$('#f-dock').value;draft.date=d;
+  const slot=(slotsFor(f,d)||[]).find(s=>s.start===st);
+  if(!st||!slot){draft.start='';draft.end='';$('#f-cap').innerHTML='<div class="hint">请选择工厂/日期/时段后校验容量。</div>';$('#f-save').disabled=false;return;}
+  draft.start=slot.start;draft.end=slot.end;
+  const cap=capOf(f,dk,d,st);
+  const used=APTS.filter(a=>a.factory===f&&a.dock===dk&&a.date===d&&a.start===st&&isActive(a.status)&&!a.restored&&a.id!==editingId).length;
+  const rem=cap-used;
+  const full=rem<=0;
+  const ok=draft.overbook;
+  $('#f-cap').innerHTML=`<div class="fctrl" style="justify-content:space-between">
+    <div><b>容量校验</b>：${f} / ${dk} / ${d} ${st}~${slot.end}　容量 <b>${cap}</b> · 已约 <b>${used}</b> · 剩余 <b>${Math.max(0,rem)}</b> ${full?'<span class="tag red">已满</span>':'<span class="tag green">可预约</span>'}</div>
+    ${full&&canSched()?`<button class="btn sm ${ok?'':'primary'}" onclick="openOverbook()">${ok?'已超容放行':'超容放行'}</button>`:''}
+  </div>
+  ${full?`<div class="hint" style="margin-top:6px">${ok?'已超容放行（保存后生效，看板标超容）':(canSched()?'该时段已约满：默认阻断，可由调度超容放行。':'该时段已约满，请联系调度。')}</div>`:'<div class="hint" style="margin-top:6px">保存后占用该时段容量。</div>'}`;
+  $('#f-save').disabled=full&&!ok;
+}
+function openOverbook(){
+  if(!canSched()){toast('无超容放行权限，仅调度可操作','err');return;}
+  $('#d4-reason').value='';openModal('dlg-over');
+}
+function doOverbook(){
+  const r=$('#d4-reason').value.trim();
+  if(!r){toast('请填写超容原因','err');return;}
+  draft.overbook=true;draft.overbookReason=r;
+  closeModal('dlg-over');refreshCap();toast('已标记超容放行，保存后生效','ok');
+}
+function saveForm(){
+  const src=$('#f-source').value;
+  const f=$('#f-factory').value,dk=$('#f-dock').value,d=$('#f-date').value,st=$('#f-slot').value;
+  const op=$('#f-op').value,plate=$('#f-plate').value.trim();
+  if(src==='运输任务'&&!$('#f-task').value){toast('请选择关联运输任务','err');return;}
+  if(!f||!dk||!d||!st){toast('请完整选择工厂/月台/日期/时段','err');return;}
+  const ws=windowsFor(f,d);
+  if(ws===null){toast('该工厂当月未维护月台日历，请先维护后再预约','err');return;}
+  if(!plate){toast('请填写车牌号','err');return;}
+  const slot=(slotsFor(f,d)||[]).find(s=>s.start===st);
+  if(!slot){toast('预约时段超出可预约窗口','err');return;}
+  /* 车辆重叠 */
+  const clash=APTS.find(a=>a.id!==editingId&&a.plate===plate&&a.date===d&&['已预约','已到场'].includes(a.status)&&a.start<slot.end&&slot.start<a.end);
+  if(clash){toast(`该车辆在此时段已有有效预约（${clash.id}）`,'err');return;}
+  /* 容量 */
+  const cap=capOf(f,dk,d,st);
+  const used=APTS.filter(a=>a.factory===f&&a.dock===dk&&a.date===d&&a.start===st&&isActive(a.status)&&!a.restored&&a.id!==editingId).length;
+  if(used>=cap&&!draft.overbook){toast(`该时段已约满（容量 ${cap}）`,'err');return;}
+  const base={
+    status:'已预约',source:src,factory:f,dock:dk,date:d,start:slot.start,end:slot.end,op:op,
+    plate:plate,driver:$('#f-driver').value.trim(),carrier:$('#f-carrier').value.trim(),supplier:$('#f-supplier').value.trim(),
+    tasks:src==='运输任务'?[$('#f-task').value]:[],pcs:Number(draft.pcs)||0,vol:Number(draft.vol)||0,wt:Number(draft.wt)||0,
+    eta:$('#f-eta').value,remark:$('#f-remark').value.trim()
+  };
+  if(editingId){
+    const a=APTS.find(x=>x.id===editingId);
+    const before=`${a.date} ${a.start}~${a.end} · ${dockName(a.dock)}`;
+    Object.assign(a,base,{change:a.change+1});
+    a.logs.push({type:'改约',before,after:`${d} ${slot.start}~${slot.end} · ${dockName(dk)}`,reason:'改约',by:'王调度',at:fmtNow()});
+    toast('改约成功，已重新校验容量','ok');
+  }else{
+    const seq=String(APTS.length+1).padStart(4,'0');
+    const a=Object.assign({},base,{id:`APT-${d.replace(/-/g,'')}-${seq}`,arrive:'',arriveSource:'',complete:'',change:0,cancelReason:'',createBy:'王调度',createAt:fmtNow(),logs:[{type:'创建',before:'',after:`${d} ${slot.start}~${slot.end} · ${dockName(dk)}`,reason:draft.overbook?('超容放行：'+draft.overbookReason):'',by:'王调度',at:fmtNow()}]});
+    APTS.push(a);
+    toast('预约创建成功','ok');
+  }
+  closeModal('dlg-form');renderAll();
+  if(editingId&&!$('#screen-p3').classList.contains('hidden'))openDetail(editingId);
+}
+
+/* ================= P3 详情 ================= */
+function openDetail(id){
+  currentId=id; const a=APTS.find(x=>x.id===id); if(!a)return;
+  $('#p3-title').textContent='预约详情 · '+a.id;
+  $('#p3-tags').innerHTML=statusTag(a.status)+' '+sourceTag(a.source);
+  $('#p3-info').innerHTML=
+    kv('预约号',`<span class="mono">${esc(a.id)}</span>`)+kv('预约状态',statusTag(a.status))+kv('预约来源',sourceTag(a.source))+
+    kv('工厂',esc(factoryName(a.factory)))+kv('月台',esc(dockName(a.dock)))+kv('预约日期',esc(a.date))+
+    kv('时段',`<span class="mono">${a.start}~${a.end}</span>`)+kv('作业类型',esc(a.op))+kv('车牌号',esc(a.plate))+
+    kv('司机',esc(a.driver||'—'))+kv('承运商',esc(a.carrier||'—'))+kv('供应商',esc(a.supplier||'—'))+
+    kv('货物摘要',`${a.pcs} 件 · ${a.vol} m³ · ${a.wt} kg`)+kv('预计到场',esc(a.eta||'—'))+
+    kv('实际到场',a.arrive?`${esc(a.arrive)} <span class="muted">（${esc(a.arriveSource||'—')}）</span>`:'<span class="muted">—</span>')+
+    kv('完成时间',esc(a.complete||'—'))+kv('改约次数',a.change)+kv('取消原因',esc(a.cancelReason||'—'))+
+    kv('创建人/时间',`${esc(a.createBy)} · ${esc(a.createAt)}`);
+  $('#p3-tasks').innerHTML=a.tasks.length?a.tasks.map(tid=>{
+    const t=taskById(tid)||{id:tid,plate:'—',status:'—',pcs:a.pcs,vol:a.vol,wt:a.wt};
+    return `<tr><td class="mono">${esc(t.id)}</td><td>${esc(tid)}</td><td>${esc(t.status)}</td><td>${t.pcs}</td><td>${t.vol}</td><td>${t.wt}</td></tr>`;
+  }).join(''):'<tr><td class="empty" colspan="6">手工创建，未关联运输任务</td></tr>';
+  $('#p3-logs').innerHTML=a.logs.map((l,i)=>`<tr><td>${i+1}</td><td>${esc(l.type)}</td><td>${esc(l.before||'—')}</td><td>${esc(l.after||'—')}</td><td>${esc(l.reason||'—')}</td><td>${esc(l.by)} · ${esc(l.at)}</td></tr>`).join('');
+  const acts=[];
+  if(a.status==='已预约'&&canOperate(a)){
+    acts.push('<button class="btn" onclick="openForm(\''+a.id+'\')">改约</button>');
+    acts.push('<button class="btn" onclick="openCheckin(\''+a.id+'\')">到场登记</button>');
+    acts.push('<button class="btn danger" onclick="openCancel(\''+a.id+'\')">取消预约</button>');
+  }
+  if(a.status==='已到场'&&canOperate(a))acts.push('<button class="btn primary" onclick="openComplete(\''+a.id+'\')">完成</button>');
+  if(a.status==='已爽约'&&canSched())acts.push('<button class="btn" onclick="openRestore(\''+a.id+'\')">恢复到场</button>');
+  acts.push('<button class="btn" onclick="showScreen(\'p1\')">返回</button>');
+  $('#p3-acts').innerHTML=acts.join('');
+  showScreen('p3');
+}
+function kv(k,v){return `<div class="kv"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`;}
+
+/* ================= 操作 ================= */
+function openCancel(id){
+  const a=APTS.find(x=>x.id===id); if(!a)return;
+  if(a.status!=='已预约'){toast('当前状态不可取消','err');return;}
+  currentId=id;$('#d1-id').textContent=id;$('#d1-reason').value='';openModal('dlg-cancel');
+}
+function doCancel(){
+  const a=APTS.find(x=>x.id===currentId); if(!a)return;
+  const r=$('#d1-reason').value.trim(); if(!r){toast('请填写取消原因','err');return;}
+  a.status='已取消';a.cancelReason=r;
+  a.logs.push({type:'取消',before:'已预约',after:'已取消',reason:r,by:'王调度',at:fmtNow()});
+  closeModal('dlg-cancel');renderAll();if(!$('#screen-p3').classList.contains('hidden'))openDetail(a.id);
+  toast('预约已取消，时段容量已释放','ok');
+}
+function openCheckin(id){
+  const a=APTS.find(x=>x.id===id); if(!a)return;
+  if(a.status!=='已预约'){toast('当前状态不可到场','err');return;}
+  currentId=id;$('#d2-id').textContent=id;$('#d2-time').value='2026-12-01T10:30';$('#d2-source').value='人工登记';$('#d2-remark').value='';
+  $('#d2-window').textContent=`可到场时间：${a.start} 前 30 分钟 ~ ${a.end} 后 30 分钟；到场后占用该时段容量。`;
+  openModal('dlg-checkin');
+}
+function doCheckin(){
+  const a=APTS.find(x=>x.id===currentId); if(!a)return;
+  const t=$('#d2-time').value.replace('T',' ');
+  if(!t){toast('请填写到场时间','err');return;}
+  a.status='已到场';a.arrive=t;a.arriveSource=$('#d2-source').value;
+  a.logs.push({type:'到场',before:'已预约',after:'已到场',reason:$('#d2-remark').value.trim()||('来源='+a.arriveSource),by:'王调度',at:fmtNow()});
+  closeModal('dlg-checkin');renderAll();if(!$('#screen-p3').classList.contains('hidden'))openDetail(a.id);
+  toast('到场登记成功','ok');
+}
+function openComplete(id){
+  const a=APTS.find(x=>x.id===id); if(!a)return;
+  if(a.status!=='已到场'){toast('仅已到场可完成','err');return;}
+  currentId=id;$('#d3-id').textContent=id;$('#d3-time').value='2026-12-01T10:30';$('#d3-remark').value='';openModal('dlg-complete');
+}
+function doComplete(){
+  const a=APTS.find(x=>x.id===currentId); if(!a)return;
+  const t=$('#d3-time').value.replace('T',' ');
+  if(!t){toast('请填写完成时间','err');return;}
+  a.status='已完成';a.complete=t;
+  a.logs.push({type:'完成',before:'已到场',after:'已完成',reason:$('#d3-remark').value.trim(),by:'王调度',at:fmtNow()});
+  closeModal('dlg-complete');renderAll();if(!$('#screen-p3').classList.contains('hidden'))openDetail(a.id);
+  toast('预约已完成','ok');
+}
+function openRestore(id){
+  if(!canSched()){toast('无爽约恢复权限，仅调度可操作','err');return;}
+  const a=APTS.find(x=>x.id===id); if(!a)return;
+  if(a.status!=='已爽约'){toast('仅已爽约可恢复','err');return;}
+  currentId=id;$('#d7-id').textContent=id;$('#d7-time').value='2026-12-01T11:10';$('#d7-reason').value='';openModal('dlg-restore');
+}
+function doRestore(){
+  const a=APTS.find(x=>x.id===currentId); if(!a)return;
+  const t=$('#d7-time').value.replace('T',' '),r=$('#d7-reason').value.trim();
+  if(!t){toast('请填写实际到场时间','err');return;}
+  if(!r){toast('请填写恢复原因','err');return;}
+  a.status='已到场';a.restored=true;a.arrive=t;a.arriveSource='人工登记';
+  a.logs.push({type:'爽约恢复',before:'已爽约',after:'已到场',reason:r,by:'王调度',at:fmtNow()});
+  closeModal('dlg-restore');renderAll();if(!$('#screen-p3').classList.contains('hidden'))openDetail(a.id);
+  toast('已恢复为已到场（不回占容量）','ok');
+}
+
+/* ================= P4 容量配置 ================= */
+function renderCaps(){
+  const f=$('#c-factory').value,dk=$('#c-dock').value;
+  const rows=CAPS.filter(c=>(!f||c.factory===f)&&(!dk||c.dock===dk));
+  $('#cap-count').textContent=`（共 ${rows.length} 条）`;
+  $('#cap-body').innerHTML=rows.length?rows.map(c=>`<tr>
+    <td>${esc(factoryName(c.factory))}</td><td>${esc(dockName(c.dock))}</td>
+    <td>${c.weeks.map(w=>'周'+'一二三四五六日'[w-1]).join('、')}</td>
+    <td class="mono">${c.start}~${c.end}</td><td>${c.cap}</td>
+    <td>${c.enabled?'<span class="tag green">是</span>':'<span class="tag gray">否</span>'}</td>
+    <td>${esc(c.updater)}<div class="muted">${esc(c.updateTime)}</div></td>
+    <td><div class="c-act"><button class="act" onclick="openCapForm('${c.id}')">编辑</button><button class="act ${c.enabled?'danger':''}" onclick="toggleCap('${c.id}')">${c.enabled?'停用':'启用'}</button></div></td>
+  </tr>`).join(''):'<tr><td class="empty" colspan="8">暂无容量配置，未配置时段按默认容量 2 车</td></tr>';
+}
+function openCapForm(id){
+  const c=id?CAPS.find(x=>x.id===id):{factory:'F-20001',dock:'D-01',weeks:[1,2,3,4,5],start:'08:00',end:'08:30',cap:2,enabled:true,remark:''};
+  $('#c-title').textContent=id?'编辑容量配置':'新增容量配置';
+  $('#c-f').innerHTML=FACTORIES.map(f=>`<option value="${f.code}" ${f.code===c.factory?'selected':''}>${f.code} ${esc(f.name)}</option>`).join('');
+  $('#c-f').value=c.factory;onCapFactory(c.dock);
+  $('#c-start').value=c.start;$('#c-end').value=c.end;$('#c-cap').value=c.cap;$('#c-en').value=c.enabled?'是':'否';$('#c-remark').value=c.remark||'';
+  $$('#c-weeks input').forEach(x=>x.checked=c.weeks.includes(Number(x.value)));
+  $('#dlg-cap').dataset.id=id||'';
+  openModal('dlg-cap');
+}
+function onCapFactory(keep){
+  const f=$('#c-f').value;
+  $('#c-d').innerHTML=docksOf(f).map(d=>`<option value="${d.code}" ${d.code===keep?'selected':''}>${d.code} ${esc(d.name)}</option>`).join('');
+}
+function saveCap(){
+  const id=$('#dlg-cap').dataset.id;
+  const f=$('#c-f').value,dk=$('#c-d').value,start=$('#c-start').value,end=$('#c-end').value,cap=Number($('#c-cap').value);
+  const weeks=$$('#c-weeks input:checked').map(x=>Number(x.value));
+  if(!f||!dk||!start||!end){toast('请完整填写工厂/月台/时段','err');return;}
+  if(start>=end){toast('时段开始须早于结束','err');return;}
+  if(!cap||cap<1){toast('容量须≥1','err');return;}
+  if(!weeks.length){toast('请选择至少一个适用星期','err');return;}
+  const dup=CAPS.find(c=>c.id!==id&&c.factory===f&&c.dock===dk&&c.start===start&&c.weeks.some(w=>weeks.includes(w)));
+  if(dup){toast('该月台该星期时段已配置容量','err');return;}
+  if(id){const c=CAPS.find(x=>x.id===id);Object.assign(c,{factory:f,dock:dk,weeks,start,end,cap,enabled:$('#c-en').value==='是',remark:$('#c-remark').value.trim(),updater:'王调度',updateTime:fmtNow()});}
+  else CAPS.push({id:'CAP-'+String(CAPS.length+1).padStart(2,'0'),factory:f,dock:dk,weeks,start,end,cap,enabled:$('#c-en').value==='是',remark:$('#c-remark').value.trim(),updater:'王调度',updateTime:fmtNow()});
+  closeModal('dlg-cap');renderCaps();toast('容量配置已保存','ok');
+}
+function toggleCap(id){
+  const c=CAPS.find(x=>x.id===id); if(!c)return;
+  c.enabled=!c.enabled;c.updater='王调度';c.updateTime=fmtNow();renderCaps();toast(`已${c.enabled?'启用':'停用'}容量配置`,'ok');
+}
+function openExport(){openModal('dlg-export');}
+function doExport(){closeModal('dlg-export');toast('已加入导出队列，完成后在下载中心获取','ok');}
+
+/* ================= 页面切换 ================= */
+function showScreen(k){
+  ['p1','p3','p4'].forEach(x=>$('#screen-'+x).classList.toggle('hidden',x!==k));
+  $('#tab-p1').classList.toggle('active',k==='p1');
+  $('#tab-p4').classList.toggle('active',k==='p4');
+  if(k==='p1')renderAll();
+  if(k==='p4')renderCaps();
+  window.scrollTo(0,0);
+}
+/* init */
+initSelects();
+</script>
+</body>
+</html>

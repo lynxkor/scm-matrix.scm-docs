@@ -172,14 +172,18 @@
   .task-row .t-sub{margin-top:2px;font-size:11px;color:var(--lc-color-text-tertiary);white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis}
   .task-row .chev{flex:none;color:var(--lc-color-text-placeholder)}
-  .task-row .chk{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--lc-color-gray-3);flex:none;
-    display:grid;place-items:center;font-size:11px;color:transparent;background:#fff}
-  .task-row .chk.on{background:var(--lc-color-brand);border-color:var(--lc-color-brand);color:#fff}
-  .accept-bar{display:flex;align-items:center;gap:10px;padding:8px 0 10px;border-bottom:var(--lc-border-width) solid var(--lc-color-divider-primary)}
-  .accept-bar .mini-btn{height:30px;padding:0 14px;border-radius:15px;background:var(--lc-color-brand);color:#fff;
-    font-size:12.5px;font-weight:var(--lc-font-weight-medium)}
-  .accept-bar .mini-btn:disabled{opacity:.45}
-  .accept-bar .hintx{font-size:11px;color:var(--lc-color-text-tertiary)}
+  .task-row .row-btn{flex:none;min-width:56px;height:30px;padding:0 10px;border-radius:6px;background:var(--lc-color-brand);
+    color:#fff;font-size:13px;font-weight:500;line-height:30px;text-align:center}
+  .task-row .row-btn:active{background:var(--lc-color-brand-2)}
+  .checkin-card{display:flex;align-items:center;gap:10px;background:#fff;border-radius:var(--lc-radius-lg);
+    padding:12px 14px;margin-bottom:12px}
+  .checkin-card .ck-main{flex:1;min-width:0}
+  .checkin-card .ck-t{font-size:14px;font-weight:600;color:var(--lc-color-text-primary)}
+  .checkin-card .ck-sub{margin-top:3px;font-size:11.5px;color:var(--lc-color-text-tertiary);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .checkin-card .ck-btn{flex:none;height:30px;padding:0 16px;border-radius:15px;background:var(--lc-color-brand);
+    color:#fff;font-size:12.5px;font-weight:500}
+  .checkin-card .ck-btn:active{opacity:.85}
 
   .empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:56px 0 0}
   .empty-icon{width:64px;height:64px;border-radius:var(--lc-radius-full);display:grid;place-items:center;
@@ -310,7 +314,7 @@
     <button class="ptab" data-tab="msg" role="tab">消息</button>
     <button class="ptab" data-tab="mine" role="tab">我的</button>
   </div>
-  <span class="pb-ver">V1.5 · 2026-12-01</span>
+  <span class="pb-ver">V1.9 · 2026-12-02</span>
 </div>
 
 <div class="stage">
@@ -345,6 +349,22 @@
               <p>宏图物流<span class="dot">·</span>沪AD12345</p>
             </div>
 
+            <div class="checkin-card">
+              <div class="ck-main">
+                <div class="ck-t">司机打卡</div>
+                <div class="ck-sub" data-checkin-last>最近打卡：未打卡</div>
+              </div>
+              <button class="ck-btn" data-action="open-checkin">打卡</button>
+            </div>
+
+            <div class="checkin-card">
+              <div class="ck-main">
+                <div class="ck-t">入厂预约</div>
+                <div class="ck-sub" data-appt-sub>待入场 1 · 12-01 13:00 上海青浦工厂 1号卸货月台</div>
+              </div>
+              <button class="ck-btn" data-action="open-appointment">查看</button>
+            </div>
+
             <div data-task-wrap>
               <div class="section-head">
                 <h2>当前任务</h2>
@@ -369,7 +389,7 @@
               <p>新任务派发后会在这里展示（空态与加载失败区分）</p>
             </div>
 
-            <div class="foot">版本 V1.5.0</div>
+            <div class="foot">版本 V1.9.0</div>
           </div>
         </div>
 
@@ -458,7 +478,7 @@
               </span>
             </button>
 
-            <div class="foot">版本 V1.5.0</div>
+            <div class="foot">版本 V1.9.0</div>
           </div>
         </div>
 
@@ -592,8 +612,9 @@
     <h4>说明</h4>
     <div class="li">画布 375×812，内容边距 24px，取色与字号均使用 LC Design L2 Token</div>
     <div class="li">任务卡/任务行点击进入 PRD-APP-003 任务详情（携带任务号）；提货/送达在该册执行</div>
-    <div class="li">演示数据：张建国 · 宏图物流 · 沪AD12345；当前任务 1 ＋ 待执行 3（待接单 1、待提货 2）；消息 4 条（1 未读）</div>
-    <div class="li">接单：勾选待接单任务（TT-…-0015 行左侧圆圈）→【接单】→ 任务转待提货、角标不变、提示回写运输计划「已接单」</div>
+    <div class="li">演示数据：张建国 · 宏图物流 · 沪AD12345；当前任务 1 ＋ 待执行 3（待接单 1、待提货 2）；消息 5 条（2 未读：运输超时提醒＋打卡超时提醒）</div>
+    <div class="li">接单：待接单任务行（TT-…-0015）右侧【接单】→ 单条接单 → 任务转待提货、角标不变、提示回写运输计划「已接单」</div>
+    <div class="li">入厂预约卡片【查看】→ 进入 PRD-APP-005 司机端入厂预约（待入场 1 · 12-01 13:00 青浦工厂）</div>
     <div class="li">修改手机号演示验证码 <span class="kbd">123456</span>单文件、零外部依赖，浏览器直接打开即可演示</div>
   </aside>
 </div>
@@ -617,6 +638,8 @@
   ];
 
   var MSGS = [
+    { type:'打卡超时提醒', title:'途经打卡点 金华备件仓 已超时 10 分钟',
+      body:'任务 TT-20261129-0002 的途经打卡点「金华备件仓」计划 11-29 12:00 到达，已超时 10 分钟，请尽快打卡并注意行车安全。', time:'12:10', read:false },
     { type:'运输超时提醒', title:'任务 TT-20261128-0011 已超时',
       body:'您的运输任务 TT-20261128-0011（宁波北仑仓→金华金东一厂）已超出计划到达时间 09:30，请尽快与调度联系并完成运输。', time:'10:32', read:false },
     { type:'任务派发提醒', title:'新任务 TT-20261129-0005',
@@ -627,9 +650,9 @@
       body:'您有新运输任务 TT-20261129-0002（宁波北仑仓→金华金东一厂）已派发，计划提货时间 11-29 08:00~10:00。', time:'11-27 18:20', read:true }
   ];
 
-  var state = { tab:'task', noTask:false, busy:false, codeTimer:null, codeLeft:0, selected:{} };
+  var state = { tab:'task', noTask:false, busy:false, codeTimer:null, codeLeft:0 };
 
-  var TYPE_CLS = { '运输超时提醒':'red', '任务派发提醒':'blue', '系统通知':'gray' };
+  var TYPE_CLS = { '运输超时提醒':'red', '打卡超时提醒':'red', '任务派发提醒':'blue', '系统通知':'gray' };
   var STATUS_CLS = { '待接单':'yellow', '待提货':'yellow', '运输中':'blue', '已签收':'green', '已完成':'gray', '已取消':'gray' };
 
   function maskPhone(p){ return p ? p.slice(0,3) + '****' + p.slice(-4) : '—'; }
@@ -685,25 +708,15 @@
         '<div class="cur-go"><span>点击查看任务详情</span><span>›</span></div>' +
       '</button>';
 
-    var selIds = Object.keys(state.selected);
-    var hasAccept = PENDING.some(function(t){ return t.status==='待接单'; });
-    var bar = hasAccept
-      ? '<div class="accept-bar">' +
-          '<button class="mini-btn" data-action="accept"' + (selIds.length ? '' : ' disabled') + '>接单' +
-            (selIds.length ? '（' + selIds.length + '）' : '') + '</button>' +
-          '<span class="hintx">勾选待接单任务后批量接单，提交即回写运输计划「已接单」</span>' +
-        '</div>'
-      : '';
     $('[data-pending-count]').textContent = '共 ' + PENDING.length + ' 条';
-    $('[data-pending-list]').innerHTML = bar + PENDING.map(function(t){
-      var checkable = t.status==='待接单';
-      var on = !!state.selected[t.id];
+    $('[data-pending-list]').innerHTML = PENDING.map(function(t){
       return '<div class="task-row" data-action="open-task" data-id="' + esc(t.id) + '">' +
-        (checkable ? '<span class="chk' + (on ? ' on' : '') + '" data-action="toggle-select" data-id="' + esc(t.id) + '">✓</span>' : '') +
         '<span class="tag ' + (STATUS_CLS[t.status] || 'yellow') + '" style="flex:none">' + esc(t.status) + '</span>' +
         '<span class="t-main"><span class="t-route">' + esc(t.from) + '<span class="arr">→</span>' + esc(t.to) + '</span>' +
         '<span class="t-sub">' + esc(t.id) + ' · 提货 ' + esc(t.pick) + '</span></span>' +
-        '<span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>' +
+        (t.status === '待接单'
+          ? '<button class="row-btn" data-action="accept" data-id="' + esc(t.id) + '">接单</button>'
+          : '<span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>') +
       '</div>';
     }).join('');
     renderBadges();
@@ -778,26 +791,14 @@
     toast('已全部置为已读');
   }
 
-  /* 待接单：勾选与批量接单（R-APP35，回写 PRD-TM-004 R-TM116） */
-  function toggleSelect(id){
+  /* 待接单：任务行内单条接单（R-APP35，回写 PRD-TM-004 R-TM116） */
+  function acceptOne(id){
     var t = PENDING.filter(function(x){ return x.id===id; })[0];
-    if (!t || t.status!=='待接单') return;
-    if (state.selected[id]) delete state.selected[id]; else state.selected[id] = true;
+    if (!t || t.status!=='待接单'){ toast('任务状态已变更，请刷新后重试'); return; }
+    t.status='待提货';
+    t.acceptTime='刚刚';
     renderTasks();
-  }
-  function acceptSelected(){
-    var ids = Object.keys(state.selected);
-    if (!ids.length){ toast('请选择待接单任务'); return; }
-    var ok = 0, skip = 0;
-    ids.forEach(function(id){
-      var t = PENDING.filter(function(x){ return x.id===id; })[0];
-      if (t && t.status==='待接单'){ t.status='待提货'; t.acceptTime='刚刚'; ok++; }
-      else skip++;
-    });
-    state.selected = {};
-    renderTasks();
-    toast(ok ? ('已接单 ' + ok + ' 条' + (skip ? '，跳过 ' + skip + ' 条（状态已变更）' : '') + '；已回写运输计划「已接单」')
-             : '未接单，任务状态已变更，请刷新后重试');
+    toast('已接单 ' + id + '，已回写运输计划「已接单」');
   }
 
   function openMsg(idx){
@@ -891,8 +892,9 @@
     switch (action.dataset.action){
       case 'refresh': refresh(); break;
       case 'read-all': readAll(); break;
-      case 'toggle-select': toggleSelect(action.dataset.id); break;
-      case 'accept': acceptSelected(); break;
+      case 'accept': acceptOne(action.dataset.id); break;
+      case 'open-checkin': location.href = 'PRD-APP-004-司机打卡-原型.html'; break;
+      case 'open-appointment': location.href = 'PRD-APP-005-司机端入厂预约-原型.html'; break;
       case 'open-task': openTask(action.dataset.id); break;
       case 'open-msg': openMsg(+action.dataset.idx); break;
       case 'edit-phone': openPhoneDialog(); break;

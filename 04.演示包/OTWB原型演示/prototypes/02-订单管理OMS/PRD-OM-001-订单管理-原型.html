@@ -301,7 +301,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-OM-001 订单管理 · 高保真交互原型</div>
-    <div class="pb-sub">订单管理 OMS · 订单中心-订单管理 · V1.23（草稿） · 收货工厂 + 包装物料关系（PRD-MD-012）· 订单明细箱标签子表（D7）· P3 明细/箱标签/流程子 Tab · 箱标签按明细行关联与【追溯】 · 自送/循环取货-专车/循环取货-拼车/分段 · 原型 P1/P2/P3 + D1~D7</div>
+    <div class="pb-sub">订单管理 OMS · 订单中心-订单管理 · V1.26（草稿） · 立即下发 · 收货工厂 + 包装物料关系（PRD-MD-012）· 订单明细箱标签子表（D7）· P3 明细/箱标签/流程子 Tab · 箱标签按明细行关联与【追溯】 · 自送/循环取货-专车/循环取货-拼车/分段 · 原型 P1/P2/P3 + D1~D7</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 订单列表</button>
@@ -463,7 +463,7 @@
                 <th class="c-check"><input type="checkbox" id="ck-all"></th>
                 <th>OMS订单号</th><th>订单状态</th><th>订单类型</th><th>订单场景</th><th>订单来源</th>
                 <th>外部订单号</th><th>收货工厂</th><th>供应商名称</th><th>承运商名称</th><th>发货地址 → 收货地址</th><th>运输方式</th>
-                <th>要求到货日期</th><th>紧急度</th><th>创建时间</th><th style="width:260px">操作</th>
+                <th>要求到货日期</th><th>紧急度</th><th>立即下发</th><th>创建时间</th><th style="width:260px">操作</th>
               </tr>
             </thead>
             <tbody id="p1-tbody"></tbody>
@@ -550,7 +550,7 @@
 
       <!-- 分区1 基本信息 -->
       <div class="sec">
-        <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>基本信息<span class="cnt">必填：订单类型、发货地址、收货工厂、收货地址、要求提货/到货日期</span></div>
+        <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>基本信息<span class="cnt">必填：订单类型、发货地址、收货工厂、收货地址、要求提货/到货时间</span></div>
         <div class="sec-b">
           <div class="fgrid">
             <div class="fitem"><div class="flabel">OMS订单号</div>
@@ -623,23 +623,26 @@
                 <div class="hint">承运商分配规则匹配条件之一（PRD-OM-002，R-OM20）；V1.1 新增</div></div></div>
             <div class="fitem"><div class="flabel">计划开始日期</div>
               <div class="fctrl"><input class="txt" type="date" id="f-plandate" onchange="markDirty()">
-                <div class="hint">订单计划开始执行（提货发运）的日期，≤要求提货开始时间日期（R-OM05）</div></div></div>
-            <div class="fitem"><div class="flabel"><span class="req">*</span>要求提货开始时间</div>
-              <div class="fctrl"><input class="txt" type="datetime-local" id="f-pickstart" onchange="onPickStartChange()">
-                <div class="hint">日期+时段合并；TMS 运输计划直接继承（R-OM05）</div></div></div>
-            <div class="fitem"><div class="flabel"><span class="req">*</span>要求提货结束时间</div>
-              <div class="fctrl"><input class="txt" type="datetime-local" id="f-pickend" onchange="markDirty()"></div></div>
-            <div class="fitem"><div class="flabel"><span class="req">*</span>要求到货开始时间</div>
-              <div class="fctrl"><input class="txt" type="datetime-local" id="f-arrivestart" onchange="markDirty()">
-                <div class="hint">日期+时段合并；≥要求提货结束时间（R-OM05）</div></div></div>
-            <div class="fitem"><div class="flabel"><span class="req">*</span>要求到货结束时间</div>
-              <div class="fctrl"><input class="txt" type="datetime-local" id="f-arriveend" onchange="markDirty()"></div></div>
+                <div class="hint">订单计划开始执行（提货发运）的日期，≤要求提货时间日期（R-OM05）</div></div></div>
+            <div class="fitem"><div class="flabel"><span class="req">*</span>要求提货时间</div>
+              <div class="fctrl"><input class="txt" type="datetime-local" id="f-pickat" onchange="onPickAtChange()">
+                <div class="hint">TMS 运输计划直接继承（R-OM05）</div></div></div>
+            <div class="fitem"><div class="flabel"><span class="req">*</span>要求到货时间</div>
+              <div class="fctrl"><input class="txt" type="datetime-local" id="f-arriveat" onchange="markDirty()">
+                <div class="hint">不可早于要求提货时间（R-OM05）</div></div></div>
             <div class="fitem"><div class="flabel"><span class="req">*</span>紧急度</div>
               <div class="fctrl">
                 <select class="sel" id="f-urgency" onchange="markDirty()">
                   <option>低</option><option selected>中</option><option>高</option><option>紧急</option>
                 </select>
                 <div class="hint">数据字典：低/中/高/紧急，默认中；高/紧急订单列表高亮、推送 TMS 后优先排车（R-OM13）</div></div></div>
+            <div class="fitem"><div class="flabel">立即下发</div>
+              <div class="fctrl">
+                <select class="sel" id="f-immediate" onchange="markDirty()">
+                  <option value="否" selected>否（按原有流程，发布后人工配载）</option>
+                  <option value="是">是（发布后立即下发，自动生成计划与任务）</option>
+                </select>
+                <div class="hint">发布后 TMS 不等待提货时间窗，立即生成运输计划并自动配载生成运输任务；发布后不可修改（R-OM54）</div></div></div>
             <div class="fitem span2"><div class="flabel">备注</div>
               <div class="fctrl"><textarea class="ta" id="f-remark" maxlength="500" placeholder="订单补充说明（紧急插单、异常说明等）" oninput="markDirty()"></textarea></div></div>
           </div>
@@ -1139,7 +1142,7 @@ let orders = [
     supp:'S-20004', carr:'', from:'AD-80001', to:'AD-80004',
     tmode:'公路',
    planDate:'2026-11-26', pickDate:'2026-11-26', arriveDate:'2026-11-27', urgency:'低', pickTime:'08:00~10:00', arriveTime:'14:00~16:00',
-    status:'已审核',
+    status:'已审核', immediate:true,
     remark:'', creator:'王五', updater:'王五',
     createTime:'2026-11-22 17:22:08', updateTime:'2026-11-23 09:15:40',
     lines:[
@@ -1200,14 +1203,18 @@ let orders = [
     lines:[ { no:10, mat:'M-30001', qty:120, pkg:'PKG-002', extNo:'SRM-ASN-2026-118888', extLine:'10' } ] }
 ];
 
-/* V1.6：要求提货/到货日期+时段合并为开始/结束时间（兼容旧数据派生） */
+/* V1.24：要求提货/到货各只需一个时间点（兼容旧数据由日期+时段派生） */
 orders.forEach(o => {
-  function win(date, time, defStart, defEnd){
-    const [a,b] = String(time || '').split('~');
-    return [ (date || '') + 'T' + (a || defStart), (date || '') + 'T' + (b || defEnd) ];
+  if (!o.pickAt) {
+    const t = String(o.pickTime || '').split('~')[0] || '08:00';
+    o.pickAt = (o.pickDate || today()) + 'T' + t;
   }
-  if (!o.pickStart) { const [a,b] = win(o.pickDate, o.pickTime, '08:00', '10:00'); o.pickStart = a; o.pickEnd = b; }
-  if (!o.arriveStart) { const [a,b] = win(o.arriveDate, o.arriveTime, '14:00', '16:00'); o.arriveStart = a; o.arriveEnd = b; }
+  if (!o.arriveAt) {
+    const t = String(o.arriveTime || '').split('~')[0] || '14:00';
+    o.arriveAt = (o.arriveDate || o.pickDate || today()) + 'T' + t;
+  }
+  o.pickDate = o.pickAt.slice(0, 10);
+  o.arriveDate = o.arriveAt.slice(0, 10);
 });
 /* V1.8：订单保存时按订单流程配置匹配并记录快照（R-OM42） */
 orders.forEach(o => { o.flow = snapshotFlow(o, o.createTime); o.factory = o.factory || factoryOfAddr(o.to) || '上海青浦工厂'; });
@@ -1304,10 +1311,11 @@ function renderList(){
       <td>${esc(o.tmode || '—')}</td>
       <td class="mono">${esc(o.arriveDate)}${warn ? ' <span class="status yellow">临近</span>' : ''}</td>
       <td>${(o.urgency === '高' || o.urgency === '紧急') ? `<span class="tag-urgent">${o.urgency}</span>` : `<span class="tag-no">${o.urgency}</span>`}</td>
+      <td>${o.immediate ? '<span class="tag-urgent">是</span>' : '<span class="tag-no">否</span>'}</td>
       <td class="mono">${esc(o.createTime)}</td>
       <td class="c-act">${acts}</td>
     </tr>`;
-  }).join('') || `<tr><td colspan="16" class="empty">无符合条件的订单</td></tr>`;
+  }).join('') || `<tr><td colspan="17" class="empty">无符合条件的订单</td></tr>`;
   $('#p1-count').textContent = list.length;
   $('#p1-selcount').textContent = sel.size;
 }
@@ -1410,12 +1418,28 @@ function actCancelAudit(id){
 function actPublish(id){
   const o = orders.find(x => x.id === id); if (!o) return;
   if (o.status !== '新建' && o.status !== '已审核') { toast('仅新建/已审核状态订单可发布（R-OM09）', 'error'); return; }
+  /* R-OM24：承运商为空时按分配规则自动匹配；R-OM54：立即下发未命中规则则阻断发布 */
+  let matched = null;
+  if (!o.carr) {
+    matched = matchOrder(o);
+    if (matched) { o.carr = matched.carr; }
+    else if (o.immediate) {
+      toast('未命中承运商分配规则，无法立即下发，请手工指派承运商或取消立即下发（R-OM54）', 'error');
+      return;
+    }
+  }
   o.publishedFrom = o.status; o.status = '已发布'; o.planned = false; o.waybill = false;
   o.updateTime = now(); o.updater = '李四';
-  /* R-OM24：发布时承运商为空则自动匹配回填 */
-  if (!o.carr) { const m = matchOrder(o);
-    if (m) { o.carr = m.carr; toast(`订单 ${id} 发布成功，已按规则 ${m.rule.id} 自动匹配承运商：${m.carr} ${CARRIERS[m.carr].name}`, 'success'); renderList(); return; } }
-  toast(`订单 ${id} 发布成功，已推送 TMS 生成发货订单`, 'success'); renderList();
+  let msg;
+  if (o.immediate) {
+    msg = `订单 ${id} 发布成功，已立即下发 TMS：生成运输计划并自动配载生成运输任务（待接单）`;
+    if (matched) msg += `；承运商按规则 ${matched.rule.id} 匹配为 ${matched.carr} ${CARRIERS[matched.carr].name}`;
+  } else if (matched) {
+    msg = `订单 ${id} 发布成功，已按规则 ${matched.rule.id} 自动匹配承运商：${matched.carr} ${CARRIERS[matched.carr].name}`;
+  } else {
+    msg = `订单 ${id} 发布成功，已推送 TMS 生成发货订单`;
+  }
+  toast(msg, 'success'); renderList();
 }
 function actRetry(id){
   const o = orders.find(x => x.id === id); if (!o) return;
@@ -1507,7 +1531,7 @@ function onFactoryChange(){
 }
 function onSuppChange(){ $('#f-suppname').value = ($('#f-supp').value ? SUPPLIERS[$('#f-supp').value].name : ''); markDirty(); }
 function onCarrChange(){ $('#f-carrname').value = ($('#f-carr').value ? CARRIERS[$('#f-carr').value].name : ''); markDirty(); }
-function onPickStartChange(){ if (!$('#f-plandate').value && $('#f-pickstart').value) $('#f-plandate').value = $('#f-pickstart').value.slice(0,10); markDirty(); }
+function onPickAtChange(){ if (!$('#f-plandate').value && $('#f-pickat').value) $('#f-plandate').value = $('#f-pickat').value.slice(0,10); markDirty(); }
 function markDirty(){ formDirty = true; }
 
 function openForm(mode, id){
@@ -1520,11 +1544,9 @@ function openForm(mode, id){
     supp: src ? (src.supp || '') : '', carr: src ? src.carr : '', from: src ? src.from : '', to: src ? src.to : '',
     tmode: src ? src.tmode : '',
     planDate: src ? src.planDate : '',
-    pickStart: src ? src.pickStart : today() + 'T08:00',
-    pickEnd: src ? src.pickEnd : today() + 'T10:00',
-    arriveStart: src ? src.arriveStart : today() + 'T14:00',
-    arriveEnd: src ? src.arriveEnd : today() + 'T16:00',
-    urgency: src ? (src.urgency || '中') : '中', remark: src ? src.remark : '',
+    pickAt: src ? src.pickAt : today() + 'T08:00',
+    arriveAt: src ? src.arriveAt : today() + 'T14:00',
+    urgency: src ? (src.urgency || '中') : '中', immediate: !!(src && src.immediate), remark: src ? src.remark : '',
     status: src ? src.status : '新建',
     lines: src ? src.lines.map(l => ({ ...l, tags: (l.tags || []).map(t => ({ ...t })) })) : []
   };
@@ -1541,9 +1563,9 @@ function openForm(mode, id){
   $('#f-to').value = factoryAddr($('#f-factory').value) || draft.to;
   $('#f-tmode').value = draft.tmode;
   $('#f-plandate').value = draft.planDate;
-  $('#f-pickstart').value = draft.pickStart; $('#f-pickend').value = draft.pickEnd;
-  $('#f-arrivestart').value = draft.arriveStart; $('#f-arriveend').value = draft.arriveEnd;
+  $('#f-pickat').value = draft.pickAt; $('#f-arriveat').value = draft.arriveAt;
   $('#f-urgency').value = draft.urgency || '中';
+  $('#f-immediate').value = draft.immediate ? '是' : '否';
   $('#f-remark').value = draft.remark;
   formDirty = false;
   renderLines();
@@ -1698,15 +1720,12 @@ function saveForm(){
   const to = factoryAddr(factory);
   if (!to) { toast('收货工厂未维护有效地址，无法带出收货地址（R-OM03）', 'error'); return; }
   if ($('#f-from').value === to) { toast('发货地址与收货地址不可相同（R-OM04）', 'error'); return; }
-  const pickStart = $('#f-pickstart').value, pickEnd = $('#f-pickend').value;
-  const arriveStart = $('#f-arrivestart').value, arriveEnd = $('#f-arriveend').value;
+  const pickAt = $('#f-pickat').value, arriveAt = $('#f-arriveat').value;
   const plan = $('#f-plandate').value;
-  if (!pickStart || !pickEnd || !arriveStart || !arriveEnd) { toast('请完整填写要求提货/到货时间窗', 'error'); return; }
-  if (pickStart >= pickEnd) { toast('要求提货开始时间须早于结束时间（R-OM05）', 'error'); return; }
-  if (arriveStart >= arriveEnd) { toast('要求到货开始时间须早于结束时间（R-OM05）', 'error'); return; }
-  if (pickEnd > arriveStart) { toast('要求提货结束时间不可晚于要求到货开始时间（R-OM05）', 'error'); return; }
-  const pick = pickStart.slice(0, 10), arrive = arriveStart.slice(0, 10);
-  if (plan && plan > pick) { toast('计划开始日期不可晚于要求提货开始时间（R-OM05）', 'error'); return; }
+  if (!pickAt || !arriveAt) { toast('请填写要求提货时间和要求到货时间（R-OM05）', 'error'); return; }
+  if (pickAt > arriveAt) { toast('要求提货时间不可晚于要求到货时间（R-OM05）', 'error'); return; }
+  const pick = pickAt.slice(0, 10), arrive = arriveAt.slice(0, 10);
+  if (plan && plan > pick) { toast('计划开始日期不可晚于要求提货时间日期（R-OM05）', 'error'); return; }
   /* R-OM06 */
   if (!draft.lines.length) { toast('请至少维护一行订单明细（R-OM06）', 'error'); return; }
   for (const ln of draft.lines) {
@@ -1732,13 +1751,14 @@ function saveForm(){
   }
   /* 提交 */
   const urgency = $('#f-urgency').value;
+  const immediate = $('#f-immediate').value === '是';
   if (editingId) {
     const o = orders.find(x => x.id === editingId);
     Object.assign(o, { poNo: $('#f-pono').value.trim(), extNo: ext, source: src,
       scene: $('#f-scene').value, type: $('#f-type').value,
       supp: $('#f-supp').value, carr: $('#f-carr').value,
       from: $('#f-from').value, to: to, factory: factory, tmode: $('#f-tmode').value,
-      planDate: plan, pickDate: pick, arriveDate: arrive, pickStart, pickEnd, arriveStart, arriveEnd, urgency,
+      planDate: plan, pickDate: pick, arriveDate: arrive, pickAt, arriveAt, urgency, immediate,
       remark: $('#f-remark').value.trim(),
       lines: draft.lines.map(l => ({ ...l })), updateTime: now(), updater: '李四' });
     o.flow = snapshotFlow(o, now());   /* R-OM42：保存时重新匹配并记录流程快照 */
@@ -1751,7 +1771,7 @@ function saveForm(){
       scene: $('#f-scene').value, type: $('#f-type').value,
       supp: $('#f-supp').value, carr: $('#f-carr').value,
       from: $('#f-from').value, to: to, factory: factory, tmode: $('#f-tmode').value,
-      planDate: plan, pickDate: pick, arriveDate: arrive, pickStart, pickEnd, arriveStart, arriveEnd, urgency,
+      planDate: plan, pickDate: pick, arriveDate: arrive, pickAt, arriveAt, urgency, immediate,
       status: '新建', remark: $('#f-remark').value.trim(),
       creator: '李四', updater: '李四', createTime: now(), updateTime: now(),
       lines: draft.lines.map(l => ({ ...l })) });
@@ -1790,11 +1810,10 @@ function openDetail(id){
     F('收货工厂', esc(o.factory || '—')) +
     F('运输方式', esc(o.tmode || '—')) +
     F('计划开始日期', `<span class="mono">${esc(o.planDate || '—')}</span>`) +
-    F('要求提货开始时间', `<span class="mono">${esc((o.pickStart || '—').replace('T',' '))}</span>`) +
-    F('要求提货结束时间', `<span class="mono">${esc((o.pickEnd || '—').replace('T',' '))}</span>`) +
-    F('要求到货开始时间', `<span class="mono">${esc((o.arriveStart || '—').replace('T',' '))}</span>`) +
-    F('要求到货结束时间', `<span class="mono">${esc((o.arriveEnd || '—').replace('T',' '))}</span>`) +
+    F('要求提货时间', `<span class="mono">${esc((o.pickAt || '—').replace('T',' '))}</span>`) +
+    F('要求到货时间', `<span class="mono">${esc((o.arriveAt || '—').replace('T',' '))}</span>`) +
     F('紧急度', (o.urgency === '高' || o.urgency === '紧急') ? `<span class="tag-urgent">${o.urgency}</span>` : `<span class="tag-no">${o.urgency}</span>`) +
+    F('立即下发', o.immediate ? '<span class="tag-urgent">是（发布后立即生成计划与任务）</span>' : '<span class="tag-no">否</span>') +
     `<div class="detail-field" style="grid-column:1/-1"><span>备注</span><strong>${dash(o.remark)}</strong></div>`;
   $('#p3-line-cnt').textContent = `（${o.lines.length} 行）`;
   $('#p3-lines').innerHTML = `

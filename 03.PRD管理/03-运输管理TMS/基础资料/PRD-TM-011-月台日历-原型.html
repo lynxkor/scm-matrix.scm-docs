@@ -184,7 +184,7 @@
 
 <div class="proto-bar">
   <div>
-    <div class="pb-t">月台日历 <span class="pb-code">PRD-TM-011 V1.1</span></div>
+    <div class="pb-t">月台日历 <span class="pb-code">PRD-TM-011 V1.2</span></div>
     <div class="pb-sub">运输管理 → 基础资料 → 月台日历 · 工厂月度作息与可预约时间窗口 · 一厂一月一张启用日历（R-TM89）</div>
   </div>
   <div class="ptabs">
@@ -243,8 +243,8 @@
       <b>演示说明（演示基准日固定为 2026-12-01）：</b>①P1 表头选择工厂/年份/月份，默认当前年（2026）当前月（12）；列表展示所选工厂+月份的日历，当月摘要=上班天数/休息天数；历史月份（选择 2026 年 11 月可查看 CAL-005）带「历史」徽章，仅保留查看详细内容与窗口预览；点击【查看详细内容】以<b>日历视图</b>展示该月逐日安排；
       ②【新增】打开 P2 两分区表单：基本信息（含日历月份）/月度日期明细（当月每一天一行，逐日维护日期类型与班次时段；工作日/特殊作息需班次、休息日/节假日置灰，R-TM91/R-TM92）；新建默认周一~周五工作日 08:00~17:00、周末休息；
       ③同一工厂同一月份保存第二张启用日历被"一厂一月一日历"阻断（R-TM89）；同一工厂不同月份可并存——CAL-001（2026-12）与 CAL-004（2027-01）均为上海青浦工厂；
-      ④【窗口预览】打开 P3：按"当月启用日历→当日明细→无当月日历兜底 7×24"实时计算（R-TM93）——CAL-001：2026-12-01（周二）= 08:00~12:00＋13:00~17:30；CAL-002：2026-12-05（周六）= 休息日·年度盘点无窗口、2026-12-31（周四）= 特殊作息 08:00~12:00；CAL-004：2027-01-01 = 节假日无窗口；南京·智造基地二工厂无日历 → 兜底 7×24（Q01）；
-      ⑤日历月份在当前/未来月之间可修改，改后按新月份重建明细；历史月份整张只读、当月已过日期置灰（R-TM92）；【停用】确认后该月按兜底口径执行（R-TM94）；
+      ④【窗口预览】打开 P3：按"当月启用日历→当日明细→无当月日历不输出窗口"实时计算（R-TM93）——CAL-001：2026-12-01（周二）= 08:00~12:00＋13:00~17:30；CAL-002：2026-12-05（周六）= 休息日·年度盘点无窗口、2026-12-31（周四）= 特殊作息 08:00~12:00；CAL-004：2027-01-01 = 节假日无窗口；南京·智造基地二工厂无日历 → 未维护日历、无可预约窗口；
+      ⑤日历月份在当前/未来月之间可修改，改后按新月份重建明细；历史月份整张只读、当月已过日期置灰（R-TM92）；【停用】确认后该月不输出窗口、新预约阻断（R-TM94）；
       ⑥承运商视角仅可只读预览窗口（5.2），本原型以调度管理员视角演示。
     </div>
   </section>
@@ -277,7 +277,7 @@
     </div>
 
     <div class="card">
-      <div class="card-h">可预约时间窗口预览<span class="muted" style="font-weight:400">R-TM93 · 当月启用日历→当日明细→无当月日历兜底 7×24 · 预约粒度/容量/缓冲由入场协同模块叠加</span></div>
+      <div class="card-h">可预约时间窗口预览<span class="muted" style="font-weight:400">R-TM93 · 当月启用日历→当日明细→无当月日历不输出窗口 · 预约粒度/容量/缓冲由入场协同模块叠加</span></div>
       <div class="card-b">
         <div class="filters" style="grid-template-columns:280px 240px 120px 1fr">
           <div class="fitem"><div class="flabel">预览工厂</div><select class="sel" id="pv-factory" onchange="renderPreview()"></select></div>
@@ -402,7 +402,7 @@
     <div class="modal-h">停用确认<button class="modal-x" onclick="closeModal('dlg-d2')">✕</button></div>
     <div class="modal-b">
       <div id="d2-info" style="font-size:13px"></div>
-      <div class="hint" style="margin-top:10px">停用后该月份按"无日历兜底 7×24"输出可预约窗口（R-TM94），其他月份与已产生预约不受影响；历史月份不可停用。</div>
+      <div class="hint" style="margin-top:10px">停用后该月份不输出可预约窗口、新预约将被阻断并引导维护（R-TM94），其他月份与已产生预约不受影响；历史月份不可停用。</div>
     </div>
     <div class="modal-f"><button class="btn primary" onclick="doDisable()">确认停用</button>
       <button class="btn" onclick="closeModal('dlg-d2')">取消</button></div>
@@ -472,7 +472,7 @@ function toggleSec(h){ const b = h.nextElementSibling; const a = h.querySelector
   b.classList.toggle('hidden'); a.textContent = b.classList.contains('hidden') ? '▶' : '▼'; }
 
 /* ================= 模拟数据 ================= */
-/* 工厂主数据（引用 PRD-MD-013，演示子集；含未维护日历的工厂演示兜底） */
+/* 工厂主数据（引用 PRD-MD-013，演示子集；含未维护日历的工厂演示） */
 const FACTORIES = [
   { code:'F-20001', name:'上海青浦工厂', addr:'上海青浦工厂（ AD-80001 ）' },
   { code:'F-20002', name:'合肥·智造基地一工厂', addr:'合肥·智造基地一工厂（ AD-80021 ）' },
@@ -555,8 +555,8 @@ function typeTag(t){ const cls = t==='工作日'?'green':t==='特殊作息'?'blu
 function winFor(factoryCode, ds){
   const ym = ds.slice(0,7);
   const c = cals.find(x => x.factory === factoryCode && x.month === ym && x.enabled);
-  if (!c) return { src:'无日历兜底', srcCls:'yellow', windows:[['00:00','24:00']],
-                   note:`${monthZh(ym)}未维护启用日历，按 7×24 全天可预约兜底（Q01）` };
+  if (!c) return { src:'未维护日历', srcCls:'red', windows:[],
+                   note:`${monthZh(ym)}未维护启用日历，无可预约窗口；请先在本册维护该月日历后再预约（PRD-TM-014 R-TM120）` };
   const r = (c.rows||[]).find(x => x.date === ds);
   if (!r) return { src:'月度日历 · 无当日明细', srcCls:'red', windows:[], note:'该日期无明细' };
   if (isWorkType(r.type))
@@ -657,7 +657,7 @@ function doDisable(){
   if (hist.length){ toast('历史月份日历不可停用（R-TM92）','err'); closeModal('dlg-d2'); return; }
   disableIds.forEach(id => { const c = cals.find(x => x.code === id);
     c.enabled = false; c.updater='王调度'; c.updateTime=fmtNow(); });
-  toast(`已停用 ${disableIds.length} 条日历，该月份按 7×24 兜底输出窗口（R-TM94）`,'ok');
+  toast(`已停用 ${disableIds.length} 条日历，该月份不输出可预约窗口，新预约将被阻断（R-TM94）`,'ok');
   closeModal('dlg-d2'); renderList();
 }
 function doEnable(id){
@@ -854,13 +854,13 @@ function openDetail(code, toPreview){
     kv('更新人/时间', `${esc(c.updater||'—')} · <span class="mono">${esc(c.updateTime||'')}</span>`);
   $('#p3-month-summary').textContent = `${monthZh(c.month)} · 共 ${c.rows.length} 天 · 上班 ${workCount(c)} 天 / 休 ${c.rows.length-workCount(c)} 天`;
   renderCalendar(c);
-  /* 预览区：工厂下拉含无日历工厂（演示兜底），默认当前日历工厂与演示基准日 */
+  /* 预览区：工厂下拉含未维护日历工厂（演示无窗口），默认当前日历工厂与演示基准日 */
   $('#pv-factory').innerHTML = FACTORIES.map(x =>
     `<option value="${x.code}" ${x.code===c.factory?'selected':''}>${x.code} ${esc(x.name)}</option>`).join('');
   $('#pv-date').value = (DEMO_TODAY.slice(0,7) === c.month) ? DEMO_TODAY : (c.month + '-01');
   showTab('p3'); renderPreview();
   if (toPreview) $('#pv-factory').scrollIntoView({ behavior:'smooth', block:'center' });
-  $('#p3-note').innerHTML = `当前日历 <b class="mono">${esc(c.code)}</b>（${esc(c.month)}）${hist?'为历史月份，只读归档':'为该工厂该月份启用日历'}；窗口按"当月启用日历→当日明细→无当月日历兜底 7×24"计算（R-TM93）。切换工厂/日期可体验历史月份、当月已过日期、休息日/节假日与兜底口径。预约粒度/容量/到场缓冲由入场协同模块叠加。`;
+  $('#p3-note').innerHTML = `当前日历 <b class="mono">${esc(c.code)}</b>（${esc(c.month)}）${hist?'为历史月份，只读归档':'为该工厂该月份启用日历'}；窗口按"当月启用日历→当日明细→无当月日历不输出窗口"计算（R-TM93）。切换工厂/日期可体验历史月份、当月已过日期、休息日/节假日与未维护日历口径。预约粒度/容量/到场缓冲由入场协同模块叠加。`;
 }
 function editFromDetail(){
   if (!currentCode) return;
