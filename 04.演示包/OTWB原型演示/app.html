@@ -375,22 +375,10 @@ const DATA = {
       "group": "地点与设施",
       "desc": "地址、联系信息、电子围栏与经纬度自动定位、提货指引、授权租户",
       "rules": "R-MD57~65",
-      "version": "V1.8",
+      "version": "V1.9",
       "file": "PRD-MD-007-地址主数据-原型.html",
       "path": "01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html",
       "doc": "01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据.md"
-    },
-    {
-      "id": "PRD-MD-008",
-      "name": "月台主数据",
-      "module": "MDM",
-      "group": "地点与设施",
-      "desc": "月台档案、所属地址与工厂编码；月台明细已删除，预约时段由预约模块维护",
-      "rules": "R-MD66~67、R-MD69~70、R-MD108",
-      "version": "V1.6",
-      "file": "PRD-MD-008-月台主数据-原型.html",
-      "path": "01-基础资料MDM/地点与设施/PRD-MD-008-月台主数据-原型.html",
-      "doc": "01-基础资料MDM/地点与设施/PRD-MD-008-月台主数据.md"
     },
     {
       "id": "PRD-MD-010",
@@ -621,6 +609,18 @@ const DATA = {
       "doc": "03-运输管理TMS/基础资料/PRD-TM-012-车队主数据.md"
     },
     {
+      "id": "PRD-TM-017",
+      "name": "月台主数据",
+      "module": "TMS",
+      "group": "基础资料",
+      "desc": "月台档案、所属工厂与自动带出的工厂地址；无导入导出，预约时段由预约模块维护；原 PRD-MD-008 迁入",
+      "rules": "R-MD66~67、R-MD69~70、R-MD108",
+      "version": "V1.8",
+      "file": "PRD-TM-017-月台主数据-原型.html",
+      "path": "03-运输管理TMS/基础资料/PRD-TM-017-月台主数据-原型.html",
+      "doc": "03-运输管理TMS/基础资料/PRD-TM-017-月台主数据.md"
+    },
+    {
       "id": "PRD-TM-005",
       "name": "路线匹配规则",
       "module": "TMS",
@@ -663,7 +663,7 @@ const DATA = {
       "group": "入场协同",
       "desc": "入场预约创建与管理：月台日历窗口、时段容量看板、超容放行、改约/取消、到场/完成/爽约恢复、司机端入厂预约",
       "rules": "R-TM119~R-TM128",
-      "version": "V1.7",
+      "version": "V1.8",
       "file": "PRD-TM-014-预约工作台-原型.html",
       "path": "03-运输管理TMS/入场协同/PRD-TM-014-预约工作台-原型.html",
       "doc": "03-运输管理TMS/入场协同/PRD-TM-014-预约工作台.md"

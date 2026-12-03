@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PRD-MD-008 月台主数据 · 高保真交互原型</title>
+<title>PRD-TM-017 月台主数据 · 高保真交互原型</title>
 <style>
   /* ============================================================
      设计令牌 — 对齐 lcdesign-web（LC Design）视觉基线
@@ -259,8 +259,8 @@
 <!-- ═══════════ 原型导航条 ═══════════ -->
 <div class="proto-bar">
   <div>
-    <div class="pb-t">PRD-MD-008 月台主数据 · 高保真交互原型</div>
-    <div class="pb-sub">基础资料 MDM · 地点与设施-月台 · V1.6（草稿） · 实现 P1/P2/P3/P9 + D1~D2，按钮 B01~B04、B07~B10、B13~B16（B05/B06/B17~B19、B11/B12 已取消，编号不复用）与规则 R-MD66~R-MD67、R-MD69~R-MD70、R-MD108 以模拟数据实现，可点击体验</div>
+    <div class="pb-t">PRD-TM-017 月台主数据 · 高保真交互原型</div>
+    <div class="pb-sub">运输管理 TMS · 基础资料-月台 · V1.8（草稿） · 实现 P1/P2/P3/P9 + D1~D2，按钮 B01~B04、B07~B10、B13~B16、B20~B21（B05/B06/B17~B19、B11/B12 已取消，编号不复用）与规则 R-MD66~R-MD67、R-MD69~R-MD70、R-MD108、R-MD118 以模拟数据实现，可点击体验</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 月台列表</button>
@@ -291,7 +291,6 @@
     <div class="sb-group open"><span class="arr">▶</span>地点与设施</div>
     <div class="sb-items">
       <div class="sb-item nav" onclick="navTo('PRD-MD-007-地址主数据-原型.html')">地址</div>
-      <div class="sb-item nav active" onclick="navTo('PRD-MD-008-月台主数据-原型.html')">月台</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-010-区域主数据-原型.html')">区域</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-013-工厂主数据-原型.html')">工厂</div>
     </div>
@@ -325,6 +324,8 @@
       <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-009-车辆主数据-原型.html')">车辆</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
+      <div class="sb-item nav active" onclick="navTo('PRD-TM-017-月台主数据-原型.html')">月台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-018-道口主数据-原型.html')">道口</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-011-月台日历-原型.html')">月台日历</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-012-车队主数据-原型.html')">车队</div>
     </div>
@@ -352,7 +353,7 @@
     <div class="topbar">
       <div class="page-head">
         <span class="page-title">月台主数据</span>
-        <span class="page-sub">基础资料 / 地点与设施 / 月台 · 维护月台档案基本信息</span>
+        <span class="page-sub">运输管理 / 基础资料 / 月台 · 维护月台档案基本信息</span>
       </div>
       <div class="user-chip"><div class="ava">张</div>主数据管理员 · 张三</div>
     </div>
@@ -395,7 +396,7 @@
             <thead>
               <tr>
                 <th class="c-check"><input type="checkbox" id="ck-all"></th>
-                <th>工厂编码</th><th>月台编码</th><th>月台名称</th><th>月台类型</th><th>地址名称</th>
+                <th>工厂编码</th><th>月台编码</th><th>月台名称</th><th>月台类型</th><th>地址名称</th><th>物料供应商</th>
                 <th>是否启用</th><th>最后更新时间</th><th style="width:180px">操作</th>
               </tr>
             </thead>
@@ -456,6 +457,22 @@
             </div>
           </div>
 
+          <!-- 分区2 物料供应商 -->
+          <div class="sec">
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>物料供应商<span class="cnt" id="sec-bind-cnt">0 条</span></div>
+            <div class="sec-b" style="padding:12px 16px">
+              <div class="sub-tb-bar">
+                <button class="btn sm primary" onclick="addBindRow()">＋ 新增行</button>
+                <button class="btn sm" onclick="delBindRow()">删除行</button>
+                <span class="hint">供应商必填、物料选填；物料为空表示该供应商全部物料（R-MD118）</span>
+              </div>
+              <table class="stripe">
+                <thead><tr><th class="c-check"><input type="checkbox" id="bind-ck-all" onchange="toggleAll(this,'#bind-tbody')"></th><th>供应商</th><th>物料</th><th>供应商名称</th><th>物料名称</th></tr></thead>
+                <tbody id="bind-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
           </div><!-- /modal-b -->
           <div class="modal-f">
             <button class="btn" onclick="cancelForm()">取 消</button>
@@ -478,6 +495,15 @@
             <div class="dcard">
               <div class="dcard-t">基本信息</div>
               <div class="dcard-b"><div class="detail-grid" id="p3-base"></div></div>
+            </div>
+            <div class="dcard">
+              <div class="dcard-t">物料供应商</div>
+              <div class="dcard-b">
+                <table class="stripe">
+                  <thead><tr><th>供应商编码</th><th>供应商名称</th><th>物料编码</th><th>物料名称</th></tr></thead>
+                  <tbody id="p3-bind"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
@@ -521,8 +547,8 @@
 
               <rect x="720" y="36" width="370" height="78" rx="10" fill="#FAF6EA" stroke="#E0C98F"/>
               <text x="740" y="64" font-size="14" font-weight="800" fill="#0A0E0A">P2 新增/编辑月台（弹窗表单）</text>
-              <text x="740" y="84" font-size="11" fill="#3B3E3B">单区：工厂编码 / 月台编码 / 月台名称 / 月台类型</text>
-              <text x="740" y="102" font-size="11" fill="#3B3E3B">地址名称 / 是否启用</text>
+              <text x="740" y="84" font-size="11" fill="#3B3E3B">两分区：基本信息（工厂/编码/名称/类型/地址/启用）</text>
+              <text x="740" y="102" font-size="11" fill="#3B3E3B">物料供应商（供应商必填 / 物料选填，多行绑定）</text>
               <text x="1070" y="64" font-size="11" fill="#9D9F9D" text-anchor="end">← 新增 B01 / 行内编辑 B02</text>
 
               <rect x="720" y="132" width="370" height="62" rx="10" fill="#E9FAEB" stroke="#009100"/>
@@ -556,12 +582,12 @@
               <text x="50" y="542" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗：P1【启用 B07】；P2【保存 B09 / 取消 B10】</text>
               <text x="50" y="561" font-size="11.5" fill="#3B3E3B">P3【编辑 B13 / 返回 B14】；弹窗内【确认 B15/B16】</text>
               <text x="50" y="580" font-size="11.5" fill="#3B3E3B">P1 列表每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】（图中蓝色）；编辑 B02 与详情 B04 仅行内提供、工具栏不设</text>
-              <text x="50" y="599" font-size="11.5" fill="#3B3E3B">工厂编码必填，选择后自动带出工厂地址作为地址名称（R-MD108）；月台明细已删除，预约时段由预约模块维护</text>
+              <text x="50" y="599" font-size="11.5" fill="#3B3E3B">工厂编码必填，选择后自动带出工厂地址作为地址名称（R-MD108）；物料供应商分区维护供应商/物料绑定（R-MD118），供入厂协同匹配月台；月台明细已删除，预约时段由预约模块维护</text>
             </svg>
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2（单区基本信息），字段依次为工厂编码、月台编码、月台名称、月台类型、地址名称、是否启用；选择工厂后自动带出工厂地址作为地址名称，保存校验：月台编码唯一（R-MD66）、工厂必选且须为启用工厂（R-MD108）。规则演示数据：DK-90001/DK-90003/DK-90005 已被预约引用（删除触发 R-MD70）；DK-90008 为停用状态。月台明细已删除，预约时段由预约模块维护。
+          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2（两分区：基本信息 / 物料供应商），基本信息字段依次为工厂编码、月台编码、月台名称、月台类型、地址名称、是否启用；选择工厂后自动带出工厂地址作为地址名称；物料供应商分区支持新增行/删除行，供应商必填、物料选填，物料按月台所属工厂过滤，保存校验供应商必填与组合不重复（R-MD118）。保存校验：月台编码唯一（R-MD66）、工厂必选且须为启用工厂（R-MD108）。规则演示数据：DK-90001/DK-90003/DK-90005 已被预约引用（删除触发 R-MD70）；DK-90008 为停用状态；DK-90001/90003/90004/90005 已维护物料供应商绑定。
         </div>
       </section>
 
@@ -663,6 +689,22 @@ const FACTORIES = {
   'F-90009': { name:'深圳南山工厂', addr:'AD-80008', enabled:false }
 };
 
+/* ================= 模拟数据：供应商 / 物料（PRD-MD-004 / PRD-MD-003） ================= */
+const SUPPLIERS = [
+  { code:'S-10001', name:'宁波华翔' },
+  { code:'S-10002', name:'上海延锋' },
+  { code:'S-10003', name:'苏州安通林' },
+  { code:'S-10004', name:'广州东风内饰' },
+  { code:'S-10005', name:'武汉神龙饰件' }
+];
+const MATERIALS = [
+  { code:'M-10001', name:'前保险杠总成', factory:'F-90001' },
+  { code:'M-10002', name:'仪表板总成', factory:'F-90001' },
+  { code:'M-10003', name:'门内饰板', factory:'F-90002' },
+  { code:'M-10004', name:'座椅骨架', factory:'F-90003' },
+  { code:'M-10005', name:'保险杠支架', factory:'F-90001' }
+];
+
 /* ================= 模拟数据：月台 ================= */
 let docks = [
   { id:'DK-90001', name:'1号装货月台', type:'装货月台', addr:'AD-80001', factory:'F-90001', enabled:true, referenced:true,
@@ -683,6 +725,15 @@ let docks = [
     updateTime:'2026-11-05 13:40:19' }
 ];
 
+/* ================= 模拟数据：月台物料供应商绑定 ================= */
+const BINDINGS = {
+  'DK-90001': [ { supplier:'S-10001', material:'M-10001' }, { supplier:'S-10001', material:'M-10002' } ],
+  'DK-90003': [ { supplier:'S-10002', material:'' }, { supplier:'S-10003', material:'M-10005' } ],
+  'DK-90004': [ { supplier:'S-10003', material:'M-10003' } ],
+  'DK-90005': [ { supplier:'S-10004', material:'M-10004' } ]
+};
+docks.forEach(d => { d.bindings = (BINDINGS[d.id] || []).map(b => ({ ...b })); });
+
 /* ================= 创建时间（模拟：按更新时间回溯） ================= */
 const CREATED_BACK_DAYS = [186, 145, 210, 122, 168, 99, 240, 74];
 docks.forEach((c, i) => {
@@ -695,6 +746,19 @@ const addrName = code => (ADDRESSES[code] ? ADDRESSES[code].name : '—');
 const factName = code => (FACTORIES[code] ? FACTORIES[code].name : '—');
 /* 工厂地址：选择工厂后自动带出为月台地址（R-MD108） */
 const factoryAddr = code => (FACTORIES[code] ? FACTORIES[code].addr : '');
+/* 物料供应商绑定（R-MD118） */
+const supName = code => (SUPPLIERS.find(s => s.code === code) || {}).name || '—';
+const matName = code => (MATERIALS.find(m => m.code === code) || {}).name || '—';
+function bindLabel(c){
+  const bs = c.bindings || [];
+  if (!bs.length) return '—';
+  const first = bs[0];
+  return `${supName(first.supplier)}${first.material ? '/' + matName(first.material) : '（全部物料）'}${bs.length > 1 ? ` +${bs.length - 1}` : ''}`;
+}
+function bindFull(c){
+  const bs = c.bindings || [];
+  return bs.length ? bs.map(b => `${supName(b.supplier)}/${b.material ? matName(b.material) : '全部物料'}`).join('；') : '未绑定物料供应商';
+}
 
 /* ================= 状态 ================= */
 let sel = new Set();
@@ -749,6 +813,7 @@ function renderList(){
       <td>${esc(c.name)}</td>
       <td>${esc(c.type)}</td>
       <td>${esc(addrName(c.addr))}</td>
+      <td title="${esc(bindFull(c))}">${esc(bindLabel(c))}</td>
       <td>${c.enabled ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
       <td class="muted mono">${esc(c.updateTime)}</td>
       <td class="c-act">
@@ -756,7 +821,7 @@ function renderList(){
           ? `<button class="act" onclick="event.stopPropagation();rowAct('disable','${esc(c.id)}')">停用</button>`
           : `<button class="act" onclick="event.stopPropagation();rowAct('enable','${esc(c.id)}')">启用</button>`}
       </td>
-    </tr>`).join('') || `<tr><td colspan="9" class="empty">未查询到符合条件的月台记录</td></tr>`;
+    </tr>`).join('') || `<tr><td colspan="10" class="empty">未查询到符合条件的月台记录</td></tr>`;
   $$('#p1-tbody tr[data-id]').forEach(tr =>
     tr.addEventListener('click', () => { const id = tr.dataset.id;
       sel.has(id) ? sel.delete(id) : sel.add(id); renderList(); }));
@@ -848,16 +913,52 @@ function updateAddrName(){
 function onFactChange(){
   draft.factory = $('#f-fact').value;
   draft.addr = factoryAddr(draft.factory);
+  draft.bindings.forEach(b => {
+    if (b.material && !MATERIALS.some(m => m.code === b.material && m.factory === draft.factory)) b.material = '';
+  });
   updateAddrName();
+  renderBindRows();
   markDirty();
+}
+/* ================= P2 物料供应商分区 ================= */
+function renderBindRows(){
+  const tb = $('#bind-tbody');
+  if (!tb) return;
+  const factory = draft.factory || '';
+  const supOpts = cur => '<option value="">请选择供应商</option>' + SUPPLIERS.map(s =>
+    `<option value="${s.code}" ${s.code === cur ? 'selected' : ''}>${s.code} ${esc(s.name)}</option>`).join('');
+  const matOpts = cur => '<option value="">全部物料</option>' + MATERIALS.filter(m => !factory || m.factory === factory).map(m =>
+    `<option value="${m.code}" ${m.code === cur ? 'selected' : ''}>${m.code} ${esc(m.name)}</option>`).join('');
+  tb.innerHTML = draft.bindings.map((b, i) => `
+    <tr data-i="${i}">
+      <td class="c-check"><input type="checkbox" class="row-check"></td>
+      <td><select class="sel" onchange="setBind(${i},'supplier',this.value)">${supOpts(b.supplier)}</select></td>
+      <td><select class="sel" onchange="setBind(${i},'material',this.value)">${matOpts(b.material)}</select></td>
+      <td class="muted">${esc(b.supplier ? supName(b.supplier) : '—')}</td>
+      <td class="muted">${b.material ? esc(matName(b.material)) : '—'}</td>
+    </tr>`).join('') || `<tr><td colspan="5" class="empty">暂未绑定供应商，点击【新增行】添加</td></tr>`;
+  $('#sec-bind-cnt').textContent = draft.bindings.length + ' 条';
+}
+function addBindRow(){ draft.bindings.push({ supplier:'', material:'' }); renderBindRows(); markDirty(); }
+function delBindRow(){
+  const checked = $$('#bind-tbody .row-check').map((c, i) => c.checked ? i : -1).filter(i => i >= 0);
+  if (!checked.length) { toast('请先勾选要删除的绑定行', 'error'); return; }
+  draft.bindings = draft.bindings.filter((_, i) => !checked.includes(i));
+  renderBindRows(); markDirty();
+}
+function setBind(i, key, val){
+  draft.bindings[i][key] = val;
+  if (key === 'supplier' && !val) draft.bindings[i].material = '';
+  renderBindRows(); markDirty();
 }
 function openForm(mode, id){
   editingId = mode === 'edit' ? id : null;
   const src = mode === 'edit' ? docks.find(c => c.id === id) : null;
   draft = src ? JSON.parse(JSON.stringify(src))
-              : { id:'', name:'', type:'', factory:'', addr:'', enabled:true, referenced:false };
+              : { id:'', name:'', type:'', factory:'', addr:'', enabled:true, referenced:false, bindings:[] };
   draft.factory = draft.factory || '';
   draft.addr = factoryAddr(draft.factory);
+  draft.bindings = draft.bindings || [];
   $('#p2-title').textContent = mode === 'edit' ? `编辑月台 · ${draft.id}` : '新增月台';
   $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
   $('#f-id').disabled = mode === 'edit';
@@ -872,6 +973,7 @@ function fillForm(){
   $('#f-id').value = draft.id; $('#f-name').value = draft.name;
   $('#f-type').value = draft.type || '';
   setRadio('f-enabled', draft.enabled ? '是' : '否');
+  renderBindRows();
 }
 function saveForm(){
   const id = $('#f-id').value.trim(), name = $('#f-name').value.trim();
@@ -890,6 +992,18 @@ function saveForm(){
   const addr = factoryAddr(factory);
   if (!addr || !ADDRESSES[addr] || (!ADDRESSES[addr].enabled && (!orig || orig.addr !== addr))) {
     ensureSec(0); toast('工厂地址未启用，不可选择（R-MD67）', 'error'); return;
+  }
+  for (const b of draft.bindings) {
+    if (!b.supplier) { ensureSec(1); toast('请选择供应商（R-MD118）', 'error'); return; }
+    if (draft.bindings.filter(x => x.supplier === b.supplier && x.material === b.material).length > 1) {
+      ensureSec(1); toast('该供应商已绑定本物料（R-MD118）', 'error'); return;
+    }
+    if (!b.material && draft.bindings.filter(x => x.supplier === b.supplier && !x.material).length > 1) {
+      ensureSec(1); toast('该供应商已存在物料为空的绑定（R-MD118）', 'error'); return;
+    }
+    if (b.material && !MATERIALS.some(m => m.code === b.material && m.factory === factory)) {
+      ensureSec(1); toast('物料未启用或不属于该工厂（R-MD118）', 'error'); return;
+    }
   }
   draft.id = id; draft.name = name; draft.type = type; draft.addr = addr; draft.factory = factory;
   draft.enabled = getRadio('f-enabled') === '是';
@@ -923,6 +1037,9 @@ function openDetail(id){
     ['是否启用', c.enabled ? '是' : '否'],
     ['最后更新时间', `<span class="mono">${esc(c.updateTime)}</span>`]
   ].map(([k, v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
+  const bs = c.bindings || [];
+  $('#p3-bind').innerHTML = bs.length ? bs.map(b => `
+      <tr><td class="mono">${esc(b.supplier)}</td><td>${esc(supName(b.supplier))}</td><td class="mono">${b.material ? esc(b.material) : '—'}</td><td>${b.material ? esc(matName(b.material)) : '全部物料'}</td></tr>`).join('') : `<tr><td colspan="4" class="empty">未绑定供应商</td></tr>`;
   switchScreen('p3');
 }
 function p3Edit(){ if (currentDetailId) openForm('edit', currentDetailId); }
@@ -950,7 +1067,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-OM-001-订单管理-原型.html": "../../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
+  var REL={"PRD-TM-018-道口主数据-原型.html": "PRD-TM-018-道口主数据-原型.html", "PRD-OM-001-订单管理-原型.html": "../../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "PRD-MD-007-地址主数据-原型.html", "PRD-TM-017-月台主数据-原型.html": "PRD-TM-017-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}
