@@ -290,7 +290,6 @@
   <div class="sb-modbody">
     <div class="sb-group"><span class="arr">▶</span>合作伙伴</div>
     <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-MD-001-客户主数据-原型.html')">客户</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-002-承运商主数据-原型.html')">承运商</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-004-供应商主数据-原型.html')">供应商</div>
     </div>
@@ -426,6 +425,7 @@
               <tr>
                 <th class="c-check"><input type="checkbox" id="ck-all"></th>
                 <th>工厂编码</th><th>物料编码</th><th>物料名称</th><th>物料组</th><th>计量单位</th>
+                <th>长×宽×高(cm)</th><th>净重(kg)</th>
                 <th>是否SN管理</th><th>是否危险品</th><th>是否启用</th>
                 <th>授权租户数</th><th>最后更新时间</th><th style="width:180px">操作</th>
               </tr>
@@ -483,6 +483,18 @@
                   <option value="">可不填（预留字段）</option>
                   <option>成品</option><option>半成品</option><option>原材料</option><option>辅料</option><option>包装材料</option>
                 </select><div class="hint">数据字典：物料组；预留字段，当前可不填，后续按业务需要启用</div></div></div>
+              <div class="fitem"><div class="flabel">物料长</div>
+                <div class="fctrl"><input class="txt" id="f-length" type="number" step="0.001" min="0" placeholder="cm，可空" oninput="markDirty()">
+                <div class="hint">单件长度，单位 cm；>0、最多 3 位小数（R-MD117）</div></div></div>
+              <div class="fitem"><div class="flabel">物料宽</div>
+                <div class="fctrl"><input class="txt" id="f-width" type="number" step="0.001" min="0" placeholder="cm，可空" oninput="markDirty()">
+                <div class="hint">单件宽度，单位 cm；>0、最多 3 位小数（R-MD117）</div></div></div>
+              <div class="fitem"><div class="flabel">物料高</div>
+                <div class="fctrl"><input class="txt" id="f-height" type="number" step="0.001" min="0" placeholder="cm，可空" oninput="markDirty()">
+                <div class="hint">单件高度，单位 cm；>0、最多 3 位小数（R-MD117）</div></div></div>
+              <div class="fitem"><div class="flabel">净重</div>
+                <div class="fctrl"><input class="txt" id="f-net" type="number" step="0.001" min="0" placeholder="kg，可空" oninput="markDirty()">
+                <div class="hint">单件净重，单位 kg；>0、最多 3 位小数（R-MD117）</div></div></div>
               <div class="fitem"><div class="flabel">计量单位</div>
                 <div class="fctrl"><input class="txt" id="f-unit" readonly><div class="hint">不提供手工选择：SAP 上游下发带出；手工新增默认 EA（R-MD27）</div></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>是否启用</div>
@@ -674,7 +686,7 @@
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、分仓同步（批量）、导入、导出，勾选记录后执行。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），保存校验依据 R-MD27（物料编码+工厂编码联合唯一，同一工厂下编码不可重复）；工厂编码引用工厂主数据、仅启用工厂可选（R-MD116）；计量单位只读，SAP 下发带出、手工新增默认 EA；物料组可不填；联合唯一演示：M-30001 已在 F-1000 建档，新增同编码选择 F-2000 可保存、选择 F-1000 则提示"该工厂下物料编码已存在"；【详情】进入 P3 详情页。规则演示数据：M-30001/M-30003/M-30006 已被业务单据引用（删除时触发 R-MD34）；M-30003（第9类 杂项危险物质）、M-30006（第3类 易燃液体）为危险品物料，危险品=是未选类别时保存被拦截（R-MD31），配载按类别匹配车辆资质（R-MD103）；M-30008 已授权 2 个租户，重复关联同一租户触发 R-MD33。
+          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、分仓同步（批量）、导入、导出，勾选记录后执行。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），保存校验依据 R-MD27（物料编码+工厂编码联合唯一，同一工厂下编码不可重复）；工厂编码引用工厂主数据、仅启用工厂可选（R-MD116）；计量单位只读，SAP 下发带出、手工新增默认 EA；物料组可不填；物料长/宽/高（cm）与净重（kg）非必填，填写时须大于 0 且最多 3 位小数（R-MD117）；联合唯一演示：M-30001 已在 F-1000 建档，新增同编码选择 F-2000 可保存、选择 F-1000 则提示"该工厂下物料编码已存在"；【详情】进入 P3 详情页。规则演示数据：M-30001/M-30003/M-30006 已被业务单据引用（删除时触发 R-MD34）；M-30003（第9类 杂项危险物质）、M-30006（第3类 易燃液体）为危险品物料，危险品=是未选类别时保存被拦截（R-MD31），配载按类别匹配车辆资质（R-MD103）；M-30008 已授权 2 个租户，重复关联同一租户触发 R-MD33。
         </div>
       </section>
 
@@ -754,7 +766,7 @@
       <div id="d4-result" class="result-box hidden">
         导入完成：成功 <b style="color:var(--brand)">8</b> 行，失败 <b style="color:var(--red)">2</b> 行。
         <a href="javascript:;" onclick="toast('错误明细文件下载中…','info')">下载错误明细</a>
-        <div class="hint">工厂编码/物料编码/物料名称必输；物料编码+工厂编码联合唯一（R-MD27）；工厂须存在且启用（R-MD116）；物料组可空；计量单位未提供时默认 EA；校验失败行不入库，错误文件注明原因，修改后可重新导入</div>
+        <div class="hint">工厂编码/物料编码/物料名称必输；物料编码+工厂编码联合唯一（R-MD27）；工厂须存在且启用（R-MD116）；物料组可空；物料长/宽/高与净重可空（填写时 &gt;0、≤3 位小数，R-MD117）；计量单位未提供时默认 EA；校验失败行不入库，错误文件注明原因，修改后可重新导入</div>
       </div>
     </div>
     <div class="modal-f">
@@ -867,6 +879,20 @@ let materials = [
 ];
 /* 内部唯一键：物料编码 + 工厂编码（R-MD27），列表/勾选/编辑均按该键定位 */
 const mkey = m => m.id + '@' + m.plant;
+const dimsText = m => (m.length !== '' && m.length != null && m.width !== '' && m.width != null && m.height !== '' && m.height != null)
+  ? `${m.length}×${m.width}×${m.height}` : '—';
+/* 演示：物料单件长/宽/高（cm）与净重（kg），非必填（R-MD117） */
+const MAT_SPECS = {
+  'M-30001@F-1000': [6.5, 4.2, 2.8, 0.05],
+  'M-30002@F-2000': [120, 80, 210, 180],
+  'M-30003@F-1000': [32, 22, 12, 8.5],
+  'M-30004@F-2000': [60, 40, 15, 25],
+  'M-30005@F-4000': [30, 20, 0.2, 0.35],
+  'M-30006@F-5000': [30, 30, 45, 20],
+  'M-30007@F-6000': ['', '', '', 0.6],
+  'M-30008@F-1000': [21, 15, 0.5, 0.05]
+};
+materials.forEach(m => { const s = MAT_SPECS[mkey(m)]; if (s) { [m.length, m.width, m.height, m.net] = s; } });
 const mlabel = m => `${m.id}（${m.plant}）`;
 
 /* ================= 状态 ================= */
@@ -918,6 +944,8 @@ function renderList(){
       <td>${esc(m.name)}</td>
       <td>${m.group ? esc(m.group) : '<span class="muted">—</span>'}</td>
       <td>${esc(m.unit || '—')}</td>
+      <td class="mono">${dimsText(m)}</td>
+      <td class="mono">${m.net !== '' && m.net != null ? esc(m.net) : '<span class="muted">—</span>'}</td>
       <td>${m.sn ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
       <td>${m.danger ? `<span class="status red">是</span> <span class="status red" title="${esc(m.dangerCls || '')}">${esc((m.dangerCls || '未维护').slice(0, 3))}</span>` : '<span class="status gray">否</span>'}</td>
       <td>${m.enabled ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
@@ -929,7 +957,7 @@ function renderList(){
           : `<button class="act" onclick="event.stopPropagation();rowAct('enable','${esc(mkey(m))}')">启用</button>`}
       </td>
     </tr>`;
-  }).join('') || `<tr><td colspan="12" class="empty">未查询到符合条件的物料记录</td></tr>`;
+  }).join('') || `<tr><td colspan="14" class="empty">未查询到符合条件的物料记录</td></tr>`;
   $$('#p1-tbody tr[data-key]').forEach(tr =>
     tr.addEventListener('click', () => { const key = tr.dataset.key;
       sel.has(key) ? sel.delete(key) : sel.add(key); renderList(); }));
@@ -1043,7 +1071,7 @@ function openForm(mode, key){
   editingKey = mode === 'edit' ? key : null;
   const src = mode === 'edit' ? materials.find(m => mkey(m) === key) : null;
   draft = src ? JSON.parse(JSON.stringify(src))
-              : { id:'', plant:'', name:'', desc:'', group:'', unit:'EA', sn:false, danger:false, dangerCls:'', enabled:true, tenants:[] };
+              : { id:'', plant:'', name:'', desc:'', group:'', unit:'EA', length:'', width:'', height:'', net:'', sn:false, danger:false, dangerCls:'', enabled:true, tenants:[] };
   $('#p2-title').textContent = mode === 'edit' ? `编辑物料 · ${mlabel(draft)}` : '新增物料';
   $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
   $('#f-id').disabled = mode === 'edit';
@@ -1063,6 +1091,8 @@ function fillForm(){
   $('#f-plant').value = draft.plant || '';
   $('#f-plant-name').value = FACTORIES[draft.plant] ? FACTORIES[draft.plant].name : '';
   $('#f-desc').value = draft.desc || ''; $('#f-group').value = draft.group || '';
+  $('#f-length').value = draft.length ?? ''; $('#f-width').value = draft.width ?? '';
+  $('#f-height').value = draft.height ?? ''; $('#f-net').value = draft.net ?? '';
   $('#f-unit').value = draft.unit || 'EA';
   setRadio('f-enabled', draft.enabled ? '是' : '否');
   setRadio('f-sn', draft.sn ? '是' : '否');
@@ -1083,6 +1113,14 @@ function saveForm(){
   if (materials.some(m => m.plant === plant && m.id === id && (!orig || mkey(m) !== editingKey))) {
     ensureSec(0); toast('该工厂下物料编码已存在（R-MD27）', 'error'); return; }
   if (!name) { ensureSec(0); $('#f-name').focus(); toast('请填写物料名称', 'error'); return; }
+  /* R-MD117：长/宽/高与净重非必填；填写时须 >0 且最多 3 位小数 */
+  const dimFields = [['f-length', '物料长'], ['f-width', '物料宽'], ['f-height', '物料高'], ['f-net', '净重']];
+  for (const [fid, label] of dimFields) {
+    const v = $('#' + fid).value.trim();
+    if (v !== '' && (!/^\d+(\.\d{1,3})?$/.test(v) || Number(v) <= 0)) {
+      ensureSec(0); $('#' + fid).focus(); toast(`${label}须大于 0 且最多 3 位小数（R-MD117）`, 'error'); return;
+    }
+  }
   const tids = draft.tenants.map(t => (t.id || '').trim());
   if (tids.some(v => !v)) { ensureSec(2); toast('租户ID不能为空，请填写或删除该行', 'error'); return; }
   const unknown = tids.filter(v => !TENANTS[v] || TENANTS[v].status !== '启用');
@@ -1090,6 +1128,8 @@ function saveForm(){
   if (new Set(tids).size !== tids.length) { ensureSec(2); toast('同一租户不可重复关联（R-MD33）', 'error'); return; }
   draft.id = id; draft.plant = plant; draft.name = name; draft.group = group; draft.unit = unit;
   draft.desc = $('#f-desc').value.trim();
+  draft.length = $('#f-length').value.trim(); draft.width = $('#f-width').value.trim();
+  draft.height = $('#f-height').value.trim(); draft.net = $('#f-net').value.trim();
   draft.sn = getRadio('f-sn') === '是';
   draft.danger = getRadio('f-danger') === '是';
   if (draft.danger && !$('#f-danger-cls').value) { ensureSec(1); toast('是否危险品=是，请选择危险品类别（R-MD31）', 'error'); return; }
@@ -1165,6 +1205,8 @@ function openDetail(key){
     ['工厂编码', `<span class="mono">${esc(m.plant)}</span>`], ['工厂名称', esc(FACTORIES[m.plant] ? FACTORIES[m.plant].name : '—')],
     ['物料编码', `<span class="mono">${esc(m.id)}</span>`], ['物料名称', esc(m.name)],
     ['物料组', m.group ? esc(m.group) : '—'], ['计量单位', esc(m.unit || '—')], ['是否启用', m.enabled ? '是' : '否'],
+    ['长×宽×高', dimsText(m) === '—' ? '—' : `<span class="mono">${dimsText(m)} cm</span>`],
+    ['净重', (m.net !== '' && m.net != null) ? `<span class="mono">${esc(m.net)} kg</span>` : '—'],
     ['物料描述', m.desc ? esc(m.desc) : '—'], ['最后更新时间', `<span class="mono">${esc(m.updateTime)}</span>`]
   ].map(([k, v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
   $('#p3-ctrl').innerHTML = [
@@ -1208,7 +1250,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-OM-001-订单管理-原型.html": "../../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-001-客户主数据-原型.html": "../合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
+  var REL={"PRD-OM-001-订单管理-原型.html": "../../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

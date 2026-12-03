@@ -150,6 +150,29 @@
   .txt[readonly]:focus { border-color: var(--line); }
   .hint.geo-ok { color: var(--brand-dark); }
   .hint.geo-err { color: var(--red); }
+
+  /* ===== 详细地址地图选点（B23 / D5） ===== */
+  .addr-wrap { position: relative; }
+  .addr-wrap .txt { padding-right: 44px; }
+  .map-pick-btn { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border: 0; padding: 0;
+                  background: var(--brand-weak); color: var(--brand-dark); border-radius: var(--radius-sm);
+                  cursor: pointer; display: grid; place-items: center; }
+  .map-pick-btn:hover { background: var(--brand); color: #fff; }
+  .map-pick-btn svg { width: 15px; height: 15px; }
+  .map-canvas { position: relative; height: 360px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+                overflow: hidden; cursor: crosshair;
+                background:
+                  linear-gradient(90deg, rgba(46,125,50,.07) 1px, transparent 1px) 0 0 / 60px 60px,
+                  linear-gradient(rgba(46,125,50,.07) 1px, transparent 1px) 0 0 / 60px 60px,
+                  #f2f7f2; }
+  .map-canvas::before { content: ""; position: absolute; left: -10%; top: 38%; width: 120%; height: 18px;
+                        background: #e7eee7; transform: rotate(-8deg); }
+  .map-canvas::after { content: ""; position: absolute; left: 42%; top: -10%; width: 16px; height: 120%;
+                       background: #e7eee7; transform: rotate(12deg); }
+  .map-pick-marker { position: absolute; transform: translate(-50%, -100%); font-size: 22px; line-height: 1;
+                     pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+  .map-meta { display: flex; gap: 16px; align-items: center; margin-top: 10px; font-size: 13px;
+              color: var(--sub); flex-wrap: wrap; }
   .ta { width: 100%; min-height: 72px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm);
         font-size: 14px; color: var(--sub); background: #fff; outline: none; resize: vertical; transition: border-color var(--t-fast); }
   input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); margin: 0; }
@@ -285,7 +308,6 @@
   <div class="sb-modbody">
     <div class="sb-group"><span class="arr">▶</span>合作伙伴</div>
     <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-MD-001-客户主数据-原型.html')">客户</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-002-承运商主数据-原型.html')">承运商</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-004-供应商主数据-原型.html')">供应商</div>
     </div>
@@ -375,6 +397,8 @@
               <div class="qitem"><div class="qlabel">地址编码</div><input class="txt" id="q-code" placeholder="支持模糊匹配"></div>
               <div class="qitem"><div class="qlabel">地址名称</div><input class="txt" id="q-name" placeholder="支持模糊匹配"></div>
               <div class="qitem"><div class="qlabel">地区</div><input class="txt" id="q-region" placeholder="省/市/区，模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">地址分类</div>
+                <select class="sel" id="q-category"><option>全部</option><option>工厂</option><option>供应商</option></select></div>
               <div class="qitem" title="区域主数据（PRD-MD-010）按当前租户适用区域过滤，R-MD67"><div class="qlabel">分配区域</div>
                 <select class="sel" id="q-alloc"><option>全部</option><option>华东一区</option><option>华东港口区</option><option>华南配送区</option><option>西南转运区</option><option>华中枢纽区</option></select></div>
               <div class="qitem"><div class="qlabel">是否启用</div>
@@ -405,7 +429,7 @@
             <thead>
               <tr>
                 <th class="c-check"><input type="checkbox" id="ck-all"></th>
-                <th>地址编码</th><th>地址名称</th><th>国家</th><th>地区</th><th>详细地址</th>
+                <th>地址编码</th><th>地址名称</th><th>地址分类</th><th>国家</th><th>地区</th><th>详细地址</th>
                 <th title="由区域主数据（PRD-MD-010）按租户划分带出，只读（R-MD67）">分配区域</th><th>电子围栏</th><th>是否启用</th><th>最后更新时间</th><th style="width:180px">操作</th>
               </tr>
             </thead>
@@ -450,6 +474,10 @@
                 <div class="fctrl"><select class="sel" id="f-country" onchange="markDirty()">
                   <option>中国</option><option>中国香港</option><option>中国台湾</option><option>美国</option><option>越南</option><option>泰国</option>
                 </select><div class="hint">数据字典：国家</div></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>地址分类</div>
+                <div class="fctrl"><select class="sel" id="f-category" onchange="markDirty()">
+                  <option value="">请选择</option><option>工厂</option><option>供应商</option>
+                </select><div class="hint">数据字典：地址分类（DICT-056：工厂/供应商）</div></div></div>
               <div class="fitem"><div class="flabel">分配区域</div>
                 <div class="fctrl"><input class="txt" id="f-alloc-ro" readonly placeholder="—（由区域主数据带出）">
                 <div class="hint">只读：由区域主数据（PRD-MD-010）按租户划分带出，不可编辑；多租户授权时按租户分别展示；新地址保存后在区域主数据中加入地址列表（R-MD67）</div></div></div>
@@ -463,8 +491,15 @@
                   <div class="hint">省 / 市 / 区三级级联，须选择完整（R-MD57）</div>
                 </div></div>
               <div class="fitem span2"><div class="flabel"><span class="req">*</span>详细地址</div>
-                <div class="fctrl"><input class="txt" id="f-address" maxlength="200" placeholder="街道、门牌号等" oninput="onAddrInput()" onblur="onAddrBlur()">
-                <div class="hint" id="f-geo-status">填写详细地址后将调用地图接口校验并锁定经纬度（R-MD65）</div></div></div>
+                <div class="fctrl">
+                  <div class="addr-wrap">
+                    <input class="txt" id="f-address" maxlength="200" placeholder="街道、门牌号等" oninput="onAddrInput()" onblur="onAddrBlur()">
+                    <button type="button" class="map-pick-btn" onclick="openMapPicker()" title="地图选点，回填经纬度" aria-label="地图选点">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                    </button>
+                  </div>
+                  <div class="hint" id="f-geo-status">填写详细地址后将调用地图接口校验并锁定经纬度（R-MD65）；也可点击右侧地图图标选点回填</div>
+                </div></div>
               <div class="fitem"><div class="flabel">邮编</div>
                 <div class="fctrl"><input class="txt mono" id="f-postal" maxlength="10" placeholder="6 位数字" oninput="markDirty()"></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>是否启用</div>
@@ -720,7 +755,7 @@
     <div class="modal-b"><div class="modal-warn">
       <div class="warn-ic red">!</div>
       <div>确认删除选中的 <b id="d1-count">0</b> 条地址记录？<br>
-        <span style="color:var(--muted);font-size:11.5px">地址未被任何业务单据（订单/发货订单/客户地址/运单）引用时方可删除，否则仅可停用（R-MD61）；删除为逻辑删除，保留档案供历史单据追溯。</span>
+        <span style="color:var(--muted);font-size:11.5px">地址未被任何业务单据（订单/发货订单/运单）引用时方可删除，否则仅可停用（R-MD61）；删除为逻辑删除，保留档案供历史单据追溯。</span>
         <div id="d1-ids" class="mono" style="margin-top:6px;color:var(--muted)"></div>
       </div></div></div>
     <div class="modal-f">
@@ -738,7 +773,7 @@
     <div class="modal-b"><div class="modal-warn">
       <div class="warn-ic">!</div>
       <div>确认停用选中的 <b id="d2-count">0</b> 条地址记录？<br>
-        <span style="color:var(--muted);font-size:11.5px">停用后订单、客户地址、运单等新单据不可选择该地址，历史单据不受影响（R-MD60）。</span>
+        <span style="color:var(--muted);font-size:11.5px">停用后订单、运单等新单据不可选择该地址，历史单据不受影响（R-MD60）。</span>
         <div id="d2-ids" class="mono" style="margin-top:6px;color:var(--muted)"></div>
       </div></div></div>
     <div class="modal-f">
@@ -792,6 +827,28 @@
     <div class="modal-f">
       <button class="btn" onclick="closeModal('dlg-d4')">取消</button>
       <button class="btn primary" onclick="doExport()">导 出</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ D5 地图选点弹窗 ═══════════ -->
+<div class="mask hidden" id="dlg-map">
+  <div class="modal" style="width:720px">
+    <div class="modal-h">地图选点 <span class="dlg-tag">D5 · B23</span>
+      <button class="modal-x" onclick="closeMapPicker()">✕</button></div>
+    <div class="modal-b">
+      <div class="map-canvas" id="map-canvas" onclick="onMapClick(event)">
+        <div class="map-pick-marker hidden" id="map-marker">📍</div>
+      </div>
+      <div class="map-meta">
+        <span>当前坐标：<b class="mono" id="map-coord">未选择</b></span>
+        <span class="muted">演示地图：点击选择位置（经度 120.500000~122.500000，纬度 30.500000~32.000000）</span>
+      </div>
+      <div class="hint">确定后回填并锁定经纬度；修改详细地址或地区后，保存时仍按地图接口重新校验（R-MD65）</div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeMapPicker()">取消</button>
+      <button class="btn primary" onclick="confirmMapPick()">确定</button>
     </div>
   </div>
 </div>
@@ -948,7 +1005,7 @@ let addresses = [
     fence:false, fenceDist:'', lng:'117.144800', lat:'31.838800',
     enabled:true, referenced:false, updateTime:'2026-11-20 09:55:33',
     attachments:[], tenants:[] },
-  { id:'AD-80008', name:'深圳南山客户点', country:'中国',
+  { id:'AD-80008', name:'深圳南山收货点', country:'中国',
     province:'广东省', city:'深圳市', district:'南山区', address:'科技园科苑路15号科兴科学园', alloc:'',
     postal:'518057', contact:'吴静', phone:'13700137788', email:'wujing@example.com',
     workTime:'09:00-18:00', loadTime:'', unloadTime:25, reserve:false, receipt:false,
@@ -956,6 +1013,13 @@ let addresses = [
     enabled:false, referenced:false, updateTime:'2026-11-05 13:40:19',
     attachments:[], tenants:[] }
 ];
+
+/* 地址分类（DICT-056：工厂/供应商） */
+const ADDR_CATEGORY = {
+  'AD-80001': '工厂', 'AD-80002': '供应商', 'AD-80003': '供应商', 'AD-80004': '供应商',
+  'AD-80005': '供应商', 'AD-80006': '供应商', 'AD-80007': '供应商', 'AD-80008': '供应商'
+};
+addresses.forEach(a => { a.category = ADDR_CATEGORY[a.id] || ''; });
 
 /* ================= 创建时间（模拟：按更新时间回溯） ================= */
 const CREATED_BACK_DAYS = [186, 145, 210, 122, 168, 99, 240, 74];
@@ -992,13 +1056,14 @@ function ensureSec(i){
 /* ================= P1 列表 ================= */
 function getFiltered(){
   const q = { code: $('#q-code').value.trim().toLowerCase(), name: $('#q-name').value.trim(),
-              region: $('#q-region').value.trim(), alloc: $('#q-alloc').value,
+              region: $('#q-region').value.trim(), category: $('#q-category').value, alloc: $('#q-alloc').value,
               enabled: $('#q-enabled').value, d1: $('#q-date1').value, d2: $('#q-date2').value };
   return addresses.filter(c => {
     const rt = regionText(c);
     return (!q.code || c.id.toLowerCase().includes(q.code)) &&
       (!q.name || c.name.includes(q.name)) &&
       (!q.region || rt.includes(q.region)) &&
+      (q.category === '全部' || c.category === q.category) &&
       (q.alloc === '全部' || c.alloc === q.alloc) &&
       (q.enabled === '全部' || (q.enabled === '是') === c.enabled) &&
       (!q.d1 || c.createdAt.slice(0, 10) >= q.d1) &&
@@ -1016,6 +1081,7 @@ function renderList(){
       <td class="c-check"><input type="checkbox" ${sel.has(c.id) ? 'checked' : ''}></td>
       <td class="mono">${esc(c.id)}</td>
       <td>${esc(c.name)}</td>
+      <td>${c.category ? `<span class="status ${c.category === '工厂' ? 'blue' : 'gray'}">${esc(c.category)}</span>` : '<span class="muted">—</span>'}</td>
       <td>${esc(c.country)}</td>
       <td>${esc(regionText(c))}</td>
       <td title="${esc(c.address)}">${esc(c.address.length > 18 ? c.address.slice(0, 18) + '…' : c.address)}</td>
@@ -1028,7 +1094,7 @@ function renderList(){
           ? `<button class="act" onclick="event.stopPropagation();rowAct('disable','${esc(c.id)}')">停用</button>`
           : `<button class="act" onclick="event.stopPropagation();rowAct('enable','${esc(c.id)}')">启用</button>`}
       </td>
-    </tr>`).join('') || `<tr><td colspan="11" class="empty">未查询到符合条件的地址记录</td></tr>`;
+    </tr>`).join('') || `<tr><td colspan="12" class="empty">未查询到符合条件的地址记录</td></tr>`;
   $$('#p1-tbody tr[data-id]').forEach(tr =>
     tr.addEventListener('click', () => { const id = tr.dataset.id;
       sel.has(id) ? sel.delete(id) : sel.add(id); renderList(); }));
@@ -1036,7 +1102,7 @@ function renderList(){
 }
 function resetQuery(){
   ['q-code','q-name','q-region','q-date1','q-date2'].forEach(id => $('#'+id).value = '');
-  $('#q-alloc').value = '全部'; $('#q-enabled').value = '全部'; renderList();
+  $('#q-alloc').value = '全部'; $('#q-category').value = '全部'; $('#q-enabled').value = '全部'; renderList();
 }
 $('#ck-all').addEventListener('change', function(){
   const list = getFiltered();
@@ -1182,6 +1248,41 @@ function hashCode(s){
   return h;
 }
 function clearGeo(){ $('#f-lng').value = ''; $('#f-lat').value = ''; }
+/* ---- 地图选点（B23 / D5）：点击地图回填经纬度，选点与当前地区/详细地址绑定 ---- */
+let mapPick = null;
+function geoKey(){
+  return [draft.province, draft.city, draft.district, ($('#f-address').value || '').trim()].join('|');
+}
+function openMapPicker(){
+  mapPick = null;
+  $('#map-marker').classList.add('hidden');
+  $('#map-coord').textContent = '未选择';
+  openModal('dlg-map');
+}
+function closeMapPicker(){ closeModal('dlg-map'); }
+function onMapClick(e){
+  const box = e.currentTarget.getBoundingClientRect();
+  const x = Math.min(Math.max(e.clientX - box.left, 0), box.width);
+  const y = Math.min(Math.max(e.clientY - box.top, 0), box.height);
+  const lng = (120.5 + (x / box.width) * 2).toFixed(6);
+  const lat = (32.0 - (y / box.height) * 1.5).toFixed(6);
+  mapPick = { lng, lat };
+  const m = $('#map-marker');
+  m.style.left = x + 'px'; m.style.top = y + 'px';
+  m.classList.remove('hidden');
+  $('#map-coord').textContent = `${lng}, ${lat}`;
+}
+function confirmMapPick(){
+  if (!mapPick) { toast('请先在地图上选择位置', 'error'); return; }
+  $('#f-lng').value = mapPick.lng;
+  $('#f-lat').value = mapPick.lat;
+  draft.geoManual = { key: geoKey(), lng: mapPick.lng, lat: mapPick.lat };
+  draft.geoOk = true;
+  setGeoState('ok', `已锁定经纬度 ${mapPick.lng}, ${mapPick.lat}（地图选点，R-MD65）`);
+  markDirty();
+  closeModal('dlg-map');
+  toast('已回填经纬度', 'success');
+}
 function setGeoState(state, msg){
   const el = $('#f-geo-status');
   if (!el) return;
@@ -1206,6 +1307,15 @@ function geoMatch(){
   return { ok:true, lng: base[0] + ((h % 201) - 100) / 20000, lat: base[1] + (((h >>> 8) % 201) - 100) / 20000 };
 }
 function applyGeo(notify){
+  /* 地图选点优先：选点与当前地区/详细地址一致时直接采用并保持锁定 */
+  if (draft.geoManual && draft.geoManual.key === geoKey()) {
+    $('#f-lng').value = draft.geoManual.lng;
+    $('#f-lat').value = draft.geoManual.lat;
+    setGeoState('ok', `已锁定经纬度 ${draft.geoManual.lng}, ${draft.geoManual.lat}（地图选点，R-MD65）`);
+    draft.geoOk = true;
+    return true;
+  }
+  if (draft.geoManual) draft.geoManual = null;
   const r = geoMatch();
   if (!r.ok) {
     clearGeo();
@@ -1342,7 +1452,7 @@ function openForm(mode, id){
   editingId = mode === 'edit' ? id : null;
   const src = mode === 'edit' ? addresses.find(c => c.id === id) : null;
   draft = src ? JSON.parse(JSON.stringify(src))
-              : { id:'', name:'', country:'中国', province:'', city:'', district:'', address:'',
+              : { id:'', name:'', category:'', country:'中国', province:'', city:'', district:'', address:'',
                   alloc:'', postal:'', contact:'', phone:'', email:'', workTime:'',
                   loadTime:'', unloadTime:'',
                   reserve:false, receipt:false, fence:false, fenceDist:'', lng:'', lat:'',
@@ -1361,6 +1471,7 @@ function openForm(mode, id){
 function fillForm(){
   $('#f-id').value = draft.id; $('#f-name').value = draft.name;
   $('#f-country').value = draft.country || '中国';
+  $('#f-category').value = draft.category || '';
   $('#f-alloc-ro').value = draft.alloc || '';
   $('#f-address').value = draft.address || '';
   $('#f-postal').value = draft.postal || '';
@@ -1394,6 +1505,7 @@ function saveForm(){
   if (!/^[A-Za-z0-9_-]+$/.test(id)) { ensureSec(0); toast('地址编码仅允许字母、数字、-、_', 'error'); return; }
   if (!editingId && addresses.some(c => c.id === id)) { ensureSec(0); toast('地址编码已存在（R-MD57）', 'error'); return; }
   if (!name) { ensureSec(0); $('#f-name').focus(); toast('请填写地址名称', 'error'); return; }
+  if (!$('#f-category').value) { ensureSec(0); $('#f-category').focus(); toast('请选择地址分类（DICT-056）', 'error'); return; }
   if (!draft.province || !draft.city || !draft.district) { ensureSec(0); toast('请选择完整的省/市/区（R-MD57）', 'error'); return; }
   if (!address) { ensureSec(0); $('#f-address').focus(); toast('请填写详细地址', 'error'); return; }
   if (!applyGeo(false)) { ensureSec(0); $('#f-address').focus(); toast('详细地址未通过地图接口校验，无法保存（R-MD65）', 'error'); return; }
@@ -1414,6 +1526,7 @@ function saveForm(){
   if (unknown.length) { ensureSec(4); toast(`租户 ${unknown.join('、')} 不存在或未启用，不可授权（R-MD62）`, 'error'); return; }
   if (new Set(tids).size !== tids.length) { ensureSec(4); toast('同一租户不可重复授权（R-MD62）', 'error'); return; }
   draft.id = id; draft.name = name; draft.country = $('#f-country').value;
+  draft.category = $('#f-category').value;
   draft.address = address;
   draft.postal = postal; draft.contact = $('#f-contact').value.trim();
   draft.phone = phone; draft.email = email; draft.workTime = $('#f-worktime').value.trim();
@@ -1451,6 +1564,7 @@ function openDetail(id){
     (c.referenced ? ' <span class="status yellow">已被业务单据引用</span>' : '');
   $('#p3-base').innerHTML = [
     ['地址编码', `<span class="mono">${esc(c.id)}</span>`], ['地址名称', esc(c.name)],
+    ['地址分类', c.category ? `<span class="status ${c.category === '工厂' ? 'blue' : 'gray'}">${esc(c.category)}</span>` : '—'],
     ['国家', esc(c.country)], ['地区', esc(regionText(c))],
     ['详细地址', esc(c.address)], ['分配区域（区域主数据带出，只读）', c.alloc ? esc(c.alloc) : '—'],
     ['邮编', c.postal ? `<span class="mono">${esc(c.postal)}</span>` : '—'],
@@ -1515,7 +1629,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-OM-001-订单管理-原型.html": "../../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-001-客户主数据-原型.html": "../合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
+  var REL={"PRD-OM-001-订单管理-原型.html": "../../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

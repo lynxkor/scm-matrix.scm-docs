@@ -291,7 +291,6 @@
   <div class="sb-modbody collapsed">
     <div class="sb-group"><span class="arr">▶</span>合作伙伴</div>
     <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-MD-001-客户主数据-原型.html')">客户</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-002-承运商主数据-原型.html')">承运商</div>
       <div class="sb-item nav" onclick="navTo('PRD-MD-004-供应商主数据-原型.html')">供应商</div>
     </div>
@@ -378,9 +377,8 @@
         <div class="card">
           <div class="card-b">
             <div class="qgrid">
-              <div class="qitem"><div class="qlabel">车辆编码</div><input class="txt" id="q-code" placeholder="支持模糊匹配"></div>
-              <div class="qitem"><div class="qlabel">车辆名称</div><input class="txt" id="q-name" placeholder="支持模糊匹配"></div>
               <div class="qitem"><div class="qlabel">车牌号</div><input class="txt" id="q-plate" placeholder="支持模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">车辆名称</div><input class="txt" id="q-name" placeholder="支持模糊匹配"></div>
               <div class="qitem"><div class="qlabel">承运商</div><input class="txt" id="q-carrier" placeholder="承运商编码/名称"></div>
               <div class="qitem"><div class="qlabel">车辆类型</div>
                 <select class="sel" id="q-type"><option>全部</option><option>厢式货车</option><option>平板车</option><option>冷藏车</option><option>牵引车</option><option>挂车</option><option>自卸车</option></select></div>
@@ -411,13 +409,13 @@
           <div class="tbl-scroll">
           <table class="stripe list">
             <colgroup>
-              <col style="width:38px"><col style="width:80px"><col style="width:170px"><col style="width:80px"><col style="width:150px">
-              <col style="width:80px"><col style="width:118px"><col style="width:66px"><col style="width:80px"><col style="width:160px"><col style="width:178px">
+              <col style="width:38px"><col style="width:110px"><col style="width:170px"><col style="width:80px"><col style="width:150px">
+              <col style="width:80px"><col style="width:66px"><col style="width:80px"><col style="width:160px"><col style="width:178px">
             </colgroup>
             <thead>
               <tr>
                 <th class="c-check"><input type="checkbox" id="ck-all"></th>
-                <th>车辆编码</th><th>车辆名称</th><th>车辆类型</th><th>承运商</th><th>车牌号</th>
+                <th>车牌号</th><th>车辆名称</th><th>车辆类型</th><th>承运商</th>
                 <th>核定载质量(kg)</th><th>司机数</th><th>是否启用</th><th>最后更新时间</th><th>操作</th>
               </tr>
             </thead>
@@ -451,12 +449,12 @@
 
           <!-- 分区1 基本信息 -->
           <div class="sec">
-            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>基本信息<span class="cnt">必填：车辆编码、车辆名称、车辆类型、VIN、核定载质量、车牌号、承运商</span></div>
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>基本信息<span class="cnt">必填：车牌号、车辆名称、车辆类型、VIN、核定载质量、承运商</span></div>
             <div class="sec-b">
             <div class="fgrid">
-              <div class="fitem"><div class="flabel"><span class="req">*</span>车辆编码</div>
-                <div class="fctrl"><input class="txt mono" id="f-id" maxlength="30" placeholder="仅字母、数字、-、_" oninput="markDirty()">
-                <div class="hint">车辆唯一编码，手工录入；域内唯一，保存后不可修改</div></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>车牌号</div>
+                <div class="fctrl"><input class="txt mono" id="f-plate" maxlength="10" placeholder="如沪A88231" oninput="markDirty()">
+                <div class="hint">车辆唯一标识（主键），优先录入；域内唯一；省份简称+字母+5~6 位</div></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>车辆名称</div>
                 <div class="fctrl"><input class="txt" id="f-name" maxlength="60" oninput="markDirty()"></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>车辆类型</div>
@@ -480,9 +478,6 @@
                 <div class="hint">非必填，单位 m³、最多 3 位小数；配载体积校验引用，未维护时校验跳过</div></div></div>
               <div class="fitem"><div class="flabel">车身颜色</div>
                 <div class="fctrl"><input class="txt" id="f-color" maxlength="20" oninput="markDirty()"></div></div>
-              <div class="fitem"><div class="flabel"><span class="req">*</span>车牌号</div>
-                <div class="fctrl"><input class="txt mono" id="f-plate" maxlength="10" placeholder="如沪A88231" oninput="markDirty()">
-                <div class="hint">域内唯一；省份简称+字母+5~6 位</div></div></div>
               <div class="fitem"><div class="flabel">GPS设备代码</div>
                 <div class="fctrl"><input class="txt mono" id="f-gps" maxlength="30" oninput="markDirty()">
                 <div class="hint">车载 GPS 设备编号，供在途跟踪对接</div></div></div>
@@ -677,7 +672,7 @@
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、导入、导出，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出表单弹窗（基本信息 / 司机列表两分区，点击标题栏可折叠/展开），保存校验：车辆编码唯一、车牌号唯一、VIN 17 位且唯一、承运商须启用、核定载质量正整数/车牌与容积格式、GPS 设备代码唯一、危化品资质=是时类别必选、证照字段选填、司机不可重复且主驾唯一（已停用的存量关联保留）。规则演示数据：V-70001/V-70003/V-70007 已被业务单据引用（删除触发）；承运商 PC-20005 为停用状态，不出现在下拉中；V-70001 已关联 2 名司机（其中 1 名主驾），可体验重复关联与主驾唯一校验。
+          <b>体验路径：</b>每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、导入、导出，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出表单弹窗（基本信息 / 司机列表两分区，点击标题栏可折叠/展开），保存校验：车牌号唯一（车辆主键）、VIN 17 位且唯一、承运商须启用、核定载质量正整数/车牌与容积格式、GPS 设备代码唯一、危化品资质=是时类别必选、证照字段选填、司机不可重复且主驾唯一（已停用的存量关联保留）。规则演示数据：沪A88231/沪C56788/沪F99012 已被业务单据引用（删除触发）；承运商 PC-20005 为停用状态，不出现在下拉中；沪A88231 已关联 2 名司机（其中 1 名主驾），可体验重复关联与主驾唯一校验。
         </div>
       </section>
 
@@ -731,7 +726,7 @@
         <div class="fctrl">
           <label class="radio"><input type="radio" name="d3-mode" value="新增" checked>新增</label>
           <label class="radio"><input type="radio" name="d3-mode" value="更新">更新</label>
-          <div class="hint" style="line-height:32px">新增模式要求车辆编码、车牌号、VIN 唯一；更新模式按车辆编码匹配覆盖</div></div></div>
+          <div class="hint" style="line-height:32px">新增模式要求车牌号、VIN 唯一；更新模式按车牌号匹配覆盖</div></div></div>
       <div class="fitem" style="margin-top:12px"><div class="flabel" style="width:80px">模板文件</div>
         <div class="fctrl"><button class="btn sm" onclick="toast('车辆导入模板下载中…','info')">⬇ 下载模板</button></div></div>
       <div class="fitem" style="margin-top:12px"><div class="flabel" style="width:80px">选择文件</div>
@@ -739,7 +734,7 @@
       <div id="d3-result" class="result-box hidden">
         导入完成：成功 <b style="color:var(--brand)">8</b> 行，失败 <b style="color:var(--red)">2</b> 行。
         <a href="javascript:;" onclick="toast('失败数据文件下载中…','info')">下载失败数据（含行号与原因）</a>
-        <div class="hint">逐行校验：编码/名称/类型/VIN/载质量/车牌号/承运商必输；编码、车牌号、VIN、GPS 设备代码唯一；失败行不入库、其余行正常导入，失败明细含行号与原因</div>
+        <div class="hint">逐行校验：车牌号/名称/类型/VIN/载质量/承运商必输；车牌号、VIN、GPS 设备代码唯一；失败行不入库、其余行正常导入，失败明细含行号与原因</div>
       </div>
     </div>
     <div class="modal-f">
@@ -902,7 +897,7 @@ function ensureSec(i){
 
 /* ================= 列表 ================= */
 function getFiltered(){
-  const q = { code: $('#q-code').value.trim().toLowerCase(), name: $('#q-name').value.trim(),
+  const q = { name: $('#q-name').value.trim(),
               plate: $('#q-plate').value.trim().toUpperCase(), carrier: $('#q-carrier').value.trim(),
               type: $('#q-type').value, enabled: $('#q-enabled').value,
               d1: $('#q-date1').value, d2: $('#q-date2').value };
@@ -910,8 +905,7 @@ function getFiltered(){
     const car = CARRIERS[c.carrier];
     const carHit = !q.carrier || c.carrier.toLowerCase().includes(q.carrier.toLowerCase()) ||
                    (car && car.name.includes(q.carrier));
-    return (!q.code || c.id.toLowerCase().includes(q.code)) &&
-      (!q.name || c.name.includes(q.name)) &&
+    return (!q.name || c.name.includes(q.name)) &&
       (!q.plate || c.plate.toUpperCase().includes(q.plate)) &&
       carHit &&
       (q.type === '全部' || c.type === q.type) &&
@@ -931,11 +925,10 @@ function renderList(){
     return `
     <tr data-id="${esc(c.id)}" class="${sel.has(c.id) ? 'selected' : ''}">
       <td class="c-check"><input type="checkbox" ${sel.has(c.id) ? 'checked' : ''}></td>
-      <td class="mono">${esc(c.id)}</td>
+      <td class="mono">${esc(c.plate)}</td>
       <td><span style="display:flex;align-items:center;gap:4px;overflow:hidden"><span class="ellip" title="${esc(c.name)}" style="flex:1;min-width:0">${esc(c.name)}</span>${c.hazmat ? '<span class="status red" style="flex:none">危化品</span>' : ''}</span></td>
       <td>${esc(c.type)}</td>
       <td><span class="ellip" title="${car ? esc(car.name) : '未匹配'}">${car ? esc(car.name) : '<span class="muted">未匹配</span>'}</span></td>
-      <td class="mono">${esc(c.plate)}</td>
       <td class="mono">${Number(c.load).toLocaleString()}</td>
       <td class="mono">${c.drivers.length}</td>
       <td>${c.enabled ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
@@ -946,14 +939,14 @@ function renderList(){
           : `<button class="act" onclick="event.stopPropagation();rowAct('enable','${esc(c.id)}')">启用</button>`}
       </td>
     </tr>`;
-  }).join('') || `<tr><td colspan="11" class="empty">未查询到符合条件的车辆记录</td></tr>`;
+  }).join('') || `<tr><td colspan="10" class="empty">未查询到符合条件的车辆记录</td></tr>`;
   $$('#p1-tbody tr[data-id]').forEach(tr =>
     tr.addEventListener('click', () => { const id = tr.dataset.id;
       sel.has(id) ? sel.delete(id) : sel.add(id); renderList(); }));
   $('#ck-all').checked = list.length > 0 && list.every(c => sel.has(c.id));
 }
 function resetQuery(){
-  ['q-code','q-name','q-plate','q-carrier','q-date1','q-date2'].forEach(id => $('#'+id).value = '');
+  ['q-name','q-plate','q-carrier','q-date1','q-date2'].forEach(id => $('#'+id).value = '');
   $('#q-type').value = '全部'; $('#q-enabled').value = '全部'; renderList();
 }
 $('#ck-all').addEventListener('change', function(){
@@ -1055,9 +1048,8 @@ function openForm(mode, id){
                   license:'', road:'', inspect:'', insure:'',
                   hazmat:false, hazmatNo:'', hazmatExpire:'', cls:[] };
   origDrivers = new Set((src ? src.drivers : []).map(d => d.id));
-  $('#p2-title').textContent = mode === 'edit' ? `编辑车辆 · ${draft.id}` : '新增车辆';
+  $('#p2-title').textContent = mode === 'edit' ? `编辑车辆 · ${draft.plate}` : '新增车辆';
   $('#p2-tag').textContent = mode === 'edit' ? '编辑模式' : '新增模式';
-  $('#f-id').disabled = mode === 'edit';
   const enabledCodes = Object.keys(CARRIERS).filter(k => CARRIERS[k].enabled);
   let opts = enabledCodes.map(code =>
     `<option value="${code}" ${code === draft.carrier ? 'selected' : ''}>${code} ${esc(CARRIERS[code].name)}</option>`).join('');
@@ -1072,7 +1064,7 @@ function openForm(mode, id){
   formDirty = false; openModal('dlg-p2');
 }
 function fillForm(){
-  $('#f-id').value = draft.id; $('#f-name').value = draft.name;
+  $('#f-name').value = draft.name;
   $('#f-type').value = draft.type || '';
   $('#f-vin').value = draft.vin || '';
   $('#f-engine-model').value = draft.engineModel || '';
@@ -1106,13 +1098,12 @@ function onCarrierChange(dirty){
   if (dirty !== false) markDirty();
 }
 function saveForm(){
-  const id = $('#f-id').value.trim(), name = $('#f-name').value.trim();
+  const plate = $('#f-plate').value.trim().toUpperCase(), name = $('#f-name').value.trim();
   const type = $('#f-type').value, vin = $('#f-vin').value.trim().toUpperCase();
-  const plate = $('#f-plate').value.trim().toUpperCase();
   const load = $('#f-load').value.trim(), volume = $('#f-volume').value.trim(), carrier = $('#f-carrier').value;
-  if (!id) { ensureSec(0); $('#f-id').focus(); toast('请填写车辆编码', 'error'); return; }
-  if (!/^[A-Za-z0-9_-]+$/.test(id)) { ensureSec(0); toast('车辆编码仅允许字母、数字、-、_', 'error'); return; }
-  if (!editingId && vehicles.some(c => c.id === id)) { ensureSec(0); toast('车辆编码已存在', 'error'); return; }
+  if (!plate) { ensureSec(0); $('#f-plate').focus(); toast('请填写车牌号', 'error'); return; }
+  if (!/^[一-龥][A-Z][A-Z0-9]{5,6}$/.test(plate)) { ensureSec(0); $('#f-plate').focus(); toast('车牌号格式不正确（省份简称+字母+5~6位）', 'error'); return; }
+  if (vehicles.some(c => c.plate.toUpperCase() === plate && c.id !== editingId)) { ensureSec(0); $('#f-plate').focus(); toast('车牌号已存在', 'error'); return; }
   if (!name) { ensureSec(0); $('#f-name').focus(); toast('请填写车辆名称', 'error'); return; }
   if (!type) { ensureSec(0); toast('请选择车辆类型', 'error'); return; }
   if (!vin) { ensureSec(0); $('#f-vin').focus(); toast('请填写车辆识别代码（VIN）', 'error'); return; }
@@ -1133,9 +1124,6 @@ function saveForm(){
     if (!hzCls.length) { ensureSec(1); toast('请勾选危化品运输类别（至少 1 个）', 'error'); return; }
     draft.cls = hzCls;
   } else draft.cls = [];
-  if (!plate) { ensureSec(0); $('#f-plate').focus(); toast('请填写车牌号', 'error'); return; }
-  if (!/^[一-龥][A-Z][A-Z0-9]{5,6}$/.test(plate)) { ensureSec(0); toast('车牌号格式不正确（省份简称+字母+5~6位）', 'error'); return; }
-  if (vehicles.some(c => c.plate.toUpperCase() === plate && c.id !== editingId)) { ensureSec(0); toast('车牌号已存在', 'error'); return; }
   if (!carrier) { ensureSec(0); toast('请选择承运商', 'error'); return; }
   if (!CARRIERS[carrier] || !CARRIERS[carrier].enabled) { ensureSec(0); toast('承运商未启用，不可选择', 'error'); return; }
   const dids = draft.drivers.map(d => (d.id || '').trim());
@@ -1144,7 +1132,7 @@ function saveForm(){
   if (unknown.length) { ensureSec(2); toast(`司机 ${unknown.join('、')} 不存在或未启用，不可新增关联`, 'error'); return; }
   if (new Set(dids).size !== dids.length) { ensureSec(2); toast('同一司机不可重复关联', 'error'); return; }
   if (draft.drivers.filter(d => d.primary).length > 1) { ensureSec(2); toast('同一车辆仅允许一名主驾', 'error'); return; }
-  draft.id = id; draft.name = name; draft.type = type; draft.vin = vin;
+  draft.id = editingId || plate; draft.name = name; draft.type = type; draft.vin = vin;
   draft.load = Number(load); draft.volume = volume === '' ? '' : Number(volume); draft.plate = plate;
   draft.engineModel = $('#f-engine-model').value.trim();
   draft.engineNo = $('#f-engine-no').value.trim();
@@ -1237,20 +1225,19 @@ function openDetail(id){
   currentDetailId = id;
   const c = vehicles.find(x => x.id === id); if (!c) return;
   const car = CARRIERS[c.carrier];
-  $('#p3-title').textContent = `车辆详情 · ${c.id} ${c.name}`;
+  $('#p3-title').textContent = `车辆详情 · ${c.plate} ${c.name}`;
   $('#p3-tags').innerHTML =
     (c.enabled ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') +
     (car && !car.enabled ? ' <span class="status yellow">承运商已停用</span>' : '') +
     (c.referenced ? ' <span class="status yellow">已被业务单据引用</span>' : '');
   $('#p3-base').innerHTML = [
-    ['车辆编码', `<span class="mono">${esc(c.id)}</span>`], ['车辆名称', esc(c.name)],
+    ['车牌号', `<span class="mono">${esc(c.plate)}</span>`], ['车辆名称', esc(c.name)],
     ['车辆类型', esc(c.type)], ['车辆识别代码（VIN）', `<span class="mono">${esc(c.vin)}</span>`],
     ['发动机型号', c.engineModel ? esc(c.engineModel) : '—'],
     ['发动机号', c.engineNo ? `<span class="mono">${esc(c.engineNo)}</span>` : '—'],
     ['核定载质量', `<span class="mono">${Number(c.load).toLocaleString()} kg</span>`],
     ['车厢容积', (c.volume === '' || c.volume == null) ? '<span class="muted">—（未维护，配载体积校验跳过）</span>' : `<span class="mono">${c.volume} m³</span>`],
     ['车身颜色', c.color ? esc(c.color) : '—'],
-    ['车牌号', `<span class="mono">${esc(c.plate)}</span>`],
     ['GPS设备代码', c.gps ? `<span class="mono">${esc(c.gps)}</span>` : '—'],
     ['危化品运输资质', c.hazmat ? ('<span class="status red">是</span>' + (c.hazmatExpire && c.hazmatExpire < todayISO() ? ' <span class="status yellow">资质已过期</span>' : '')) : '<span class="status gray">否</span>'],
     ['危化品运输许可证号', c.hazmatNo ? `<span class="mono">${esc(c.hazmatNo)}</span>` : '—'],
@@ -1299,7 +1286,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-OM-001-订单管理-原型.html": "../../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-001-客户主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../运营监控/PRD-TM-016-运输异常池-原型.html"};
+  var REL={"PRD-OM-001-订单管理-原型.html": "../../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../运营监控/PRD-TM-016-运输异常池-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

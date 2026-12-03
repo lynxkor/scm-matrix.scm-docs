@@ -2,7 +2,7 @@ OTWB 业务中台 · 原型演示包 V1.5
 构建日期：2026-12-03
 
 一、这是什么
-- 共 39 个高保真交互原型，覆盖基础资料 MDM、订单管理 OMS、运输管理 TMS、结算管理 BMS、司机端 APP，共 5 个模块
+- 共 38 个高保真交互原型，覆盖基础资料 MDM、订单管理 OMS、运输管理 TMS、结算管理 BMS、司机端 APP，共 5 个模块
 - 每个原型均为单文件 HTML（CSS / JS 全部内联），零外部依赖，可完全离线演示
 - 附带统一登录页 index.html、演示总览 app.html 与对应 PRD 文档（docs/，Markdown 原文）
 
@@ -41,21 +41,20 @@ OTWB 业务中台 · 原型演示包 V1.5
 
 六、原型清单
 
-基础资料 MDM（11 个）
-  - PRD-MD-001  客户主数据  V1.5，含 PRD 文档
-  - PRD-MD-002  承运商主数据  V1.4，含 PRD 文档
+基础资料 MDM（10 个）
+  - PRD-MD-002  承运商主数据  V1.5，含 PRD 文档
   - PRD-MD-004  供应商主数据  V1.6，含 PRD 文档
-  - PRD-MD-003  物料主数据  V1.6，含 PRD 文档
+  - PRD-MD-003  物料主数据  V1.7，含 PRD 文档
   - PRD-MD-009  物料供应商地址映射  V1.11，含 PRD 文档
   - PRD-MD-012  包装物料关系  V1.6，含 PRD 文档
   - PRD-MD-014  托盘主数据  V1.0，含 PRD 文档
-  - PRD-MD-007  地址主数据  V1.5，含 PRD 文档
+  - PRD-MD-007  地址主数据  V1.8，含 PRD 文档
   - PRD-MD-008  月台主数据  V1.6，含 PRD 文档
-  - PRD-MD-010  区域主数据  V1.2，含 PRD 文档
+  - PRD-MD-010  区域主数据  V1.3，含 PRD 文档
   - PRD-MD-013  工厂主数据  V1.1，含 PRD 文档
 
 订单管理 OMS（5 个）
-  - PRD-OM-001  订单管理  V1.30，含 PRD 文档
+  - PRD-OM-001  订单管理  V1.37，含 PRD 文档
   - PRD-OM-006  单据类型  V1.1，含 PRD 文档
   - PRD-OM-003  订单流程配置  V1.9，含 PRD 文档
   - PRD-OM-004  合单规则  V1.20，含 PRD 文档
@@ -70,12 +69,12 @@ OTWB 业务中台 · 原型演示包 V1.5
   - PRD-TM-007  系统参数配置  V1.7，含 PRD 文档
   - PRD-TM-013  箱标签追溯  V1.0，含 PRD 文档
   - PRD-TM-008  司机主数据  V1.2，含 PRD 文档
-  - PRD-TM-009  车辆主数据  V1.6，含 PRD 文档
+  - PRD-TM-009  车辆主数据  V1.7，含 PRD 文档
   - PRD-TM-010  路线主数据  V2.5，含 PRD 文档
   - PRD-TM-011  月台日历  V1.2，含 PRD 文档
-  - PRD-TM-012  车队主数据  V1.2，含 PRD 文档
+  - PRD-TM-012  车队主数据  V1.3，含 PRD 文档
   - PRD-TM-005  路线匹配规则  V1.15，含 PRD 文档
-  - PRD-TM-015  承运商分配规则  V2.2，含 PRD 文档
+  - PRD-TM-015  承运商分配规则  V2.3，含 PRD 文档
   - PRD-TM-016  运输异常池  V1.2，含 PRD 文档
   - PRD-TM-014  预约工作台  V1.7，含 PRD 文档
 

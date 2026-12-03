@@ -69,10 +69,7 @@ MODULES = [
 
 # ======================= 原型清单（展示顺序 + 演示文案） =======================
 CATALOG = [
-    # ---- 基础资料 MDM（三类菜单，顺序=菜单展示顺序；司机/车辆/路线已迁入 TMS 基础资料） ----
-    {"id": "PRD-MD-001", "module": "MDM", "group": "合作伙伴", "name": "客户主数据",
-     "rules": "R-MD02~05、16~17、105~106",
-     "desc": "客户档案、客户地址（引用地址主数据，下拉模糊搜索）、授权租户；增删改查 / 启用停用 / 分仓同步 / 导入导出"},
+    # ---- 基础资料 MDM（三类菜单，顺序=菜单展示顺序；客户主数据已下线，司机/车辆/路线已迁入 TMS 基础资料） ----
     {"id": "PRD-MD-002", "module": "MDM", "group": "合作伙伴", "name": "承运商主数据",
      "rules": "R-MD18~26",
      "desc": "承运商档案、结算信息、快递接口配置、授权租户、合同附件"},
@@ -389,12 +386,19 @@ def write_readme(entries: list[dict]) -> None:
 
 
 def write_zip() -> None:
-    if ZIP.exists():
-        ZIP.unlink()
-    with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED) as zf:
+    """生成压缩包。文件被其他进程占用（无法删除/替换）时退回原地覆盖，避免构建中断。"""
+    tmp = ZIP.with_name(ZIP.name + ".tmp")
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:
         for f in sorted(OUT.rglob("*")):
             if f.is_file():
                 zf.write(f, arcname=f"{OUT_NAME}/{f.relative_to(OUT).as_posix()}")
+    try:
+        tmp.replace(ZIP)
+    except PermissionError:
+        with open(ZIP, "wb") as dst, open(tmp, "rb") as src:
+            shutil.copyfileobj(src, dst)
+        tmp.unlink()
+        print(f"[提示] 压缩包被占用，已原地覆盖：{ZIP.name}")
 
 
 # ======================= 演示入口模板 =======================
