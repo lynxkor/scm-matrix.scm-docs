@@ -272,7 +272,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-MD-003 物料主数据 · 高保真交互原型</div>
-    <div class="pb-sub">基础资料 MDM · 货物与包装-物料 · V1.5（草稿） · 物料不维护规格与包装 · 规格/包装见包装物料关系（PRD-MD-012） · 原型 P1/P2/P3/P9 + D1~D5</div>
+    <div class="pb-sub">基础资料 MDM · 货物与包装-物料 · V1.6（草稿） · 数据来源 SAP · 物料按工厂+物料编码联合唯一 · 不维护规格与包装（见 PRD-MD-012） · 原型 P1/P2/P3/P9 + D1~D5</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 物料列表</button>
@@ -318,7 +318,6 @@
     </div>
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-OM-002-承运商分配规则-原型.html')">承运商分配规则</div>
       <div class="sb-item nav" onclick="navTo('PRD-OM-003-订单流程配置-原型.html')">订单流程配置</div>
       <div class="sb-item nav" onclick="navTo('PRD-OM-004-合单规则-原型.html')">合单规则</div>
       <div class="sb-item nav" onclick="navTo('PRD-OM-005-合单监控-原型.html')">合单监控</div>
@@ -333,6 +332,7 @@
     <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
     <div class="sb-item nav" onclick="navTo('PRD-TM-007-系统参数配置-原型.html')">系统参数配置</div>
     <div class="sb-item nav" onclick="navTo('PRD-TM-013-箱标签追溯-原型.html')">箱标签追溯</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-016-运输异常池-原型.html')">运输异常池</div>
     <div class="sb-group"><span class="arr">▶</span>基础资料</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
@@ -344,6 +344,7 @@
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-TM-005-路线匹配规则-原型.html')">路线匹配规则</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-015-承运商分配规则-原型.html')">承运商分配规则</div>
     </div>
   </div>
   <div class="sb-mod"><span class="arr">▶</span>结算管理 BMS</div>
@@ -364,7 +365,7 @@
     <div class="topbar">
       <div class="page-head">
         <span class="page-title">物料主数据</span>
-        <span class="page-sub">基础资料 / 货物与包装 / 物料 · 维护物料档案、规格包装与管控属性</span>
+        <span class="page-sub">基础资料 / 货物与包装 / 物料 · 维护物料档案、工厂归属与管控属性 · 数据来源 SAP</span>
       </div>
       <div class="user-chip"><div class="ava">张</div>主数据管理员 · 张三</div>
     </div>
@@ -376,6 +377,16 @@
         <div class="card">
           <div class="card-b">
             <div class="qgrid">
+              <div class="qitem"><div class="qlabel">工厂编码</div>
+                <select class="sel" id="q-plant">
+                  <option value="全部">全部</option>
+                  <option value="F-1000">F-1000 上海青浦工厂</option>
+                  <option value="F-2000">F-2000 苏州工业园区工厂</option>
+                  <option value="F-3000">F-3000 成都双流工厂</option>
+                  <option value="F-4000">F-4000 宁波北仑工厂</option>
+                  <option value="F-5000">F-5000 广州黄埔工厂</option>
+                  <option value="F-6000">F-6000 合肥高新工厂</option>
+                </select></div>
               <div class="qitem"><div class="qlabel">物料编码</div><input class="txt mono" id="q-code" placeholder="支持模糊匹配"></div>
               <div class="qitem"><div class="qlabel">物料名称</div><input class="txt" id="q-name" placeholder="支持模糊匹配"></div>
               <div class="qitem"><div class="qlabel">物料组</div>
@@ -414,7 +425,7 @@
             <thead>
               <tr>
                 <th class="c-check"><input type="checkbox" id="ck-all"></th>
-                <th>物料编码</th><th>物料名称</th><th>物料组</th><th>计量单位</th>
+                <th>工厂编码</th><th>物料编码</th><th>物料名称</th><th>物料组</th><th>计量单位</th>
                 <th>是否SN管理</th><th>是否危险品</th><th>是否启用</th>
                 <th>授权租户数</th><th>最后更新时间</th><th style="width:180px">操作</th>
               </tr>
@@ -448,24 +459,32 @@
 
           <!-- 分区1 基本信息 -->
           <div class="sec">
-            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>基本信息<span class="cnt">必填：物料编码、物料名称、物料组、计量单位</span></div>
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>基本信息<span class="cnt">必填：工厂编码、物料编码、物料名称</span></div>
             <div class="sec-b">
             <div class="fgrid">
+              <div class="fitem"><div class="flabel"><span class="req">*</span>工厂编码</div>
+                <div class="fctrl"><select class="sel" id="f-plant" onchange="onPlant()">
+                  <option value="">请选择工厂</option>
+                  <option value="F-1000">F-1000 上海青浦工厂</option>
+                  <option value="F-2000">F-2000 苏州工业园区工厂</option>
+                  <option value="F-4000">F-4000 宁波北仑工厂</option>
+                  <option value="F-5000">F-5000 广州黄埔工厂</option>
+                  <option value="F-6000">F-6000 合肥高新工厂</option>
+                </select><div class="hint">引用工厂主数据（PRD-MD-013），仅可选择启用状态工厂；SAP 下发时按上游工厂带出（R-MD116）</div></div></div>
+              <div class="fitem"><div class="flabel">工厂名称</div>
+                <div class="fctrl"><input class="txt" id="f-plant-name" readonly placeholder="选择工厂后自动带出"><div class="hint">带出字段，只读</div></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>物料编码</div>
                 <div class="fctrl"><input class="txt mono" id="f-id" maxlength="30" placeholder="仅字母、数字、-、_" oninput="markDirty()">
-                <div class="hint">物料唯一编码，手工录入；域内唯一（R-MD27），保存后不可修改</div></div></div>
+                <div class="hint">物料编码在工厂内唯一，与工厂编码联合唯一（R-MD27），保存后不可修改</div></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>物料名称</div>
                 <div class="fctrl"><input class="txt" id="f-name" maxlength="120" oninput="markDirty()"><div class="hint">物料全称</div></div></div>
-              <div class="fitem"><div class="flabel"><span class="req">*</span>物料组</div>
+              <div class="fitem"><div class="flabel">物料组</div>
                 <div class="fctrl"><select class="sel" id="f-group" onchange="markDirty()">
-                  <option value="">请选择物料组</option>
+                  <option value="">可不填（预留字段）</option>
                   <option>成品</option><option>半成品</option><option>原材料</option><option>辅料</option><option>包装材料</option>
-                </select><div class="hint">数据字典：物料组（字典自定义维护）</div></div></div>
-              <div class="fitem"><div class="flabel"><span class="req">*</span>计量单位</div>
-                <div class="fctrl"><select class="sel" id="f-unit" onchange="markDirty()">
-                  <option value="">请选择计量单位</option>
-                  <option>件</option><option>台</option><option>组</option><option>根</option><option>支</option><option>个</option><option>kg</option><option>m</option><option>m²</option><option>m³</option><option>L</option>
-                </select><div class="hint">数据字典：计量单位（DICT-007）；订单、运输计划选择物料时带出</div></div></div>
+                </select><div class="hint">数据字典：物料组；预留字段，当前可不填，后续按业务需要启用</div></div></div>
+              <div class="fitem"><div class="flabel">计量单位</div>
+                <div class="fctrl"><input class="txt" id="f-unit" readonly><div class="hint">不提供手工选择：SAP 上游下发带出；手工新增默认 EA（R-MD27）</div></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>是否启用</div>
                 <div class="fctrl">
                   <label class="radio"><input type="radio" name="f-enabled" value="是" checked onchange="markDirty()">是</label>
@@ -655,7 +674,7 @@
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、分仓同步（批量）、导入、导出，勾选记录后执行。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），保存校验依据 R-MD27（物料编码唯一）；【详情】进入 P3 详情页。规则演示数据：M-30001/M-30003/M-30006 已被业务单据引用（删除时触发 R-MD34）；M-30003（第9类 杂项危险物质）、M-30006（第3类 易燃液体）为危险品物料，危险品=是未选类别时保存被拦截（R-MD31），配载按类别匹配车辆资质（R-MD103）；M-30008 已授权 2 个租户，重复关联同一租户触发 R-MD33。
+          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、分仓同步（批量）、导入、导出，勾选记录后执行。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），保存校验依据 R-MD27（物料编码+工厂编码联合唯一，同一工厂下编码不可重复）；工厂编码引用工厂主数据、仅启用工厂可选（R-MD116）；计量单位只读，SAP 下发带出、手工新增默认 EA；物料组可不填；联合唯一演示：M-30001 已在 F-1000 建档，新增同编码选择 F-2000 可保存、选择 F-1000 则提示"该工厂下物料编码已存在"；【详情】进入 P3 详情页。规则演示数据：M-30001/M-30003/M-30006 已被业务单据引用（删除时触发 R-MD34）；M-30003（第9类 杂项危险物质）、M-30006（第3类 易燃液体）为危险品物料，危险品=是未选类别时保存被拦截（R-MD31），配载按类别匹配车辆资质（R-MD103）；M-30008 已授权 2 个租户，重复关联同一租户触发 R-MD33。
         </div>
       </section>
 
@@ -727,7 +746,7 @@
         <div class="fctrl">
           <label class="radio"><input type="radio" name="d4-mode" value="新增" checked>新增</label>
           <label class="radio"><input type="radio" name="d4-mode" value="更新">更新</label>
-          <div class="hint" style="line-height:32px">新增模式要求物料编码唯一；更新模式按物料编码匹配覆盖</div></div></div>
+          <div class="hint" style="line-height:32px">新增模式要求物料编码+工厂编码联合唯一；更新模式按物料编码+工厂编码匹配覆盖</div></div></div>
       <div class="fitem" style="margin-top:12px"><div class="flabel" style="width:80px">模板文件</div>
         <div class="fctrl"><button class="btn sm" onclick="toast('物料导入模板下载中…','info')">⬇ 下载模板</button></div></div>
       <div class="fitem" style="margin-top:12px"><div class="flabel" style="width:80px">选择文件</div>
@@ -735,7 +754,7 @@
       <div id="d4-result" class="result-box hidden">
         导入完成：成功 <b style="color:var(--brand)">8</b> 行，失败 <b style="color:var(--red)">2</b> 行。
         <a href="javascript:;" onclick="toast('错误明细文件下载中…','info')">下载错误明细</a>
-        <div class="hint">物料编码/物料名称/物料组/计量单位必输且编码唯一；校验失败行不入库，错误文件注明原因，修改后可重新导入</div>
+        <div class="hint">工厂编码/物料编码/物料名称必输；物料编码+工厂编码联合唯一（R-MD27）；工厂须存在且启用（R-MD116）；物料组可空；计量单位未提供时默认 EA；校验失败行不入库，错误文件注明原因，修改后可重新导入</div>
       </div>
     </div>
     <div class="modal-f">
@@ -809,43 +828,54 @@ const TENANTS = {
   'T-20003': { name:'鹏城国际货运（深圳）有限公司', admin:'赵鹏城', status:'停用' },
   'T-20004': { name:'蓉城供应链协同平台', admin:'周蓉', status:'启用' }
 };
+const FACTORIES = {
+  'F-1000': { name:'上海青浦工厂',     status:'启用' },
+  'F-2000': { name:'苏州工业园区工厂', status:'启用' },
+  'F-3000': { name:'成都双流工厂',     status:'停用' },
+  'F-4000': { name:'宁波北仑工厂',     status:'启用' },
+  'F-5000': { name:'广州黄埔工厂',     status:'启用' },
+  'F-6000': { name:'合肥高新工厂',     status:'启用' }
+};
 let materials = [
-  { id:'M-30001', name:'无线蓝牙耳机 X3 Pro', desc:'标配充电盒与两副耳塞，出货前需完成 SN 激活校验。',
+  { id:'M-30001', plant:'F-1000', name:'无线蓝牙耳机 X3 Pro', desc:'标配充电盒与两副耳塞，出货前需完成 SN 激活校验。',
     group:'成品', unit:'件', sn:true, danger:false,
     enabled:true, referenced:true, updateTime:'2026-11-18 14:22:31',
     tenants:[ { id:'T-20001', linkedAt:'2026-03-12 10:20:00' } ] },
-  { id:'M-30002', name:'智能温控柜 800L', desc:'医疗冷链场景，运输全程温控记录。',
+  { id:'M-30002', plant:'F-2000', name:'智能温控柜 800L', desc:'医疗冷链场景，运输全程温控记录。',
     group:'成品', unit:'台', sn:true, danger:false,
     enabled:true, referenced:true, updateTime:'2026-11-16 09:05:12', tenants:[] },
-  { id:'M-30003', name:'锂电池组 48V 20Ah', desc:'Class 9 危险品，需危险品资质承运商运输。',
+  { id:'M-30003', plant:'F-1000', name:'锂电池组 48V 20Ah', desc:'Class 9 危险品，需危险品资质承运商运输。',
     group:'半成品', unit:'组', sn:true, danger:true, dangerCls:'第9类 杂项危险物质',
     enabled:true, referenced:true, updateTime:'2026-11-10 16:44:03', tenants:[] },
-  { id:'M-30004', name:'ABS 阻燃料 25kg 装', desc:'注塑原材料，按袋收发。',
+  { id:'M-30004', plant:'F-2000', name:'ABS 阻燃料 25kg 装', desc:'注塑原材料，按袋收发。',
     group:'原材料', unit:'kg', sn:false, danger:false,
     enabled:true, referenced:false, updateTime:'2026-11-19 11:30:45', tenants:[] },
-  { id:'M-30005', name:'印刷电路板 PCBA-A12', desc:'',
+  { id:'M-30005', plant:'F-4000', name:'印刷电路板 PCBA-A12', desc:'',
     group:'半成品', unit:'件', sn:true, danger:false,
     enabled:false, referenced:false, updateTime:'2026-11-12 10:18:26', tenants:[] },
-  { id:'M-30006', name:'工业乙醇（分析纯）', desc:'易燃液体，专用铁桶包装。',
+  { id:'M-30006', plant:'F-5000', name:'工业乙醇（分析纯）', desc:'易燃液体，专用铁桶包装。',
     group:'辅料', unit:'L', sn:false, danger:true, dangerCls:'第3类 易燃液体',
     enabled:true, referenced:true, updateTime:'2026-11-17 15:02:57', tenants:[] },
-  { id:'M-30007', name:'瓦楞纸箱坯料（平板）', desc:'规格未维护，仅记录净重。',
+  { id:'M-30007', plant:'F-6000', name:'瓦楞纸箱坯料（平板）', desc:'规格未维护，仅记录净重。',
     group:'包装材料', unit:'个', sn:false, danger:false,
     enabled:true, referenced:false, updateTime:'2026-11-05 13:40:19', tenants:[] },
-  { id:'M-30008', name:'产品说明书（中英文）', desc:'随机附件。',
+  { id:'M-30008', plant:'F-1000', name:'产品说明书（中英文）', desc:'随机附件。',
     group:'辅料', unit:'个', sn:false, danger:false,
     enabled:true, referenced:false, updateTime:'2026-11-20 09:55:33',
     tenants:[ { id:'T-20002', linkedAt:'2026-05-08 09:12:33' },
               { id:'T-20004', linkedAt:'2026-09-21 16:40:10' } ] }
 ];
+/* 内部唯一键：物料编码 + 工厂编码（R-MD27），列表/勾选/编辑均按该键定位 */
+const mkey = m => m.id + '@' + m.plant;
+const mlabel = m => `${m.id}（${m.plant}）`;
 
 /* ================= 状态 ================= */
-let sel = new Set();          // P1 勾选的物料编码
-let pending = [];             // D1/D2/D3 确认框待操作的物料编码（工具栏批量或行内单条）
-let editingId = null;         // P2 编辑模式物料编码（null=新增）
+let sel = new Set();          // P1 勾选的物料唯一键（物料编码@工厂编码）
+let pending = [];             // D1/D2/D3 确认框待操作的物料唯一键（工具栏批量或行内单条）
+let editingKey = null;        // P2 编辑模式物料唯一键（null=新增）
 let draft = null;             // P2 工作副本
 let formDirty = false;        // B11 未保存提示
-let currentDetailId = null;   // P3 当前物料
+let currentDetailKey = null;  // P3 当前物料唯一键
 
 /* ================= 界面切换 ================= */
 function switchScreen(k){
@@ -863,10 +893,11 @@ function ensureSec(i){
 
 /* ================= P1 列表 ================= */
 function getFiltered(){
-  const q = { code: $('#q-code').value.trim().toLowerCase(), name: $('#q-name').value.trim(),
+  const q = { plant: $('#q-plant').value, code: $('#q-code').value.trim().toLowerCase(), name: $('#q-name').value.trim(),
               group: $('#q-group').value, sn: $('#q-sn').value,
               danger: $('#q-danger').value, enabled: $('#q-enabled').value };
   return materials.filter(m =>
+    (q.plant === '全部' || m.plant === q.plant) &&
     (!q.code || m.id.toLowerCase().includes(q.code)) &&
     (!q.name || m.name.includes(q.name)) &&
     (q.group === '全部' || m.group === q.group) &&
@@ -880,11 +911,12 @@ function renderList(){
   $('#p1-selcount').textContent = sel.size;
   $('#p1-tbody').innerHTML = list.map(m => {
     return `
-    <tr data-id="${esc(m.id)}" class="${sel.has(m.id) ? 'selected' : ''}">
-      <td class="c-check"><input type="checkbox" ${sel.has(m.id) ? 'checked' : ''}></td>
+    <tr data-key="${esc(mkey(m))}" class="${sel.has(mkey(m)) ? 'selected' : ''}">
+      <td class="c-check"><input type="checkbox" ${sel.has(mkey(m)) ? 'checked' : ''}></td>
+      <td class="mono">${esc(m.plant)}</td>
       <td class="mono">${esc(m.id)}</td>
       <td>${esc(m.name)}</td>
-      <td>${esc(m.group)}</td>
+      <td>${m.group ? esc(m.group) : '<span class="muted">—</span>'}</td>
       <td>${esc(m.unit || '—')}</td>
       <td>${m.sn ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
       <td>${m.danger ? `<span class="status red">是</span> <span class="status red" title="${esc(m.dangerCls || '')}">${esc((m.dangerCls || '未维护').slice(0, 3))}</span>` : '<span class="status gray">否</span>'}</td>
@@ -892,42 +924,43 @@ function renderList(){
       <td class="mono">${m.tenants.length}</td>
       <td class="muted mono">${esc(m.updateTime)}</td>
       <td class="c-act">
-        <button class="act" onclick="event.stopPropagation();rowAct('view','${esc(m.id)}')">详情</button><span class="act-sep">|</span><button class="act" onclick="event.stopPropagation();rowAct('edit','${esc(m.id)}')">编辑</button><span class="act-sep">|</span><button class="act danger" onclick="event.stopPropagation();rowAct('delete','${esc(m.id)}')">删除</button><span class="act-sep">|</span>${m.enabled
-          ? `<button class="act" onclick="event.stopPropagation();rowAct('disable','${esc(m.id)}')">停用</button>`
-          : `<button class="act" onclick="event.stopPropagation();rowAct('enable','${esc(m.id)}')">启用</button>`}
+        <button class="act" onclick="event.stopPropagation();rowAct('view','${esc(mkey(m))}')">详情</button><span class="act-sep">|</span><button class="act" onclick="event.stopPropagation();rowAct('edit','${esc(mkey(m))}')">编辑</button><span class="act-sep">|</span><button class="act danger" onclick="event.stopPropagation();rowAct('delete','${esc(mkey(m))}')">删除</button><span class="act-sep">|</span>${m.enabled
+          ? `<button class="act" onclick="event.stopPropagation();rowAct('disable','${esc(mkey(m))}')">停用</button>`
+          : `<button class="act" onclick="event.stopPropagation();rowAct('enable','${esc(mkey(m))}')">启用</button>`}
       </td>
     </tr>`;
-  }).join('') || `<tr><td colspan="11" class="empty">未查询到符合条件的物料记录</td></tr>`;
-  $$('#p1-tbody tr[data-id]').forEach(tr =>
-    tr.addEventListener('click', () => { const id = tr.dataset.id;
-      sel.has(id) ? sel.delete(id) : sel.add(id); renderList(); }));
-  $('#ck-all').checked = list.length > 0 && list.every(m => sel.has(m.id));
+  }).join('') || `<tr><td colspan="12" class="empty">未查询到符合条件的物料记录</td></tr>`;
+  $$('#p1-tbody tr[data-key]').forEach(tr =>
+    tr.addEventListener('click', () => { const key = tr.dataset.key;
+      sel.has(key) ? sel.delete(key) : sel.add(key); renderList(); }));
+  $('#ck-all').checked = list.length > 0 && list.every(m => sel.has(mkey(m)));
 }
-function resetQuery(){ $('#q-code').value = ''; $('#q-name').value = '';
+function resetQuery(){ $('#q-plant').value = '全部';
+  $('#q-code').value = ''; $('#q-name').value = '';
   $('#q-group').value = '全部'; $('#q-sn').value = '全部';
   $('#q-danger').value = '全部'; $('#q-enabled').value = '全部'; renderList(); }
 $('#ck-all').addEventListener('change', function(){
   const list = getFiltered();
-  if (this.checked) list.forEach(m => sel.add(m.id)); else list.forEach(m => sel.delete(m.id));
+  if (this.checked) list.forEach(m => sel.add(mkey(m))); else list.forEach(m => sel.delete(mkey(m)));
   renderList();
 });
 
 /* ================= P1 工具栏（批量：B01/B03/B05~B09，作用于勾选记录；B02/B04 仅行内操作列） ================= */
 function tb(action){
-  const arr = [...sel].map(id => materials.find(m => m.id === id)).filter(Boolean);
+  const arr = [...sel].map(key => materials.find(m => mkey(m) === key)).filter(Boolean);
   if (action === 'add') { openForm('new'); return; }
   if (action === 'import') { openModal('dlg-d4'); return; }
   if (!arr.length) { toast('请先勾选物料记录', 'error'); return; }
-  const ids = arr.map(m => m.id).join('、');
+  const labels = arr.map(mlabel).join('、');
   switch (action) {
     case 'delete':
-      pending = arr.map(m => m.id);
-      $('#d1-count').textContent = arr.length; $('#d1-ids').textContent = ids; openModal('dlg-d1'); break;
+      pending = arr.map(mkey);
+      $('#d1-count').textContent = arr.length; $('#d1-ids').textContent = labels; openModal('dlg-d1'); break;
     case 'disable': {
       const ok = arr.filter(m => m.enabled);
       if (!ok.length) { toast('请勾选"是否启用=是"的物料记录', 'error'); return; }
-      pending = ok.map(m => m.id);
-      $('#d2-count').textContent = ok.length; $('#d2-ids').textContent = ok.map(m => m.id).join('、');
+      pending = ok.map(mkey);
+      $('#d2-count').textContent = ok.length; $('#d2-ids').textContent = ok.map(mlabel).join('、');
       openModal('dlg-d2'); break; }
     case 'enable': {
       const ok = arr.filter(m => !m.enabled);
@@ -935,8 +968,8 @@ function tb(action){
       ok.forEach(m => m.enabled = true); renderList();
       toast(`已启用 ${ok.length} 条物料记录`, 'success'); break; }
     case 'sync':
-      pending = arr.map(m => m.id);
-      $('#d3-count').textContent = arr.length; $('#d3-ids').textContent = ids; openModal('dlg-d3'); break;
+      pending = arr.map(mkey);
+      $('#d3-count').textContent = arr.length; $('#d3-ids').textContent = labels; openModal('dlg-d3'); break;
     case 'export':
       $('#d5-cnt').textContent = sel.size; $('#d5-qcnt').textContent = getFiltered().length;
       openModal('dlg-d5'); break;
@@ -944,36 +977,36 @@ function tb(action){
 }
 
 /* ---- P1 行内操作列：与工具栏 B02/B03/B04/B07~B09 共用逻辑，对当前行单条执行 ---- */
-function rowAct(action, id){
-  const m = materials.find(x => x.id === id); if (!m) return;
+function rowAct(action, key){
+  const m = materials.find(x => mkey(x) === key); if (!m) return;
   switch (action) {
-    case 'view': openDetail(id); break;
-    case 'edit': openForm('edit', id); break;
+    case 'view': openDetail(key); break;
+    case 'edit': openForm('edit', key); break;
     case 'delete':
-      pending = [id];
-      $('#d1-count').textContent = 1; $('#d1-ids').textContent = id; openModal('dlg-d1'); break;
+      pending = [key];
+      $('#d1-count').textContent = 1; $('#d1-ids').textContent = mlabel(m); openModal('dlg-d1'); break;
     case 'disable':
-      pending = [id];
-      $('#d2-count').textContent = 1; $('#d2-ids').textContent = id; openModal('dlg-d2'); break;
+      pending = [key];
+      $('#d2-count').textContent = 1; $('#d2-ids').textContent = mlabel(m); openModal('dlg-d2'); break;
     case 'enable':
       m.enabled = true; renderList();
-      toast(`已启用物料 ${id}`, 'success'); break;
+      toast(`已启用物料 ${mlabel(m)}`, 'success'); break;
   }
 }
 
 /* ================= 弹窗动作（B17~B22，按 pending 目标执行） ================= */
 function doDelete(){
-  const arr = pending.map(id => materials.find(m => m.id === id)).filter(Boolean);
+  const arr = pending.map(key => materials.find(m => mkey(m) === key)).filter(Boolean);
   const bad = arr.filter(m => m.referenced);
   closeModal('dlg-d1'); pending = [];
-  if (bad.length) { toast(`物料 ${bad.map(m => m.id).join('、')} 已被业务数据引用，不可删除，请使用停用（R-MD34）`, 'error'); return; }
-  materials = materials.filter(m => !arr.some(x => x.id === m.id));
-  arr.forEach(m => sel.delete(m.id));
+  if (bad.length) { toast(`物料 ${bad.map(mlabel).join('、')} 已被业务数据引用，不可删除，请使用停用（R-MD34）`, 'error'); return; }
+  materials = materials.filter(m => !arr.some(x => mkey(x) === mkey(m)));
+  arr.forEach(m => sel.delete(mkey(m)));
   renderList();
   toast(`已删除 ${arr.length} 条物料记录（逻辑删除，保留档案供历史单据追溯）`, 'success');
 }
 function doDisable(){
-  const arr = pending.map(id => materials.find(m => m.id === id)).filter(Boolean);
+  const arr = pending.map(key => materials.find(m => mkey(m) === key)).filter(Boolean);
   arr.forEach(m => m.enabled = false);
   closeModal('dlg-d2'); pending = []; renderList();
   toast(`已停用 ${arr.length} 条物料记录`, 'success');
@@ -1006,23 +1039,31 @@ function onDanger(){
   if (!yes) $('#f-danger-cls').value = '';
   syncDangerWarn(); markDirty();
 }
-function openForm(mode, id){
-  editingId = mode === 'edit' ? id : null;
-  const src = mode === 'edit' ? materials.find(m => m.id === id) : null;
+function openForm(mode, key){
+  editingKey = mode === 'edit' ? key : null;
+  const src = mode === 'edit' ? materials.find(m => mkey(m) === key) : null;
   draft = src ? JSON.parse(JSON.stringify(src))
-              : { id:'', name:'', desc:'', group:'', unit:'', sn:false, danger:false, dangerCls:'', enabled:true, tenants:[] };
-  $('#p2-title').textContent = mode === 'edit' ? `编辑物料 · ${draft.id}` : '新增物料';
+              : { id:'', plant:'', name:'', desc:'', group:'', unit:'EA', sn:false, danger:false, dangerCls:'', enabled:true, tenants:[] };
+  $('#p2-title').textContent = mode === 'edit' ? `编辑物料 · ${mlabel(draft)}` : '新增物料';
   $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
   $('#f-id').disabled = mode === 'edit';
+  $('#f-plant').disabled = mode === 'edit';
   fillForm(); renderTenants();
   $$('#dlg-p2 .sec').forEach(s => s.classList.remove('closed'));
   const mb = $('#dlg-p2 .modal-b'); if (mb) mb.scrollTop = 0;
   formDirty = false; openModal('dlg-p2');
 }
+function onPlant(){
+  const p = $('#f-plant').value;
+  $('#f-plant-name').value = FACTORIES[p] ? FACTORIES[p].name : '';
+  markDirty();
+}
 function fillForm(){
   $('#f-id').value = draft.id; $('#f-name').value = draft.name;
+  $('#f-plant').value = draft.plant || '';
+  $('#f-plant-name').value = FACTORIES[draft.plant] ? FACTORIES[draft.plant].name : '';
   $('#f-desc').value = draft.desc || ''; $('#f-group').value = draft.group || '';
-  $('#f-unit').value = draft.unit || '';
+  $('#f-unit').value = draft.unit || 'EA';
   setRadio('f-enabled', draft.enabled ? '是' : '否');
   setRadio('f-sn', draft.sn ? '是' : '否');
   setRadio('f-danger', draft.danger ? '是' : '否');
@@ -1031,19 +1072,23 @@ function fillForm(){
   syncDangerWarn();
 }
 function saveForm(){
-  const id = $('#f-id').value.trim(), name = $('#f-name').value.trim(), group = $('#f-group').value, unit = $('#f-unit').value;
+  const plant = $('#f-plant').value;
+  const id = $('#f-id').value.trim(), name = $('#f-name').value.trim(), group = $('#f-group').value, unit = $('#f-unit').value.trim() || 'EA';
+  const orig = editingKey ? materials.find(m => mkey(m) === editingKey) : null;
+  if (!plant) { ensureSec(0); $('#f-plant').focus(); toast('请选择工厂', 'error'); return; }
+  if (!FACTORIES[plant]) { ensureSec(0); toast('工厂不存在，请重新选择（R-MD116）', 'error'); return; }
+  if ((!orig || orig.plant !== plant) && FACTORIES[plant].status !== '启用') { ensureSec(0); toast('工厂未启用，不可选择（R-MD116）', 'error'); return; }
   if (!id) { ensureSec(0); $('#f-id').focus(); toast('请填写物料编码', 'error'); return; }
   if (!/^[A-Za-z0-9_-]+$/.test(id)) { ensureSec(0); toast('物料编码仅允许字母、数字、-、_', 'error'); return; }
-  if (!editingId && materials.some(m => m.id === id)) { ensureSec(0); toast('物料编码已存在（R-MD27）', 'error'); return; }
+  if (materials.some(m => m.plant === plant && m.id === id && (!orig || mkey(m) !== editingKey))) {
+    ensureSec(0); toast('该工厂下物料编码已存在（R-MD27）', 'error'); return; }
   if (!name) { ensureSec(0); $('#f-name').focus(); toast('请填写物料名称', 'error'); return; }
-  if (!group) { ensureSec(0); toast('请选择物料组', 'error'); return; }
-  if (!unit) { ensureSec(0); toast('请选择计量单位', 'error'); return; }
   const tids = draft.tenants.map(t => (t.id || '').trim());
   if (tids.some(v => !v)) { ensureSec(2); toast('租户ID不能为空，请填写或删除该行', 'error'); return; }
   const unknown = tids.filter(v => !TENANTS[v] || TENANTS[v].status !== '启用');
   if (unknown.length) { ensureSec(2); toast(`租户 ${unknown.join('、')} 不存在或未启用，不可关联（R-MD33）`, 'error'); return; }
   if (new Set(tids).size !== tids.length) { ensureSec(2); toast('同一租户不可重复关联（R-MD33）', 'error'); return; }
-  draft.id = id; draft.name = name; draft.group = group; draft.unit = unit;
+  draft.id = id; draft.plant = plant; draft.name = name; draft.group = group; draft.unit = unit;
   draft.desc = $('#f-desc').value.trim();
   draft.sn = getRadio('f-sn') === '是';
   draft.danger = getRadio('f-danger') === '是';
@@ -1052,18 +1097,18 @@ function saveForm(){
   draft.enabled = getRadio('f-enabled') === '是';
   draft.tenants.forEach((t, i) => { t.id = tids[i]; if (!t.linkedAt) t.linkedAt = now(); });
   draft.updateTime = now();
-  if (editingId) { const i = materials.findIndex(m => m.id === editingId); draft.referenced = materials[i].referenced; materials[i] = draft; }
+  if (editingKey) { const i = materials.findIndex(m => mkey(m) === editingKey); draft.referenced = materials[i].referenced; materials[i] = draft; }
   else { draft.referenced = false; materials.push(draft); }
-  closeModal('dlg-p2'); sel.clear(); renderList(); editingId = null; formDirty = false;
-  if (!$('#screen-p3').classList.contains('hidden') && currentDetailId) openDetail(currentDetailId);
+  closeModal('dlg-p2'); sel.clear(); renderList(); editingKey = null; formDirty = false;
+  if (!$('#screen-p3').classList.contains('hidden') && currentDetailKey) openDetail(currentDetailKey);
   toast('保存成功', 'success');
   if (draft.danger) toast('危险品物料，请注意承运资质与运输管控（R-MD31）', 'warn');
 }
 function cancelForm(){
   if (formDirty) openModal('dlg-leave');
-  else { editingId = null; closeModal('dlg-p2'); }
+  else { editingKey = null; closeModal('dlg-p2'); }
 }
-function leaveConfirm(){ closeModal('dlg-leave'); closeModal('dlg-p2'); editingId = null; formDirty = false; }
+function leaveConfirm(){ closeModal('dlg-leave'); closeModal('dlg-p2'); editingKey = null; formDirty = false; }
 
 /* ---- P2 分区4：授权租户（B12/B13/B14，R-MD33） ---- */
 function renderTenants(){
@@ -1108,17 +1153,18 @@ function linkTenants(){
 }
 
 /* ================= P3 物料详情（B15/B16） ================= */
-function openDetail(id){
-  currentDetailId = id;
-  const m = materials.find(x => x.id === id); if (!m) return;
-  $('#p3-title').textContent = `物料详情 · ${m.id} ${m.name}`;
+function openDetail(key){
+  currentDetailKey = key;
+  const m = materials.find(x => mkey(x) === key); if (!m) return;
+  $('#p3-title').textContent = `物料详情 · ${m.id}（${m.plant}）${m.name}`;
   $('#p3-tags').innerHTML =
     (m.enabled ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') +
     (m.danger ? ' <span class="status red">危险品</span>' : '') +
     (m.referenced ? ' <span class="status yellow">已被业务单据引用</span>' : '');
   $('#p3-base').innerHTML = [
+    ['工厂编码', `<span class="mono">${esc(m.plant)}</span>`], ['工厂名称', esc(FACTORIES[m.plant] ? FACTORIES[m.plant].name : '—')],
     ['物料编码', `<span class="mono">${esc(m.id)}</span>`], ['物料名称', esc(m.name)],
-    ['物料组', esc(m.group)], ['计量单位', esc(m.unit || '—')], ['是否启用', m.enabled ? '是' : '否'],
+    ['物料组', m.group ? esc(m.group) : '—'], ['计量单位', esc(m.unit || '—')], ['是否启用', m.enabled ? '是' : '否'],
     ['物料描述', m.desc ? esc(m.desc) : '—'], ['最后更新时间', `<span class="mono">${esc(m.updateTime)}</span>`]
   ].map(([k, v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
   $('#p3-ctrl').innerHTML = [
@@ -1137,13 +1183,13 @@ function openDetail(id){
     }).join('') || `<tr><td colspan="5" class="empty">未关联授权租户</td></tr>`) + `</tbody>`;
   switchScreen('p3');
 }
-function p3Edit(){ if (currentDetailId) openForm('edit', currentDetailId); }
+function p3Edit(){ if (currentDetailKey) openForm('edit', currentDetailKey); }
 
 /* ================= 顶部页签切换 ================= */
 $$('.ptab').forEach(t => t.addEventListener('click', () => {
   const k = t.dataset.k;
-  if (k === 'p2') { openForm(editingId ? 'edit' : 'new', editingId || undefined); return; }
-  if (k === 'p3') { openDetail(currentDetailId || materials[0].id); return; }
+  if (k === 'p2') { openForm(editingKey ? 'edit' : 'new', editingKey || undefined); return; }
+  if (k === 'p3') { openDetail(currentDetailKey || mkey(materials[0])); return; }
   switchScreen(k);
 }));
 
@@ -1162,7 +1208,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-OM-001-订单管理-原型.html": "../../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-002-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-001-客户主数据-原型.html": "../合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "PRD-MD-014-托盘主数据-原型.html"};
+  var REL={"PRD-OM-001-订单管理-原型.html": "../../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-001-客户主数据-原型.html": "../合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

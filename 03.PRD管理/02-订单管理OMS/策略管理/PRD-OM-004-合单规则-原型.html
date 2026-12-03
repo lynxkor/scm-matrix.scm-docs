@@ -384,7 +384,6 @@
     </div>
     <div class="sb-group open"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items">
-      <div class="sb-item nav" onclick="navTo('PRD-OM-002-承运商分配规则-原型.html')">承运商分配规则</div>
       <div class="sb-item nav" onclick="navTo('PRD-OM-003-订单流程配置-原型.html')">订单流程配置</div>
       <div class="sb-item nav active" onclick="navTo('PRD-OM-004-合单规则-原型.html')">合单规则</div>
       <div class="sb-item nav" onclick="navTo('PRD-OM-005-合单监控-原型.html')">合单监控</div>
@@ -399,6 +398,7 @@
     <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
     <div class="sb-item nav" onclick="navTo('PRD-TM-007-系统参数配置-原型.html')">系统参数配置</div>
     <div class="sb-item nav" onclick="navTo('PRD-TM-013-箱标签追溯-原型.html')">箱标签追溯</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-016-运输异常池-原型.html')">运输异常池</div>
     <div class="sb-group"><span class="arr">▶</span>基础资料</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
@@ -410,6 +410,7 @@
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-TM-005-路线匹配规则-原型.html')">路线匹配规则</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-015-承运商分配规则-原型.html')">承运商分配规则</div>
     </div>
   </div>
   <div class="sb-mod"><span class="arr">▶</span>结算管理 BMS</div>
@@ -889,7 +890,6 @@ const FIXED_CONDS = [
   ['订单状态', '均为「已审核」（新建订单须先审核，直接发布订单不参与合单）', '系统固定'],
   ['收货工厂相同', '收货工厂一致', '确认字段'],
   ['供应商非空（可多供应商）', '每张订单供应商代码非空，不要求组内一致（支持多供应商多取货点；为空→「供应商未匹配」异常）', '系统固定'],
-  ['承运商相同', '承运商代码一致且非空（为空→「承运商未匹配」异常）', '确认字段'],
   ['发货地址相同', '地址编码一致', '确认字段'],
   ['收货地址相同', '地址编码一致', '确认字段'],
   ['要求到货时间相同', '到货时间窗开始/结束均一致；无时间窗按「时段宽度」兜底', '确认字段'],
@@ -939,7 +939,7 @@ let rules = [
 
 /* ================= 模拟候选订单 ================= */
 const SIM_ORDERS = [
-  /* A 组：零部件 / 同收货工厂·承运商·发货/收货地址·时间窗（供应商可不同） */
+  /* A 组：零部件 / 同收货工厂·发货/收货地址·时间窗（供应商、承运商可不同） */
   { id:'OM-20261126-0011', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
     pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:12.4, wt:2100,
@@ -1240,11 +1240,6 @@ function simulate(){
         desc:`订单 ${o.id} 供应商为空，未参与合单` });
       unmerged.push({ o, why:'供应商为空，不参与合单（R-OM36）' }); return;
     }
-    if (!o.carr) {
-      exceptions.push({ code:'CONS_CARR_MISSING', level:EXC_LEVEL.CONS_CARR_MISSING, objType:'订单', objNo:o.id,
-        desc:`订单 ${o.id} 承运商为空，未参与合单` });
-      unmerged.push({ o, why:'承运商为空，不参与合单（R-OM36）' }); return;
-    }
     const r = ruleFor(o);
     if (!r) { unmerged.push({ o, why:noRuleWhy(o) }); return; }
     const single = basisPct(o.vol, o.wt, r);
@@ -1258,7 +1253,7 @@ function simulate(){
         desc:`订单 ${o.id} 单张装载率 ${single.toFixed(1)}%，不参与合单` });
       unmerged.push({ o, why:`单张装载率 ${single.toFixed(1)}% >100%，单独成单（R-OM37）` }); return;
     }
-    const k = [r.id, o.factory, o.carr, o.from, o.to, o.pickWin, o.arriveWin].join('|');
+    const k = [r.id, o.factory, o.from, o.to, o.pickWin, o.arriveWin].join('|');
     if (!buckets.has(k)) buckets.set(k, { rule:r, orders:[] });
     buckets.get(k).orders.push(o);
   });
@@ -1339,7 +1334,7 @@ function runSim(){
           </span>
         </div>
         <div class="grp-sub">
-          收货工厂 ${esc(s.factory)} · 供应商 ${esc(s.supp)} ${esc(SUPPLIERS[s.supp]||'')} · 承运商 ${esc(s.carr)} ${esc(CARRIERS[s.carr]||'')} ·
+          收货工厂 ${esc(s.factory)} · 供应商 ${esc(s.supp)} ${esc(SUPPLIERS[s.supp]||'')} ·
           ${esc(s.from)} ${esc(ADDRESSES[s.from]||'')} → ${esc(s.to)} ${esc(ADDRESSES[s.to]||'')}<br>
           提货时间窗 ${esc(s.pickWin)} · 到货时间窗 ${esc(s.arriveWin)} · 装载率口径 ${esc(g.rule.loadBasis)} · 基准 ${esc(g.rule.base)}
         </div>
@@ -1363,14 +1358,13 @@ function runSim(){
 
   html += `<div class="sub-h">② 未合并订单<span class="muted" style="font-weight:400;font-size:12px">（保持原单状态，等待下一轮合单或单独发布）</span></div>
     <div class="tbl-wrap"><table class="sub-tb stripe" style="min-width:1000px">
-      <thead><tr><th>订单号</th><th>场景</th><th>单据类型</th><th>收货工厂</th><th>承运商</th><th class="cell-num">体积(m³)</th><th>未合并原因</th></tr></thead>
+      <thead><tr><th>订单号</th><th>场景</th><th>单据类型</th><th>收货工厂</th><th class="cell-num">体积(m³)</th><th>未合并原因</th></tr></thead>
       <tbody>${res.unmerged.map(u => `
         <tr>
           <td class="mono">${esc(u.o.id)}</td>
           <td>${esc(u.o.scene)}</td>
           <td>${esc(u.o.type)}</td>
           <td>${esc(u.o.factory)}</td>
-          <td>${u.o.carr ? esc(u.o.carr) : '<span class="bad">（空）</span>'}</td>
           <td class="mono cell-num">${u.o.vol.toFixed(1)}</td>
           <td style="color:var(--sub)">${esc(u.why)}</td>
         </tr>`).join('') || '<tr><td colspan="7" class="empty">无</td></tr>'}
@@ -1690,7 +1684,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-OM-001-订单管理-原型.html": "../PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "../基础资料/PRD-OM-006-单据类型-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "PRD-OM-002-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-MD-001-客户主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html"};
+  var REL={"PRD-OM-001-订单管理-原型.html": "../PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "../基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-MD-001-客户主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

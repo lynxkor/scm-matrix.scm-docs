@@ -143,7 +143,7 @@
         <div class="fitem"><div class="flabel">计划状态</div>
           <select class="sel" id="q-status"><option value="">全部</option><option>待配载</option><option>部分配载</option><option>已配载</option><option>已接单</option><option>已发运</option><option>已完成</option><option>已取消</option></select>
         </div>
-        <div class="fitem"><div class="flabel">承运商</div><input class="txt" id="q-carr" placeholder="代码/名称"></div>
+        <div class="fitem"><div class="flabel">承运商</div><input class="txt" id="q-carr" placeholder="代码/名称；输入「待指派」筛选未匹配"></div>
         <div class="fitem"><div class="flabel">要求提货日期</div><input class="txt" id="q-date" type="date"></div>
         <div class="fitem"><div class="flabel">紧急度</div>
           <select class="sel" id="q-urg"><option value="">全部</option><option>低</option><option>中</option><option>高</option><option>紧急</option></select>
@@ -169,7 +169,7 @@
         </table>
       </div>
     </div>
-    <div class="note">演示数据：TP-…0001 自送·部分配载（80/120 件，2 张订单整单已配、1 张未配，1 段 2 停靠点）；TP-…0002 自送·待配载；TP-…0003 分段·已配载（A→B、B→C 两段，段间换承运商，B 点待交接）；TP-…0004 循环取货-专车·已发运（工厂→萧山→北仑→金东→工厂，单段 5 停靠点，一车多点、3 家供应商）；TP-…0005 自送·已取消；TP-…0006 自送·已接单（全部任务已被司机接单，计划由已配载转已接单）。分段与循环计划详情展示「段与停靠点」及「段间交接」卡片；承运商变更仅待配载可直接执行；部分/已配载需先取消配载，已接单及之后不可。路线列展示匹配结果与来源；【变更路线】人工变更后来源变为"人工变更"。策略配置、匹配规则与匹配测试演示请打开 PRD-TM-005-路线匹配规则-原型.html。<br>V1.17 子 Tab：P2 下部为「计划明细 / 箱标签 / 配载明细」三个子 Tab（默认计划明细，Tab 展示行数/标签数/配载数），切换不重新请求；计划明细行【查看箱标签】切换到箱标签 Tab 并过滤该行，Tab 内【查看全部】取消过滤；【配载明细】切换到配载明细 Tab；标签行【追溯】跳转 PRD-TM-013 箱标签追溯原型。P1 可按箱标签号反查计划。<br>V1.18 行级供应商：计划明细与配载明细新增「供应商」列（按该行 OMS 订单带出，只读）——TP-…0004 循环取货-专车计划行间供应商不同（杭州弹簧厂/宁波华翔/上海延锋），其余计划行级与计划头一致。<br>V1.21 供应商汇总：计划头「供应商」改为汇总口径（单一供应商名称或「多供应商（N 个）」），权威供应商落在计划明细行与取货停靠点；TP-…0004 计划头展示「循环取货批次（3 家供应商）」。</div>
+    <div class="note">演示数据：TP-…0001 自送·部分配载（80/120 件，2 张订单整单已配、1 张未配，1 段 2 停靠点）；TP-…0002 自送·待配载；TP-…0003 分段·已配载（A→B、B→C 两段，段间换承运商，B 点待交接）；TP-…0004 循环取货-专车·已发运（工厂→萧山→北仑→金东→工厂，单段 5 停靠点，一车多点、3 家供应商）；TP-…0005 自送·已取消；TP-…0006 自送·已接单（全部任务已被司机接单，计划由已配载转已接单）。分段与循环计划详情展示「段与停靠点」及「段间交接」卡片；承运商变更仅待配载可直接执行；部分/已配载需先取消配载，已接单及之后不可。路线列展示匹配结果与来源；【变更路线】人工变更后来源变为"人工变更"。策略配置、匹配规则与匹配测试演示请打开 PRD-TM-005-路线匹配规则-原型.html。<br>V1.17 子 Tab：P2 下部为「计划明细 / 箱标签 / 配载明细」三个子 Tab（默认计划明细，Tab 展示行数/标签数/配载数），切换不重新请求；计划明细行【查看箱标签】切换到箱标签 Tab 并过滤该行，Tab 内【查看全部】取消过滤；【配载明细】切换到配载明细 Tab；标签行【追溯】跳转 PRD-TM-013 箱标签追溯原型。P1 可按箱标签号反查计划。<br>V1.18 行级供应商：计划明细与配载明细新增「供应商」列（按该行 OMS 订单带出，只读）——TP-…0004 循环取货-专车计划行间供应商不同（杭州弹簧厂/宁波华翔/上海延锋），其余计划行级与计划头一致。<br>V1.21 供应商汇总：计划头「供应商」改为汇总口径（单一供应商名称或「多供应商（N 个）」），权威供应商落在计划明细行与取货停靠点；TP-…0004 计划头展示「循环取货批次（3 家供应商）」。<br>V1.22 承运商由 TMS 匹配：计划生成时按 PRD-TM-015 承运商分配规则匹配/指派；无命中时计划承运商显示「待指派」，同时写入运输异常池（PRD-TM-016 CARR_MISSING），可在计划列表按「待指派」筛选并在计划侧人工变更。</div>
   </section>
 
   <!-- -->
@@ -529,7 +529,7 @@ function renderList(){
     (!qSupp||p.supplier.includes(qSupp)) &&
     (!qFactory||(p.factory||'').includes(qFactory)) &&
     (!qStatus||p.status===qStatus) &&
-    (!qCarr||carrName(p.carrier).includes(qCarr)) &&
+    (!qCarr||(qCarr==='待指派'?!p.carrier:carrName(p.carrier).includes(qCarr))) &&
     (!qDate||p.pickupDate===qDate) &&
     (!qUrg||p.urgency===qUrg) &&
     (!qRoute||(p.route||'').includes(qRoute)||(qRoute==='未匹配'&&!p.route)) &&

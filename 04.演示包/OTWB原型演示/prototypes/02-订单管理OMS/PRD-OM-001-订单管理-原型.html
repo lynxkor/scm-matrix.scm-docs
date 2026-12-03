@@ -301,7 +301,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-OM-001 订单管理 · 高保真交互原型</div>
-    <div class="pb-sub">订单管理 OMS · 订单中心-订单管理 · V1.26（草稿） · 立即下发 · 收货工厂 + 包装物料关系（PRD-MD-012）· 订单明细箱标签子表（D7）· P3 明细/箱标签/流程子 Tab · 箱标签按明细行关联与【追溯】 · 自送/循环取货-专车/循环取货-拼车/分段 · 原型 P1/P2/P3 + D1~D7</div>
+    <div class="pb-sub">订单管理 OMS · 订单中心-订单管理 · V1.30（草稿） · 运输类型可维护（手工选择/上游按 MD-009 匹配取首条） · 立即下发 · 承运商由 TMS 匹配 · 收货工厂 + 包装物料关系（PRD-MD-012）· 订单明细箱标签子表（D7）· P3 明细/箱标签/流程子 Tab · 箱标签按明细行关联与【追溯】 · 自送/循环取货-专车/循环取货-拼车/循环配送-专车/循环配送-拼车/分段 · 原型 P1/P2/P3 + D1~D7</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 订单列表</button>
@@ -346,7 +346,6 @@
     </div>
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-OM-002-承运商分配规则-原型.html')">承运商分配规则</div>
       <div class="sb-item nav" onclick="navTo('PRD-OM-003-订单流程配置-原型.html')">订单流程配置</div>
       <div class="sb-item nav" onclick="navTo('PRD-OM-004-合单规则-原型.html')">合单规则</div>
       <div class="sb-item nav" onclick="navTo('PRD-OM-005-合单监控-原型.html')">合单监控</div>
@@ -361,6 +360,7 @@
     <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
     <div class="sb-item nav" onclick="navTo('PRD-TM-007-系统参数配置-原型.html')">系统参数配置</div>
     <div class="sb-item nav" onclick="navTo('PRD-TM-013-箱标签追溯-原型.html')">箱标签追溯</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-016-运输异常池-原型.html')">运输异常池</div>
     <div class="sb-group"><span class="arr">▶</span>基础资料</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
@@ -372,6 +372,7 @@
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-TM-005-路线匹配规则-原型.html')">路线匹配规则</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-015-承运商分配规则-原型.html')">承运商分配规则</div>
     </div>
   </div>
   <div class="sb-mod"><span class="arr">▶</span>结算管理 BMS</div>
@@ -422,7 +423,6 @@
                 </select></div>
               <div class="qitem"><div class="qlabel">收货工厂</div><input class="txt" id="q-factory" placeholder="工厂名称模糊匹配"></div>
               <div class="qitem"><div class="qlabel">供应商</div><input class="txt" id="q-supp" placeholder="代码/名称模糊匹配"></div>
-              <div class="qitem"><div class="qlabel">承运商</div><input class="txt" id="q-carr" placeholder="代码/名称模糊匹配"></div>
               <div class="qitem"><div class="qlabel">订单状态</div>
                 <select class="sel" id="q-status">
                   <option>全部</option><option>新建</option><option>已审核</option><option>已发布</option>
@@ -430,9 +430,9 @@
                 </select></div>
               <div class="qitem"><div class="qlabel">紧急度</div>
                 <select class="sel" id="q-urgency"><option>全部</option><option>低</option><option>中</option><option>高</option><option>紧急</option></select></div>
-              <div class="qitem"><div class="qlabel">运输方式</div>
-                <select class="sel" id="q-tmode">
-                  <option>全部</option><option>公路</option><option>快递</option><option>铁路</option><option>水运</option><option>航空</option>
+              <div class="qitem"><div class="qlabel">运输类型</div>
+                <select class="sel" id="q-ttype">
+                  <option>全部</option><option>自送</option><option>循环取货-专车</option><option>循环取货-拼车</option><option>循环配送-专车</option><option>循环配送-拼车</option><option>分段</option>
                 </select></div>
               <div class="qitem"><div class="qlabel">要求到货日期</div>
                 <div class="qrange"><input class="txt" type="date" id="q-date1" title="开始日期"><span class="muted">~</span><input class="txt" type="date" id="q-date2" title="结束日期"></div></div>
@@ -462,7 +462,7 @@
               <tr>
                 <th class="c-check"><input type="checkbox" id="ck-all"></th>
                 <th>OMS订单号</th><th>订单状态</th><th>订单类型</th><th>订单场景</th><th>订单来源</th>
-                <th>外部订单号</th><th>收货工厂</th><th>供应商名称</th><th>承运商名称</th><th>发货地址 → 收货地址</th><th>运输方式</th>
+                <th>外部订单号</th><th>收货工厂</th><th>供应商名称</th><th>发货地址 → 收货地址</th><th>运输类型</th>
                 <th>要求到货日期</th><th>紧急度</th><th>立即下发</th><th>创建时间</th><th style="width:260px">操作</th>
               </tr>
             </thead>
@@ -482,7 +482,7 @@
         </div>
 
         <div class="note-strip">
-          <b>规则演示数据：</b>①行内操作按行状态条件显示（新建：编辑/删除/审核/发布/匹配承运商/取消；已审核：编辑/取消审核/发布/匹配承运商/取消；已发布：撤销发布/关闭；执行中：关闭）；②R-OM13 紧急度管控——紧急度为高/紧急的行以红色标签展示，要求到货日期≤1 天且未发布的高/紧急订单整行黄色预警（OM-20261125-0008）；③R-OM11 关闭校验——OM-20261121-0002（执行中，下游已生成运单）关闭被拦截；④R-OM09 撤销发布——OM-20261120-0001（已发布，下游未执行）可撤销并回退至发布前状态；⑤R-OM15 订单类型取自单据类型主数据（PRD-OM-006），排序单、退货单为停用预留（P2 下拉置灰不可选）；⑥R-OM24 承运商自动匹配——OM-20261122-0004（整车调拨，上海青浦→广州黄埔/公路，承运商空）行内【匹配承运商】命中 CR-60003 轮询回填 CY-10005/CY-10002；OM-20261122-0003（备件＋快递，无适配规则）无命中，承运商留空走 TMS 调度；新建零部件订单（华东区域＋公路）保存时自动命中 CR-60001（PRD-OM-002 规则引擎）；⑦R-OM40 发布失败重推——OM-20261126-0009（发布失败，TMS 供应商校验失败）行内【重推】后置已发布；⑧R-OM42/R-OM43 订单流程——不同订单按类型/运输方式命中不同流程链路（ASN 公路含配载与回单、ASN 快递不经配载、TWD拉动单与调拨单各自链路），P3 详情展示流程快照与节点执行状态：OM-20261120-0001（已发布）停在配载计划、OM-20261121-0002（执行中）停在送达、OM-20261123-0005（已完成）回单节点已跳过、OM-20261126-0009（发布失败）订单发布节点失败、OM-20261124-0006（已关闭）关闭前节点标记跳过、OM-20261125-0007（已取消）节点终止。
+          <b>规则演示数据：</b>①行内操作按行状态条件显示（新建：编辑/删除/审核/发布/取消；已审核：编辑/取消审核/发布/取消；已发布：撤销发布/关闭；执行中：关闭）；②R-OM13 紧急度管控——紧急度为高/紧急的行以红色标签展示，要求到货日期≤1 天且未发布的高/紧急订单整行黄色预警（OM-20261125-0008）；③R-OM11 关闭校验——OM-20261121-0002（执行中，下游已生成运单）关闭被拦截；④R-OM09 撤销发布——OM-20261120-0001（已发布，下游未执行）可撤销并回退至发布前状态；⑤R-OM15 订单类型取自单据类型主数据（PRD-OM-006），排序单、退货单为停用预留（P2 下拉置灰不可选）；⑥R-OM40 发布失败重推——OM-20261126-0009（发布失败，TMS 供应商校验失败）行内【重推】后置已发布；⑦R-OM42/R-OM43 订单流程——不同订单按类型/运输类型命中不同流程链路（ASN 循环取货含配载与回单、ASN 自送不经配载、TWD拉动单与调拨单各自链路），P3 详情展示流程快照与节点执行状态：OM-20261120-0001（已发布）停在配载计划、OM-20261121-0002（执行中）停在送达、OM-20261123-0005（已完成）回单节点已跳过、OM-20261126-0009（发布失败）订单发布节点失败、OM-20261124-0006（已关闭）关闭前节点标记跳过、OM-20261125-0007（已取消）节点终止；⑧R-OM50 运输类型——手工建单可直接选择（默认自送）；上游系统下发按明细行匹配 PRD-MD-009 映射，多类型默认取第一条、不阻断入库。
         </div>
       </section>
 
@@ -550,7 +550,7 @@
 
       <!-- 分区1 基本信息 -->
       <div class="sec">
-        <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>基本信息<span class="cnt">必填：订单类型、发货地址、收货工厂、收货地址、要求提货/到货时间</span></div>
+        <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>基本信息<span class="cnt">必填：订单类型、发货地址、收货工厂、收货地址、运输类型、要求提货/到货时间</span></div>
         <div class="sec-b">
           <div class="fgrid">
             <div class="fitem"><div class="flabel">OMS订单号</div>
@@ -589,14 +589,6 @@
               <div class="hint">所有场景（含整车）必填（R-OM03）</div></div></div>
             <div class="fitem"><div class="flabel">供应商名称</div>
               <div class="fctrl"><input class="txt" id="f-suppname" disabled placeholder="按供应商代码带出"></div></div>
-            <div class="fitem"><div class="flabel">承运商代码</div>
-              <div class="fctrl">
-                <select class="sel" id="f-carr" onchange="onCarrChange()">
-                  <option value="">不指定（调度环节指派回填）</option>
-                </select>
-                <div class="hint">可空；由 TMS 调度/配载环节指派后回填（R-OM03）</div></div></div>
-            <div class="fitem"><div class="flabel">承运商名称</div>
-              <div class="fctrl"><input class="txt" id="f-carrname" disabled placeholder="按承运商代码带出"></div></div>
             <div class="fitem"><div class="flabel"><span class="req">*</span>发货地址</div>
               <div class="fctrl">
                 <select class="sel" id="f-from" onchange="markDirty()">
@@ -614,13 +606,13 @@
                   <option value="">选择收货工厂后自动带出</option>
                 </select>
                 <div class="hint">按收货工厂在工厂主数据中的地址自动带出，只读；不可与发货地址为同一地址（R-OM04）</div></div></div>
-            <div class="fitem"><div class="flabel">运输方式</div>
+            <div class="fitem"><div class="flabel"><span class="req">*</span>运输类型</div>
               <div class="fctrl">
-                <select class="sel" id="f-tmode" onchange="markDirty()">
-                  <option value="">请选择（数据字典）</option>
-                  <option>公路</option><option>快递</option><option>铁路</option><option>水运</option><option>航空</option>
+                <select class="sel" id="f-ttype" onchange="markDirty()">
+                  <option>自送</option><option>循环取货-专车</option><option>循环取货-拼车</option>
+                  <option>循环配送-专车</option><option>循环配送-拼车</option><option>分段</option>
                 </select>
-                <div class="hint">承运商分配规则匹配条件之一（PRD-OM-002，R-OM20）；V1.1 新增</div></div></div>
+                <div class="hint">手工建单可直接选择，默认自送；上游系统下发按明细行「物料＋供应商＋收货工厂」匹配 PRD-MD-009 映射自动判定，多类型默认取第一条（R-OM50）；循环配送按覆盖区域判定（R-OM53）</div></div></div>
             <div class="fitem"><div class="flabel">计划开始日期</div>
               <div class="fctrl"><input class="txt" type="date" id="f-plandate" onchange="markDirty()">
                 <div class="hint">订单计划开始执行（提货发运）的日期，≤要求提货时间日期（R-OM05）</div></div></div>
@@ -920,98 +912,19 @@ const MATERIALS = {
 };
 function relOf(mat){ return REL[mat] || null; }
 
-/* ================= 承运商分配规则引擎（引用 PRD-OM-002 · R-OM17~R-OM24 演示） ================= */
-/* 区域主数据（引用 PRD-MD-010 模拟数据口径） */
-const REGIONS = {
-  'AR-30001': { name:'华东一区',   priority:10, addrs:['AD-80001','AD-80002','AD-80007'], enabled:true },
-  'AR-30002': { name:'华东港口区', priority:20, addrs:['AD-80003'], enabled:true },
-  'AR-30003': { name:'华南配送区', priority:30, addrs:['AD-80004'], enabled:true },
-  'AR-30004': { name:'西南转运区', priority:40, addrs:[], enabled:true },
-  'AR-30005': { name:'华中枢纽区', priority:50, addrs:['AD-80006'], enabled:true },
-  'AR-30006': { name:'深圳备援区', priority:99, addrs:['AD-80004'], enabled:false }
-};
-function regionOf(addr){ return Object.keys(REGIONS)
-  .filter(k => REGIONS[k].enabled && REGIONS[k].addrs.includes(addr))
-  .sort((a,b) => REGIONS[a].priority - REGIONS[b].priority)[0] || ''; }
-/* 分配规则（与 PRD-OM-002 原型模拟规则一致：含停用/过期规则的完整遍历） */
-const CAR_RULES = [
-  { id:'CR-60001', name:'华东零部件干线承运', pri:10, scenes:['零部件'], types:['全部'],
-    assign:'唯一指定', eff:'2026-11-01', exp:'', enabled:true,
-    conds:[ {f:'发货区域', op:'属于', vs:['AR-30001','AR-30002']}, {f:'运输方式', op:'等于', v:'公路'} ],
-    results:['CY-10001'] },
-  { id:'CR-60007', name:'华东加急快递临时规则', pri:15, scenes:['全部'], types:['全部'],
-    assign:'唯一指定', eff:'2026-11-10', exp:'2026-11-20', enabled:true,
-    conds:[ {f:'发货区域', op:'等于', v:'AR-30001'}, {f:'紧急度', op:'等于', v:'高'} ],
-    results:['CY-10001'] },
-  { id:'CR-60002', name:'苏州园区加急快递', pri:20, scenes:['全部'], types:['全部'],
-    assign:'唯一指定', eff:'2026-11-05', exp:'', enabled:true,
-    conds:[ {f:'收货地址', op:'等于', v:'AD-80002'}, {f:'紧急度', op:'等于', v:'高'}, {f:'运输方式', op:'等于', v:'快递'} ],
-    results:['CY-10001'] },
-  { id:'CR-60003', name:'华南配送区轮询承运', pri:30, scenes:['全部'], types:['全部'],
-    assign:'多承运商轮询', eff:'2026-11-01', exp:'', enabled:true,
-    conds:[ {f:'收货区域', op:'等于', v:'AR-30003'} ],
-    results:['CY-10005','CY-10002'] },
-  { id:'CR-60004', name:'公路干线比例分配', pri:40, scenes:['全部'], types:['全部'],
-    assign:'按比例分配', eff:'2026-11-10', exp:'', enabled:true,
-    conds:[ {f:'运输方式', op:'等于', v:'公路'} ],
-    pcts:[ {c:'CY-10001', p:60}, {c:'CY-10002', p:40} ] },
-  { id:'CR-60005', name:'零星领料兜底承运', pri:999, scenes:['零星领料'], types:['全部'],
-    assign:'唯一指定', eff:'2026-11-01', exp:'', enabled:true,
-    conds:[ {f:'收货区域', op:'不为空'} ],
-    results:['CY-10003'] }
-];
-let rrCounter = 0;   /* 轮询计数器（R-OM22 演示） */
-function elemOf(o, f){
-  if (f === '发货区域') return regionOf(o.from);
-  if (f === '收货区域') return regionOf(o.to);
-  if (f === '发货地址') return o.from;
-  if (f === '收货地址') return o.to;
-  if (f === '运输方式') return o.tmode || '';
-  if (f === '收货工厂') return o.factory;
-  if (f === '紧急度') return o.urgency || '中';
-  return '';
-}
-function evalCarCond(c, o){
-  const v = elemOf(o, c.f);
-  if (c.op === '属于') return (c.vs || []).includes(v);
-  if (c.op === '不为空') return !!v;
-  return v === c.v;
-}
-/* 订单承运商匹配（R-OM17~R-OM22）：返回 { rule, carr, how } 或 null */
-function matchOrder(o){
-  const td = today();
-  const sorted = [...CAR_RULES].sort((a,b) => a.pri - b.pri || a.id.localeCompare(b.id));
-  for (const r of sorted) {
-    if (!r.enabled) continue;                                   /* R-OM19 已停用 */
-    if (!(r.eff <= td && (!r.exp || td <= r.exp))) continue;    /* R-OM19 不在有效期 */
-    if (!(r.scenes.includes('全部') || r.scenes.includes(o.scene))) continue;
-    if (!(r.types.includes('全部') || r.types.includes(o.type))) continue;
-    if (!r.conds.every(c => evalCarCond(c, o))) continue;       /* R-OM20 条件 AND */
-    /* 命中（首个命中生效，R-OM21）→ 按指派方式回填（R-OM22） */
-    let carr, how;
-    if (r.assign === '唯一指定') { carr = r.results[0]; how = '唯一指定'; }
-    else if (r.assign === '多承运商轮询') { carr = r.results[rrCounter++ % r.results.length]; how = '轮询'; }
-    else { let x = Math.random() * 100, acc = 0;
-      for (const w of r.pcts) { acc += w.p; if (x < acc) { carr = w.c; break; } }
-      carr = carr || r.pcts[r.pcts.length - 1].c; how = '比例加权'; }
-    return { rule: r, carr, how };
-  }
-  return null;   /* 无命中：承运商留空走 TMS 调度（R-OM24） */
-}
-
 /* ================= 订单流程配置模拟（PRD-OM-003，R-OM42） ================= */
 /* 节点顺序与 PRD-OM-003 单据链路一致：订单创建为固定起点，不同流程按需跳过节点 */
 const FLOW_DEFS = {
-  'FL-ASN-HIGHWAY': { code:'FL-ASN-HIGHWAY', name:'零部件 ASN 公路标准流程', version:'V3',
+  'FL-ASN-HIGHWAY': { code:'FL-ASN-HIGHWAY', name:'零部件 ASN 循环取货标准流程', version:'V3',
     nodes:[ ['audit','订单审核'], ['publish','订单发布'], ['delivery','发货订单生成'], ['load','配载计划'],
             ['waybill','运单生成'], ['pickup','提货'], ['arrive','送达'], ['sign','签收'], ['receipt','回单'], ['close','订单关闭'] ] },
-  'FL-ASN-EXPRESS': { code:'FL-ASN-EXPRESS', name:'零部件 ASN 快递流程', version:'V2',
+  'FL-ASN-EXPRESS': { code:'FL-ASN-EXPRESS', name:'零部件 ASN 自送流程', version:'V2',
     nodes:[ ['audit','订单审核'], ['publish','订单发布'], ['delivery','发货订单生成'],
             ['waybill','运单生成'], ['pickup','提货'], ['sign','签收'], ['receipt','回单'] ] },
-  'FL-TWD': { code:'FL-TWD', name:'TWD拉动单公路流程', version:'V3',
+  'FL-TWD': { code:'FL-TWD', name:'TWD拉动单循环取货流程', version:'V3',
     nodes:[ ['audit','订单审核'], ['publish','订单发布'], ['delivery','发货订单生成'], ['load','配载计划'],
             ['waybill','运单生成'], ['pickup','提货'], ['arrive','送达'], ['sign','签收'], ['receipt','回单'] ] },
-  'FL-TRANSFER': { code:'FL-TRANSFER', name:'调拨单公路流程', version:'V1',
+  'FL-TRANSFER': { code:'FL-TRANSFER', name:'调拨单自送流程', version:'V1',
     nodes:[ ['audit','订单审核'], ['publish','订单发布'], ['delivery','发货订单生成'],
             ['waybill','运单生成'], ['pickup','提货'], ['arrive','送达'], ['sign','签收'] ] },
   'SYS-DEFAULT': { code:'SYS-DEFAULT', name:'系统默认流程', version:'V1',
@@ -1030,14 +943,14 @@ const FLOW_NODE_META = {
   receipt:  { mode:'自动', required:false, op:'系统(TMS事件)', off:2   },
   close:    { mode:'手工', required:true,  op:'李四',          off:1   }
 };
-function pickFlow(type, mode){
-  if (type === 'ASN') return mode === '快递' ? FLOW_DEFS['FL-ASN-EXPRESS'] : FLOW_DEFS['FL-ASN-HIGHWAY'];
+function pickFlow(type, ttype){
+  if (type === 'ASN') return ttype === '自送' ? FLOW_DEFS['FL-ASN-EXPRESS'] : FLOW_DEFS['FL-ASN-HIGHWAY'];
   if (type === 'TWD拉动单') return FLOW_DEFS['FL-TWD'];
   if (type === '调拨单') return FLOW_DEFS['FL-TRANSFER'];
   return FLOW_DEFS['SYS-DEFAULT'];
 }
 function snapshotFlow(o, at){
-  const def = pickFlow(o.type, o.tmode);
+  const def = pickFlow(o.type, o.ttype);
   return { code:def.code, name:def.name, version:def.version, matchedAt: at || now(),
            nodes: def.nodes.map(n => ({ key:n[0], name:n[1] })) };
 }
@@ -1107,7 +1020,7 @@ function flowView(o){
 let orders = [
   { id:'OM-20261120-0001', poNo:'PO-2026-77310', extNo:'SRM-ASN-2026-118203', source:'SRM', scene:'零部件', type:'ASN',
     supp:'S-20001', carr:'CY-10001', from:'AD-80003', to:'AD-80001',
-    tmode:'公路',
+    ttype:'循环取货-专车',
    planDate:'2026-11-21', pickDate:'2026-11-21', arriveDate:'2026-11-23', urgency:'中', pickTime:'08:00~10:00', arriveTime:'14:00~16:00',
     status:'已发布', publishedFrom:'已审核', planned:false, waybill:false,
     remark:'SRM 推送，含 3 个物料行', creator:'李四', updater:'李四',
@@ -1119,7 +1032,7 @@ let orders = [
     ] },
   { id:'OM-20261121-0002', poNo:'', extNo:'TWD-PULL-88271', source:'WMS', scene:'零部件', type:'TWD拉动单',
     supp:'S-20001', carr:'CY-10002', from:'AD-80002', to:'AD-80006',
-    tmode:'公路',
+    ttype:'循环取货-拼车',
    planDate:'2026-11-24', pickDate:'2026-11-24', arriveDate:'2026-11-24', urgency:'高', pickTime:'08:00~10:00', arriveTime:'14:00~16:00',
     status:'执行中', planned:true, waybill:true,
     remark:'产线紧急拉动，优先排车', creator:'王五', updater:'系统(TMS事件)',
@@ -1130,7 +1043,7 @@ let orders = [
     ] },
   { id:'OM-20261122-0003', poNo:'', extNo:'', source:'手工录入', scene:'零部件', type:'ASN',
     supp:'S-20002', carr:'', from:'AD-80007', to:'AD-80003',
-    tmode:'快递',
+    ttype:'自送',
    planDate:'2026-11-26', pickDate:'2026-11-26', arriveDate:'2026-11-28', urgency:'高', pickTime:'08:00~10:00', arriveTime:'14:00~16:00',
     status:'新建',
     remark:'备件补货，手工建单', creator:'李四', updater:'李四',
@@ -1140,7 +1053,7 @@ let orders = [
     ] },
   { id:'OM-20261122-0004', poNo:'', extNo:'DB-2026-0291', source:'LWMS', scene:'零部件', type:'调拨单',
     supp:'S-20004', carr:'', from:'AD-80001', to:'AD-80004',
-    tmode:'公路',
+    ttype:'自送',
    planDate:'2026-11-26', pickDate:'2026-11-26', arriveDate:'2026-11-27', urgency:'低', pickTime:'08:00~10:00', arriveTime:'14:00~16:00',
     status:'已审核', immediate:true,
     remark:'', creator:'王五', updater:'王五',
@@ -1151,7 +1064,7 @@ let orders = [
     ] },
   { id:'OM-20261123-0005', poNo:'', extNo:'TWD-PULL-88190', source:'WMS', scene:'零部件', type:'TWD拉动单',
     supp:'S-20003', carr:'CY-10003', from:'AD-80006', to:'AD-80002',
-    tmode:'公路',
+    ttype:'循环取货-拼车',
    planDate:'2026-11-24', pickDate:'2026-11-24', arriveDate:'2026-11-24', urgency:'中', pickTime:'08:00~10:00', arriveTime:'14:00~16:00',
     status:'已完成', flowSkips:{ receipt:{ at:'2026-11-24 17:40:00', by:'系统(TMS事件)', reason:'电子签收，无需纸质回单' } },
     remark:'', creator:'王五', updater:'系统(TMS事件)',
@@ -1162,7 +1075,7 @@ let orders = [
     ] },
   { id:'OM-20261124-0006', poNo:'PO-2026-77102', extNo:'SRM-ASN-2026-117654', source:'EDI', scene:'零部件', type:'ASN',
     supp:'S-20004', carr:'CY-10001', from:'AD-80004', to:'AD-80001',
-    tmode:'公路',
+    ttype:'分段',
    planDate:'2026-11-25', pickDate:'2026-11-25', arriveDate:'2026-11-26', urgency:'低', pickTime:'08:00~10:00', arriveTime:'14:00~16:00',
     status:'已关闭',
     remark:'计划变更，订单终止', creator:'李四', updater:'李四',
@@ -1174,7 +1087,7 @@ let orders = [
     ] },
   { id:'OM-20261125-0007', poNo:'', extNo:'', source:'手工录入', scene:'零部件', type:'调拨单',
     supp:'S-20002', carr:'', from:'AD-80001', to:'AD-80007',
-    tmode:'公路',
+    ttype:'自送',
    planDate:'2026-11-26', pickDate:'2026-11-26', arriveDate:'2026-11-26', urgency:'中', pickTime:'08:00~10:00', arriveTime:'14:00~16:00',
     status:'已取消',
     remark:'需求取消', creator:'王五', updater:'王五',
@@ -1184,7 +1097,7 @@ let orders = [
     ] },
   { id:'OM-20261125-0008', poNo:'PO-2026-77455', extNo:'SRM-ASN-2026-118377', source:'Excel导入', scene:'零部件', type:'ASN',
     supp:'S-20001', carr:'', from:'AD-80003', to:'AD-80001',
-    tmode:'公路',
+    ttype:'循环取货-专车',
    planDate:'2026-11-25', pickDate:'2026-11-25', arriveDate:'2026-11-26', urgency:'紧急', pickTime:'08:00~10:00', arriveTime:'14:00~16:00',
     status:'新建',
     remark:'Excel 批量导入；两行分别对应两张 ASN（合流示例）', creator:'李四', updater:'李四',
@@ -1195,7 +1108,7 @@ let orders = [
     ] },
   { id:'OM-20261126-0009', poNo:'', extNo:'SRM-ASN-2026-118888', source:'SRM', scene:'零部件', type:'ASN',
     supp:'S-20001', carr:'CY-10001', from:'AD-80003', to:'AD-80001',
-    tmode:'公路', planDate:'2026-11-27', pickDate:'2026-11-27', arriveDate:'2026-11-27',
+    ttype:'循环取货-专车', planDate:'2026-11-27', pickDate:'2026-11-27', arriveDate:'2026-11-27',
     pickTime:'08:00~10:00', arriveTime:'14:00~16:00', urgency:'高',
     status:'发布失败', failReason:'TMS 运输计划生成失败：供应商编码未同步', retryCount:3, lastRetryAt:'2026-11-26 15:25:00', planned:false, waybill:false,
     remark:'发布失败演示：OMS 推送成功、TMS 生成失败，可点【重推】', creator:'李四', updater:'系统(TMS)',
@@ -1266,9 +1179,9 @@ function getFiltered(){
   const q = { ono: $('#q-ono').value.trim().toLowerCase(), pono: $('#q-pono').value.trim().toLowerCase(),
               extno: $('#q-extno').value.trim().toLowerCase(), source: $('#q-source').value,
               scene: $('#q-scene').value, type: $('#q-type').value,
-              factory: $('#q-factory').value.trim(), supp: $('#q-supp').value.trim(), carr: $('#q-carr').value.trim(),
+              factory: $('#q-factory').value.trim(), supp: $('#q-supp').value.trim(),
               status: $('#q-status').value, urgency: $('#q-urgency').value,
-              tmode: $('#q-tmode').value,
+              ttype: $('#q-ttype').value,
               d1: $('#q-date1').value, d2: $('#q-date2').value };
   return orders.filter(o =>
     (!q.ono || o.id.toLowerCase().includes(q.ono)) &&
@@ -1280,10 +1193,9 @@ function getFiltered(){
     (q.type === '全部' || o.type === q.type) &&
     (!q.factory || (o.factory || '').includes(q.factory)) &&
     (!q.supp || ((SUPPLIERS[o.supp] || {}).name || '').includes(q.supp) || (o.supp || '').toLowerCase().includes(q.supp.toLowerCase())) &&
-    (!q.carr || o.carr === '' && false || ((CARRIERS[o.carr] || {}).name || '').includes(q.carr) || (o.carr || '').toLowerCase().includes(q.carr.toLowerCase())) &&
     (q.status === '全部' || o.status === q.status) &&
     (q.urgency === '全部' || o.urgency === q.urgency) &&
-    (q.tmode === '全部' || (o.tmode || '') === q.tmode) &&
+    (q.ttype === '全部' || (o.ttype || '') === q.ttype) &&
     (!q.d1 || o.arriveDate >= q.d1) &&
     (!q.d2 || o.arriveDate <= q.d2));
 }
@@ -1291,7 +1203,6 @@ function renderList(){
   const list = getFiltered();
   const td = today();
   $('#p1-tbody').innerHTML = list.map(o => {
-    const carrName = o.carr ? (CARRIERS[o.carr] || {}).name || '—' : '—';
     const route = `${(ADDRESSES[o.from] || {}).name || o.from} → ${(ADDRESSES[o.to] || {}).name || o.to}`;
     /* R-OM13：要求到货日期≤1天且未发布的加急订单黄色预警 */
     const warn = (o.urgency === '高' || o.urgency === '紧急') && (o.status === '新建' || o.status === '已审核') && o.arriveDate <= addDays(td, 1);
@@ -1306,16 +1217,15 @@ function renderList(){
       <td class="mono">${o.extNo ? esc(o.extNo) : '<span class="tag-no">—</span>'}</td>
       <td>${esc(o.factory || '—')}</td>
       <td>${o.supp ? esc((SUPPLIERS[o.supp] || {}).name || o.supp) : '<span class="tag-no">—</span>'}</td>
-      <td>${esc(carrName)}</td>
       <td>${esc(route)}</td>
-      <td>${esc(o.tmode || '—')}</td>
+      <td>${esc(o.ttype || '—')}</td>
       <td class="mono">${esc(o.arriveDate)}${warn ? ' <span class="status yellow">临近</span>' : ''}</td>
       <td>${(o.urgency === '高' || o.urgency === '紧急') ? `<span class="tag-urgent">${o.urgency}</span>` : `<span class="tag-no">${o.urgency}</span>`}</td>
       <td>${o.immediate ? '<span class="tag-urgent">是</span>' : '<span class="tag-no">否</span>'}</td>
       <td class="mono">${esc(o.createTime)}</td>
       <td class="c-act">${acts}</td>
     </tr>`;
-  }).join('') || `<tr><td colspan="17" class="empty">无符合条件的订单</td></tr>`;
+  }).join('') || `<tr><td colspan="16" class="empty">无符合条件的订单</td></tr>`;
   $('#p1-count').textContent = list.length;
   $('#p1-selcount').textContent = sel.size;
 }
@@ -1330,7 +1240,6 @@ function rowActs(o){
   if (S === '新建') A.push(link('审核', `actAudit('${esc(o.id)}')`));
   if (S === '已审核') A.push(link('取消审核', `actCancelAudit('${esc(o.id)}')`));
   if (S === '新建' || S === '已审核') A.push(link('发布', `actPublish('${esc(o.id)}')`));
-  if (S === '新建' || S === '已审核') A.push(link('匹配承运商', `actMatch('${esc(o.id)}')`));
   if (S === '发布失败') A.push(link('重推', `actRetry('${esc(o.id)}')`));
   if (S === '已发布') A.push(link('撤销发布', `actUnpublish('${esc(o.id)}')`));
   if (S === '已发布' || S === '执行中') A.push(link('关闭', `actClose('${esc(o.id)}')`));
@@ -1344,8 +1253,8 @@ $('#ck-all').addEventListener('change', e => {
   renderList();
 });
 function resetQuery(){
-  ['q-ono','q-pono','q-extno','q-factory','q-supp','q-carr','q-date1','q-date2'].forEach(id => $('#'+id).value = '');
-  ['q-source','q-scene','q-type','q-status','q-urgency'].forEach(id => $('#'+id).selectedIndex = 0);
+  ['q-ono','q-pono','q-extno','q-factory','q-supp','q-date1','q-date2'].forEach(id => $('#'+id).value = '');
+  ['q-source','q-scene','q-type','q-status','q-urgency','q-ttype'].forEach(id => $('#'+id).selectedIndex = 0);
   renderList();
 }
 
@@ -1375,13 +1284,9 @@ function tb(k){
   } else if (k === 'publish') {
     const bad = arr.filter(o => o.status !== '新建' && o.status !== '已审核');
     if (bad.length) { toast(`存在 ${bad.length} 张不可发布的订单（仅新建/已审核可发布，R-OM09）`, 'error'); return; }
-    let matched = 0;
     arr.forEach(o => { o.publishedFrom = o.status; o.status = '已发布'; o.planned = false; o.waybill = false;
-      o.updateTime = now(); o.updater = '李四';
-      /* R-OM24：发布时承运商为空则自动匹配回填 */
-      if (!o.carr) { const m = matchOrder(o); if (m) { o.carr = m.carr; matched++; } } });
+      o.updateTime = now(); o.updater = '李四'; });
     toast(`已发布 ${arr.length} 张订单并推送 TMS 生成发货订单`, 'success');
-    if (matched) toast(`其中 ${matched} 张订单已自动匹配承运商（R-OM24）`, 'info');
     sel.clear(); renderList();
   } else if (k === 'close') {
     const bad = arr.filter(o => o.status !== '已发布' && o.status !== '执行中');
@@ -1418,27 +1323,11 @@ function actCancelAudit(id){
 function actPublish(id){
   const o = orders.find(x => x.id === id); if (!o) return;
   if (o.status !== '新建' && o.status !== '已审核') { toast('仅新建/已审核状态订单可发布（R-OM09）', 'error'); return; }
-  /* R-OM24：承运商为空时按分配规则自动匹配；R-OM54：立即下发未命中规则则阻断发布 */
-  let matched = null;
-  if (!o.carr) {
-    matched = matchOrder(o);
-    if (matched) { o.carr = matched.carr; }
-    else if (o.immediate) {
-      toast('未命中承运商分配规则，无法立即下发，请手工指派承运商或取消立即下发（R-OM54）', 'error');
-      return;
-    }
-  }
   o.publishedFrom = o.status; o.status = '已发布'; o.planned = false; o.waybill = false;
   o.updateTime = now(); o.updater = '李四';
-  let msg;
-  if (o.immediate) {
-    msg = `订单 ${id} 发布成功，已立即下发 TMS：生成运输计划并自动配载生成运输任务（待接单）`;
-    if (matched) msg += `；承运商按规则 ${matched.rule.id} 匹配为 ${matched.carr} ${CARRIERS[matched.carr].name}`;
-  } else if (matched) {
-    msg = `订单 ${id} 发布成功，已按规则 ${matched.rule.id} 自动匹配承运商：${matched.carr} ${CARRIERS[matched.carr].name}`;
-  } else {
-    msg = `订单 ${id} 发布成功，已推送 TMS 生成发货订单`;
-  }
+  const msg = o.immediate
+    ? `订单 ${id} 发布成功，已立即下发 TMS：由 TMS 匹配承运商、生成运输计划并自动配载生成运输任务（待接单）`
+    : `订单 ${id} 发布成功，已推送 TMS 生成发货订单（承运商由 TMS 计划侧匹配）`;
   toast(msg, 'success'); renderList();
 }
 function actRetry(id){
@@ -1452,19 +1341,6 @@ function actUnpublish(id){
   pending = [id];
   $('#d6-msg').innerHTML = `撤销发布后订单 <b class="mono">${esc(id)}</b> 回退至发布前状态，下游发货订单将同步撤销，确认执行？`;
   openModal('dlg-d6');
-}
-/* 行内【匹配承运商】（B26，R-OM24）：按 PRD-OM-002 规则引擎重新匹配并回填 */
-function actMatch(id){
-  const o = orders.find(x => x.id === id); if (!o) return;
-  if (o.status !== '新建' && o.status !== '已审核') { toast('仅新建/已审核状态订单可匹配承运商', 'error'); return; }
-  const m = matchOrder(o);
-  if (m) {
-    o.carr = m.carr; o.updateTime = now(); o.updater = '李四';
-    toast(`已按规则 ${m.rule.id} ${m.rule.name} 匹配承运商：${m.carr} ${CARRIERS[m.carr].name}（${m.how}，R-OM24）`, 'success');
-  } else {
-    toast('无命中承运商分配规则，承运商留空，由调度环节指派（R-OM24）', 'warn');
-  }
-  renderList();
 }
 function actClose(id){
   pending = [id];
@@ -1514,8 +1390,6 @@ function unpublishConfirm(){
 function fillOptions(){
   $('#f-supp').innerHTML = '<option value="">请选择供应商（供应商主数据）</option>' +
     Object.keys(SUPPLIERS).map(k => `<option value="${k}">${k} ${esc(SUPPLIERS[k].name)}</option>`).join('');
-  $('#f-carr').innerHTML = '<option value="">不指定（调度环节指派回填）</option>' +
-    Object.keys(CARRIERS).map(k => `<option value="${k}">${k} ${esc(CARRIERS[k].name)}</option>`).join('');
   $('#f-from').innerHTML = '<option value="">请选择发货地址（地址主数据）</option>' +
     Object.keys(ADDRESSES).map(k => `<option value="${k}">${k} ${esc(ADDRESSES[k].name)}</option>`).join('');
   $('#f-to').innerHTML = '<option value="">请选择收货地址（地址主数据）</option>' +
@@ -1530,7 +1404,6 @@ function onFactoryChange(){
   markDirty();
 }
 function onSuppChange(){ $('#f-suppname').value = ($('#f-supp').value ? SUPPLIERS[$('#f-supp').value].name : ''); markDirty(); }
-function onCarrChange(){ $('#f-carrname').value = ($('#f-carr').value ? CARRIERS[$('#f-carr').value].name : ''); markDirty(); }
 function onPickAtChange(){ if (!$('#f-plandate').value && $('#f-pickat').value) $('#f-plandate').value = $('#f-pickat').value.slice(0,10); markDirty(); }
 function markDirty(){ formDirty = true; }
 
@@ -1541,8 +1414,8 @@ function openForm(mode, id){
     poNo: src ? src.poNo : '', extNo: src ? src.extNo : '',
     source: src ? src.source : '手工录入', scene: src ? src.scene : '零部件', type: src ? src.type : '',
     factory: src ? (src.factory || factoryOfAddr(src.to) || Object.keys(FACTORIES)[0]) : Object.keys(FACTORIES)[0],
-    supp: src ? (src.supp || '') : '', carr: src ? src.carr : '', from: src ? src.from : '', to: src ? src.to : '',
-    tmode: src ? src.tmode : '',
+    supp: src ? (src.supp || '') : '', from: src ? src.from : '', to: src ? src.to : '',
+    ttype: src ? src.ttype : '自送',
     planDate: src ? src.planDate : '',
     pickAt: src ? src.pickAt : today() + 'T08:00',
     arriveAt: src ? src.arriveAt : today() + 'T14:00',
@@ -1557,11 +1430,12 @@ function openForm(mode, id){
   $('#f-pono').value = draft.poNo; $('#f-extno').value = draft.extNo;
   $('#f-source').value = draft.source; $('#f-scene').value = draft.scene; $('#f-type').value = draft.type;
   $('#f-supp').value = draft.supp; onSuppChange();
-  $('#f-carr').value = draft.carr; onCarrChange();
   $('#f-from').value = draft.from;
   $('#f-factory').value = draft.factory || factoryOfAddr(draft.to) || Object.keys(FACTORIES)[0];
   $('#f-to').value = factoryAddr($('#f-factory').value) || draft.to;
-  $('#f-tmode').value = draft.tmode;
+  $('#f-ttype').value = draft.ttype;
+  /* V1.30：手工建单/Excel 导入可选择运输类型；系统接入来源只读（按 R-OM50 匹配结果） */
+  $('#f-ttype').disabled = !(draft.source === '手工录入' || draft.source === 'Excel导入');
   $('#f-plandate').value = draft.planDate;
   $('#f-pickat').value = draft.pickAt; $('#f-arriveat').value = draft.arriveAt;
   $('#f-urgency').value = draft.urgency || '中';
@@ -1756,8 +1630,8 @@ function saveForm(){
     const o = orders.find(x => x.id === editingId);
     Object.assign(o, { poNo: $('#f-pono').value.trim(), extNo: ext, source: src,
       scene: $('#f-scene').value, type: $('#f-type').value,
-      supp: $('#f-supp').value, carr: $('#f-carr').value,
-      from: $('#f-from').value, to: to, factory: factory, tmode: $('#f-tmode').value,
+      supp: $('#f-supp').value,
+      from: $('#f-from').value, to: to, factory: factory, ttype: $('#f-ttype').value,
       planDate: plan, pickDate: pick, arriveDate: arrive, pickAt, arriveAt, urgency, immediate,
       remark: $('#f-remark').value.trim(),
       lines: draft.lines.map(l => ({ ...l })), updateTime: now(), updater: '李四' });
@@ -1769,18 +1643,14 @@ function saveForm(){
     const id = `OM-${today().replace(/-/g, '')}-${String(seq).padStart(4, '0')}`;
     orders.unshift({ id, poNo: $('#f-pono').value.trim(), extNo: ext, source: src,
       scene: $('#f-scene').value, type: $('#f-type').value,
-      supp: $('#f-supp').value, carr: $('#f-carr').value,
-      from: $('#f-from').value, to: to, factory: factory, tmode: $('#f-tmode').value,
+      supp: $('#f-supp').value,
+      from: $('#f-from').value, to: to, factory: factory, ttype: $('#f-ttype').value,
       planDate: plan, pickDate: pick, arriveDate: arrive, pickAt, arriveAt, urgency, immediate,
       status: '新建', remark: $('#f-remark').value.trim(),
       creator: '李四', updater: '李四', createTime: now(), updateTime: now(),
       lines: draft.lines.map(l => ({ ...l })) });
     orders[0].flow = snapshotFlow(orders[0], orders[0].createTime);   /* R-OM42：保存时匹配流程并记录快照 */
-    /* R-OM24：订单保存时自动匹配承运商（PRD-OM-002 规则引擎） */
-    const m = matchOrder(orders[0]);
-    if (m) { orders[0].carr = m.carr;
-      toast(`订单 ${id} 保存成功，已按规则 ${m.rule.id} 自动匹配承运商：${m.carr} ${CARRIERS[m.carr].name}`, 'success'); }
-    else toast(`订单 ${id} 保存成功（无命中承运商规则，承运商留空由调度指派）`, 'success');
+    toast(`订单 ${id} 保存成功（承运商由 TMS 计划侧匹配）`, 'success');
   }
   formDirty = false; closeModal('dlg-p2'); switchScreen('p1'); renderList();
 }
@@ -1804,11 +1674,10 @@ function openDetail(id){
     F('订单来源', esc(o.source)) + F('采购订单号', dash(o.poNo)) +
     F('外部订单号', dash(o.extNo)) +
     F('供应商', o.supp ? `<span class="mono">${esc(o.supp)}</span>　${esc((SUPPLIERS[o.supp] || {}).name || '')}` : '—') +
-    F('承运商', o.carr ? `<span class="mono">${esc(o.carr)}</span>　${esc((CARRIERS[o.carr] || {}).name || '')}` : '—（调度环节指派）') +
     F('发货地址', `<span class="mono">${esc(o.from)}</span>　${esc((ADDRESSES[o.from] || {}).name || '')}`) +
     F('收货地址', `<span class="mono">${esc(o.to)}</span>　${esc((ADDRESSES[o.to] || {}).name || '')}`) +
     F('收货工厂', esc(o.factory || '—')) +
-    F('运输方式', esc(o.tmode || '—')) +
+    F('运输类型', esc(o.ttype || '—')) +
     F('计划开始日期', `<span class="mono">${esc(o.planDate || '—')}</span>`) +
     F('要求提货时间', `<span class="mono">${esc((o.pickAt || '—').replace('T',' '))}</span>`) +
     F('要求到货时间', `<span class="mono">${esc((o.arriveAt || '—').replace('T',' '))}</span>`) +
@@ -1940,7 +1809,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-OM-001-订单管理-原型.html": "PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "基础资料/PRD-OM-006-单据类型-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "策略管理/PRD-OM-002-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-001-客户主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html"};
+  var REL={"PRD-OM-001-订单管理-原型.html": "PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-001-客户主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

@@ -281,7 +281,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-MD-002 承运商主数据 · 高保真交互原型</div>
-    <div class="pb-sub">基础资料 MDM · 合作伙伴-承运商 · V1.2（草稿） · 依据 3.1 原型规划实现 P1/P2/P3/P9 + D1~D6，按钮 B01~B23 与业务规则 R-MD18~R-MD26 可交互体验</div>
+    <div class="pb-sub">基础资料 MDM · 合作伙伴-承运商 · V1.4（草稿） · 依据 3.1 原型规划实现 P1/P2/P3/P9 + D1/D2，按钮 B01~B16 与业务规则 R-MD18~R-MD24 可交互体验 · 授权租户支持多租户子表</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 承运商列表</button>
@@ -327,7 +327,6 @@
     </div>
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-OM-002-承运商分配规则-原型.html')">承运商分配规则</div>
       <div class="sb-item nav" onclick="navTo('PRD-OM-003-订单流程配置-原型.html')">订单流程配置</div>
       <div class="sb-item nav" onclick="navTo('PRD-OM-004-合单规则-原型.html')">合单规则</div>
       <div class="sb-item nav" onclick="navTo('PRD-OM-005-合单监控-原型.html')">合单监控</div>
@@ -342,6 +341,7 @@
     <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
     <div class="sb-item nav" onclick="navTo('PRD-TM-007-系统参数配置-原型.html')">系统参数配置</div>
     <div class="sb-item nav" onclick="navTo('PRD-TM-013-箱标签追溯-原型.html')">箱标签追溯</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-016-运输异常池-原型.html')">运输异常池</div>
     <div class="sb-group"><span class="arr">▶</span>基础资料</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
@@ -353,6 +353,7 @@
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-TM-005-路线匹配规则-原型.html')">路线匹配规则</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-015-承运商分配规则-原型.html')">承运商分配规则</div>
     </div>
   </div>
   <div class="sb-mod"><span class="arr">▶</span>结算管理 BMS</div>
@@ -408,16 +409,7 @@
             <button class="btn primary" onclick="tb('add')">＋ 新增</button>
             <button class="btn" onclick="tb('delete')">删除</button>
             <span class="sep"></span>
-            <button class="btn" onclick="tb('enable')">启用</button>
-            <button class="btn" onclick="tb('disable')">停用</button>
-            <span class="sep"></span>
-            <button class="btn" onclick="tb('sync')">分仓同步</button>
-            <span class="sep"></span>
-            <button class="btn" onclick="tb('batchupload')">批量附件上传</button>
-            <button class="btn" onclick="tb('batchdownload')">批量附件下载</button>
-            <span class="sep"></span>
-            <button class="btn" onclick="tb('import')">导入</button>
-            <button class="btn" onclick="tb('export')">导出</button>
+            <span class="muted" style="font-size:11.5px">编辑/详情/删除通过行内操作列执行；启用状态在编辑表单【是否启用】字段维护</span>
           </div>
           <table>
             <thead>
@@ -512,34 +504,41 @@
             </div>
           </div>
 
-          <!-- 分区4 授权租户 -->
-          <div class="sec">
-            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>授权租户<span class="cnt" id="sec-tenant-cnt">未授权</span></div>
-            <div class="sec-b">
-            <div class="fitem">
-              <div class="flabel">租户ID</div>
-              <div class="fctrl" style="display:flex;gap:8px;max-width:440px">
-                <input class="txt mono" id="f-tenant" maxlength="30" placeholder="如 T-20001" oninput="markDirty()">
-                <button class="btn primary" onclick="linkTenant()">关 联</button>
-              </div>
-            </div>
-            <div class="hint" style="margin:6px 0 0 122px">一个承运商仅可授权关联一个启用状态的协同租户（R-MD21）；关联后可将订单委托给该第三方物流运输；输入租户ID后点击【关联】校验并保存</div>
-            <div id="tenant-card" style="margin-top:14px"></div>
-            </div>
-          </div>
-
-          <!-- 分区5 合同附件 -->
+          <!-- 分区4 合同附件 -->
           <div class="sec">
             <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>合同附件<span class="cnt" id="sec-att-cnt">0 个</span></div>
             <div class="sec-b">
             <div class="sub-tb-bar">
-              <span class="hint">合同附件通过列表【批量附件上传】按命名规则批量上传（R-MD25）：承运商编码+文件名.文件类型 或 承运商编码(文件名).文件类型</span>
+              <button class="btn sm primary" id="att-upload-btn" onclick="pickAttachment()">＋ 上传附件</button>
+              <span class="hint">支持 pdf/doc/docx/xls/xlsx/jpg/png，单文件 ≤ 20MB；新增模式需先保存承运商后方可上传</span>
+            </div>
+            <input type="file" id="att-file" class="hidden" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" onchange="doUploadAtt(this)">
+            <table>
+              <thead><tr>
+                <th style="width:44px">序号</th><th>文件名</th><th style="width:110px">上传人</th><th style="width:170px">上传时间</th><th style="width:110px">操作</th>
+              </tr></thead>
+              <tbody id="att-tbody"></tbody>
+            </table>
+            </div>
+          </div>
+
+          <!-- 分区5 授权租户 -->
+          <div class="sec">
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>授权租户<span class="cnt" id="sec-tenant-cnt">0 个</span></div>
+            <div class="sec-b">
+            <div class="sub-tb-bar">
+              <button class="btn sm primary" onclick="tenantAdd()">＋ 新增行</button>
+              <button class="btn sm" onclick="tenantDel()">删除行</button>
+              <button class="btn sm" onclick="linkTenants()">关 联</button>
+              <span class="hint">一个承运商可关联多个协同租户，同一租户不可重复（R-MD21）</span>
             </div>
             <table>
               <thead><tr>
-                <th style="width:44px">序号</th><th>文件名</th><th style="width:110px">上传人</th><th style="width:170px">上传时间</th>
+                <th class="c-check"><input type="checkbox" onchange="$$('#tenant-tbody .row-check').forEach(c=>c.checked=this.checked)"></th>
+                <th style="width:44px">序号</th><th style="width:190px">租户ID *</th><th>租户名称</th>
+                <th style="width:100px">租户状态</th><th style="width:170px">关联时间</th>
               </tr></thead>
-              <tbody id="att-tbody"></tbody>
+              <tbody id="tenant-tbody"></tbody>
             </table>
             </div>
           </div>
@@ -575,12 +574,12 @@
               <div class="dcard-b"><div class="detail-grid" id="p3-express"></div></div>
             </div>
             <div class="dcard">
-              <div class="dcard-t">授权租户</div>
-              <div class="dcard-b" id="p3-tenant"></div>
-            </div>
-            <div class="dcard">
               <div class="dcard-t">合同附件</div>
               <div class="dcard-b" style="padding:0"><table id="p3-att"></table></div>
+            </div>
+            <div class="dcard">
+              <div class="dcard-t">授权租户</div>
+              <div class="dcard-b" id="p3-tenant"></div>
             </div>
           </div>
         </div>
@@ -592,7 +591,7 @@
           <div class="card-h">P9 按钮—弹窗/页面跳转关系总览
             <span class="muted" style="font-weight:400;font-size:11px">对应 3.1.1 按钮—弹窗/页面映射表</span></div>
           <div class="card-b p9-wrap">
-            <svg class="p9-svg" viewBox="0 0 1120 750" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+            <svg class="p9-svg" viewBox="0 0 1120 640" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
               <defs>
                 <marker id="ah" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
                   <path d="M0,0 L9,4.5 L0,9 z" fill="#009100"/>
@@ -600,98 +599,72 @@
               </defs>
 
               <!-- P1 主界面 -->
-              <rect x="30" y="70" width="330" height="530" rx="10" fill="#ffffff" stroke="#dee0e3"/>
+              <rect x="30" y="70" width="330" height="360" rx="10" fill="#ffffff" stroke="#dee0e3"/>
               <text x="50" y="102" font-size="15" font-weight="800" fill="#1f2329">P1 承运商列表（主界面）</text>
               <text x="50" y="122" font-size="11" fill="#8f959e">查询条件区 + 工具栏 + 列表（含行内操作列）+ 分页</text>
               <line x1="30" y1="136" x2="360" y2="136" stroke="#eff0f1"/>
 
-              <!-- 工具栏按钮（编辑 B02 / 查看详情 B04 仅行内提供，不在工具栏） -->
-              <text x="50" y="156" font-size="11" fill="#8f959e">工具栏</text>
+              <!-- 工具栏按钮（仅新增、删除） -->
+              <text x="50" y="156" font-size="11" fill="#8f959e">工具栏（仅新增、删除）</text>
               <g font-size="12" text-anchor="middle">
                 <rect x="50" y="164" width="150" height="26" rx="5" fill="#f0f7ee" stroke="#9ecf9e"/><text x="125" y="181" fill="#094828" font-weight="700">新增 B01</text>
                 <rect x="50" y="194" width="150" height="26" rx="5" fill="#f0f7ee" stroke="#9ecf9e"/><text x="125" y="211" fill="#094828" font-weight="700">删除 B03</text>
-                <rect x="50" y="224" width="150" height="26" rx="5" fill="#f2f3f5" stroke="#dcdfe6"/><text x="125" y="241" fill="#8f959e" font-weight="700">启用 B07</text>
-                <rect x="50" y="254" width="150" height="26" rx="5" fill="#f0f7ee" stroke="#9ecf9e"/><text x="125" y="271" fill="#094828" font-weight="700">停用 B08</text>
-                <rect x="50" y="284" width="150" height="26" rx="5" fill="#f0f7ee" stroke="#9ecf9e"/><text x="125" y="301" fill="#094828" font-weight="700">分仓同步 B09</text>
-                <rect x="50" y="314" width="150" height="26" rx="5" fill="#f0f7ee" stroke="#9ecf9e"/><text x="125" y="331" fill="#094828" font-weight="700">批量附件上传 B10</text>
-                <rect x="50" y="344" width="150" height="26" rx="5" fill="#f2f3f5" stroke="#dcdfe6"/><text x="125" y="361" fill="#8f959e" font-weight="700">批量附件下载 B11</text>
-                <rect x="50" y="374" width="150" height="26" rx="5" fill="#f0f7ee" stroke="#9ecf9e"/><text x="125" y="391" fill="#094828" font-weight="700">导入 B05</text>
-                <rect x="50" y="404" width="150" height="26" rx="5" fill="#f0f7ee" stroke="#9ecf9e"/><text x="125" y="421" fill="#094828" font-weight="700">导出 B06</text>
               </g>
-              <text x="210" y="241" font-size="11.5" fill="#8f959e">直接执行，无弹窗（B07）</text>
-              <text x="210" y="361" font-size="11.5" fill="#8f959e">直接执行，无弹窗（B11）</text>
 
               <!-- 列表行内操作列（每行） -->
-              <text x="50" y="452" font-size="11" fill="#8f959e">列表行内操作列（每行）</text>
+              <text x="50" y="252" font-size="11" fill="#8f959e">列表行内操作列（每行）</text>
               <g font-size="12" text-anchor="middle">
-                <rect x="50" y="460" width="150" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="125" y="477" fill="#2261DD" font-weight="700">详情 B04</text>
-                <rect x="50" y="490" width="150" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="125" y="507" fill="#2261DD" font-weight="700">编辑 B02</text>
-                <rect x="50" y="520" width="150" height="26" rx="5" fill="#f0f7ee" stroke="#9ecf9e"/><text x="125" y="537" fill="#094828" font-weight="700">删除 B03</text>
-                <rect x="50" y="550" width="150" height="26" rx="5" fill="#f0f7ee" stroke="#9ecf9e"/><text x="125" y="567" fill="#094828" font-weight="700">停用/启用 B07·B08</text>
+                <rect x="50" y="260" width="150" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="125" y="277" fill="#2261DD" font-weight="700">详情 B04</text>
+                <rect x="50" y="290" width="150" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="125" y="307" fill="#2261DD" font-weight="700">编辑 B02</text>
+                <rect x="50" y="320" width="150" height="26" rx="5" fill="#f0f7ee" stroke="#9ecf9e"/><text x="125" y="337" fill="#094828" font-weight="700">删除 B03</text>
               </g>
+              <text x="50" y="374" font-size="11.5" fill="#646a73">启用状态改由 P2 表单「是否启用」字段维护；</text>
+              <text x="50" y="394" font-size="11.5" fill="#646a73">主界面不设启用/停用、批量附件、分仓同步、导入导出。</text>
 
-              <!-- P2 / P3 -->
-              <rect x="720" y="36" width="370" height="78" rx="10" fill="#fff8e6" stroke="#e6c069"/>
+              <!-- P2 / D2 / D1 / P3 -->
+              <rect x="720" y="36" width="370" height="160" rx="10" fill="#fff8e6" stroke="#e6c069"/>
               <text x="740" y="64" font-size="14" font-weight="800" fill="#1f2329">P2 新增/编辑承运商（弹窗表单）</text>
-              <text x="740" y="86" font-size="11" fill="#646a73">折叠区：基本信息 / 结算信息 / 授权租户 / 合同附件</text>
-              <text x="740" y="102" font-size="11" fill="#646a73">集成快递接口配置（承运商类型=快递时显示）</text>
+              <text x="740" y="88" font-size="11" fill="#646a73">分区：基本信息 / 结算信息 / 集成快递接口配置</text>
+              <text x="740" y="106" font-size="11" fill="#646a73">合同附件（上传 B05 / 下载 B06 / 删除 B07）</text>
+              <text x="740" y="124" font-size="11" fill="#646a73">授权租户子表（新增行 B15 / 删除行 B16 / 关联 B10）</text>
+              <text x="740" y="142" font-size="11" fill="#646a73">集成快递接口配置仅承运商类型=快递时显示</text>
               <text x="1070" y="64" font-size="11" fill="#8f959e" text-anchor="end">← 新增 B01 / 行内编辑 B02</text>
 
-              <rect x="720" y="132" width="370" height="62" rx="10" fill="#f0f7ee" stroke="#79b879"/>
-              <text x="740" y="157" font-size="14" font-weight="800" fill="#094828">P3 承运商详情（只读页）</text>
-              <text x="740" y="178" font-size="11" fill="#646a73">分组卡片展示全部字段</text>
+              <rect x="720" y="212" width="370" height="48" rx="8" fill="#fff8e6" stroke="#e6c069"/>
+              <text x="740" y="241" font-size="13" font-weight="800" fill="#1f2329">D2 附件删除确认框</text>
+              <text x="1070" y="241" font-size="11" fill="#8f959e" text-anchor="end">← 合同附件行内删除 B07</text>
 
-              <!-- D1~D6 -->
-              <g font-size="13">
-                <rect x="720" y="212" width="370" height="48" rx="8" fill="#fff8e6" stroke="#e6c069"/>
-                <text x="740" y="241" font-weight="800" fill="#1f2329">D1 删除确认框</text>
-                <rect x="720" y="272" width="370" height="48" rx="8" fill="#fff8e6" stroke="#e6c069"/>
-                <text x="740" y="301" font-weight="800" fill="#1f2329">D2 停用确认框</text>
-                <rect x="720" y="332" width="370" height="48" rx="8" fill="#fff8e6" stroke="#e6c069"/>
-                <text x="740" y="361" font-weight="800" fill="#1f2329">D3 分仓同步确认框</text>
-                <rect x="720" y="392" width="370" height="48" rx="8" fill="#fff8e6" stroke="#e6c069"/>
-                <text x="740" y="421" font-weight="800" fill="#1f2329">D6 批量附件上传弹窗</text>
-                <rect x="720" y="452" width="370" height="48" rx="8" fill="#fff8e6" stroke="#e6c069"/>
-                <text x="740" y="481" font-weight="800" fill="#1f2329">D4 导入弹窗</text>
-                <rect x="720" y="512" width="370" height="48" rx="8" fill="#fff8e6" stroke="#e6c069"/>
-                <text x="740" y="541" font-weight="800" fill="#1f2329">D5 导出弹窗</text>
-              </g>
-              <g font-size="11" fill="#8f959e" text-anchor="end">
-                <text x="1070" y="241">← 删除 B03（工具栏/行内）</text>
-                <text x="1070" y="301">← 停用 B08（工具栏/行内）</text>
-                <text x="1070" y="361">← 分仓同步 B09</text>
-                <text x="1070" y="421">← 批量附件上传 B10</text>
-                <text x="1070" y="481">← 导入 B05</text>
-                <text x="1070" y="541">← 导出 B06</text>
-              </g>
+              <rect x="720" y="276" width="370" height="48" rx="8" fill="#fff8e6" stroke="#e6c069"/>
+              <text x="740" y="305" font-size="13" font-weight="800" fill="#1f2329">D1 删除确认框</text>
+              <text x="1070" y="305" font-size="11" fill="#8f959e" text-anchor="end">← 删除 B03（工具栏/行内）</text>
+
+              <rect x="720" y="340" width="370" height="62" rx="10" fill="#f0f7ee" stroke="#79b879"/>
+              <text x="740" y="365" font-size="14" font-weight="800" fill="#094828">P3 承运商详情（只读页）</text>
+              <text x="740" y="386" font-size="11" fill="#646a73">分组卡片展示全部字段</text>
 
               <!-- 虚线箭头（与按钮 y 对齐；上=工具栏，下=行内操作列） -->
               <g fill="none" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)">
-                <path d="M200 177 C 480 177, 520 75, 714 75"/>
-                <path d="M200 207 C 480 207, 520 236, 714 236"/>
-                <path d="M200 267 C 480 267, 520 296, 714 296"/>
-                <path d="M200 297 C 480 297, 520 356, 714 356"/>
-                <path d="M200 327 C 480 327, 520 416, 714 416"/>
-                <path d="M200 387 C 480 387, 520 476, 714 476"/>
-                <path d="M200 417 C 480 417, 520 536, 714 536"/>
-                <path d="M200 473 C 480 473, 520 163, 714 163"/>
-                <path d="M200 503 C 480 503, 520 88, 714 88"/>
-                <path d="M200 533 C 480 533, 520 240, 714 240"/>
-                <path d="M200 563 C 480 563, 520 300, 714 300"/>
+                <path d="M200 177 C 460 177, 520 92, 714 92"/>
+                <path d="M200 207 C 440 207, 520 300, 714 300"/>
+                <path d="M200 273 C 460 273, 520 370, 714 370"/>
+                <path d="M200 303 C 460 303, 520 168, 714 168"/>
+                <path d="M200 333 C 460 333, 520 312, 714 312"/>
+                <path d="M900 196 L900 208"/>
               </g>
 
               <!-- 底部说明 -->
-              <rect x="30" y="610" width="1060" height="116" rx="8" fill="#f7f9fc" stroke="#dee0e3"/>
-              <line x1="50" y1="639" x2="88" y2="639" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4"/>
-              <text x="96" y="643" font-size="11.5" fill="#646a73">虚线箭头 = 单击按钮后打开目标弹窗/页面（本原型中均可实际点击体验）</text>
-              <text x="50" y="668" font-size="11.5" fill="#646a73">直接执行、无弹窗的按钮：P1【启用 B07】【批量附件下载 B11】；P2【保存 B12 / 取消 B13 / 关联 B14】</text>
-              <text x="50" y="690" font-size="11.5" fill="#646a73">P3【编辑 B15 / 返回 B16】；弹窗内【确认 B17~B19】【下载模板 B20】【上传附件 B21】【导出 B22】【批量上传 B23】</text>
-              <text x="50" y="714" font-size="11.5" fill="#646a73">P1 列表每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】（图中蓝色）；编辑 B02 与详情 B04 仅行内提供、工具栏不设；删除/停用/启用与工具栏按钮共用逻辑</text>
+              <rect x="30" y="430" width="1060" height="160" rx="8" fill="#f7f9fc" stroke="#dee0e3"/>
+              <line x1="50" y1="459" x2="88" y2="459" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4"/>
+              <text x="96" y="463" font-size="11.5" fill="#646a73">虚线箭头 = 单击按钮后打开目标弹窗/页面（本原型中均可实际点击体验）</text>
+              <text x="50" y="492" font-size="11.5" fill="#646a73">直接执行、无弹窗的按钮：P2【上传附件 B05 / 下载 B06 / 保存 B08 / 取消 B09 / 关联 B10】</text>
+              <text x="50" y="514" font-size="11.5" fill="#646a73">P3【编辑 B11 / 返回 B12】；弹窗内【确认 B13（删除承运商）/ B14（删除附件）】</text>
+              <text x="50" y="542" font-size="11.5" fill="#646a73">P1 列表每行提供行内操作【详情 / 编辑 / 删除】（图中蓝色）；编辑 B02 与详情 B04 仅行内提供、工具栏不设</text>
+              <text x="50" y="564" font-size="11.5" fill="#646a73">主界面不设启用/停用、批量附件上传/下载、分仓同步、导入、导出按钮；启用状态在 P2「是否启用」字段维护</text>
             </svg>
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、分仓同步（批量）、批量附件上传/下载、导入、导出，勾选记录后执行。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），承运商类型选择"快递"时显示【集成快递接口配置】分区（R-MD20），保存校验依据 R-MD18（承运商编码唯一）；【详情】进入 P3 详情页。规则演示数据：CY-10001/CY-10002/CY-10004/CY-10005/CY-10008 已被业务单据引用（删除时触发 R-MD23）；CY-10001 已授权租户 T-20001、CY-10005 已授权 T-20002，租户 T-20003 为停用状态（关联时触发 R-MD21 提示）；CY-10001/CY-10006 已维护快递接口（扩展参数 JSON 校验演示 R-MD20）；D6 中预置 2 个合法文件名与 2 个非法文件名（触发 R-MD25 命名校验）。
+          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏仅保留新增、删除。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），分区顺序为基本信息 / 结算信息 / 集成快递接口配置 / 合同附件 / 授权租户；合同附件在编辑模式下通过【上传附件】直接上传、行内【下载】/【删除】，承运商类型选择"快递"时显示【集成快递接口配置】分区（R-MD20），保存校验依据 R-MD18（承运商编码唯一）；【详情】进入 P3 详情页。规则演示数据：CY-10001/CY-10002/CY-10004/CY-10005/CY-10008 已被业务单据引用（删除时触发 R-MD23）；CY-10001 已授权 T-20001、T-20002 两个租户（多租户演示），CY-10005 已授权 T-20002，租户 T-20003 为停用状态（关联时触发 R-MD21 提示）；可新增行重复关联 T-20001 体验重复校验；CY-10001/CY-10006 已维护快递接口（扩展参数 JSON 校验演示 R-MD20）。
         </div>
       </section>
 
@@ -701,12 +674,12 @@
 <!-- ═══════════ D1 删除确认框 ═══════════ -->
 <div class="mask hidden" id="dlg-d1">
   <div class="modal">
-    <div class="modal-h">删除确认 <span class="dlg-tag">D1 · B17</span>
+    <div class="modal-h">删除确认 <span class="dlg-tag">D1 · B13</span>
       <button class="modal-x" onclick="closeModal('dlg-d1')">✕</button></div>
     <div class="modal-b"><div class="modal-warn">
       <div class="warn-ic red">!</div>
       <div>确认删除选中的 <b id="d1-count">0</b> 条承运商记录？<br>
-        <span style="color:var(--muted);font-size:11.5px">承运商未被任何业务单据（发货订单/运单/凭证/对账单/费率合同）引用且未被授权给用户时方可删除，否则仅可停用（R-MD23）；删除为逻辑删除，保留档案供历史单据追溯。</span>
+        <span style="color:var(--muted);font-size:11.5px">承运商未被任何业务单据（发货订单/运单/凭证/对账单/费率合同）引用且未被授权给用户时方可删除，否则请在编辑界面将"是否启用"置为否（R-MD23）；删除为逻辑删除，保留档案供历史单据追溯。</span>
         <div id="d1-ids" class="mono" style="margin-top:6px;color:var(--muted)"></div>
       </div></div></div>
     <div class="modal-f">
@@ -716,113 +689,27 @@
   </div>
 </div>
 
-<!-- ═══════════ D2 停用确认框 ═══════════ -->
+<!-- ═══════════ D2 附件删除确认框 ═══════════ -->
 <div class="mask hidden" id="dlg-d2">
   <div class="modal">
-    <div class="modal-h">停用确认 <span class="dlg-tag">D2 · B18</span>
+    <div class="modal-h">附件删除确认 <span class="dlg-tag">D2 · B14</span>
       <button class="modal-x" onclick="closeModal('dlg-d2')">✕</button></div>
     <div class="modal-b"><div class="modal-warn">
-      <div class="warn-ic">!</div>
-      <div>确认停用选中的 <b id="d2-count">0</b> 条承运商记录？<br>
-        <span style="color:var(--muted);font-size:11.5px">停用后"是否启用"更新为"否"，配载、费率合同、指派规则等新建单据不可选择该承运商（R-MD19），历史单据不受影响。</span>
-        <div id="d2-ids" class="mono" style="margin-top:6px;color:var(--muted)"></div>
+      <div class="warn-ic red">!</div>
+      <div>确认删除附件 <b id="d2-attname" class="mono"></b>？<br>
+        <span style="color:var(--muted);font-size:11.5px">删除后需点击【保存】生效；已上传的合同附件删除后不可恢复。</span>
       </div></div></div>
     <div class="modal-f">
       <button class="btn" onclick="closeModal('dlg-d2')">取消</button>
-      <button class="btn primary" onclick="doDisable()">确 认</button>
+      <button class="btn danger" onclick="doDeleteAtt()">确 认</button>
     </div>
   </div>
 </div>
 
-<!-- ═══════════ D3 分仓同步确认框 ═══════════ -->
-<div class="mask hidden" id="dlg-d3">
-  <div class="modal">
-    <div class="modal-h">分仓同步确认 <span class="dlg-tag">D3 · B19</span>
-      <button class="modal-x" onclick="closeModal('dlg-d3')">✕</button></div>
-    <div class="modal-b"><div class="modal-warn">
-      <div class="warn-ic">!</div>
-      <div>确认将选中的 <b id="d3-count">0</b> 条承运商记录同步至外部仓储系统分仓？<br>
-        <span style="color:var(--muted);font-size:11.5px">承运商新建保存后，需执行分仓同步才在外部仓储系统分仓显示（R-MD26）。</span>
-        <div id="d3-ids" class="mono" style="margin-top:6px;color:var(--muted)"></div>
-      </div></div></div>
-    <div class="modal-f">
-      <button class="btn" onclick="closeModal('dlg-d3')">取消</button>
-      <button class="btn primary" onclick="doSync()">确 认</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════════ D4 导入弹窗 ═══════════ -->
-<div class="mask hidden" id="dlg-d4">
-  <div class="modal">
-    <div class="modal-h">导入承运商 <span class="dlg-tag">D4 · B20/B21</span>
-      <button class="modal-x" onclick="closeModal('dlg-d4')">✕</button></div>
-    <div class="modal-b">
-      <div class="fitem"><div class="flabel" style="width:80px">导入模式</div>
-        <div class="fctrl">
-          <label class="radio"><input type="radio" name="d4-mode" value="新增" checked>新增</label>
-          <label class="radio"><input type="radio" name="d4-mode" value="更新">更新</label>
-          <div class="hint" style="line-height:32px">新增模式要求承运商编码唯一（R-MD18）；更新模式按承运商编码匹配覆盖</div></div></div>
-      <div class="fitem" style="margin-top:12px"><div class="flabel" style="width:80px">模板文件</div>
-        <div class="fctrl"><button class="btn sm" onclick="toast('承运商导入模板下载中…','info')">⬇ 下载模板</button></div></div>
-      <div class="fitem" style="margin-top:12px"><div class="flabel" style="width:80px">选择文件</div>
-        <div class="fctrl"><input type="file" id="d4-file" class="txt" style="padding:5px 8px" accept=".xlsx,.xls"></div></div>
-      <div id="d4-result" class="result-box hidden">
-        导入完成：成功 <b style="color:var(--brand)">8</b> 行，失败 <b style="color:var(--red)">2</b> 行。
-        <a href="javascript:;" onclick="toast('错误明细文件下载中…','info')">下载错误明细</a>
-        <div class="hint">校验失败行不入库，错误文件注明原因，修改后可重新导入（R-MD18）；承运商账户仅可导入自身承运商编码的数据（R-MD24）</div>
-      </div>
-    </div>
-    <div class="modal-f">
-      <button class="btn" onclick="closeModal('dlg-d4')">取消</button>
-      <button class="btn primary" onclick="doImport()">上传附件</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════════ D5 导出弹窗 ═══════════ -->
-<div class="mask hidden" id="dlg-d5">
-  <div class="modal">
-    <div class="modal-h">导出承运商 <span class="dlg-tag">D5 · B22</span>
-      <button class="modal-x" onclick="closeModal('dlg-d5')">✕</button></div>
-    <div class="modal-b">
-      <div class="fitem"><div class="flabel" style="width:80px">导出范围</div>
-        <div class="fctrl">
-          <label class="radio"><input type="radio" name="d5-scope" value="sel" checked>当前勾选的 <b id="d5-cnt">0</b> 条记录</label><br>
-          <label class="radio"><input type="radio" name="d5-scope" value="query">按当前查询条件（共 <b id="d5-qcnt">0</b> 条）</label><br>
-          <label class="radio"><input type="radio" name="d5-scope" value="all">全部承运商</label>
-        </div></div>
-    </div>
-    <div class="modal-f">
-      <button class="btn" onclick="closeModal('dlg-d5')">取消</button>
-      <button class="btn primary" onclick="doExport()">导 出</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════════ D6 批量附件上传弹窗 ═══════════ -->
-<div class="mask hidden" id="dlg-d6">
-  <div class="modal" style="width:620px">
-    <div class="modal-h">批量附件上传 <span class="dlg-tag">D6 · B23</span>
-      <button class="modal-x" onclick="closeModal('dlg-d6')">✕</button></div>
-    <div class="modal-b">
-      <div style="margin-bottom:8px">文件命名规则（R-MD25）：<b>承运商编码+文件名.文件类型</b> 或 <b>承运商编码(文件名).文件类型</b>，
-        如 <span class="mono">CY-10001+测试文件1.jpg</span> 或 <span class="mono">CY-10001(测试文件1).jpg</span></div>
-      <div class="hint" style="margin-bottom:8px">当前勾选承运商：<span id="d6-sel" class="mono"></span>（未勾选时按文件名中的承运商编码匹配，文件挂接至对应承运商的合同附件）</div>
-      <textarea class="ta mono" id="d6-names" rows="5" placeholder="每行一个文件名"></textarea>
-      <div id="d6-result" class="result-box hidden"></div>
-    </div>
-    <div class="modal-f">
-      <button class="btn" onclick="closeModal('dlg-d6')">取消</button>
-      <button class="btn primary" onclick="doBatchUpload()">批量上传</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════════ 离开确认（B13） ═══════════ -->
+<!-- ═══════════ 离开确认（B09） ═══════════ -->
 <div class="mask hidden" id="dlg-leave">
   <div class="modal" style="width:420px">
-    <div class="modal-h">离开确认 <span class="dlg-tag">B13</span>
+    <div class="modal-h">离开确认 <span class="dlg-tag">B09</span>
       <button class="modal-x" onclick="closeModal('dlg-leave')">✕</button></div>
     <div class="modal-b"><div class="modal-warn">
       <div class="warn-ic">!</div><div id="leave-msg">存在未保存的修改，确定离开？</div></div></div>
@@ -863,30 +750,31 @@ let carriers = [
   { code:'CY-10001', name:'华通快运（华东）', short:'华通快运', type:'快递', enabled:true,
     desc:'快递路由对接承运商，覆盖华东全境，支持电子面单与路由回传',
     bank:'中国工商银行上海市青浦支行', account:'1001187809200085617', settleMethod:'月结',
-    tenant:'T-20001', express:{ apiType:'华通快递', extParams:'{"customer":"HT2026","secret":"******","dailyPush":"Y"}' },
+    tenants:[{id:'T-20001', linkedAt:'2026-11-10 09:00:00'},{id:'T-20002', linkedAt:'2026-11-18 14:20:00'}],
+    express:{ apiType:'华通快递', extParams:'{"customer":"HT2026","secret":"******","dailyPush":"Y"}' },
     attachments:[{name:'CY-10001(运输合同2026).pdf', by:'张三', time:'2026-03-12 10:02:11'},
                  {name:'CY-10001(道路运输经营许可证).pdf', by:'张三', time:'2026-03-12 10:05:46'}],
     referenced:true, createdDate:'2026-03-12', updateTime:'2026-11-18 14:22:31' },
   { code:'CY-10002', name:'恒邦物流（苏州）', short:'恒邦物流', type:'专线', enabled:true,
     desc:'苏州至全国干线专线，主力零担承运商',
     bank:'中国银行苏州工业园区支行', account:'4563901009217782345', settleMethod:'月结',
-    tenant:'', express:null,
+    tenants:[], express:null,
     attachments:[{name:'CY-10002+运输合同.pdf', by:'李四', time:'2026-04-02 09:18:27'}],
     referenced:true, createdDate:'2026-04-02', updateTime:'2026-11-16 09:05:12' },
   { code:'CY-10003', name:'顺达车队（成都）', short:'顺达车队', type:'车队', enabled:true,
     desc:'成都市内配送车队，自有车辆 12 台',
     bank:'', account:'', settleMethod:'月结',
-    tenant:'', express:null, attachments:[],
+    tenants:[], express:null, attachments:[],
     referenced:false, createdDate:'2026-06-18', updateTime:'2026-11-12 10:18:26' },
   { code:'CY-10004', name:'王建国（个体司机）', short:'王建国', type:'个体', enabled:false,
     desc:'临时运力，暂停合作',
     bank:'', account:'', settleMethod:'票结',
-    tenant:'', express:null, attachments:[],
+    tenants:[], express:null, attachments:[],
     referenced:true, createdDate:'2026-01-25', updateTime:'2026-11-05 13:40:19' },
   { code:'CY-10005', name:'万川物流（深圳）', short:'万川物流', type:'专线', enabled:true,
     desc:'华南干线主力承运商，回单结算',
     bank:'招商银行深圳宝安支行', account:'755926801210801', settleMethod:'月结',
-    tenant:'T-20002', express:null,
+    tenants:[{id:'T-20002', linkedAt:'2026-11-12 10:30:00'}], express:null,
     attachments:[{name:'CY-10005(运输合同2026).pdf', by:'张三', time:'2025-12-08 15:31:02'},
                  {name:'CY-10005(道路运输经营许可证).pdf', by:'张三', time:'2025-12-08 15:33:40'},
                  {name:'CY-10005+保险单.pdf', by:'李四', time:'2026-02-14 11:20:58'}],
@@ -894,28 +782,28 @@ let carriers = [
   { code:'CY-10006', name:'驿达速递', short:'驿达', type:'快递', enabled:true,
     desc:'同城即时配送快递',
     bank:'中国建设银行上海闵行支行', account:'31001542100050019668', settleMethod:'月结',
-    tenant:'', express:{ apiType:'驿达开放平台', extParams:'{"appKey":"YD-8888","version":"v2"}' },
+    tenants:[], express:{ apiType:'驿达开放平台', extParams:'{"appKey":"YD-8888","version":"v2"}' },
     attachments:[],
     referenced:false, createdDate:'2026-05-30', updateTime:'2026-11-17 15:02:57' },
   { code:'CY-10007', name:'华宇专线（武汉）', short:'华宇专线', type:'专线', enabled:false,
     desc:'服务质量问题暂停合作',
     bank:'', account:'', settleMethod:'季结',
-    tenant:'', express:null, attachments:[],
+    tenants:[], express:null, attachments:[],
     referenced:false, createdDate:'2026-02-11', updateTime:'2026-10-28 16:44:03' },
   { code:'CY-10008', name:'京翼快递（华北）', short:'京翼快递', type:'快递', enabled:true,
     desc:'华北区域快递，京津冀次日达；快递接口未接入',
     bank:'中国农业银行北京经济技术开发区支行', account:'11223301040019988', settleMethod:'月结',
-    tenant:'', express:{ apiType:'无', extParams:'' },
+    tenants:[], express:{ apiType:'无', extParams:'' },
     attachments:[],
     referenced:true, createdDate:'2026-03-25', updateTime:'2026-11-20 09:55:33' }
 ];
 
 /* ================= 状态 ================= */
 let sel = new Set();          // P1 勾选的承运商编码
-let pending = [];             // D1/D2 确认框待操作的承运商编码（工具栏批量或行内单条）
+let pending = [];             // D1 删除确认框待操作的承运商编码（工具栏批量或行内单条）
 let editingCode = null;       // P2 编辑模式承运商编码（null=新增）
 let draft = null;             // P2 工作副本
-let formDirty = false;        // B13 未保存提示
+let formDirty = false;        // B09 未保存提示
 let currentDetailCode = null; // P3 当前承运商编码
 
 /* ================= 界面切换 ================= */
@@ -957,12 +845,10 @@ function renderList(){
       <td>${esc(c.type)}</td>
       <td>${c.enabled ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
       <td>${esc(c.settleMethod)}</td>
-      <td class="mono">${c.tenant ? esc(c.tenant) : '—'}</td>
+      <td class="mono">${c.tenants && c.tenants.length ? esc(c.tenants.map(t => t.id).join('、')) : '—'}</td>
       <td class="muted mono">${esc(c.updateTime)}</td>
       <td class="c-act">
-        <button class="act" onclick="event.stopPropagation();rowAct('view','${esc(c.code)}')">详情</button><span class="act-sep">|</span><button class="act" onclick="event.stopPropagation();rowAct('edit','${esc(c.code)}')">编辑</button><span class="act-sep">|</span><button class="act danger" onclick="event.stopPropagation();rowAct('delete','${esc(c.code)}')">删除</button><span class="act-sep">|</span>${c.enabled
-          ? `<button class="act" onclick="event.stopPropagation();rowAct('disable','${esc(c.code)}')">停用</button>`
-          : `<button class="act" onclick="event.stopPropagation();rowAct('enable','${esc(c.code)}')">启用</button>`}
+        <button class="act" onclick="event.stopPropagation();rowAct('view','${esc(c.code)}')">详情</button><span class="act-sep">|</span><button class="act" onclick="event.stopPropagation();rowAct('edit','${esc(c.code)}')">编辑</button><span class="act-sep">|</span><button class="act danger" onclick="event.stopPropagation();rowAct('delete','${esc(c.code)}')">删除</button>
       </td>
     </tr>`).join('') || `<tr><td colspan="10" class="empty">未查询到符合条件的承运商记录</td></tr>`;
   $$('#p1-tbody tr[data-code]').forEach(tr =>
@@ -979,116 +865,75 @@ $('#ck-all').addEventListener('change', function(){
   renderList();
 });
 
-/* ================= P1 工具栏（批量：B01/B03/B05~B11，作用于勾选记录；B02/B04 仅行内操作列） ================= */
+/* ================= P1 工具栏（仅新增 B01 / 批量删除 B03；B02、B04 仅行内操作列） ================= */
 function tb(action){
-  const arr = [...sel].map(code => carriers.find(c => c.code === code)).filter(Boolean);
   if (action === 'add') { openForm('new'); return; }
-  if (action === 'import') { openModal('dlg-d4'); return; }
-  if (action === 'batchupload') { openBatchUpload(); return; }
+  const arr = [...sel].map(code => carriers.find(c => c.code === code)).filter(Boolean);
   if (!arr.length) { toast('请先勾选承运商记录', 'error'); return; }
-  const codes = arr.map(c => c.code).join('、');
-  switch (action) {
-    case 'delete':
-      pending = arr.map(c => c.code);
-      $('#d1-count').textContent = arr.length; $('#d1-ids').textContent = codes; openModal('dlg-d1'); break;
-    case 'disable': {
-      const ok = arr.filter(c => c.enabled);
-      if (!ok.length) { toast('请勾选"是否启用=是"的承运商记录', 'error'); return; }
-      pending = ok.map(c => c.code);
-      $('#d2-count').textContent = ok.length; $('#d2-ids').textContent = ok.map(c => c.code).join('、');
-      openModal('dlg-d2'); break; }
-    case 'enable': {
-      const ok = arr.filter(c => !c.enabled);
-      if (!ok.length) { toast('请勾选"是否启用=否"的承运商记录', 'error'); return; }
-      ok.forEach(c => c.enabled = true); renderList();
-      toast(`已启用 ${ok.length} 条承运商记录`, 'success'); break; }
-    case 'sync':
-      $('#d3-count').textContent = arr.length; $('#d3-ids').textContent = codes; openModal('dlg-d3'); break;
-    case 'batchdownload': {
-      const files = arr.reduce((s, c) => s + c.attachments.length, 0);
-      if (!files) { toast('所选承运商暂无合同附件可下载', 'warn'); return; }
-      toast(`已打包下载 ${arr.length} 个承运商的合同附件（共 ${files} 个文件）`, 'success'); break; }
-    case 'export':
-      $('#d5-cnt').textContent = sel.size; $('#d5-qcnt').textContent = getFiltered().length;
-      openModal('dlg-d5'); break;
+  if (action === 'delete') {
+    pending = arr.map(c => c.code);
+    $('#d1-count').textContent = arr.length; $('#d1-ids').textContent = arr.map(c => c.code).join('、');
+    openModal('dlg-d1');
   }
 }
 
-/* ---- P1 行内操作列：与工具栏 B02/B03/B04/B07~B08 共用逻辑，对当前行单条执行 ---- */
+/* ---- P1 行内操作列：详情 B04 / 编辑 B02 / 删除 B03，对当前行单条执行 ---- */
 function rowAct(action, code){
-  const c = carriers.find(x => x.code === code); if (!c) return;
-  switch (action) {
-    case 'view': openDetail(code); break;
-    case 'edit': openForm('edit', code); break;
-    case 'delete':
-      pending = [code];
-      $('#d1-count').textContent = 1; $('#d1-ids').textContent = code; openModal('dlg-d1'); break;
-    case 'disable':
-      pending = [code];
-      $('#d2-count').textContent = 1; $('#d2-ids').textContent = code; openModal('dlg-d2'); break;
-    case 'enable':
-      c.enabled = true; renderList();
-      toast(`已启用承运商 ${code}`, 'success'); break;
+  if (action === 'view') { openDetail(code); return; }
+  if (action === 'edit') { openForm('edit', code); return; }
+  if (action === 'delete') {
+    pending = [code];
+    $('#d1-count').textContent = 1; $('#d1-ids').textContent = code; openModal('dlg-d1');
   }
 }
 
-/* ================= 弹窗动作（B17~B23） ================= */
+/* ================= 弹窗动作（B13 删除承运商 / B14 删除附件） ================= */
 function doDelete(){
   const arr = pending.map(code => carriers.find(c => c.code === code)).filter(Boolean);
   const bad = arr.filter(c => c.referenced);
   closeModal('dlg-d1'); pending = [];
-  if (bad.length) { toast(`承运商 ${bad.map(c => c.code).join('、')} 已被业务数据引用，不可删除，请使用停用（R-MD23）`, 'error'); return; }
+  if (bad.length) { toast(`承运商 ${bad.map(c => c.code).join('、')} 已被业务数据引用，不可删除，请在编辑界面将是否启用置为否（R-MD23）`, 'error'); return; }
   const codes = arr.map(c => c.code);
   carriers = carriers.filter(c => !codes.includes(c.code));
   codes.forEach(x => sel.delete(x));
   renderList();
   toast(`已删除 ${arr.length} 条承运商记录（逻辑删除，保留档案供历史单据追溯）`, 'success');
 }
-function doDisable(){
-  const arr = pending.map(code => carriers.find(c => c.code === code)).filter(Boolean);
-  arr.forEach(c => c.enabled = false);
-  closeModal('dlg-d2'); pending = []; renderList();
-  toast(`已停用 ${arr.length} 条承运商记录`, 'success');
-}
-function doSync(){ closeModal('dlg-d3'); toast('仓库承运商信息同步成功', 'success'); }
-function doImport(){
-  if (!$('#d4-file').value) { toast('请先选择要导入的文件', 'error'); return; }
-  const mode = getRadio('d4-mode');
-  $('#d4-result').classList.remove('hidden');
-  toast(`导入完成（${mode}模式）：成功 8 行，失败 2 行`, 'warn');
-}
-function doExport(){
-  const scope = getRadio('d5-scope');
-  const label = scope === 'sel' ? '当前勾选记录' : scope === 'query' ? '当前查询条件' : '全部承运商';
-  closeModal('dlg-d5');
-  toast(`已按【${label}】范围生成 Excel 文件并开始下载`, 'success');
-}
 
-/* ---- D6 批量附件上传（B23，R-MD25） ---- */
-function openBatchUpload(){
-  $('#d6-sel').textContent = sel.size ? [...sel].join('、') : '未勾选';
-  $('#d6-names').value = 'CY-10001+保险单2026.pdf\nCY-10005(道路运输经营许可证).pdf\n资质文件.pdf\nCY 10001合同.docx';
-  $('#d6-result').classList.add('hidden');
-  openModal('dlg-d6');
+/* ---- P2 合同附件上传 / 下载 / 删除（B05~B07、B14） ---- */
+const ATT_EXT = ['pdf','doc','docx','xls','xlsx','jpg','jpeg','png'];
+let pendingAttIndex = null;
+function pickAttachment(){
+  if (!editingCode) { toast('请先保存承运商后再上传合同附件', 'warn'); return; }
+  $('#att-file').click();
 }
-function doBatchUpload(){
-  const names = $('#d6-names').value.split('\n').map(s => s.trim()).filter(Boolean);
-  if (!names.length) { toast('请输入要上传的文件名（每行一个）', 'error'); return; }
-  const results = names.map(n => {
-    const m = n.match(/^([A-Za-z0-9_-]+)(?:\+(.*?)|\((.*?)\))\.([A-Za-z0-9]+)$/);
-    if (!m) return { n, ok:false, msg:'命名不符合规则（R-MD25）' };
-    const cid = m[1];
-    const c = carriers.find(x => x.code === cid);
-    if (!c) return { n, ok:false, msg:`承运商 ${cid} 不存在` };
-    c.attachments.push({ name:n, by:'张三', time:now() });
-    return { n, ok:true, msg:`已挂至承运商 ${cid} 的合同附件` };
+function doUploadAtt(input){
+  const files = Array.from(input.files || []);
+  let okN = 0;
+  files.forEach(f => {
+    const ext = (f.name.split('.').pop() || '').toLowerCase();
+    if (!ATT_EXT.includes(ext)) { toast(`文件 ${f.name} 格式不支持`, 'error'); return; }
+    if (f.size > 20 * 1024 * 1024) { toast(`文件 ${f.name} 超过 20MB`, 'error'); return; }
+    draft.attachments.push({ name: f.name, by: '张三', time: now() });
+    okN++;
   });
-  const okN = results.filter(r => r.ok).length;
-  $('#d6-result').classList.remove('hidden');
-  $('#d6-result').innerHTML = results.map(r => `
-    <div class="upl-line">${r.ok ? '<span class="status green">✔ 成功</span>' : '<span class="status red">✘ 失败</span>'}
-      <span class="mono">${esc(r.n)}</span><span class="muted">${esc(r.msg)}</span></div>`).join('');
-  toast(`批量附件上传完成：成功 ${okN} 个，失败 ${results.length - okN} 个`, okN === results.length ? 'success' : 'warn');
+  input.value = '';
+  if (okN) { markDirty(); renderAtt(); toast(`已上传 ${okN} 个附件，点击【保存】后生效`, 'success'); }
+}
+function downloadAtt(i){
+  const a = draft.attachments[i]; if (!a) return;
+  toast(`开始下载 ${a.name}`, 'success');
+}
+function askDeleteAtt(i){
+  const a = draft.attachments[i]; if (!a) return;
+  pendingAttIndex = i; $('#d2-attname').textContent = a.name; openModal('dlg-d2');
+}
+function doDeleteAtt(){
+  if (pendingAttIndex == null) return;
+  const a = draft.attachments[pendingAttIndex];
+  draft.attachments.splice(pendingAttIndex, 1); pendingAttIndex = null;
+  closeModal('dlg-d2'); markDirty(); renderAtt();
+  toast(`已删除附件 ${a.name}，点击【保存】后生效`, 'success');
 }
 /* ================= P2 表单弹窗 ================= */
 function markDirty(){ formDirty = true; }
@@ -1101,13 +946,13 @@ function openForm(mode, code){
   const src = mode === 'edit' ? carriers.find(c => c.code === code) : null;
   draft = src ? JSON.parse(JSON.stringify(src))
               : { code:'', name:'', short:'', desc:'', type:'', enabled:true,
-                  bank:'', account:'', settleMethod:'月结', tenant:'',
+                  bank:'', account:'', settleMethod:'月结', tenants:[],
                   express:{ apiType:'无', extParams:'' },
                   attachments:[], referenced:false, createdDate:today() };
   $('#p2-title').textContent = mode === 'edit' ? `编辑承运商 · ${draft.code}` : '新增承运商';
   $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
   $('#f-code').disabled = mode === 'edit';
-  fillForm(); renderTenantCard(); renderAtt();
+  fillForm(); renderTenants(); renderAtt();
   $$('#dlg-p2 .sec').forEach(s => s.classList.remove('closed'));
   toggleExpress();
   const mb = $('#dlg-p2 .modal-b'); if (mb) mb.scrollTop = 0;
@@ -1121,7 +966,6 @@ function fillForm(){
   $('#f-method').value = draft.settleMethod;
   const ex = draft.express || { apiType:'无', extParams:'' };
   $('#f-api').value = ex.apiType; $('#f-ext').value = ex.extParams;
-  $('#f-tenant').value = draft.tenant || '';
 }
 function saveForm(){
   const code = $('#f-code').value.trim(), name = $('#f-name').value.trim();
@@ -1155,37 +999,60 @@ function cancelForm(){
 }
 function leaveConfirm(){ closeModal('dlg-leave'); closeModal('dlg-p2'); editingCode = null; formDirty = false; }
 
-/* ---- P2 分区4：授权租户（B14，R-MD21） ---- */
-function renderTenantCard(){
-  const t = TENANTS[draft.tenant];
+/* ---- P2 分区5：授权租户（B10/B15/B16，R-MD21）—— 多租户子表 ---- */
+function renderTenants(){
   const cnt = $('#sec-tenant-cnt');
-  if (cnt) cnt.textContent = t ? '已授权 ' + draft.tenant : '未授权';
-  $('#tenant-card').innerHTML = t ? `
-    <div class="detail-grid" style="max-width:760px">
-      <div class="detail-field"><span>租户ID</span><strong class="mono">${esc(draft.tenant)}</strong></div>
-      <div class="detail-field"><span>租户名称</span><strong>${esc(t.name)}</strong></div>
-      <div class="detail-field"><span>租户状态</span><strong>${t.status === '启用' ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>'}</strong></div>
-      <div class="detail-field"><span>协同能力</span><strong>委托第三方物流运输（该租户作为协同方执行运输）</strong></div>
-    </div>` : `<div class="empty-box">未授权关联租户 —— 输入外部协同租户ID并点击【关联】</div>`;
+  if (cnt) cnt.textContent = draft.tenants.length + ' 个';
+  $('#tenant-tbody').innerHTML = draft.tenants.map((t, i) => {
+    const info = TENANTS[t.id];
+    return `<tr>
+      <td class="c-check"><input type="checkbox" class="row-check"></td>
+      <td class="mono">${i + 1}</td>
+      <td><input class="txt mono" value="${esc(t.id)}" maxlength="30" placeholder="如 T-20001" onchange="onTenantId(${i}, this.value)"></td>
+      <td>${info ? esc(info.name) : '<span class="muted">未匹配</span>'}</td>
+      <td>${info ? (info.status === '启用' ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') : '—'}</td>
+      <td class="muted mono">${t.linkedAt ? esc(t.linkedAt) : '待关联'}</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="6" class="empty">暂无授权租户，点击【新增行】填写租户ID后点击【关联】</td></tr>`;
 }
-function linkTenant(){
-  const v = $('#f-tenant').value.trim();
-  if (!v) { toast('请输入要授权关联的租户ID', 'error'); return; }
-  if (draft.tenant && draft.tenant !== v) { toast('一个承运商只能关联一个租户（R-MD21）', 'error'); return; }
-  if (!TENANTS[v] || TENANTS[v].status !== '启用') { toast('租户不存在或未启用，请检查租户ID（R-MD21）', 'error'); return; }
-  draft.tenant = v; formDirty = true; renderTenantCard();
-  toast('授权关联成功，已建立委托第三方物流运输协同', 'success');
+function onTenantId(i, v){
+  draft.tenants[i].id = v.trim();
+  draft.tenants[i].linkedAt = '';
+  formDirty = true; renderTenants();
+}
+function tenantAdd(){ draft.tenants.push({ id:'', linkedAt:'' }); formDirty = true; renderTenants(); }
+function tenantDel(){
+  const idx = $$('#tenant-tbody .row-check').map((c, i) => c.checked ? i : -1).filter(i => i >= 0);
+  if (!idx.length) { toast('请先勾选要删除的授权租户行', 'error'); return; }
+  idx.sort((a, b) => b - a).forEach(i => draft.tenants.splice(i, 1));
+  formDirty = true; renderTenants();
+}
+function linkTenants(){
+  if (!draft.tenants.length) { toast('请先【新增行】填写租户ID', 'error'); return; }
+  const ids = draft.tenants.map(t => (t.id || '').trim());
+  if (ids.some(v => !v)) { toast('请填写完整的租户ID后再关联', 'error'); return; }
+  const unknown = ids.filter(v => !TENANTS[v]);
+  if (unknown.length) { toast(`租户 ${unknown.join('、')} 不存在，请检查租户ID`, 'error'); return; }
+  const disabled = ids.filter(v => TENANTS[v].status !== '启用');
+  if (disabled.length) { toast(`租户 ${disabled.join('、')} 未启用，不可关联`, 'error'); return; }
+  if (new Set(ids).size !== ids.length) { toast('同一租户不可重复关联（R-MD21）', 'error'); return; }
+  draft.tenants.forEach((t, i) => { t.id = ids[i]; if (!t.linkedAt) t.linkedAt = now(); });
+  formDirty = true; renderTenants();
+  toast(`关联成功，该承运商已授权 ${draft.tenants.length} 个协同租户`, 'success');
 }
 
-/* ---- P2 分区5：合同附件（只读展示，R-MD25） ---- */
+/* ---- P2 分区4：合同附件（B05 上传 / B06 下载 / B07 删除，B14 确认） ---- */
 function renderAtt(){
   const cnt = $('#sec-att-cnt');
   if (cnt) cnt.textContent = draft.attachments.length + ' 个';
+  const btn = $('#att-upload-btn');
+  if (btn) { btn.disabled = !editingCode; btn.title = editingCode ? '' : '请先保存承运商后再上传'; }
   $('#att-tbody').innerHTML = draft.attachments.map((a, i) => `
-    <tr><td class="mono">${i + 1}</td><td class="mono">${esc(a.name)}</td><td>${esc(a.by)}</td><td class="muted mono">${esc(a.time)}</td></tr>`
-  ).join('') || `<tr><td colspan="4" class="empty">暂无合同附件；请在列表通过【批量附件上传】按命名规则上传（R-MD25）</td></tr>`;
+    <tr><td class="mono">${i + 1}</td><td class="mono">${esc(a.name)}</td><td>${esc(a.by)}</td><td class="muted mono">${esc(a.time)}</td>
+      <td class="c-act"><button class="act" onclick="downloadAtt(${i})">下载</button><span class="act-sep">|</span><button class="act danger" onclick="askDeleteAtt(${i})">删除</button></td></tr>`
+  ).join('') || `<tr><td colspan="5" class="empty">暂无合同附件；编辑模式下点击【上传附件】添加</td></tr>`;
 }
-/* ================= P3 承运商详情（B15/B16） ================= */
+/* ================= P3 承运商详情（B11/B12） ================= */
 function dl(pairs){
   return `${pairs.map(([k, v, r]) =>
     `<div class="detail-field"><span>${k}${r ? ` <i class="rule">${r}</i>` : ''}</span><strong>${v}</strong></div>`).join('')}`;
@@ -1215,11 +1082,17 @@ function openDetail(code){
     ['接口类型', esc(ex.apiType), 'R-MD20'],
     ['扩展参数', ex.extParams ? `<span class="mono" style="font-size:11px">${esc(ex.extParams)}</span>` : '—', 'R-MD20']
   ]);
-  const t = TENANTS[c.tenant];
-  $('#p3-tenant').innerHTML = t ? `<div class="detail-grid">${dl([
-    ['租户ID', `<span class="mono">${esc(c.tenant)}</span>`, 'R-MD21'], ['租户名称', esc(t.name)],
-    ['租户状态', t.status], ['协同能力', '委托第三方物流运输（该租户作为协同方执行运输）']
-  ])}</div>` : `<div class="empty-box">未授权关联租户</div>`;
+  const tenants = c.tenants || [];
+  $('#p3-tenant').innerHTML = tenants.length
+    ? `<table><thead><tr><th style="width:44px">序号</th><th style="width:150px">租户ID</th><th>租户名称</th><th style="width:100px">租户状态</th><th style="width:170px">关联时间</th></tr></thead><tbody>` +
+      tenants.map((t, i) => {
+        const info = TENANTS[t.id];
+        return `<tr><td class="mono">${i + 1}</td><td class="mono">${esc(t.id)}</td>
+          <td>${info ? esc(info.name) : '—'}</td>
+          <td>${info ? (info.status === '启用' ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') : '—'}</td>
+          <td class="muted mono">${esc(t.linkedAt || '—')}</td></tr>`;
+      }).join('') + `</tbody></table>`
+    : `<div class="empty-box">未关联授权租户</div>`;
   $('#p3-att').innerHTML = `<thead><tr><th style="width:44px">序号</th><th>文件名</th><th style="width:110px">上传人</th><th style="width:170px">上传时间</th></tr></thead><tbody>` +
     (c.attachments.map((a, i) => `<tr><td class="mono">${i + 1}</td><td class="mono">${esc(a.name)}</td>
       <td>${esc(a.by)}</td><td class="muted mono">${esc(a.time)}</td></tr>`).join('') ||
@@ -1251,7 +1124,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-OM-001-订单管理-原型.html": "../../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-002-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-001-客户主数据-原型.html": "PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../货物与包装/PRD-MD-014-托盘主数据-原型.html"};
+  var REL={"PRD-OM-001-订单管理-原型.html": "../../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-001-客户主数据-原型.html": "PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

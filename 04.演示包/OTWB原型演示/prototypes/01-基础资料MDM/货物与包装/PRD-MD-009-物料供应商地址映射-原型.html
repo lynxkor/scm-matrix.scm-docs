@@ -207,6 +207,17 @@
   .mpop-item input[disabled] + span { color: var(--muted); }
   .msel-btn { text-align: left; cursor: pointer; }
 
+  /* ===== 可模糊查询下拉 ===== */
+  .combo { position: relative; }
+  .combo-panel { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 130; background: #fff;
+                 border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow);
+                 max-height: 220px; overflow-y: auto; display: none; }
+  .combo.open .combo-panel { display: block; }
+  .combo-item { padding: 8px 12px; font-size: 13px; color: var(--sub); cursor: pointer; white-space: nowrap; }
+  .combo-item:hover { background: var(--brand-weak); color: var(--brand); }
+  .combo-item .mono { color: var(--muted); margin-right: 8px; }
+  .combo-empty { padding: 10px 12px; font-size: 13px; color: var(--muted); }
+
   /* ===== P3 详情页 ===== */
   .dcard { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
   .dcard-t { min-height: 44px; padding: 0 16px; background: var(--line-soft); border-bottom: 1px solid var(--line-soft);
@@ -276,7 +287,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-MD-009 物料供应商地址映射 · 高保真交互原型</div>
-    <div class="pb-sub">基础资料 MDM · 货物与包装-物料供应商地址映射 · V1.8（草稿） · 实现 P1/P2/P3/P9 + D1~D4，按钮 B01~B17 与规则 R-MD71~R-MD75、R-MD107 以模拟数据实现，可点击体验</div>
+    <div class="pb-sub">基础资料 MDM · 货物与包装-物料供应商地址映射 · V1.11（草稿） · 数据来源 SRM · 实现 P1/P2/P3/P9 + D1~D4，按钮 B01~B17 与规则 R-MD71~R-MD75、R-MD107 以模拟数据实现，可点击体验</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 映射列表</button>
@@ -322,7 +333,6 @@
     </div>
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-OM-002-承运商分配规则-原型.html')">承运商分配规则</div>
       <div class="sb-item nav" onclick="navTo('PRD-OM-003-订单流程配置-原型.html')">订单流程配置</div>
       <div class="sb-item nav" onclick="navTo('PRD-OM-004-合单规则-原型.html')">合单规则</div>
       <div class="sb-item nav" onclick="navTo('PRD-OM-005-合单监控-原型.html')">合单监控</div>
@@ -337,6 +347,7 @@
     <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
     <div class="sb-item nav" onclick="navTo('PRD-TM-007-系统参数配置-原型.html')">系统参数配置</div>
     <div class="sb-item nav" onclick="navTo('PRD-TM-013-箱标签追溯-原型.html')">箱标签追溯</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-016-运输异常池-原型.html')">运输异常池</div>
     <div class="sb-group"><span class="arr">▶</span>基础资料</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
@@ -348,6 +359,7 @@
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-TM-005-路线匹配规则-原型.html')">路线匹配规则</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-015-承运商分配规则-原型.html')">承运商分配规则</div>
     </div>
   </div>
   <div class="sb-mod"><span class="arr">▶</span>结算管理 BMS</div>
@@ -368,7 +380,7 @@
     <div class="topbar">
       <div class="page-head">
         <span class="page-title">物料供应商地址映射</span>
-        <span class="page-sub">基础资料 / 货物与包装 / 物料供应商地址映射 · 维护物料在各供应商处的取货地址</span>
+        <span class="page-sub">基础资料 / 货物与包装 / 物料供应商地址映射 · 维护物料在各供应商处的取货地址 · 数据来源 SRM</span>
       </div>
       <div class="user-chip"><div class="ava">张</div>主数据管理员 · 张三</div>
     </div>
@@ -454,25 +466,34 @@
           <div class="modal-b">
 
           <div class="sec">
-            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>映射信息<span class="cnt">必填：物料、供应商、取货地址、工厂、运输类型</span></div>
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>映射信息<span class="cnt">必填：工厂、物料、供应商、取货地址、运输类型</span></div>
             <div class="sec-b">
             <div class="fgrid">
-              <div class="fitem"><div class="flabel">物料名称</div>
-                <div class="fctrl"><input class="txt" id="f-mname" readonly placeholder="选择物料后自动带出"></div></div>
-              <div class="fitem"><div class="flabel"><span class="req">*</span>物料编码</div>
-                <div class="fctrl"><select class="sel" id="f-mat" onchange="onPairChange()"></select>
-                <div class="hint">来自物料主数据，须为启用状态（R-MD72）</div></div></div>
-              <div class="fitem"><div class="flabel">供应商名称</div>
-                <div class="fctrl"><input class="txt" id="f-sname" readonly placeholder="选择供应商后自动带出"></div></div>
-              <div class="fitem"><div class="flabel"><span class="req">*</span>供应商编码</div>
-                <div class="fctrl"><select class="sel" id="f-sup" onchange="onPairChange()"></select>
-                <div class="hint">来自供应商主数据，须为启用状态（R-MD72）</div></div></div>
-              <div class="fitem span2"><div class="flabel"><span class="req">*</span>取货地址</div>
-                <div class="fctrl"><select class="sel" id="f-addr" onchange="onAddrChange()"></select>
-                <div class="hint">来自地址主数据，须为启用状态；同一物料 + 供应商仅可维护一条取货地址（R-MD71、R-MD72）</div></div></div>
-              <div class="fitem"><div class="flabel"><span class="req">*</span>工厂</div>
+              <div class="fitem span2"><div class="flabel"><span class="req">*</span>工厂</div>
                 <div class="fctrl"><select class="sel" id="f-factory" onchange="onFactoryChange()"></select>
                 <div class="hint">来自工厂主数据，须为启用状态；同一物料 + 供应商仅一条映射（R-MD71、R-MD72）</div></div></div>
+
+              <div class="fitem"><div class="flabel"><span class="req">*</span>物料编码</div>
+                <div class="fctrl"><select class="sel" id="f-mat" onchange="onPairChange()"></select>
+                <div class="hint">来自物料主数据（SAP 下发），须为启用状态（R-MD72）</div></div></div>
+              <div class="fitem"><div class="flabel">物料名称</div>
+                <div class="fctrl"><input class="txt" id="f-mname" readonly placeholder="选择物料后自动带出"></div></div>
+
+              <div class="fitem"><div class="flabel"><span class="req">*</span>供应商编码</div>
+                <div class="fctrl"><select class="sel" id="f-sup" onchange="onPairChange()"></select>
+                <div class="hint">来自供应商主数据（SRM 同步），须为启用状态（R-MD72）</div></div></div>
+              <div class="fitem"><div class="flabel">供应商名称</div>
+                <div class="fctrl"><input class="txt" id="f-sname" readonly placeholder="选择供应商后自动带出"></div></div>
+
+              <div class="fitem span2"><div class="flabel"><span class="req">*</span>取货地址</div>
+                <div class="fctrl">
+                  <div class="combo" id="addr-combo">
+                    <input class="txt" id="f-addr" autocomplete="off" placeholder="输入编码或名称模糊查询，点击下拉选择" oninput="onAddrInput()" onfocus="onAddrInput()">
+                    <div class="combo-panel" id="f-addr-panel"></div>
+                  </div>
+                  <div class="hint">地址数据由业务自行维护；支持编码/名称模糊查询后下拉选择，仅可选启用状态地址（R-MD72）；同一物料 + 供应商仅可维护一条取货地址（R-MD71）</div>
+                </div></div>
+
               <div class="fitem"><div class="flabel"><span class="req">*</span>运输类型</div>
                 <div class="fctrl"><select class="sel" id="f-transport" onchange="markDirty()">
                   <option>自送</option><option>循环取货-专车</option><option>循环取货-拼车</option><option>分段</option>
@@ -553,7 +574,7 @@
 
               <rect x="720" y="36" width="370" height="78" rx="10" fill="#FAF6EA" stroke="#E0C98F"/>
               <text x="740" y="64" font-size="14" font-weight="800" fill="#0A0E0A">P2 新增/编辑映射（弹窗表单）</text>
-              <text x="740" y="88" font-size="11" fill="#3B3E3B">单区：映射信息（物料 / 供应商 / 取货地址 / 工厂 / 运输类型 / 是否启用）</text>
+              <text x="740" y="88" font-size="11" fill="#3B3E3B">单区：映射信息（工厂 / 物料编码·名称 / 供应商编码·名称 / 取货地址 / 运输类型 / 是否启用）</text>
               <text x="1070" y="64" font-size="11" fill="#9D9F9D" text-anchor="end">← 新增 B01 / 行内编辑 B02</text>
 
               <rect x="720" y="132" width="370" height="62" rx="10" fill="#E9FAEB" stroke="#009100"/>
@@ -595,12 +616,12 @@
               <text x="50" y="542" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗：P1【启用 B07】；P2【保存 B09 / 取消 B10】</text>
               <text x="50" y="561" font-size="11.5" fill="#3B3E3B">P3【编辑 B11 / 返回 B12】；弹窗内【确认 B13/B14】【下载模板 B15】【上传附件 B16】【导出 B17】</text>
               <text x="50" y="580" font-size="11.5" fill="#3B3E3B">P1 列表每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】（图中蓝色）；编辑 B02 与详情 B04 仅行内提供、工具栏不设</text>
-              <text x="50" y="599" font-size="11.5" fill="#3B3E3B">同一物料 + 供应商仅可维护一条映射（对应一个工厂、一个运输类型、一个取货地址，R-MD71）；物料/供应商/地址/工厂须启用（R-MD72）；运输类型默认自送（R-MD75）</text>
+              <text x="50" y="599" font-size="11.5" fill="#3B3E3B">同一物料 + 供应商仅可维护一条映射（R-MD71）；物料/供应商/地址/工厂须启用（R-MD72）；取货地址由业务维护、支持模糊查询下拉；运输类型默认自送（R-MD75）</text>
             </svg>
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用、导入、导出，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2（单区映射信息），工厂、运输类型为主表下拉字段，保存校验：同一物料+供应商唯一（R-MD71）、物料/供应商/取货地址/工厂须启用（R-MD72）、运输类型合法（R-MD75）。规则演示数据：已被采购数据引用的映射删除触发 R-MD74；选择 M-30001 + S-30002 再次新增可体验 R-MD71 组合唯一；停用供应商 S-30005、停用工厂 F-90007 不出现在可新增选项中（R-MD72）。
+          <b>体验路径：</b>映射数据来源 SRM。P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用、导入、导出，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2（单区映射信息），字段顺序为工厂 → 物料编码/名称 → 供应商编码/名称 → 取货地址 → 运输类型 → 是否启用；工厂、运输类型为主表下拉字段，取货地址由业务自行维护、支持编码/名称模糊查询后下拉选择；保存校验：同一物料+供应商唯一（R-MD71）、物料/供应商/取货地址/工厂须启用（R-MD72）、运输类型合法（R-MD75）。规则演示数据：已被采购数据引用的映射删除触发 R-MD74；选择 M-30001 + S-30002 再次新增可体验 R-MD71 组合唯一；停用供应商 S-30005、停用工厂 F-90007 及停用地址 AD-80005/AD-80008 不出现在可新增选项中（R-MD72）。
         </div>
       </section>
 
@@ -831,6 +852,7 @@ function toggleMpop(e, id){
 }
 document.addEventListener('click', e => {
   if (!e.target.closest('.mpop')) $$('.mpop.open').forEach(x => x.classList.remove('open'));
+  if (!e.target.closest('#addr-combo')) $('#addr-combo').classList.remove('open');
 });
 function renderQueryFactories(){
   $('#q-factories').innerHTML = Object.keys(FACTORIES).map(code => {
@@ -1010,7 +1032,6 @@ function openForm(mode, id){
   $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
   $('#f-mat').innerHTML = selectOptions(MATERIALS, draft.mat, '请选择物料');
   $('#f-sup').innerHTML = selectOptions(SUPPLIERS, draft.sup, '请选择供应商');
-  $('#f-addr').innerHTML = selectOptions(ADDRESSES, draft.addr, '请选择取货地址');
   $('#f-factory').innerHTML = selectOptions(FACTORIES, draft.factory, '请选择工厂');
   $('#f-transport').value = draft.transportType || '自送';
   fillForm();
@@ -1022,6 +1043,8 @@ function fillForm(){
   $('#f-mname').value = draft.mat && MATERIALS[draft.mat] ? MATERIALS[draft.mat].name : '';
   $('#f-sname').value = draft.sup && SUPPLIERS[draft.sup] ? SUPPLIERS[draft.sup].name : '';
   $('#f-factory').value = draft.factory || '';
+  $('#f-addr').value = addrDisplay(draft.addr);
+  $('#addr-combo').classList.remove('open');
   $('#f-transport').value = draft.transportType || '自送';
   setRadio('f-enabled', draft.enabled ? '是' : '否');
 }
@@ -1032,13 +1055,38 @@ function onPairChange(){
   $('#f-sname').value = draft.sup && SUPPLIERS[draft.sup] ? SUPPLIERS[draft.sup].name : '';
   markDirty();
 }
-function onAddrChange(){ draft.addr = $('#f-addr').value; markDirty(); }
+/* ---- 取货地址：业务自维护，支持编码/名称模糊查询下拉（R-MD72） ---- */
+function addrDisplay(code){
+  return code ? `${code} ${ADDRESSES[code] ? ADDRESSES[code].name : ''}`.trim() : '';
+}
+function onAddrInput(){
+  const val = $('#f-addr').value;
+  const selectedDisplay = draft.addr ? addrDisplay(draft.addr) : '';
+  const isSelected = !!draft.addr && val === selectedDisplay;
+  if (!isSelected) draft.addr = '';
+  const q = (isSelected ? '' : val.trim()).toLowerCase();
+  const list = Object.keys(ADDRESSES).filter(code => {
+    const a = ADDRESSES[code];
+    return a.enabled && (!q || code.toLowerCase().includes(q) || a.name.toLowerCase().includes(q));
+  });
+  $('#f-addr-panel').innerHTML = list.length
+    ? list.map(code => `<div class="combo-item" onclick="pickAddr('${code}')"><span class="mono">${code}</span>${esc(ADDRESSES[code].name)}</div>`).join('')
+    : `<div class="combo-empty">未找到匹配的启用地址</div>`;
+  $('#addr-combo').classList.add('open');
+  markDirty();
+}
+function pickAddr(code){
+  draft.addr = code;
+  $('#f-addr').value = addrDisplay(code);
+  $('#addr-combo').classList.remove('open');
+  markDirty();
+}
 function onFactoryChange(){ draft.factory = $('#f-factory').value; markDirty(); }
 function pairExists(mat, sup, exceptUid){
   return mappings.some(c => c.mat === mat && c.sup === sup && c.uid !== exceptUid);
 }
 function saveForm(){
-  const mat = $('#f-mat').value, sup = $('#f-sup').value, addr = $('#f-addr').value;
+  const mat = $('#f-mat').value, sup = $('#f-sup').value, addr = draft.addr;
   if (!mat) { ensureSec(0); toast('请选择物料', 'error'); return; }
   if (!MATERIALS[mat] || !MATERIALS[mat].enabled) { ensureSec(0); toast('物料未启用，不可选择（R-MD72）', 'error'); return; }
   if (!sup) { ensureSec(0); toast('请选择供应商', 'error'); return; }
@@ -1118,7 +1166,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-OM-001-订单管理-原型.html": "../../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html", "PRD-OM-002-承运商分配规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-002-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-001-客户主数据-原型.html": "../合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "PRD-MD-014-托盘主数据-原型.html"};
+  var REL={"PRD-OM-001-订单管理-原型.html": "../../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-001-客户主数据-原型.html": "../合作伙伴/PRD-MD-001-客户主数据-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-MD-008-月台主数据-原型.html": "../地点与设施/PRD-MD-008-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}
