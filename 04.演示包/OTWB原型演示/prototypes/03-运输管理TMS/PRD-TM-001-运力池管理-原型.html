@@ -333,12 +333,13 @@
       <div class="sb-item nav" onclick="navTo('PRD-TM-009-车辆主数据-原型.html')">车辆</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-017-月台主数据-原型.html')">月台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-018-道口主数据-原型.html')">道口</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-019-路段库-原型.html')">路段库</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-011-月台日历-原型.html')">月台日历</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-012-车队主数据-原型.html')">车队</div>
     </div>
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-TM-005-路线匹配规则-原型.html')">路线匹配规则</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-015-承运商分配规则-原型.html')">承运商分配规则</div>
     </div>
   </div>
@@ -360,7 +361,7 @@
     <div class="topbar">
       <div class="page-head">
         <span class="page-title">运力池</span>
-        <span class="page-sub">运输管理 / 运力管理 / 运力池 · 实时监控全部车辆状态：空闲 · 装载中 · 运输中 · 维修 · 停用</span>
+        <span class="page-sub">运输管理 / 运力管理 / 运力池 · 实时监控全部车辆状态：空闲 · 装载中 · 运输中 · 维修 · 冻结 · 停用</span>
       </div>
       <div class="user-chip"><div class="ava">孙</div>调度 · 孙调度</div>
     </div>
@@ -440,7 +441,7 @@
         </div>
 
         <div class="note-strip">
-          <b>规则演示数据：</b>① 自动流转——演示控制台点击「配载指派」V-70002 变装载中、「提货」V-70003 变运输中、「签收」V-70004 回空闲；② 维修标记——V-70001（空闲）行内【标记维修】需填维修原因，V-70004（运输中）标记被拦截（需先处理运输任务）；③ 解除维修——V-70007（维修中）解除后回空闲；④ 停用——V-70005/V-70008 标灰展示、统计卡计入总数不计可调度；⑤ 运输任务跳转——装载中/运输中行运输任务号可点击跳转；⑥ 统计卡——点击卡片联动过滤（V-70001 两名司机只计 1 辆车）；⑦ 自动刷新——按系统参数（默认 30 秒）倒计时开关；⑧ 装载率——V-70003（装载中）载重 85.0%／容积 75.7%，V-70004（运输中）容积 101.6% 标橙「超容」、V-70008 未维护容积展示"—"；空闲/维修/停用展示"—"，点击查看装载率明细。
+          <b>规则演示数据：</b>① 自动流转——演示控制台点击「配载指派」V-70002 变装载中、「提货」V-70003 变运输中、「签收」V-70004 回空闲；② 维修标记——V-70001（空闲）行内【标记维修】需填维修原因，V-70004（运输中）标记被拦截（需先处理运输任务）；③ 解除维修——V-70007（维修中）解除后回空闲；④ 停用——V-70005/V-70008 标灰展示、统计卡计入总数不计可调度；⑤ 运输任务跳转——装载中/运输中行运输任务号可点击跳转；⑥ 统计卡——点击卡片联动过滤（V-70001 两名司机只计 1 辆车）；⑦ 自动刷新——按系统参数（默认 30 秒）倒计时开关；⑧ 装载率——V-70003（装载中）载重 85.0%／容积 75.7%，V-70004（运输中）容积 101.6% 标橙「超容」、V-70008 未维护容积展示"—"；空闲/维修/冻结/停用展示"—"，点击查看装载率明细；⑨ 冻结——V-70001（空闲）行内【冻结】需填冻结原因，冻结后不可被手动/自动分配运输任务，【解冻】后回空闲。
         </div>
       </section>
 
@@ -839,8 +840,12 @@ function vActs(v){
   const st = statusOf(v);
   const A = [];
   A.push(`<button class="act" onclick="openDetail('${v.id}')">详情</button>`);
-  if (st === '空闲') A.push(`<span class="act-sep">|</span><button class="act danger" onclick="actRepair('${v.id}')">标记维修</button>`);
+  if (st === '空闲') {
+    A.push(`<span class="act-sep">|</span><button class="act" onclick="actFreeze('${v.id}')">冻结</button>`);
+    A.push(`<span class="act-sep">|</span><button class="act danger" onclick="actRepair('${v.id}')">标记维修</button>`);
+  }
   if (st === '维修') A.push(`<span class="act-sep">|</span><button class="act" onclick="actUnrepair('${v.id}')">解除维修</button>`);
+  if (st === '冻结') A.push(`<span class="act-sep">|</span><button class="act" onclick="actUnfreeze('${v.id}')">解冻</button>`);
   if (A.length === 1) A.push(`<span class="act-sep">|</span><span class="tag-sub">—</span>`);
   return A.join('');
 }
@@ -889,6 +894,45 @@ function unrepairConfirm(){
   toast(`${v.plate} 已解除维修，状态回空闲、恢复可调度`, 'success');
   repairTarget = null; closeModal('dlg-d2'); renderAll();
 }
+/* ================= 冻结 / 解冻 ================= */
+let freezeTarget = null;
+function actFreeze(vid){
+  const v = vehicles.find(x => x.id === vid); if (!v) return;
+  const st = statusOf(v);
+  if (st !== '空闲') { toast(`车辆当前为「${st}」，仅空闲车辆可冻结`, 'error'); return; }
+  freezeTarget = vid;
+  $('#d5-plate').textContent = v.plate;
+  $('#d5-reason').value = '';
+  openModal('dlg-d5');
+}
+function freezeConfirm(){
+  const v = vehicles.find(x => x.id === freezeTarget); if (!v) return;
+  const reason = $('#d5-reason').value.trim();
+  if (!reason) { toast('请填写冻结原因', 'error'); return; }
+  const t = now(), from = statusOf(v);
+  v.frozen = { reason, at:t, by:'孙调度' };
+  v.statusTime = t;
+  v.history.unshift({ t, from, to:'冻结', by:`人工冻结：${reason}` });
+  toast(`${v.plate} 已冻结，不可被手动/自动分配运输任务`, 'success');
+  freezeTarget = null; closeModal('dlg-d5'); renderAll();
+}
+function actUnfreeze(vid){
+  const v = vehicles.find(x => x.id === vid); if (!v) return;
+  if (statusOf(v) !== '冻结') { toast('仅冻结状态车辆可解冻', 'error'); return; }
+  freezeTarget = vid;
+  $('#d6-plate').textContent = v.plate;
+  $('#d6-reason').textContent = v.frozen ? v.frozen.reason : '—';
+  openModal('dlg-d6');
+}
+function unfreezeConfirm(){
+  const v = vehicles.find(x => x.id === freezeTarget); if (!v) return;
+  const t = now(), from = statusOf(v);
+  v.frozen = null; v.statusTime = t;
+  v.history.unshift({ t, from, to:'空闲', by:'人工解冻' });
+  toast(`${v.plate} 已解冻，恢复空闲、可分配运输任务`, 'success');
+  freezeTarget = null; closeModal('dlg-d6'); renderAll();
+}
+
 /* 当前运输任务跳转：运输任务界面属运输任务模块 PRD-TM-004 */
 function jumpWaybill(wb){ toast(`跳转至运输任务详情：${wb}（运输任务）`, 'info'); }
 
@@ -909,7 +953,8 @@ function openDetail(vid){
     F('GPS设备代码', `<span class="mono">${esc(v.gps)}</span>`) +
     F('车辆状态', statusTag(st)) +
     F('状态更新时间', `<span class="mono">${esc(v.statusTime)}</span>`) +
-    (v.repair ? `<div class="detail-field" style="grid-column:1/-1"><span>维修原因</span><strong>${esc(v.repair.reason)}（${esc(v.repair.by)} · ${esc(v.repair.at)}）</strong></div>` : '');
+    (v.repair ? `<div class="detail-field" style="grid-column:1/-1"><span>维修原因</span><strong>${esc(v.repair.reason)}（${esc(v.repair.by)} · ${esc(v.repair.at)}）</strong></div>` : '') +
+    (v.frozen ? `<div class="detail-field" style="grid-column:1/-1"><span>冻结原因</span><strong>${esc(v.frozen.reason)}（${esc(v.frozen.by)} · ${esc(v.frozen.at)}）</strong></div>` : '');
   $('#d3-driver-cnt').textContent = `（${v.drivers.length} 名，引用司机主数据只读）`;
   $('#d3-drivers').innerHTML = `
     <thead><tr><th>司机编码</th><th>司机名称</th><th>司机电话</th><th>是否主驾</th><th>驾照类型</th></tr></thead>
@@ -1007,7 +1052,7 @@ toggleAutoRefresh($('#auto-refresh'));
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-OM-001-订单管理-原型.html": "../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-TM-017-月台主数据-原型.html": "基础资料/PRD-TM-017-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "运营监控/PRD-TM-016-运输异常池-原型.html"};
+  var REL={"PRD-TM-018-道口主数据-原型.html": "基础资料/PRD-TM-018-道口主数据-原型.html", "PRD-TM-019-路段库-原型.html": "基础资料/PRD-TM-019-路段库-原型.html", "PRD-OM-001-订单管理-原型.html": "../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-OM-006-单据类型-原型.html": "../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-TM-017-月台主数据-原型.html": "基础资料/PRD-TM-017-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "运营监控/PRD-TM-016-运输异常池-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

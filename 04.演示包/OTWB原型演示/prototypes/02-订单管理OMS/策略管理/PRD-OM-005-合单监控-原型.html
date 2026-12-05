@@ -273,7 +273,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-OM-005 合单监控 · 高保真交互原型</div>
-    <div class="pb-sub">订单管理 OMS · 策略管理-合单监控 · V1.1（草稿） · 覆盖 P1 执行记录 / P2 执行详情 / P3 异常列表 / P4 异常详情抽屉 + D1 忽略 / D2 重试 / 跳转维护；按钮与 R-OM40~R-OM45 以模拟数据实现</div>
+    <div class="pb-sub">订单管理 OMS · 策略管理-合单监控 · V1.5（草稿） · 覆盖 P1 执行记录 / P2 执行详情 / P3 异常列表 / P4 异常详情抽屉 + D1 忽略 / D2 重试 / 跳转维护；按钮与 R-OM40~R-OM45 以模拟数据实现</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 执行记录</button>
@@ -337,12 +337,13 @@
       <div class="sb-item nav" onclick="navTo('PRD-TM-009-车辆主数据-原型.html')">车辆</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-017-月台主数据-原型.html')">月台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-018-道口主数据-原型.html')">道口</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-019-路段库-原型.html')">路段库</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-011-月台日历-原型.html')">月台日历</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-012-车队主数据-原型.html')">车队</div>
     </div>
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-TM-005-路线匹配规则-原型.html')">路线匹配规则</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-015-承运商分配规则-原型.html')">承运商分配规则</div>
     </div>
   </div>
@@ -437,7 +438,7 @@
         </div>
 
         <div class="note-strip">
-          <b>演示导引：</b>①R-OM40 执行记录——定时/周期/发布时/手动四类触发均有记录，失败批次同样保留并标「失败」；②R-OM41 去重合并——「供应商未匹配」对同一订单累计发生多次合并为一条，已忽略的异常再次出现会新建；③R-OM42 级别——严重（基准车型缺容量、执行失败、回写失败）阻断本次执行，警告跳过该组/该单，提示仅记录；④R-OM43 动作——异常列表支持<b>跳转维护</b>（订单补供应商/物料补包装/车型补容量）、<b>重试</b>（重新执行合单或仅重试回写）、<b>忽略</b>（必填原因），均留痕；⑤扩展性——异常统一模型（监控类型+异常码+对象+扩展信息 JSON），新增监控类型不改表结构（R-OM44）。
+          <b>演示导引：</b>①R-OM40 执行记录——定时/周期/发布时/手动四类触发均有记录，失败批次同样保留并标「失败」；②R-OM41 去重合并——「供应商未匹配」对同一订单累计发生多次合并为一条，已忽略的异常再次出现会新建；③R-OM42 级别——严重（执行失败、下游回写失败）阻断本次执行，警告跳过该组/该单，提示仅记录；④R-OM43 动作——异常列表支持<b>跳转维护</b>（订单补供应商/供应商重新启用）、<b>重试</b>（重新执行合单或仅重试回写）、<b>忽略</b>（必填原因），均留痕；⑤扩展性——异常统一模型（监控类型+异常码+对象+扩展信息 JSON），新增监控类型不改表结构（R-OM44）。
         </div>
       </section>
 
@@ -532,7 +533,7 @@
         </div>
 
         <div class="note-strip">
-          <b>演示导引：</b>①「供应商未匹配」行内【跳转维护】打开订单维护抽屉，选择供应商保存后异常转「已处理」并写入处理记录；②「基准车型缺容量」是严重异常，阻断整批执行（见批次 EX-20261127080000-03 结果=失败），维护核定容积后【重试】；③【忽略】必须填写原因，忽略后同一对象不再重复提醒，再次发生按 R-OM41 新建；④对已处理/已忽略的异常只保留【详情】，动作按钮由异常码配置渲染（R-OM43）；⑤【异常码】下拉的选项来自数据字典，新增监控类型只需登记字典与检查器（R-OM44）。
+          <b>演示导引：</b>①「供应商未匹配」行内【跳转维护】打开订单维护抽屉，选择供应商保存后异常转「已处理」并写入处理记录；②严重异常（执行失败/下游回写失败）阻断本次执行，可对批次或异常行内【重试】，重试成功生成新批次并留痕（见批次 EX-20261126120000-01 失败→重试成功）；③【忽略】必须填写原因，忽略后同一对象不再重复提醒，再次发生按 R-OM41 新建；④对已处理/已忽略的异常只保留【详情】，动作按钮由异常码配置渲染（R-OM43）；⑤【异常码】下拉的选项来自数据字典，新增监控类型只需登记字典与检查器（R-OM44）。
         </div>
       </section>
 
@@ -635,9 +636,6 @@ const RESULT_CLS = { '成功':'green', '部分成功':'yellow', '失败':'red' }
 const EXC_DICT = {
   SUPP_MISSING:          { name:'供应商未匹配',   level:'警告', sug:'请维护订单供应商后重试', actions:['open','ignore'] },
   MASTER_DISABLED:       { name:'引用主数据停用', level:'警告', sug:'跳转主数据维护或调整订单', actions:['open','ignore'] },
-  PACKAGE_MISSING:       { name:'包装或重量缺失', level:'警告', sug:'维护包装物料关系（PRD-MD-012）后重试', actions:['open','retry','ignore'] },
-  BASE_CAPACITY_MISSING: { name:'基准车型缺容量', level:'严重', sug:'维护车辆主数据（PRD-TM-009）核定容积/载重后重试', actions:['open','retry','ignore'] },
-  SINGLE_OVERLOAD:       { name:'单张订单超载',   level:'提示', sug:'单独成单或调整车型', actions:['open','ignore'] },
   RULE_CONFLICT:         { name:'规则冲突',       level:'警告', sug:'调整规则优先级（PRD-OM-004 R-OM33）', actions:['open','ignore'] },
   EXEC_FAILED:           { name:'执行失败',       level:'严重', sug:'查看日志并重试', actions:['retry','ignore'] },
   DOWNSTREAM_FAILED:     { name:'下游回写失败',   level:'严重', sug:'重试回写', actions:['retry','ignore'] }
@@ -651,24 +649,11 @@ let exceptions = [
     handler:'', handleTime:'', handleNote:'', logs:[],
     ext:{ '监控类型':'合单执行', '命中规则':'MG-60001', '收货工厂':'上海青浦工厂', '供应商':'（空）',
           '发货/收货地址':'AD-80003 → AD-80001', '分组键':'上海青浦工厂||AD-80003|AD-80001' } },
-  { id:'AB-20261127-0004', code:'BASE_CAPACITY_MISSING', objType:'车型', objNo:'牵引车-6×4', batch:'EX-20261127080000-03',
-    desc:'规则 MG-60004 的基准车型「牵引车-6×4」未维护核定容积，无法计算装载率，本次执行被阻断',
-    first:'2026-11-27 08:00:07', last:'2026-11-27 08:00:07', times:1, status:'待处理',
+  { id:'AB-20261127-0006', code:'MASTER_DISABLED', objType:'供应商', objNo:'S-20006', batch:'EX-20261127080000-02',
+    desc:'订单 OM-20261126-0033 引用的供应商 S-20006 已停用，合单组被跳过',
+    first:'2026-11-27 08:00:06', last:'2026-11-27 08:00:06', times:1, status:'待处理',
     handler:'', handleTime:'', handleNote:'', logs:[],
-    ext:{ '监控类型':'合单执行', '命中规则':'MG-60004', '装载率口径':'取较大值', '基准车型':'牵引车-6×4',
-          '缺失项':['核定容积'], '受影响订单':['OM-20261126-0024','OM-20261126-0025'] } },
-  { id:'AB-20261127-0005', code:'SINGLE_OVERLOAD', objType:'订单', objNo:'OM-20261126-0020', batch:'EX-20261127080000-01',
-    desc:'订单 OM-20261126-0020 单张装载率 133.3% >100%，不参与合单，单独成单',
-    first:'2026-11-27 08:00:04', last:'2026-11-27 08:00:04', times:2, status:'待处理',
-    handler:'', handleTime:'', handleNote:'', logs:[],
-    ext:{ '监控类型':'合单执行', '命中规则':'MG-60001', '体积装载率':'115.6%', '重量装载率':'133.3%',
-          '基准车型':'厢式货车-9.6米', '建议':'调整车型或拆分行项目' } },
-  { id:'AB-20261127-0007', code:'PACKAGE_MISSING', objType:'物料', objNo:'M-30008', batch:'EX-20261127080000-02',
-    desc:'物料 M-30008 未维护包装物料关系，无法计算体积装载率，涉及 2 张订单',
-    first:'2026-11-27 08:00:06', last:'2026-11-27 09:30:41', times:2, status:'处理中',
-    handler:'王五', handleTime:'2026-11-27 09:30:41', handleNote:'已进入包装物料关系维护，待保存',
-    logs:[ { time:'2026-11-27 09:30:41', user:'王五', action:'跳转维护', note:'打开包装物料关系维护（PRD-MD-012）' } ],
-    ext:{ '监控类型':'合单执行', '命中规则':'MG-60002', '物料名称':'精密不锈钢轴承 6208', '影响订单':['OM-20261126-0034','OM-20261126-0036'] } },
+    ext:{ '监控类型':'合单执行', '命中规则':'MG-60002', '对象名称':'杭州宏远紧固件有限公司', '影响订单':['OM-20261126-0033'] } },
   { id:'AB-20261127-0008', code:'RULE_CONFLICT', objType:'规则', objNo:'MG-60001/MG-60007', batch:'EX-20261127080000-01',
     desc:'优先级 10 的规则 MG-60001 与 MG-60007 同时适配零部件 ASN 订单，已按规则编码升序取 MG-60001',
     first:'2026-11-27 08:00:02', last:'2026-11-27 08:00:02', times:1, status:'待处理',
@@ -686,13 +671,297 @@ let exceptions = [
     handler:'赵策略', handleTime:'2026-11-26 13:20:11', handleNote:'13:00 定时任务已成功补跑',
     logs:[ { time:'2026-11-26 13:20:11', user:'赵策略', action:'重试', note:'重新执行合单成功，生成批次 EX-20261126130000-01' } ],
     ext:{ '监控类型':'合单执行', '触发方式':'手动执行', '失败原因':'合单任务执行中，并发冲突', '重试次数':1 } },
-  { id:'AB-20261126-0012', code:'PACKAGE_MISSING', objType:'物料', objNo:'M-30010', batch:'EX-20261126180000-01',
-    desc:'物料 M-30010 缺包装与毛重，无法计算装载率',
-    first:'2026-11-26 18:00:04', last:'2026-11-26 18:00:04', times:1, status:'已处理',
-    handler:'王五', handleTime:'2026-11-26 20:15:00', handleNote:'已维护包装物料关系（PKG-002）',
-    logs:[ { time:'2026-11-26 20:15:00', user:'王五', action:'跳转维护', note:'维护包装物料关系 M-30010 → PKG-002 后保存' } ],
-    ext:{ '监控类型':'合单执行', '命中规则':'MG-60001', '物料名称':'工业铝型材 5050', '维护结果':'M-30010 → PKG-002' } }
 ];
+
+/* 级别、监控类型按异常码字典补齐（异常表只存异常码，级别由字典配置，R-OM42） */
+exceptions.forEach(e => { e.level = e.level || EXC_DICT[e.code].level; e.monitor = e.monitor || '合单执行'; });
+
+/* ================= 参与订单池（P2 明细演示；V1.23 口径：OMS 合单不计算装载率） ================= */
+const POOL = [
+  ['OM-20261126-0011','上海青浦工厂','S-20001 上海联创供应链有限公司','AD-80003 → AD-80001','11-28 14:00','11-27 08:00','中','已合并（主单）'],
+  ['OM-20261126-0012','上海青浦工厂','S-20001 上海联创供应链有限公司','AD-80003 → AD-80001','11-28 14:00','11-27 08:00','中','已合并'],
+  ['OM-20261126-0022','宁波北仑工厂','S-20003 北京中科华立电子有限公司','AD-80007 → AD-80003','11-28 10:00','11-27 09:00','中','已合并（主单）'],
+  ['OM-20261126-0023','宁波北仑工厂','S-20003 北京中科华立电子有限公司','AD-80007 → AD-80003','11-28 10:00','11-27 09:00','低','已合并'],
+  ['OM-20261126-0015','上海青浦工厂','S-20002 苏州恒远精密制造有限公司','AD-80003 → AD-80001','11-28 16:00','11-27 08:00','中','要求到货时间不同，未并入本组（R-OM35）'],
+  ['OM-20261126-0016','上海青浦工厂','S-20001 上海联创供应链有限公司','AD-80003 → AD-80001','11-28 14:00','11-27 08:00','高','紧急度不一致，未并入本组（R-OM36）'],
+  ['OM-20261126-0019','上海青浦工厂','（空）','AD-80003 → AD-80001','11-28 14:00','11-27 08:00','中','供应商为空，未参与合单（R-OM36）'],
+  ['OM-20261126-0020','上海青浦工厂','S-20001 上海联创供应链有限公司','AD-80003 → AD-80001','11-28 14:00','11-27 08:00','中','标记立即下发，不参与合单（R-OM54）'],
+  ['OM-20261126-0028','上海青浦工厂','S-20004 广州启润零部件有限公司','AD-80003 → AD-80001','11-28 14:00','11-27 08:00','中','单据类型不在规则所选集合内（R-OM34）'],
+  ['OM-20261126-0026','上海青浦工厂','S-20002 苏州恒远精密制造有限公司','AD-80004 → AD-80001','11-28 14:00','11-27 10:00','低','组内仅 1 张，不合并（R-OM37）'],
+  ['OM-20261126-0024','苏州园区工厂','S-20001 上海联创供应链有限公司','AD-80006 → AD-80002','11-29 09:00','11-27 13:00','中','危险品属性冲突，不可合并（R-OM36）']
+];
+const POOL_A = POOL.slice(0, 11);
+
+/* ================= 模拟执行记录 ================= */
+let records = [
+  { batch:'EX-20261127080000-01', monitor:'合单执行', trigger:'定时执行', rules:'MG-60001',
+    start:'2026-11-27 08:00:00', end:'2026-11-27 08:00:12', dur:12,
+    candidates:24, groups:4, orders:11, result:'部分成功', operator:'系统',
+    detail:{
+      groups:[
+        { no:'G01', main:'OM-20261126-0011', merged:'OM-20261126-0012、OM-20261126-0013', cnt:3 },
+        { no:'G02', main:'OM-20261126-0022', merged:'OM-20261126-0023', cnt:2 },
+        { no:'G03', main:'OM-20261126-0035', merged:'OM-20261126-0036、OM-20261126-0037、OM-20261126-0038', cnt:4 },
+        { no:'G04', main:'OM-20261126-0041', merged:'OM-20261126-0043', cnt:2 }
+      ],
+      orders: POOL_A
+    } },
+  { batch:'EX-20261127080000-02', monitor:'合单执行', trigger:'定时执行', rules:'MG-60002',
+    start:'2026-11-27 08:00:01', end:'2026-11-27 08:00:06', dur:5,
+    candidates:16, groups:2, orders:5, result:'成功', operator:'系统' },
+  { batch:'EX-20261127080000-03', monitor:'合单执行', trigger:'发布时执行', rules:'MG-60004',
+    start:'2026-11-27 08:00:07', end:'2026-11-27 08:00:10', dur:3,
+    candidates:6, groups:0, orders:0, result:'失败', operator:'系统' },
+  { batch:'EX-20261127090000-01', monitor:'合单执行', trigger:'周期执行', rules:'MG-60002',
+    start:'2026-11-27 09:00:00', end:'2026-11-27 09:00:04', dur:4,
+    candidates:9, groups:1, orders:2, result:'成功', operator:'系统' },
+  { batch:'EX-20261127094512-01', monitor:'合单执行', trigger:'手动执行', rules:'MG-60001',
+    start:'2026-11-27 09:45:12', end:'2026-11-27 09:45:23', dur:11,
+    candidates:18, groups:3, orders:8, result:'部分成功', operator:'赵策略' },
+  { batch:'EX-20261127101530-01', monitor:'合单执行', trigger:'发布时执行', rules:'MG-60001',
+    start:'2026-11-27 10:15:30', end:'2026-11-27 10:15:32', dur:2,
+    candidates:4, groups:1, orders:2, result:'成功', operator:'系统' },
+  { batch:'EX-20261126180000-01', monitor:'合单执行', trigger:'定时执行', rules:'MG-60001,MG-60002',
+    start:'2026-11-26 18:00:00', end:'2026-11-26 18:00:14', dur:14,
+    candidates:31, groups:5, orders:14, result:'成功', operator:'系统' },
+  { batch:'EX-20261126120000-01', monitor:'合单执行', trigger:'手动执行', rules:'MG-60001',
+    start:'2026-11-26 12:00:00', end:'2026-11-26 12:00:00', dur:0,
+    candidates:12, groups:0, orders:0, result:'失败', operator:'赵策略' }
+];
+
+/* ================= 状态 ================= */
+let sel = new Set();
+let selExc = new Set();
+let currentBatch = records[0].batch;
+let excFilterBatch = '';
+let drawerId = null;
+let ignoreCtx = { ids: [] };
+let retryCtx = { kind:'', id:'' };
+let fixCtx = null;
+
+/* ================= 界面切换 ================= */
+function switchScreen(k){
+  $$('section[id^="screen-"]').forEach(x => x.classList.add('hidden'));
+  $('#screen-' + k).classList.remove('hidden');
+  $$('.ptab').forEach(t => t.classList.toggle('active', t.dataset.k === k));
+  if (k === 'p3') renderExcList();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ================= 公共：异常计数 ================= */
+function excCounts(batch){
+  const c = { 严重:0, 警告:0, 提示:0 };
+  exceptions.filter(e => e.batch === batch).forEach(e => c[e.level]++);
+  return c;
+}
+function excBadges(batch){
+  const c = excCounts(batch);
+  const total = c.严重 + c.警告 + c.提示;
+  if (!total) return '<span class="muted">—</span>';
+  const t = (n, lv, cls) => n ? `<span class="status ${cls}">${lv} ${n}</span>` : '';
+  return `<span class="exc-badges">${t(c.严重,'严重','red')}${t(c.警告,'警告','yellow')}${t(c.提示,'提示','gray')}</span>`;
+}
+
+/* ================= P1 统计与列表 ================= */
+function renderStats(){
+  const today = records.filter(r => r.start.startsWith(DEMO_TODAY));
+  const c = { 成功:0, 部分成功:0, 失败:0 };
+  today.forEach(r => c[r.result]++);
+  const rate = today.length ? (c.成功 / today.length * 100) : 0;
+  const pending = exceptions.filter(e => e.status === '待处理' || e.status === '处理中');
+  const sev = pending.filter(e => e.level === '严重').length;
+  const warn = pending.filter(e => e.level === '警告').length;
+  const tip = pending.filter(e => e.level === '提示').length;
+  const merged = today.reduce((s, r) => s + r.orders, 0);
+  const byTrigger = t => today.filter(r => r.trigger === t).length;
+  $('#p1-stats').innerHTML = `
+    <div class="stat"><div class="k">今日执行次数</div><div class="v">${today.length}<small>次</small></div>
+      <div class="s">定时 ${byTrigger('定时执行')} <span class="dot">·</span> 周期 ${byTrigger('周期执行')} <span class="dot">·</span> 发布时 ${byTrigger('发布时执行')} <span class="dot">·</span> 手动 ${byTrigger('手动执行')}</div></div>
+    <div class="stat"><div class="k">执行成功率</div><div class="v">${rate.toFixed(1)}<small>%</small></div>
+      <div class="s">成功 ${c.成功} <span class="dot">·</span> 部分成功 ${c.部分成功} <span class="dot">·</span> 失败 ${c.失败}</div></div>
+    <div class="stat"><div class="k">未处理异常</div><div class="v">${pending.length}<small>条</small></div>
+      <div class="s">严重 ${sev} <span class="dot">·</span> 警告 ${warn} <span class="dot">·</span> 提示 ${tip}</div></div>
+    <div class="stat"><div class="k">今日合并订单</div><div class="v">${merged}<small>张</small></div>
+      <div class="s">来自 ${today.reduce((s, r) => s + r.groups, 0)} 个合单组；OMS 不计算装载率（V1.23）</div></div>`;
+}
+function filteredRecords(){
+  const q = {
+    batch: $('#q-batch').value.trim().toLowerCase(), monitor: $('#q-monitor').value,
+    trigger: $('#q-trigger').value, result: $('#q-result').value, rule: $('#q-rule').value.trim().toUpperCase(),
+    s: $('#q-start').value, e: $('#q-end').value
+  };
+  return records.filter(r => {
+    const rs = r.start.replace(' ', 'T').slice(0, 16);
+    return (!q.batch || r.batch.toLowerCase().includes(q.batch)) &&
+      (q.monitor === '全部' || r.monitor === q.monitor) &&
+      (q.trigger === '全部' || r.trigger === q.trigger) &&
+      (q.result === '全部' || r.result === q.result) &&
+      (!q.rule || r.rules.toUpperCase().includes(q.rule)) &&
+      (!q.s || rs >= q.s) && (!q.e || rs <= q.e);
+  });
+}
+function renderRecords(){
+  const list = filteredRecords();
+  $('#p1-tbody').innerHTML = list.map(r => `
+    <tr class="${sel.has(r.batch) ? 'selected' : ''}">
+      <td class="c-check"><input type="checkbox" class="row-check" ${sel.has(r.batch) ? 'checked' : ''} onchange="rowSel('${esc(r.batch)}', this.checked)"></td>
+      <td class="mono"><a class="link" href="javascript:void(0)" onclick="openDetail('${esc(r.batch)}')">${esc(r.batch)}</a></td>
+      <td>${esc(r.monitor)}</td>
+      <td>${esc(r.trigger)}</td>
+      <td class="mono">${esc(r.rules)}</td>
+      <td class="mono">${esc(r.start)}</td>
+      <td class="mono cell-num">${r.dur}</td>
+      <td class="mono cell-num">${r.candidates}</td>
+      <td class="mono cell-num">${r.groups}</td>
+      <td class="mono cell-num">${r.orders}</td>
+      <td><a class="link" href="javascript:void(0)" onclick="gotoBatch('${esc(r.batch)}')">${excBadges(r.batch)}</a></td>
+      <td><span class="status ${RESULT_CLS[r.result]}">${esc(r.result)}</span></td>
+      <td>${esc(r.operator)}</td>
+      <td class="c-act">
+        <button class="act" onclick="openDetail('${esc(r.batch)}')">详情</button><span class="act-sep">|</span>
+        <button class="act" onclick="retryBatchById('${esc(r.batch)}')">重试</button><span class="act-sep">|</span>
+        <button class="act" onclick="gotoBatch('${esc(r.batch)}')">异常</button>
+      </td>
+    </tr>`).join('') || `<tr><td colspan="14" class="empty">无符合条件的执行记录</td></tr>`;
+  $('#p1-count').textContent = list.length;
+  $('#p1-selcount').textContent = sel.size;
+}
+function rowSel(batch, on){ on ? sel.add(batch) : sel.delete(batch); renderRecords(); }
+$('#ck-all-r').addEventListener('change', e => {
+  const list = filteredRecords();
+  e.target.checked ? list.forEach(r => sel.add(r.batch)) : sel.clear();
+  renderRecords();
+});
+function resetQuery(){
+  ['q-batch','q-rule'].forEach(id => $('#'+id).value = '');
+  ['q-monitor','q-trigger','q-result'].forEach(id => $('#'+id).selectedIndex = 0);
+  $('#q-start').value = '2026-11-27T00:00'; $('#q-end').value = '2026-11-27T23:59';
+  renderRecords();
+}
+function gotoBatch(batch){
+  excFilterBatch = batch;
+  $('#x-code').value = '全部'; $('#x-level').value = '全部'; $('#x-status').value = '全部'; $('#x-obj').value = '';
+  switchScreen('p3');
+  renderExcList();
+}
+
+/* ================= P2 执行详情 ================= */
+function detailOf(rec){
+  if (rec.detail) return rec.detail;
+  const seed = rec.batch.charCodeAt(rec.batch.length - 2) + rec.batch.length;
+  const groups = Array.from({ length: rec.groups }, (_, i) => {
+    const cnt = 2 + ((seed + i) % 3);
+    const merged = Array.from({ length: cnt - 1 }, (_, j) => 'OM-20261126-02' + String(((seed + i + j) % 9) + 1).padStart(2, '0')).join('、');
+    return {
+      no: 'G' + String(i + 1).padStart(2, '0'),
+      main: 'OM-20261126-01' + String(((seed + i) % 9) + 1).padStart(2, '0'),
+      merged, cnt
+    };
+  });
+  const n = Math.min(rec.candidates, POOL.length);
+  const orders = Array.from({ length: n }, (_, i) => POOL[(seed + i) % POOL.length]);
+  return { groups, orders };
+}
+function openDetail(batch){
+  const r = records.find(x => x.batch === batch); if (!r) return;
+  currentBatch = batch;
+  const d = detailOf(r);
+  $('#p2-title').textContent = `执行详情 · ${batch}`;
+  $('#p2-status').innerHTML = `<span class="status ${RESULT_CLS[r.result]}">${esc(r.result)}</span>`;
+  const F = (label, val, cls) => `<div class="dfield"><span>${label}</span><strong class="${cls||''}">${val}</strong></div>`;
+  $('#p2-summary').innerHTML =
+    F('执行批次号', `<span class="mono">${esc(r.batch)}</span>`) + F('监控类型', esc(r.monitor)) +
+    F('触发方式', esc(r.trigger)) + F('命中规则', `<span class="mono">${esc(r.rules)}</span>`) +
+    F('开始时间', `<span class="mono">${esc(r.start)}</span>`) + F('结束时间', `<span class="mono">${esc(r.end)}</span>`) +
+    F('耗时', `<span class="mono">${r.dur} 秒</span>`) + F('操作人', esc(r.operator));
+  const c = excCounts(batch);
+  $('#p2-stat').innerHTML =
+    F('候选订单数', `<span class="mono">${r.candidates}</span>`) + F('成功合单组数', `<span class="mono">${r.groups}</span>`) +
+    F('合并订单数', `<span class="mono">${r.orders}</span>`) +
+    F('异常数（严重/警告/提示）', `<span class="exc-badges">${c.严重?`<span class="status red">严重 ${c.严重}</span>`:''}${c.警告?`<span class="status yellow">警告 ${c.警告}</span>`:''}${c.提示?`<span class="status gray">提示 ${c.提示}</span>`:''}${(c.严重+c.警告+c.提示)?'':'<span class="muted">0</span>'}</span>`) +
+    F('执行结果', `<span class="status ${RESULT_CLS[r.result]}">${esc(r.result)}</span>`);
+  $('#p2-groupcnt').textContent = `（${d.groups.length} 组 · 主单=组内最早创建订单）`;
+  $('#p2-groups').innerHTML = `
+    <thead><tr><th>组号</th><th>主单号</th><th>被合并订单号</th><th class="cell-num">组内订单数</th></tr></thead>
+    <tbody>${d.groups.map(g => `<tr>
+      <td class="mono">${esc(g.no)}</td>
+      <td class="mono">${esc(g.main)}</td>
+      <td class="mono">${esc(g.merged)}</td>
+      <td class="mono cell-num">${g.cnt}</td>
+    </tr>`).join('') || '<tr><td colspan="4" class="empty">本次未生成合单组（执行失败或未达 2 张）</td></tr>'}</tbody>`;
+  const excs = exceptions.filter(e => e.batch === batch);
+  $('#p2-exccnt').textContent = `（${excs.length} 条）`;
+  $('#p2-excs').innerHTML = `
+    <thead><tr><th>异常编号</th><th>异常码</th><th>级别</th><th>对象类型</th><th>对象编号</th><th>处理状态</th><th>操作</th></tr></thead>
+    <tbody>${excs.map(e => `<tr>
+      <td class="mono">${esc(e.id)}</td>
+      <td>${esc(EXC_DICT[e.code].name)}<div class="hint mono">${esc(e.code)}</div></td>
+      <td><span class="status ${LEVEL_CLS[e.level]}">${esc(e.level)}</span></td>
+      <td>${esc(e.objType)}</td>
+      <td class="mono">${esc(e.objNo)}</td>
+      <td><span class="status ${STATUS_CLS[e.status]}">${esc(e.status)}</span></td>
+      <td class="c-act"><button class="act" onclick="openExcDetail('${esc(e.id)}')">查看详情</button></td>
+    </tr>`).join('') || '<tr><td colspan="7" class="empty">本批次无异常</td></tr>'}</tbody>`;
+  $('#p2-orders').innerHTML = `
+    <thead><tr><th>订单号</th><th>收货工厂</th><th>供应商</th><th>发货/收货地址</th><th>要求到货</th><th>要求提货</th>
+      <th>紧急度</th><th>结论 / 未合并原因</th></tr></thead>
+    <tbody>${d.orders.map(o => `<tr>
+      <td class="mono">${esc(o[0])}</td><td>${esc(o[1])}</td><td>${esc(o[2])}</td><td class="mono">${esc(o[3])}</td>
+      <td class="mono">${esc(o[4])}</td><td class="mono">${esc(o[5])}</td><td>${esc(o[6])}</td>
+      <td>${esc(o[7])}</td>
+    </tr>`).join('') || '<tr><td colspan="8" class="empty">无参与订单</td></tr>'}</tbody>`;
+  switchScreen('p2');
+}
+
+/* ================= 重试 ================= */
+function retryBatchById(batch){
+  retryCtx = { kind:'batch', id:batch };
+  $('#retry-msg').innerHTML = `确认重新执行批次 <b class="mono">${esc(batch)}</b> 的合单任务？`;
+  $('#retry-wb').classList.add('hidden');
+  setRetryRadio('all');
+  openModal('dlg-retry');
+}
+function retryBatch(){ retryBatchById(currentBatch); }
+function retryExc(id){
+  const e = exceptions.find(x => x.id === id); if (!e) return;
+  retryCtx = { kind:'exc', id };
+  $('#retry-msg').innerHTML = `确认对异常 <b class="mono">${esc(id)}</b>（${esc(EXC_DICT[e.code].name)}）执行重试？`;
+  $('#retry-wb').classList.toggle('hidden', e.code !== 'DOWNSTREAM_FAILED');
+  setRetryRadio(e.code === 'DOWNSTREAM_FAILED' ? 'writeback' : 'all');
+  openModal('dlg-retry');
+}
+function setRetryRadio(v){ $$('input[name="retry-mode"]').forEach(r => r.checked = r.value === v); }
+function confirmRetry(){
+  const mode = getRadio('retry-mode');
+  closeModal('dlg-retry');
+  if (retryCtx.kind === 'batch') {
+    const src = records.find(r => r.batch === retryCtx.id); if (!src) return;
+    const nb = 'EX-' + stamp() + '-01';
+    records.unshift({
+      batch: nb, monitor:'合单执行', trigger:'手动执行', rules: src.rules,
+      start: now(), end: now(), dur: 8, candidates: src.candidates,
+      groups: src.groups, orders: src.orders, result: '成功', operator:'赵策略',
+      detail: src.detail
+    });
+    toast(`已重新执行合单，生成执行记录 ${nb}`, 'success');
+    renderStats(); renderRecords();
+    setTimeout(() => { openDetail(nb); }, 200);
+  } else {
+    const e = exceptions.find(x => x.id === retryCtx.id); if (!e) return;
+    e.status = '处理中'; e.handler = '赵策略'; e.handleTime = now(); e.handleNote = '已提交重试';
+    e.logs.push({ time: now(), user:'赵策略', action:'重试',
+      note: mode === 'writeback' ? '仅重试下游回写，合单结果保留' : '重新执行合单' });
+    refreshAll();
+    toast('重试任务已提交，正在执行…', 'info');
+    setTimeout(() => {
+      e.status = '已处理'; e.handleNote = mode === 'writeback' ? '回写重试成功，合单结果已落库' : '重试成功，异常已消除';
+      e.logs.push({ time: now(), user:'系统', action:'重试成功', note: e.handleNote });
+      refreshAll();
+      if (drawerId === e.id) openExcDetail(e.id);
+      toast('重试成功，异常已处理', 'success');
+    }, 1200);
+  }
+}
 
 /* ================= P3 异常列表 ================= */
 function fillCodeOptions(){
@@ -843,41 +1112,19 @@ function openFix(id){
       <div><div class="hint" style="margin:0 0 4px">对象编号</div>
         <input class="txt mono" value="${esc(e.objNo)}" disabled></div>`;
   if (e.objType === '订单') {
-    if (e.code === 'SUPP_MISSING') {
-      html += `<div><div class="hint" style="margin:0 0 4px"><span style="color:var(--red)">*</span>供应商</div>
-        <select class="sel" id="fix-val">
-          <option value="">（空，请选择）</option>
-          <option>S-20001 上海联创供应链有限公司</option>
-          <option>S-20002 苏州恒远精密制造有限公司</option>
-          <option>S-20003 北京中科华立电子有限公司</option>
-          <option>S-20004 广州启润零部件有限公司</option>
-        </select></div>`;
-    } else {
-      html += `<div><div class="hint" style="margin:0 0 4px">调整车型 / 处理方式</div>
-        <select class="sel" id="fix-val">
-          <option>调整为 厢式货车-9.6米（45 m³ / 15000 kg）</option>
-          <option>调整为 挂车-16米（75 m³ / 30000 kg）</option>
-          <option value="split">拆分行项目后重新计算</option>
-        </select></div>`;
-    }
-  } else if (e.objType === '物料') {
-    html += `<div><div class="hint" style="margin:0 0 4px"><span style="color:var(--red)">*</span>包装</div>
+    html += `<div><div class="hint" style="margin:0 0 4px"><span style="color:var(--red)">*</span>供应商</div>
       <select class="sel" id="fix-val">
         <option value="">（空，请选择）</option>
-        <option>PKG-001 标准纸箱（大）</option>
-        <option>PKG-002 标准纸箱（中）</option>
-        <option>PKG-003 出口木托盘</option>
-        <option>PKG-005 塑料周转筐</option>
-      </select></div>
-      <div><div class="hint" style="margin:0 0 4px">单件毛重(kg)</div>
-        <input class="txt mono" id="fix-wt" type="number" min="0" step="0.01" value="0.31"></div>
-      <div class="hint" style="color:var(--brand)">维护后同步刷新包装物料关系（PRD-MD-012），可对相关批次执行重试</div>`;
-  } else if (e.objType === '车型') {
-    html += `<div><div class="hint" style="margin:0 0 4px"><span style="color:var(--red)">*</span>核定容积(m³)</div>
-        <input class="txt mono" id="fix-vol" type="number" min="0.01" step="0.01" value="45"></div>
-      <div><div class="hint" style="margin:0 0 4px"><span style="color:var(--red)">*</span>核定载重(kg)</div>
-        <input class="txt mono" id="fix-load" type="number" min="1" step="1" value="25000"></div>
-      <div class="hint">引用车辆主数据（PRD-TM-009），维护后请对受影响批次执行重试</div>`;
+        <option>S-20001 上海联创供应链有限公司</option>
+        <option>S-20002 苏州恒远精密制造有限公司</option>
+        <option>S-20003 北京中科华立电子有限公司</option>
+        <option>S-20004 广州启润零部件有限公司</option>
+      </select></div>`;
+  } else if (e.objType === '供应商') {
+    html += `<div><div class="hint" style="margin:0 0 4px">状态</div>
+      <label class="radio-line"><input type="radio" name="fix-en" value="1" checked>启用</label>
+      <label class="radio-line"><input type="radio" name="fix-en" value="0">停用</label>
+      <div class="hint" style="margin-top:6px">引用供应商主数据（PRD-MD-004），启用后请对受影响批次执行重试</div></div>`;
   }
   html += '</div>';
   $('#fix-body').innerHTML = html;
@@ -887,13 +1134,9 @@ function saveFix(){
   if (!fixCtx) return;
   const e = exceptions.find(x => x.id === fixCtx.id); if (!e) return;
   const val = $('#fix-val') ? $('#fix-val').value : '';
-  if ((e.code === 'SUPP_MISSING' || e.objType === '物料') && !val) {
-    toast(e.objType === '物料' ? '请选择包装' : '请选择要维护的供应商', 'error');
+  if (e.code === 'SUPP_MISSING' && !val) {
+    toast('请选择要维护的供应商', 'error');
     return;
-  }
-  if (e.objType === '车型') {
-    const vol = Number($('#fix-vol').value), load = Number($('#fix-load').value);
-    if (!(vol > 0) || !(load > 0)) { toast('核定容积与核定载重须大于 0', 'error'); return; }
   }
   e.status = '已处理';
   e.handler = '赵策略';
@@ -974,7 +1217,7 @@ renderRecords();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-OM-001-订单管理-原型.html": "../PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "../基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-TM-017-月台主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-017-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
+  var REL={"PRD-TM-018-道口主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-018-道口主数据-原型.html", "PRD-TM-019-路段库-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-019-路段库-原型.html", "PRD-OM-001-订单管理-原型.html": "../PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-OM-006-单据类型-原型.html": "../基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-TM-017-月台主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-017-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

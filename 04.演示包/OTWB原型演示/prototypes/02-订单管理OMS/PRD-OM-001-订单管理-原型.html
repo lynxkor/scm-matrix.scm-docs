@@ -303,7 +303,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-OM-001 订单管理 · 高保真交互原型</div>
-    <div class="pb-sub">订单管理 OMS · 订单中心-订单管理 · V1.37（草稿） · P2 基本信息原有两列表单布局 · P3 基本信息/系统信息四列字段卡片 · 运输类型可维护（手工选择/上游按 MD-009 匹配取首条） · 立即下发 · 承运商由 TMS 匹配 · 收货工厂 + 包装物料关系（PRD-MD-012）· 订单明细箱标签子表（D7）· P3 明细/箱标签/流程子 Tab · 自送/循环取货-专车/循环取货-拼车/循环配送-专车/循环配送-拼车/分段 · 原型 P1/P2/P3 + D1~D7</div>
+    <div class="pb-sub">订单管理 OMS · 订单中心-订单管理 · V1.39（草稿） · P2 基本信息原有两列表单布局 · P3 基本信息/系统信息四列字段卡片 · 运输类型可维护（手工选择/上游按 MD-009 匹配取首条；一期仅三类） · 立即下发 · 承运商由 TMS 匹配 · 收货工厂 + 包装物料关系（PRD-MD-012）· 订单明细箱标签子表（D7）· P3 明细/箱标签/流程子 Tab · 自送/循环取货-专车/循环取货-拼车（循环配送/分段二期预留） · 原型 P1/P2/P3 + D1~D7</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 订单列表</button>
@@ -367,12 +367,13 @@
       <div class="sb-item nav" onclick="navTo('PRD-TM-009-车辆主数据-原型.html')">车辆</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-017-月台主数据-原型.html')">月台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-018-道口主数据-原型.html')">道口</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-019-路段库-原型.html')">路段库</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-011-月台日历-原型.html')">月台日历</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-012-车队主数据-原型.html')">车队</div>
     </div>
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-TM-005-路线匹配规则-原型.html')">路线匹配规则</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-015-承运商分配规则-原型.html')">承运商分配规则</div>
     </div>
   </div>
@@ -426,14 +427,14 @@
               <div class="qitem"><div class="qlabel">供应商</div><input class="txt" id="q-supp" placeholder="代码/名称模糊匹配"></div>
               <div class="qitem"><div class="qlabel">订单状态</div>
                 <select class="sel" id="q-status">
-                  <option>全部</option><option>新建</option><option>已审核</option><option>已发布</option>
+                  <option>全部</option><option>新建</option><option>待发布</option><option>已发布</option>
                   <option>发布失败</option><option>执行中</option><option>已完成</option><option>已关闭</option><option>已取消</option>
                 </select></div>
               <div class="qitem"><div class="qlabel">紧急度</div>
                 <select class="sel" id="q-urgency"><option>全部</option><option>低</option><option>中</option><option>高</option><option>紧急</option></select></div>
               <div class="qitem"><div class="qlabel">运输类型</div>
                 <select class="sel" id="q-ttype">
-                  <option>全部</option><option>自送</option><option>循环取货-专车</option><option>循环取货-拼车</option><option>循环配送-专车</option><option>循环配送-拼车</option><option>分段</option>
+                  <option>全部</option><option>自送</option><option>循环取货-专车</option><option>循环取货-拼车</option>
                 </select></div>
               <div class="qitem"><div class="qlabel">要求到货日期</div>
                 <div class="qrange"><input class="txt" type="date" id="q-date1" title="开始日期"><span class="muted">~</span><input class="txt" type="date" id="q-date2" title="结束日期"></div></div>
@@ -483,7 +484,7 @@
         </div>
 
         <div class="note-strip">
-          <b>规则演示数据：</b>①行内操作按行状态条件显示（新建：编辑/删除/审核/发布/取消；已审核：编辑/取消审核/发布/取消；已发布：撤销发布/关闭；执行中：关闭）；②R-OM13 紧急度管控——紧急度为高/紧急的行以红色标签展示，要求到货日期≤1 天且未发布的高/紧急订单整行黄色预警（OM-20261125-0008）；③R-OM11 关闭校验——OM-20261121-0002（执行中，下游已生成运单）关闭被拦截；④R-OM09 撤销发布——OM-20261120-0001（已发布，下游未执行）可撤销并回退至发布前状态；⑤R-OM15 订单类型取自单据类型主数据（PRD-OM-006），排序单、退货单为停用预留（P2 下拉置灰不可选）；⑥R-OM40 发布失败重推——OM-20261126-0009（发布失败，TMS 供应商校验失败）行内【重推】后置已发布；⑦R-OM42/R-OM43 订单流程——不同订单按类型/运输类型命中不同流程链路（ASN 循环取货含配载与回单、ASN 自送不经配载、TWD拉动单与调拨单各自链路），P3 详情展示流程快照与节点执行状态：OM-20261120-0001（已发布）停在配载计划、OM-20261121-0002（执行中）停在送达、OM-20261123-0005（已完成）回单节点已跳过、OM-20261126-0009（发布失败）订单发布节点失败、OM-20261124-0006（已关闭）关闭前节点标记跳过、OM-20261125-0007（已取消）节点终止；⑧R-OM50 运输类型——手工建单可直接选择（默认自送）；上游系统下发按明细行匹配 PRD-MD-009 映射，多类型默认取第一条、不阻断入库。
+          <b>规则演示数据：</b>①行内操作按行状态条件显示（新建：编辑/删除/审核/发布/取消；待发布：编辑/取消审核/发布/取消；已发布：撤销发布/关闭；执行中：关闭）；②R-OM13 紧急度管控——紧急度为高/紧急的行以红色标签展示，要求到货日期≤1 天且未发布的高/紧急订单整行黄色预警（OM-20261125-0008）；③R-OM11 关闭校验——OM-20261121-0002（执行中，下游已生成运单）关闭被拦截；④R-OM09 撤销发布——OM-20261120-0001（已发布，下游未执行）可撤销并回退至发布前状态；⑤R-OM15 订单类型取自单据类型主数据（PRD-OM-006），排序单、退货单为停用预留（P2 下拉置灰不可选）；⑥R-OM40 发布失败重推——OM-20261126-0009（发布失败，TMS 供应商校验失败）行内【重推】后置已发布；⑦R-OM42/R-OM43 订单流程——不同订单按类型/运输类型命中不同流程链路（ASN 循环取货含配载与回单、ASN 自送不经配载、TWD拉动单与调拨单各自链路），P3 详情展示流程快照与节点执行状态：OM-20261120-0001（已发布）停在配载计划、OM-20261121-0002（执行中）停在送达、OM-20261123-0005（已完成）回单节点已跳过、OM-20261126-0009（发布失败）订单发布节点失败、OM-20261124-0006（已关闭）关闭前节点标记跳过、OM-20261125-0007（已取消）节点终止；⑧R-OM50 运输类型——手工建单可直接选择（默认自送）；上游系统下发按明细行匹配 PRD-MD-009 映射，多类型默认取第一条、不阻断入库。
         </div>
       </section>
 
@@ -611,9 +612,8 @@
               <div class="fctrl">
                 <select class="sel" id="f-ttype" onchange="markDirty()">
                   <option>自送</option><option>循环取货-专车</option><option>循环取货-拼车</option>
-                  <option>循环配送-专车</option><option>循环配送-拼车</option><option>分段</option>
                 </select>
-                <div class="hint">手工建单可直接选择，默认自送；上游系统下发按明细行「物料＋供应商＋收货工厂」匹配 PRD-MD-009 映射自动判定，多类型默认取第一条（R-OM50）；循环配送按覆盖区域判定（R-OM53）</div></div></div>
+                <div class="hint">手工建单可直接选择，默认自送；上游系统下发按明细行「物料＋供应商＋收货工厂」匹配 PRD-MD-009 映射自动判定，多类型默认取第一条（R-OM50）；循环配送/分段二期预留</div></div></div>
             <div class="fitem"><div class="flabel">计划开始日期</div>
               <div class="fctrl"><input class="txt" type="date" id="f-plandate" onchange="markDirty()">
                 <div class="hint">订单计划开始执行（提货发运）的日期，≤要求提货时间日期（R-OM05）</div></div></div>
@@ -703,7 +703,7 @@
     <div class="modal-b"><div class="modal-warn">
       <div class="warn-ic red">!</div>
       <div id="d2-msg">取消后订单作废且不可恢复，确认取消？</div></div>
-      <div class="hint" style="margin-top:8px">仅新建/已审核状态可取消；已发布订单需先撤销发布（R-OM12）</div></div>
+      <div class="hint" style="margin-top:8px">仅新建/待发布状态可取消；已发布订单需先撤销发布（R-OM12）</div></div>
     <div class="modal-f">
       <button class="btn" onclick="closeModal('dlg-d2')">取 消</button>
       <button class="btn danger" onclick="cancelOrderConfirm()">确认取消</button>
@@ -856,7 +856,7 @@ function getRadio(name){ const r = document.querySelector(`input[name="${name}"]
 function setRadio(name, v){ $$(`input[name="${name}"]`).forEach(r => r.checked = r.value === v); }
 function toggleAll(src, tbodySel){ $$(tbodySel + ' .row-check').forEach(c => c.checked = src.checked); }
 function statusTag(s){
-  const cls = { '新建':'gray', '已审核':'blue', '已发布':'green', '发布失败':'red', '执行中':'yellow', '已完成':'green', '已关闭':'gray', '已取消':'red' }[s] || 'gray';
+  const cls = { '新建':'gray', '待发布':'blue', '已发布':'green', '发布失败':'red', '执行中':'yellow', '已完成':'green', '已关闭':'gray', '已取消':'red' }[s] || 'gray';
   return `<span class="status ${cls}">${esc(s)}</span>`;
 }
 
@@ -959,7 +959,7 @@ function flowOf(o){ return o.flow || snapshotFlow(o, o.createTime); }
 
 /* 节点状态推导（R-OM43）：按订单状态确定已完成节点，定位当前节点 */
 const FLOW_DONE_BY_STATUS = {
-  '新建': [], '已审核': ['audit'], '已发布': ['audit','publish','delivery'],
+  '新建': [], '待发布': ['audit'], '已发布': ['audit','publish','delivery'],
   '执行中': ['audit','publish','delivery','load','waybill','pickup'],
   '已完成': null, '发布失败': ['audit'],
   '已关闭': ['audit','publish','delivery','close'], '已取消': []
@@ -1023,7 +1023,7 @@ let orders = [
     supp:'S-20001', carr:'CY-10001', from:'AD-80003', to:'AD-80001',
     ttype:'循环取货-专车',
    planDate:'2026-11-21', pickDate:'2026-11-21', arriveDate:'2026-11-23', urgency:'中', pickTime:'08:00~10:00', arriveTime:'14:00~16:00',
-    status:'已发布', publishedFrom:'已审核', planned:false, waybill:false,
+    status:'已发布', publishedFrom:'待发布', planned:false, waybill:false,
     remark:'SRM 推送，含 3 个物料行', creator:'李四', updater:'李四',
     createTime:'2026-11-20 09:12:33', updateTime:'2026-11-21 08:30:00',
     lines:[
@@ -1056,7 +1056,7 @@ let orders = [
     supp:'S-20004', carr:'', from:'AD-80001', to:'AD-80004',
     ttype:'自送',
    planDate:'2026-11-26', pickDate:'2026-11-26', arriveDate:'2026-11-27', urgency:'低', pickTime:'08:00~10:00', arriveTime:'14:00~16:00',
-    status:'已审核', immediate:true,
+    status:'待发布', immediate:true,
     remark:'', creator:'王五', updater:'王五',
     createTime:'2026-11-22 17:22:08', updateTime:'2026-11-23 09:15:40',
     lines:[
@@ -1076,7 +1076,7 @@ let orders = [
     ] },
   { id:'OM-20261124-0006', poNo:'PO-2026-77102', extNo:'SRM-ASN-2026-117654', source:'EDI', scene:'零部件', type:'ASN',
     supp:'S-20004', carr:'CY-10001', from:'AD-80004', to:'AD-80001',
-    ttype:'分段',
+    ttype:'自送',
    planDate:'2026-11-25', pickDate:'2026-11-25', arriveDate:'2026-11-26', urgency:'低', pickTime:'08:00~10:00', arriveTime:'14:00~16:00',
     status:'已关闭',
     remark:'计划变更，订单终止', creator:'李四', updater:'李四',
@@ -1206,7 +1206,7 @@ function renderList(){
   $('#p1-tbody').innerHTML = list.map(o => {
     const route = `${(ADDRESSES[o.from] || {}).name || o.from} → ${(ADDRESSES[o.to] || {}).name || o.to}`;
     /* R-OM13：要求到货日期≤1天且未发布的加急订单黄色预警 */
-    const warn = (o.urgency === '高' || o.urgency === '紧急') && (o.status === '新建' || o.status === '已审核') && o.arriveDate <= addDays(td, 1);
+    const warn = (o.urgency === '高' || o.urgency === '紧急') && (o.status === '新建' || o.status === '待发布') && o.arriveDate <= addDays(td, 1);
     const acts = rowActs(o);
     return `<tr data-id="${esc(o.id)}" class="${sel.has(o.id) ? 'selected' : ''}" style="${warn ? 'background:var(--yellow-weak)' : ''}">
       <td class="c-check"><input type="checkbox" class="row-check" ${sel.has(o.id) ? 'checked' : ''} onchange="rowSel('${esc(o.id)}', this.checked)"></td>
@@ -1236,15 +1236,15 @@ function rowActs(o){
   const S = o.status, A = [];
   const link = (label, fn, cls) => `<button class="act ${cls || ''}" onclick="${fn}">${label}</button>`;
   A.push(link('详情', `openDetail('${esc(o.id)}')`));
-  if (S === '新建' || S === '已审核' || S === '发布失败') A.push(link('编辑', `actEdit('${esc(o.id)}')`));
+  if (S === '新建' || S === '待发布' || S === '发布失败') A.push(link('编辑', `actEdit('${esc(o.id)}')`));
   if (S === '新建') A.push(link('删除', `actDelete('${esc(o.id)}')`, 'danger'));
   if (S === '新建') A.push(link('审核', `actAudit('${esc(o.id)}')`));
-  if (S === '已审核') A.push(link('取消审核', `actCancelAudit('${esc(o.id)}')`));
-  if (S === '新建' || S === '已审核') A.push(link('发布', `actPublish('${esc(o.id)}')`));
+  if (S === '待发布') A.push(link('取消审核', `actCancelAudit('${esc(o.id)}')`));
+  if (S === '新建' || S === '待发布') A.push(link('发布', `actPublish('${esc(o.id)}')`));
   if (S === '发布失败') A.push(link('重推', `actRetry('${esc(o.id)}')`));
   if (S === '已发布') A.push(link('撤销发布', `actUnpublish('${esc(o.id)}')`));
   if (S === '已发布' || S === '执行中') A.push(link('关闭', `actClose('${esc(o.id)}')`));
-  if (S === '新建' || S === '已审核' || S === '发布失败') A.push(link('取消', `actCancelOrder('${esc(o.id)}')`, 'danger'));
+  if (S === '新建' || S === '待发布' || S === '发布失败') A.push(link('取消', `actCancelOrder('${esc(o.id)}')`, 'danger'));
   return A.join('<span class="act-sep">|</span>');
 }
 function rowSel(id, on){ on ? sel.add(id) : sel.delete(id); renderList(); }
@@ -1279,12 +1279,12 @@ function tb(k){
   } else if (k === 'audit') {
     const bad = arr.filter(o => o.status !== '新建');
     if (bad.length) { toast(`存在 ${bad.length} 张非新建状态订单，不可审核（R-OM08）`, 'error'); return; }
-    arr.forEach(o => { o.status = '已审核'; o.updateTime = now(); o.updater = '李四'; });
-    toast(`已审核 ${arr.length} 张订单`, 'success');
+    arr.forEach(o => { o.status = '待发布'; o.updateTime = now(); o.updater = '李四'; });
+    toast(`待发布 ${arr.length} 张订单`, 'success');
     sel.clear(); renderList();
   } else if (k === 'publish') {
-    const bad = arr.filter(o => o.status !== '新建' && o.status !== '已审核');
-    if (bad.length) { toast(`存在 ${bad.length} 张不可发布的订单（仅新建/已审核可发布，R-OM09）`, 'error'); return; }
+    const bad = arr.filter(o => o.status !== '新建' && o.status !== '待发布');
+    if (bad.length) { toast(`存在 ${bad.length} 张不可发布的订单（仅新建/待发布可发布，R-OM09）`, 'error'); return; }
     arr.forEach(o => { o.publishedFrom = o.status; o.status = '已发布'; o.planned = false; o.waybill = false;
       o.updateTime = now(); o.updater = '李四'; });
     toast(`已发布 ${arr.length} 张订单并推送 TMS 生成发货订单`, 'success');
@@ -1301,7 +1301,7 @@ function tb(k){
 /* ================= 行内操作 ================= */
 function actEdit(id){
   const o = orders.find(x => x.id === id); if (!o) return;
-  if (!['新建','已审核','发布失败'].includes(o.status)) { toast('已发布订单不可编辑（R-OM14）', 'error'); return; }
+  if (!['新建','待发布','发布失败'].includes(o.status)) { toast('已发布订单不可编辑（R-OM14）', 'error'); return; }
   openForm('edit', id);
 }
 function actDelete(id){
@@ -1312,18 +1312,18 @@ function actDelete(id){
 function actAudit(id){
   const o = orders.find(x => x.id === id); if (!o) return;
   if (o.status !== '新建') { toast('仅新建状态订单可审核（R-OM08）', 'error'); return; }
-  o.status = '已审核'; o.updateTime = now(); o.updater = '李四';
+  o.status = '待发布'; o.updateTime = now(); o.updater = '李四';
   toast(`订单 ${id} 审核成功`, 'success'); renderList();
 }
 function actCancelAudit(id){
   const o = orders.find(x => x.id === id); if (!o) return;
-  if (o.status !== '已审核') { toast('仅已审核状态订单可取消审核（R-OM08）', 'error'); return; }
+  if (o.status !== '待发布') { toast('仅待发布状态订单可取消审核（R-OM08）', 'error'); return; }
   o.status = '新建'; o.updateTime = now(); o.updater = '李四';
   toast(`订单 ${id} 已取消审核，回退至新建`, 'success'); renderList();
 }
 function actPublish(id){
   const o = orders.find(x => x.id === id); if (!o) return;
-  if (o.status !== '新建' && o.status !== '已审核') { toast('仅新建/已审核状态订单可发布（R-OM09）', 'error'); return; }
+  if (o.status !== '新建' && o.status !== '待发布') { toast('仅新建/待发布状态订单可发布（R-OM09）', 'error'); return; }
   o.publishedFrom = o.status; o.status = '已发布'; o.planned = false; o.waybill = false;
   o.updateTime = now(); o.updater = '李四';
   const msg = o.immediate
@@ -1381,7 +1381,7 @@ function unpublishConfirm(){
   const arr = pending.map(id => orders.find(o => o.id === id)).filter(Boolean);
   const blocked = arr.filter(o => o.planned);
   if (blocked.length) { toast(`订单 ${blocked[0].id}：下游发货订单已执行，不可撤销发布（R-OM09）`, 'error'); closeModal('dlg-d6'); return; }
-  arr.forEach(o => { o.status = o.publishedFrom || '已审核'; o.planned = false; o.waybill = false;
+  arr.forEach(o => { o.status = o.publishedFrom || '待发布'; o.planned = false; o.waybill = false;
     o.updateTime = now(); o.updater = '李四'; });
   toast(`已撤销发布，订单回退至发布前状态，下游发货订单同步撤销`, 'success');
   pending = []; closeModal('dlg-d6'); renderList();
@@ -1662,7 +1662,7 @@ function openDetail(id){
   currentDetailId = id;
   $('#p3-title').textContent = `订单详情 · ${id}`;
   $('#p3-status').innerHTML = statusTag(o.status);
-  $('#p3-edit-btn').classList.toggle('hidden', !(o.status === '新建' || o.status === '已审核'));
+  $('#p3-edit-btn').classList.toggle('hidden', !(o.status === '新建' || o.status === '待发布'));
   const F = (label, val, mono) => `<div class="detail-field"><span>${label}</span><strong class="${mono ? 'mono' : ''}">${val}</strong></div>`;
   const dash = v => v ? esc(v) : '—';
   $('#p3-base').innerHTML =
@@ -1732,10 +1732,10 @@ function openDetail(id){
     </div>`;
   }).join('');
   $('#p3-flow-table').innerHTML =
-    `<thead><tr><th>序号</th><th>单据节点</th><th>执行方式</th><th>是否必经</th><th>节点状态</th>
+    `<thead><tr><th>序号</th><th>单据节点</th><th>执行方式</th><th>节点状态</th>
       <th>完成时间</th><th>操作人</th><th>耗时</th><th>备注</th></tr></thead><tbody>` +
     fv.nodes.map((n, i) => `<tr>
-      <td class="mono">${i + 1}</td><td>${esc(n.name)}</td><td>${esc(n.mode)}</td><td>${n.required ? '是' : '否'}</td>
+      <td class="mono">${i + 1}</td><td>${esc(n.name)}</td><td>${esc(n.mode)}</td>
       <td><span class="status ${FLOW_STATUS_TAG[n.st]}">${n.stLabel}</span></td>
       <td class="mono">${n.at ? esc(n.at) : '—'}</td><td>${esc(n.op)}</td><td class="mono">${esc(n.dura)}</td>
       <td class="muted">${n.remark ? esc(n.remark) : '—'}</td></tr>`).join('') + `</tbody>`;
@@ -1810,7 +1810,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-OM-001-订单管理-原型.html": "PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-TM-017-月台主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-017-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
+  var REL={"PRD-TM-018-道口主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-018-道口主数据-原型.html", "PRD-TM-019-路段库-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-019-路段库-原型.html", "PRD-OM-001-订单管理-原型.html": "PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-OM-006-单据类型-原型.html": "基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-TM-017-月台主数据-原型.html": "../03-运输管理TMS/基础资料/PRD-TM-017-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

@@ -119,7 +119,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-003 配载管理 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运输管理-配载 · V1.13（草稿） · 按段配载 · 循环取货-专车/拼车多停靠点 · 同段校验 · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 运输管理-配载 · V1.24（草稿） · 自送 / 循环取货-专车 / 循环取货-拼车（一期）· 分段/循环配送二期预留 · 同段校验 · 模拟数据</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" id="tab-p1" onclick="showTab('p1')">配载工作台</button>
@@ -175,7 +175,7 @@
         <table>
           <thead><tr>
             <th style="width:34px"><input type="checkbox" id="chk-all" onclick="toggleAll(this)"></th>
-            <th>运输计划号</th><th>主单OMS订单号</th><th style="min-width:120px">供应商</th><th style="min-width:225px">发货/收货地址</th><th>计划提货时间窗</th>
+            <th>运输计划号</th><th>主单OMS订单号</th><th style="min-width:120px">供应商</th><th style="min-width:225px">发货/收货地址</th><th>计划提货时间</th>
             <th>紧急度</th><th>总件数</th><th>未配载件数</th><th>未配载毛重(kg)</th><th>计划状态</th><th>配载进度</th><th style="width:70px">操作</th>
           </tr></thead>
           <tbody id="plan-body"></tbody>
@@ -206,7 +206,7 @@
         <span class="hint" style="font-weight:400">配载中车辆：可继续追加整张 OMS 订单或取消配载 · 配载车辆在配载确认时选择</span></div>
       <div class="card-b" style="padding:0;overflow:auto">
         <table>
-          <thead><tr><th>运输任务号</th><th>车牌号</th><th>司机</th><th>关联计划数</th><th>已配载件数</th><th>已配载毛重(kg)</th><th>剩余载重(kg)</th><th>剩余容积(m³)</th><th>提货时间窗</th><th style="width:140px">操作</th></tr></thead>
+          <thead><tr><th>运输任务号</th><th>车牌号</th><th>司机</th><th>关联计划数</th><th>已配载件数</th><th>已配载毛重(kg)</th><th>剩余载重(kg)</th><th>剩余容积(m³)</th><th>计划提货时间</th><th style="width:140px">操作</th></tr></thead>
           <tbody id="ptask-body"></tbody>
         </table>
       </div>
@@ -214,10 +214,10 @@
     </div><!-- /pane-task -->
 
     <div class="note">
-      <b>演示数据规模：</b>18 张运输计划（待配载 8／部分配载 2／已配载 5／已发运 1／已完成 1／已取消 1；含分段 2 张、循环取货-拼车 1 张）、17 辆车（空闲 8／装载中 5／运输中 2／维修 2）、9 个运输任务（待接单 5／运输中 2／已签收 1／已取消 1），覆盖 6 家供应商、4 条发货地址→收货地址路线（合肥／南京／昆山起运／杭州湾起运）。
+      <b>演示数据规模：</b>18 张运输计划（待配载 8／部分配载 2／已配载 5／已发运 1／已完成 1／已取消 1；含循环取货-拼车 1 张，原分段 2 张演示已按一期口径转为自送，分段为二期预留）、17 辆车（空闲 8／装载中 5／运输中 2／维修 2）、9 个运输任务（待接单 5／运输中 2／已签收 1／已取消 1），覆盖 6 家供应商、4 条发货地址→收货地址路线（合肥／南京／昆山起运／杭州湾起运）。
       <br><b>演示说明：</b>①计划状态默认勾选「待配载＋部分配载」，点标签可增删；②勾选多张计划点【配载】批量配载，或行内【配载】单计划配载，打开配载确认；
       ③TP-…0004 为单张 OMS 订单 300 件 12000kg：选沪AD12345（10000kg）触发单订单超载阻断；改选沪AD45678（15000kg）通过，体验一单一车、超载换大车型（R-TM88）；
-      ④TP-…0002（南京）、0010（昆山起运）与 0001 同车均触发发货/收货地址不一致阻断；⑤0004 与 0001 提货时间窗不重叠，同车触发橙色预警、可继续；
+      ④TP-…0002（南京）、0010（昆山起运）与 0001 同车均触发发货/收货地址不一致阻断；⑤0004 与 0001 计划提货时间不重叠，同车触发橙色预警、可继续；
       ⑥TP-…0001 剩余订单 OMS-…0102（行 3「锂电池模组」）为危险品订单：勾选后行红色标识、任务汇总含危险品；配载须选类别覆盖第9类的车辆——沪AD34567（3/8/9类）通过、沪AD23456 有资质但仅第3类（类别不符阻断）、沪AD12345 无资质亦阻断；
       ⑦沪AD56789 无关联司机，选中后确认被拦截；
       ⑧沪AD45678 车厢容积未维护，体积校验跳过；⑨配载中任务【继续配载】为加入已有任务模式（车辆/任务锁定），【取消配载】整任务取消；
@@ -226,7 +226,7 @@
       ⑬现成部分配载样例：0001（订单 0101 已整单配载、0102 未配）、0008（订单 0120 已整单配载、0125 未配）；已配载 5 张、已发运/已完成/已取消 3 张可切状态标签查看；
       ⑭一计划按整单拆多车：TP-…0001 已由任务 TT-…0001 整单配载订单 0101；再次配载该计划时仅剩订单 0102，可配另一辆车；TP-…0010 含 0122、0126 两张未配订单，可整单勾选其一先配一车、另一张另配一车；同一订单在配载明细中整单勾选、不可只选部分行；
       ⑮现成任务样例：TT-…0004 一车装 2 张计划（0009＋0011）；TT-…0007 已取消任务保留取消原因与计划回退；0015 因取消回退为待配载，可重新配载。
-      ⑯分段/循环演示：0016、0017 为同一分段计划的两段（段 1/2、段 2/2），同时勾选配载触发「分段不一致」阻断，单段可配载；0018 为循环取货-拼车计划（1 段 4 停靠点，可与其他拼车计划合载；专车计划不可合载），配载确认头部展示运输类型/段/停靠点数。
+      ⑯一期三值演示：0016、0017 原为分段计划两段（分段为二期预留 DICT-015/DICT-016，一期停用），现按一期口径转为两张自送计划，起讫地址不同不可同车配载；0018 为循环取货-拼车计划（1 段 4 停靠点，可与其他拼车计划合载；专车计划不可合载），配载确认头部展示运输类型/段/停靠点数。循环配送为二期预留，一期演示数据不包含。
     </div>
   </section>
 
@@ -382,88 +382,88 @@ const STATUSES=['待配载','部分配载','已配载','已发运','已完成','
 const plans=[
  {id:'TP-20261127-0001',oms:'OMS-20261126-0101',type:'ASN',supp:'上海苏威尔汽车系统',
   from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'高',
-  twPick:'11-28 08:00~12:00',twArrive:'11-28 16:00~20:00',lines:[
+  twPick:'11-28 08:00',twArrive:'11-28 20:00',lines:[
    {no:1,oms:'OMS-20261126-0101',omsLine:10,mat:'MAT-30021',matName:'前端模块总成',danger:false,pkg:'周转型料架',qty:60,vol:18.0,wt:2400},
    {no:2,oms:'OMS-20261126-0101',omsLine:20,mat:'MAT-30045',matName:'车门内衬板',danger:false,pkg:'塑料围板箱',qty:40,vol:8.0,wt:640},
    {no:3,oms:'OMS-20261126-0102',omsLine:10,mat:'MAT-31022',matName:'锂电池模组',danger:true,dangerCls:'第9类杂项危险物质',pkg:'专用危包箱',qty:20,vol:4.0,wt:360}]},
  {id:'TP-20261127-0002',oms:'OMS-20261126-0103',type:'ASN',supp:'苏州联达精密紧固件',
   from:'上海·安亭零部件园',to:'南京·智造基地二工厂',urg:'中',
-  twPick:'11-28 14:00~18:00',twArrive:'11-29 08:00~12:00',lines:[
+  twPick:'11-28 14:00',twArrive:'11-29 12:00',lines:[
    {no:1,oms:'OMS-20261126-0103',omsLine:10,mat:'MAT-30100',matName:'仪表板骨架',danger:false,pkg:'金属料箱',qty:30,vol:9.0,wt:900}]},
  {id:'TP-20261127-0003',oms:'OMS-20261126-0105',type:'ASN',supp:'上海苏威尔汽车系统',
   from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'中',
-  twPick:'11-28 08:00~12:00',twArrive:'11-28 16:00~20:00',lines:[
+  twPick:'11-28 08:00',twArrive:'11-28 20:00',lines:[
    {no:1,oms:'OMS-20261126-0105',omsLine:10,mat:'MAT-30212',matName:'座椅滑轨总成',danger:false,pkg:'金属托盘',qty:120,vol:36.0,wt:3600},
    {no:2,oms:'OMS-20261126-0105',omsLine:20,mat:'MAT-30230',matName:'线束总成',danger:false,pkg:'周转箱',qty:60,vol:6.0,wt:300}]},
  {id:'TP-20261127-0004',oms:'OMS-20261126-0108',type:'ASN',supp:'安徽精工钢结构',
   from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'紧急',
-  twPick:'11-27 16:00~20:00',twArrive:'11-28 06:00~10:00',lines:[
+  twPick:'11-27 16:00',twArrive:'11-28 10:00',lines:[
    {no:1,oms:'OMS-20261126-0108',omsLine:10,mat:'MAT-32005',matName:'电池包钢制托盘',danger:false,pkg:'钢制托架',qty:300,vol:60.0,wt:12000}]},
  {id:'TP-20261126-0005',oms:'OMS-20261125-0031',type:'ASN',supp:'上海苏威尔汽车系统',
   from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'低',
-  twPick:'11-29 08:00~12:00',twArrive:'11-29 16:00~20:00',lines:[
+  twPick:'11-29 08:00',twArrive:'11-29 20:00',lines:[
    {no:1,oms:'OMS-20261125-0031',omsLine:10,mat:'MAT-30301',matName:'排气管总成',danger:false,pkg:'金属料架',qty:40,vol:12.0,wt:1600}]},
  {id:'TP-20261125-0006',oms:'OMS-20261124-0021',type:'调拨单',supp:'宁波华翔内饰件',
   from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'中',statusLock:'已发运',
-  twPick:'11-25 08:00~12:00',twArrive:'11-25 16:00~20:00',lines:[
+  twPick:'11-25 08:00',twArrive:'11-25 20:00',lines:[
    {no:1,oms:'OMS-20261124-0021',omsLine:10,mat:'MAT-30441',matName:'后视镜支架',danger:false,pkg:'纸箱',qty:80,vol:16.0,wt:1120}]},
  {id:'TP-20261125-0007',oms:'OMS-20261124-0025',type:'退货单',supp:'芜湖精模注塑',
   from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'低',statusLock:'已取消',
-  twPick:'11-26 08:00~12:00',twArrive:'11-26 16:00~20:00',lines:[
+  twPick:'11-26 08:00',twArrive:'11-26 20:00',lines:[
    {no:1,oms:'OMS-20261124-0025',omsLine:10,mat:'MAT-30552',matName:'轮罩衬板',danger:false,pkg:'纸箱',qty:50,vol:10.0,wt:800}]},
  {id:'TP-20261127-0008',oms:'OMS-20261127-0120',type:'ASN',supp:'上海延锋座椅系统',
   from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'高',
-  twPick:'11-27 18:00~22:00',twArrive:'11-28 08:00~12:00',lines:[
+  twPick:'11-27 18:00',twArrive:'11-28 12:00',lines:[
    {no:1,oms:'OMS-20261127-0120',omsLine:10,mat:'MAT-30610',matName:'座椅骨架总成',danger:false,pkg:'金属料架',qty:80,vol:24.0,wt:2000},
    {no:2,oms:'OMS-20261127-0120',omsLine:20,mat:'MAT-30622',matName:'安全带总成',danger:false,pkg:'周转箱',qty:120,vol:6.0,wt:600},
    {no:3,oms:'OMS-20261127-0125',omsLine:10,mat:'MAT-30633',matName:'座椅头枕总成',danger:false,pkg:'周转箱',qty:50,vol:3.0,wt:250}]},
  {id:'TP-20261127-0009',oms:'OMS-20261127-0121',type:'ASN',supp:'上海苏威尔汽车系统',
   from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'中',
-  twPick:'11-28 08:00~12:00',twArrive:'11-28 16:00~20:00',lines:[
+  twPick:'11-28 08:00',twArrive:'11-28 20:00',lines:[
    {no:1,oms:'OMS-20261127-0121',omsLine:10,mat:'MAT-30701',matName:'仪表台总成',danger:false,pkg:'专用料架',qty:60,vol:12.0,wt:1800}]},
  {id:'TP-20261127-0010',oms:'OMS-20261127-0122',type:'ASN',supp:'苏州联达精密紧固件',
   from:'昆山·配送中心',to:'合肥·智造基地一工厂',urg:'中',
-  twPick:'11-29 08:00~12:00',twArrive:'11-29 14:00~18:00',lines:[
+  twPick:'11-29 08:00',twArrive:'11-29 18:00',lines:[
    {no:1,oms:'OMS-20261127-0122',omsLine:10,mat:'MAT-30810',matName:'紧固件组合包',danger:false,pkg:'纸箱',qty:200,vol:20.0,wt:4000},
    {no:2,oms:'OMS-20261127-0122',omsLine:20,mat:'MAT-30822',matName:'焊接螺母',danger:false,pkg:'纸箱',qty:300,vol:6.0,wt:900},
    {no:3,oms:'OMS-20261127-0126',omsLine:10,mat:'MAT-30835',matName:'法兰螺母',danger:false,pkg:'纸箱',qty:100,vol:2.0,wt:300}]},
  {id:'TP-20261127-0011',oms:'OMS-20261127-0123',type:'ASN',supp:'宁波华翔内饰件',
   from:'上海·安亭零部件园',to:'南京·智造基地二工厂',urg:'低',
-  twPick:'11-28 14:00~18:00',twArrive:'11-29 08:00~12:00',lines:[
+  twPick:'11-28 14:00',twArrive:'11-29 12:00',lines:[
    {no:1,oms:'OMS-20261127-0123',omsLine:10,mat:'MAT-30901',matName:'门内护板',danger:false,pkg:'塑料围板箱',qty:20,vol:5.0,wt:400}]},
  {id:'TP-20261127-0012',oms:'OMS-20261127-0124',type:'ASN',supp:'安徽精工钢结构',
   from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'紧急',
-  twPick:'11-27 20:00~23:00',twArrive:'11-28 08:00~12:00',lines:[
+  twPick:'11-27 20:00',twArrive:'11-28 12:00',lines:[
    {no:1,oms:'OMS-20261127-0124',omsLine:10,mat:'MAT-32011',matName:'后桥总成',danger:false,pkg:'钢制托架',qty:120,vol:24.0,wt:7200}]},
  {id:'TP-20261126-0013',oms:'OMS-20261126-0131',type:'调拨单',supp:'宁波华翔内饰件',
   from:'杭州湾·宁波华翔工厂',to:'合肥·智造基地一工厂',urg:'中',
-  twPick:'11-29 08:00~12:00',twArrive:'11-29 16:00~20:00',lines:[
+  twPick:'11-29 08:00',twArrive:'11-29 20:00',lines:[
    {no:1,oms:'OMS-20261126-0131',omsLine:10,mat:'MAT-31050',matName:'顶棚内衬',danger:false,pkg:'专用料架',qty:40,vol:16.0,wt:800}]},
  {id:'TP-20261124-0014',oms:'OMS-20261123-0090',type:'ASN',supp:'上海延锋座椅系统',
   from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'中',statusLock:'已完成',
-  twPick:'11-24 08:00~12:00',twArrive:'11-24 16:00~20:00',lines:[
+  twPick:'11-24 08:00',twArrive:'11-24 20:00',lines:[
    {no:1,oms:'OMS-20261123-0090',omsLine:10,mat:'MAT-31110',matName:'座椅调角器',danger:false,pkg:'周转箱',qty:100,vol:10.0,wt:1200}]},
  {id:'TP-20261123-0015',oms:'OMS-20261122-0075',type:'ASN',supp:'芜湖精模注塑',
   from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'低',
-  twPick:'11-23 16:00~20:00',twArrive:'11-24 08:00~12:00',lines:[
+  twPick:'11-23 16:00',twArrive:'11-24 12:00',lines:[
    {no:1,oms:'OMS-20261122-0075',omsLine:10,mat:'MAT-31220',matName:'保险杠蒙皮',danger:false,pkg:'纸箱',qty:30,vol:9.0,wt:900}]}
 ];
 
 
-/* ===== V1.11：运输类型 / 段配载演示数据 ===== */
+/* ===== V1.11：运输类型 / 段配载演示数据（V1.24 一期收敛：分段演示改为自送，分段为二期预留） ===== */
 plans.forEach(p=>{ p.transportType=p.transportType||'自送'; p.legNo=p.legNo||1; p.legTotal=p.legTotal||1; p.legKey=p.legKey||p.id; });
 plans.push(
  {id:'TP-20261127-0016',oms:'OMS-20261127-0131',type:'ASN',supp:'苏州联达精密紧固件',
-  from:'上海·安亭零部件园',to:'南京·中转仓',urg:'中',transportType:'分段',legNo:1,legTotal:2,legKey:'SPLIT-20261127-A',
-  twPick:'11-28 08:00~12:00',twArrive:'11-28 12:00~14:00',lines:[
+  from:'上海·安亭零部件园',to:'南京·中转仓',urg:'中',transportType:'自送',legNo:1,legTotal:1,legKey:'TP-20261127-0016',
+  twPick:'11-28 08:00',twArrive:'11-28 14:00',lines:[
    {no:1,oms:'OMS-20261127-0131',omsLine:10,mat:'MAT-33001',matName:'紧固件组合包',danger:false,pkg:'纸箱',qty:100,vol:10.0,wt:2000}]},
  {id:'TP-20261127-0017',oms:'OMS-20261127-0131',type:'ASN',supp:'苏州联达精密紧固件',
-  from:'南京·中转仓',to:'南京·智造基地二工厂',urg:'中',transportType:'分段',legNo:2,legTotal:2,legKey:'SPLIT-20261127-A',
-  twPick:'11-28 15:00~17:00',twArrive:'11-28 18:00~20:00',lines:[
+  from:'南京·中转仓',to:'南京·智造基地二工厂',urg:'中',transportType:'自送',legNo:1,legTotal:1,legKey:'TP-20261127-0017',
+  twPick:'11-28 15:00',twArrive:'11-28 20:00',lines:[
    {no:1,oms:'OMS-20261127-0131',omsLine:10,mat:'MAT-33001',matName:'紧固件组合包',danger:false,pkg:'纸箱',qty:100,vol:10.0,wt:2000}]},
  {id:'TP-20261127-0018',oms:'OMS-20261127-0132',type:'ASN',supp:'循环取货批次（2 家供应商）',
   from:'合肥·智造基地一工厂',to:'合肥·智造基地一工厂',urg:'高',transportType:'循环取货-拼车',legNo:1,legTotal:1,legKey:'LOOP-20261127-A',
-  twPick:'11-28 07:00~07:30',twArrive:'11-28 16:00~18:00',stops:['合肥·智造基地一工厂','杭州湾·宁波华翔工厂','宁波北仑仓','合肥·智造基地一工厂'],lines:[
+  twPick:'11-28 07:00',twArrive:'11-28 18:00',stops:['合肥·智造基地一工厂','杭州湾·宁波华翔工厂','宁波北仑仓','合肥·智造基地一工厂'],lines:[
    {no:1,oms:'OMS-20261127-0132',omsLine:10,mat:'MAT-33101',matName:'门内护板',danger:false,pkg:'塑料围板箱',qty:40,vol:8.0,wt:800},
    {no:2,oms:'OMS-20261127-0132',omsLine:20,mat:'MAT-33102',matName:'前保险杠',danger:false,pkg:'周转型料架',qty:60,vol:15.0,wt:1800}]}
 );
@@ -493,34 +493,34 @@ const vehicles=[
 let taskSeq=5;
 let tasks=[
  {id:'TT-20261127-0001',plate:'沪A33333',driver:'周大明',status:'待接单',by:CUR_USER,at:'2026-11-27 09:12:00',
-  twPick:'11-28 08:00~12:00',twArrive:'11-28 16:00~20:00',remark:'订单 OMS-20261126-0101 整单配载',
+  twPick:'11-28 08:00',twArrive:'11-28 20:00',remark:'订单 OMS-20261126-0101 整单配载',
   allocs:[{plan:'TP-20261127-0001',line:1,qty:60,vol:18.0,wt:2400},
           {plan:'TP-20261127-0001',line:2,qty:40,vol:8.0,wt:640}]},
  {id:'TT-20261126-0011',plate:'沪AE11111',driver:'吴刚',status:'待接单',by:CUR_USER,at:'2026-11-26 15:40:00',
-  twPick:'11-29 08:00~12:00',twArrive:'11-29 16:00~20:00',remark:'排气管总成 40 件专车',
+  twPick:'11-29 08:00',twArrive:'11-29 20:00',remark:'排气管总成 40 件专车',
   allocs:[{plan:'TP-20261126-0005',line:1,qty:40,vol:12.0,wt:1600}]},
  {id:'TT-20261127-0002',plate:'沪AD67890',driver:'韩磊',status:'待接单',by:'韩磊（宏图物流）',at:'2026-11-27 10:26:00',
-  twPick:'11-27 18:00~22:00',twArrive:'11-28 08:00~12:00',remark:'订单 OMS-20261127-0120 整单优先装车',
+  twPick:'11-27 18:00',twArrive:'11-28 12:00',remark:'订单 OMS-20261127-0120 整单优先装车',
   allocs:[{plan:'TP-20261127-0008',line:1,qty:80,vol:24.0,wt:2000},
           {plan:'TP-20261127-0008',line:2,qty:120,vol:6.0,wt:600}]},
  {id:'TT-20261127-0003',plate:'沪AD78901',driver:'高翔',status:'待接单',by:CUR_USER,at:'2026-11-27 11:03:00',
-  twPick:'11-27 20:00~23:00',twArrive:'11-28 08:00~12:00',remark:'订单 OMS-20261127-0124 整单',
+  twPick:'11-27 20:00',twArrive:'11-28 12:00',remark:'订单 OMS-20261127-0124 整单',
   allocs:[{plan:'TP-20261127-0012',line:1,qty:120,vol:24.0,wt:7200}]},
  {id:'TT-20261127-0004',plate:'沪AD89012',driver:'钱浩',status:'待接单',by:'钱浩（宏图物流）',at:'2026-11-27 11:41:00',
-  twPick:'11-28 08:00~12:00',twArrive:'11-28 16:00~20:00',remark:'两支计划拼车',
+  twPick:'11-28 08:00',twArrive:'11-28 20:00',remark:'两支计划拼车',
   allocs:[{plan:'TP-20261127-0009',line:1,qty:60,vol:12.0,wt:1800},
           {plan:'TP-20261127-0011',line:1,qty:20,vol:5.0,wt:400}]},
  {id:'TT-20261125-0008',plate:'沪AF22222',driver:'郑晓峰',status:'运输中',by:CUR_USER,at:'2026-11-25 07:50:00',
-  twPick:'11-25 08:00~12:00',twArrive:'11-25 16:00~20:00',remark:'',
+  twPick:'11-25 08:00',twArrive:'11-25 20:00',remark:'',
   allocs:[{plan:'TP-20261125-0006',line:1,qty:80,vol:16.0,wt:1120}]},
  {id:'TT-20261126-0005',plate:'沪AH55555',driver:'冯磊',status:'运输中',by:CUR_USER,at:'2026-11-26 09:15:00',
-  twPick:'11-29 08:00~12:00',twArrive:'11-29 16:00~20:00',remark:'杭州湾提货，注意厂区预约',
+  twPick:'11-29 08:00',twArrive:'11-29 20:00',remark:'杭州湾提货，注意厂区预约',
   allocs:[{plan:'TP-20261126-0013',line:1,qty:40,vol:16.0,wt:800}]},
  {id:'TT-20261124-0006',plate:'沪AH66666',driver:'蒋涛',status:'已签收',by:CUR_USER,at:'2026-11-24 06:40:00',
-  twPick:'11-24 08:00~12:00',twArrive:'11-24 16:00~20:00',remark:'',
+  twPick:'11-24 08:00',twArrive:'11-24 20:00',remark:'',
   allocs:[{plan:'TP-20261124-0014',line:1,qty:100,vol:10.0,wt:1200}]},
  {id:'TT-20261123-0007',plate:'沪AD12345',driver:'王建国',status:'已取消',by:CUR_USER,at:'2026-11-23 14:20:00',
-  twPick:'11-23 16:00~20:00',twArrive:'11-24 08:00~12:00',remark:'',
+  twPick:'11-23 16:00',twArrive:'11-24 12:00',remark:'',
   cancelReason:'收货工厂临时调整到货时间，计划改配次日车辆',cancelBy:CUR_USER,cancelAt:'2026-11-23 16:05:00',
   allocs:[{plan:'TP-20261123-0015',line:1,qty:30,vol:9.0,wt:900}]}
 ];
@@ -565,16 +565,15 @@ function taskRouteHtml(t){
     :`<span class="muted">多计划路线不一致，分列展示：</span><br>`+rs.map(r=>`<span class="mono">${esc(r)}</span>`).join('<br>');
 }
 function twParse(str){if(str.includes(' ~ ')){const[a,b]=str.split(' ~ ');return{s:a.trim(),e:b.trim()};}
+  if(!str.includes('~'))return{s:str.trim(),e:str.trim()};
   const[d,rest]=str.split(' ');const[a,b]=rest.split('~');return{s:d+' '+a,e:d+' '+b};}
 function unionTw(pids){
   const pick=pids.map(i=>twParse(planById(i).twPick));
   const arr=pids.map(i=>twParse(planById(i).twArrive));
   const minS=xs=>xs.map(x=>x.s).reduce((a,b)=>b<a?b:a);
   const maxE=xs=>xs.map(x=>x.e).reduce((a,b)=>b>a?b:a);
-  return{pick:minS(pick)+' ~ '+maxE(pick),arrive:minS(arr)+' ~ '+maxE(arr)};}
-function overlap(pids){const ws=pids.map(i=>twParse(planById(i).twPick));
-  const cs=ws.map(w=>w.s).reduce((a,b)=>b>a?b:a),ce=ws.map(w=>w.e).reduce((a,b)=>b<a?b:a);
-  return cs<=ce;}
+  return{pick:minS(pick),arrive:maxE(arr)};}
+function overlap(pids){return false;}
 
 /* ================= 查询状态 ================= */
 const st={planSet:new Set(['待配载','部分配载']),qid:'',qoms:'',qsupp:'',qfrom:'',qto:'',qurg:'',qtype:''};
@@ -664,9 +663,10 @@ function openLoad(planIds,mode){
   mode=mode||'new';
   if(mode==='new'){
     const keys=[...new Set(planIds.map(id=>{const p=planById(id);return p.legKey+'#'+p.legNo;}))];
-    if(keys.length>1){toast('所选计划分段不一致，不可同车配载（R-TM27）','err');return;}
+    /* 分段为二期预留（DICT-015/DICT-016 一期停用），以下校验一期数据不可达 */
+    if(keys.length>1){toast('所选计划分段不一致（分段为二期预留），不可同车配载（R-TM27）','err');return;}
     const p0=planById(planIds[0]);
-    if(p0.transportType==='分段'&&planIds.some(id=>planById(id).transportType!=='分段')){toast('分段计划不可与非分段计划同车','err');return;}
+    if(p0.transportType==='分段'&&planIds.some(id=>planById(id).transportType!=='分段')){toast('分段计划不可与非分段计划同车（二期预留）','err');return;}
     if((p0.transportType||'').startsWith('循环取货')&&planIds.some(id=>planById(id).transportType!==p0.transportType)){toast('循环取货计划须与同运输类型计划同车（专车/拼车不可混装）','err');return;}
     if(p0.transportType==='循环取货-专车'&&planIds.length>1){toast('循环取货-专车计划不可与其他计划合载','err');return;}
   }
@@ -725,8 +725,8 @@ function buildP2(){
   head.push(kv('司机电话',curD?esc(curD.phone):'—'));
   head.push(kv('承运商',CARRIER.code+' '+CARRIER.name+'（本承运商）'));
   const tw=isNew?unionTw(LD.planIds):{pick:LD.task.twPick,arrive:LD.task.twArrive};
-  head.push(kv('计划提货时间窗','<span class="mono">'+tw.pick+'</span><div class="hint">默认取所选计划并集，可微调并留痕、不回写计划</div>'));
-  head.push(kv('计划到货时间窗','<span class="mono">'+tw.arrive+'</span>'));
+  head.push(kv('计划提货时间','<span class="mono">'+tw.pick+'</span><div class="hint">默认取所选计划并集，可微调并留痕、不回写计划</div>'));
+  head.push(kv('计划到货时间','<span class="mono">'+tw.arrive+'</span>'));
   $('#p2-head').innerHTML=head.map(h=>'<div class="kv"><div class="k">'+h[0]+'</div><div class="v">'+h[1]+'</div></div>').join('');
   const groups=[];
   LD.rows.forEach((r,i)=>{let g=groups.find(x=>x.oid===r.oid);
@@ -814,12 +814,12 @@ function recalcP2(silent){
       if(ow>v.load){msgs.push(['c-red','单张 OMS 订单整单毛重 '+fmtN(ow)+' kg 超过车辆核定载质量 '+fmtN(v.load)+' kg，请更换大车型（R-TM88）']);block=true;}});
     if(totWt>v.load){msgs.push(['c-red','装载总重已超过车辆核定载质量：'+fmtN(totWt)+' ＞ '+fmtN(v.load)+' kg']);block=true;}
     if(v.vol!==''&&totVol>v.vol)msgs.push(['c-org','装载体积已超过车厢容积：'+totVol.toFixed(3)+' ＞ '+v.vol+' m³，请确认（预警不阻断）']);
-    if(isNew&&actPlans.length>1&&!overlap(actPlans))msgs.push(['c-org','所选计划提货时间窗不重叠，请确认（预警可继续）']);
+    if(isNew&&actPlans.length>1&&!overlap(actPlans))msgs.push(['c-org','所选计划提货时间不重叠，请确认（预警可继续）']);
     if(!isNew&&actPlans.length){
       const tws=actPlans.map(i=>twParse(planById(i).twPick));
       const tt=twParse(LD.task.twPick);
       const cs=tws.reduce((a,b)=>b.s>a.s?b.s:a,tt.s),ce=tws.reduce((a,b)=>b.e<a.e?b.e:a,tt.e);
-      if(!(cs<=ce))msgs.push(['c-org','追加计划提货时间窗与任务时间窗不重叠，请确认']);}
+      if(!(cs<=ce))msgs.push(['c-org','追加计划提货时间与任务计划时间不重叠，请确认']);}
     if(danger){
       const miss=[...dCls].filter(x=>!(v.cls||[]).includes(x));
       if(!v.hazmat){msgs.push(['c-red','本车含危险品物料，所选车辆无危化品运输资质，不可承运']);block=true;}
@@ -906,7 +906,7 @@ function openDetail(id){const t=tasks.find(x=>x.id===id);const v=vehByPlate(t.pl
     +kvb('关联路线',taskRouteHtml(t)+' <span class="muted" style="font-size:11px">（按计划带出）</span>')
     +kvb('关联运输计划',ps.map(p=>'<a class="link" href="javascript:void(0)" onclick="toast(\'跳转运输计划详情：'
       +p.id+'\',\'info\')">'+p.id+'</a>').join('、')+'（共 '+ps.length+' 张）')
-    +kvb('计划提货时间窗','<span class="mono">'+t.twPick+'</span>')+kvb('计划到货时间窗','<span class="mono">'+t.twArrive+'</span>')
+    +kvb('计划提货时间','<span class="mono">'+t.twPick+'</span>')+kvb('计划到货时间','<span class="mono">'+t.twArrive+'</span>')
     +kvb('任务汇总',fmtN(tQty(t))+' 件 · '+tVol(t).toFixed(3)+' m³ · '+fmtN(tWt(t))+' kg')
     +kvb('载重利用率',loadRate.toFixed(1)+'%'+(loadRate>100?' <span class="tag red">超载</span>':''))
     +kvb('容积利用率',volRate==null?'<span class="muted">— 未维护跳过</span>':volRate.toFixed(1)+'%')

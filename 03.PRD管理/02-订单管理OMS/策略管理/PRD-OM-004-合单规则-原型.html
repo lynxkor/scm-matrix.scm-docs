@@ -248,6 +248,12 @@
   .swrow .swlabel { font-size: 14px; color: var(--ink); }
   .swrow .swhint { font-size: 12px; color: var(--muted); margin-top: 2px; }
   .swrow .swmain { flex: 1; }
+  /* 可选分组条件：紧凑卡片，一行 3 个 */
+  .cond-switch-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; }
+  .cond-switch-list .swrow { align-items: center; padding: 9px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; gap: 8px; }
+  .cond-switch-list .swrow + .swrow { border-top: 1px solid var(--line); }
+  .cond-switch-list .swlabel { font-size: 13px; line-height: 1.4; }
+  .cond-switch-list .swhint { font-size: 11px; line-height: 1.45; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
   /* 条件只读块 */
   .condline { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -339,7 +345,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-OM-004 合单规则 · 高保真交互原型</div>
-    <div class="pb-sub">订单管理 OMS · 策略管理-合单规则 · V1.11（草稿） · 覆盖 P1 规则列表 / P2 规则配置 / P3 规则详情 + D1~D6；按钮与 R-OM32~R-OM39 以模拟数据实现，含手动执行合单、合单引擎模拟（必要条件分组 → 可选条件过滤 → 装载率累加）</div>
+    <div class="pb-sub">订单管理 OMS · 策略管理-合单规则 · V1.25（草稿） · 覆盖 P1 规则列表 / P2 规则配置 / P3 规则详情 + D1~D6；按钮与 R-OM32~R-OM39 以模拟数据实现，含手动执行合单、合单引擎模拟（规则命中 → 可选条件分组 → 排除过滤 → 组内订单数控制），OMS 不计算装载率，发布后 TMS 可拆运输计划/任务</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 规则列表</button>
@@ -404,12 +410,12 @@
       <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-017-月台主数据-原型.html')">月台</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-018-道口主数据-原型.html')">道口</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-019-路段库-原型.html')">路段库</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-011-月台日历-原型.html')">月台日历</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-012-车队主数据-原型.html')">车队</div>
     </div>
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
-      <div class="sb-item nav" onclick="navTo('PRD-TM-005-路线匹配规则-原型.html')">路线匹配规则</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-015-承运商分配规则-原型.html')">承运商分配规则</div>
     </div>
   </div>
@@ -431,7 +437,7 @@
     <div class="topbar">
       <div class="page-head">
         <span class="page-title">合单规则</span>
-        <span class="page-sub">订单管理 / 策略管理 / 合单规则 · 发布前把满足必要条件的多张订单合并为一张待发布订单</span>
+        <span class="page-sub">订单管理 / 策略管理 / 合单规则 · 发布前按规则所选条件合并订单，不计算装载率；发布后 TMS 可按实际运力拆运输计划/任务</span>
       </div>
       <div class="user-chip"><div class="ava">赵</div>物流策略管理员 · 赵策略</div>
     </div>
@@ -483,15 +489,15 @@
             <button class="btn" onclick="tb('export')">导出</button>
           </div>
           <div class="tbl-wrap">
-            <table class="stripe sticky-act" style="min-width:1340px">
+            <table class="stripe sticky-act" style="min-width:1120px;font-size:13px">
               <thead>
                 <tr>
                   <th class="c-check"><input type="checkbox" id="ck-all"></th>
-                  <th>规则编码</th><th style="min-width:240px">规则描述</th><th>优先级</th>
-                  <th>订单场景</th><th style="min-width:150px">单据类型（可互合）</th>
-                  <th style="min-width:120px">自动执行</th><th style="min-width:120px">装载率</th>
-                  <th style="min-width:140px">装载率基准</th>
-                  <th style="min-width:160px">有效期</th><th>是否启用</th>
+                  <th>规则编码</th><th style="min-width:170px">规则描述</th><th>优先级</th>
+                  <th style="min-width:120px">单据类型（可互合）</th>
+                  <th style="min-width:80px">候选状态</th><th style="min-width:130px">合单条件</th>
+                  <th style="min-width:100px">自动执行</th>
+                  <th style="min-width:110px">有效期</th>
                   <th style="width:150px">操作</th>
                 </tr>
               </thead>
@@ -512,7 +518,7 @@
         </div>
 
         <div class="note-strip">
-          <b>演示导引：</b>①R-OM32 编码——新增时输入重复编码「MG-60001」提示已存在，编辑时编码只读；②R-OM33 优先级——列表按优先级升序，MG-60001 与 MG-60007 同为优先级 10，按编码升序 MG-60001 先命中（监控侧对同优先级重叠出 RULE_CONFLICT 警告）；③R-OM34 合并矩阵——MG-60001 勾选「ASN ⇄ TWD拉动单」，该两类可互合；零部件「调拨单」不在 MG-60001 集合内，匹配 MG-60002 后组内仅 1 张不合并；④MG-60006 已过期、MG-60005 已停用，均不参与；⑤R-OM37 装载率——模拟中 MG-60001 组累加到 96.9%（阈值 85%）即停止，其余订单本轮不再并入；⑥MG-60004 基准车型「牵引车-6×4」缺核定容积，模拟产生「基准车型缺容量」严重异常；⑦点击【合单引擎模拟】查看 17 张已审核候选订单的完整分组与异常（1 张新建订单 OM-20261126-0014 不参与）。
+          <b>演示导引：</b>①R-OM32 编码——新增时输入重复编码「MG-60001」提示已存在，编辑时编码只读；②R-OM33 优先级——列表按优先级升序，MG-60001 与 MG-60007 同为优先级 10，按编码升序 MG-60001 先命中；③R-OM34 范围——MG-60001 勾选「ASN ⇄ TWD拉动单」，两类可互合；候选状态固定为「待发布」，新建订单 OM-20261126-0014 不参与；④合单条件可选——MG-60001 关闭「供应商相同」，供应商 S-20002 的订单可与 S-20001 同组合并；开启后该订单将单独成组；⑤条件差异——紧急度「高」、要求到货时间不同的订单默认不并入主组，在规则配置中关闭对应开关即可合并；⑥「单张订单装载率 >100%」已取消——OM-20261126-0020（52 m³）本轮可正常并入，OMS 不再按装载率限制；⑦运输类型为固定准入条件——组内必须一致、不同运输类型不可同组；循环取货订单不参与 OMS 合单，由 TMS 组单（循环配送/分段二期预留）；⑧供应商为空的订单生成「供应商未匹配」异常；⑨点击【合单引擎模拟】查看 20 张演示订单的完整分组、未合并原因与异常。
         </div>
       </section>
 
@@ -531,17 +537,17 @@
           <div class="dcard-b"><div class="detail-grid" id="p3-base"></div></div>
         </div>
         <div class="dcard">
-          <div class="dcard-t">适用范围<span class="muted" style="font-weight:400;font-size:12px">（场景固定零部件 + 单据类型矩阵）</span></div>
+          <div class="dcard-t">适用范围<span class="muted" style="font-weight:400;font-size:12px">（场景 + 单据类型矩阵 + 候选订单状态）</span></div>
           <div class="dcard-b">
             <div class="detail-grid" id="p3-scope"></div>
             <div class="matrix" style="margin-top:12px" id="p3-matrix"></div>
           </div>
         </div>
         <div class="dcard">
-          <div class="dcard-t">合单必要条件<span class="muted" style="font-weight:400;font-size:12px">（系统固定 + 规则可选 + 排除条件）</span></div>
+          <div class="dcard-t">合单条件<span class="muted" style="font-weight:400;font-size:12px">（准入条件 + 可选分组条件 + 排除条件）</span></div>
           <div class="dcard-b">
             <div style="overflow-x:auto"><table class="d-tb" id="p3-conds"></table></div>
-            <div class="sub-h" style="margin-top:16px">规则可选条件</div>
+            <div class="sub-h" style="margin-top:16px">可选分组条件（勾选即作为分组键）</div>
             <div class="condline" id="p3-optional"></div>
             <div class="sub-h">排除条件（任一命中即不可合并）</div>
             <div class="condline" id="p3-exclude"></div>
@@ -603,7 +609,7 @@
 
       <!-- 分区2 适用范围 -->
       <div class="sec">
-        <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>适用范围<span class="cnt">订单场景固定零部件（只读） + 单据类型矩阵</span></div>
+        <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>适用范围<span class="cnt">订单场景固定零部件（只读） + 单据类型矩阵 + 候选状态</span></div>
         <div class="sec-b">
           <div class="fgrid">
             <div class="fitem span2"><div class="flabel"><span class="req">*</span>订单场景</div>
@@ -618,6 +624,9 @@
                   <div class="mpop-panel" id="f-types"></div>
                 </div>
                 <div class="hint">引用单据类型主数据（PRD-OM-006），仅启用类型可选；排序单/退货单为停用预留。多选 = <b>所选类型之间可互相合并</b>；未选中的类型不参与本条规则（R-OM34）</div></div></div>
+            <div class="fitem span2"><div class="flabel">候选订单状态</div>
+              <div class="fctrl"><span class="pill">待发布</span>
+                <div class="hint">固定仅「待发布」；新建订单须先审核，新建直接发布的订单不参与合单（V1.23、R-OM34）</div></div></div>
             <div class="fitem span2"><div class="flabel">合并矩阵</div>
               <div class="fctrl"><div class="matrix" id="f-matrix"></div>
                 <div class="hint">示例：勾选 ASN + TWD拉动单 → 两类可同组合并；调拨单未勾选则不参与</div></div></div>
@@ -625,36 +634,31 @@
         </div>
       </div>
 
-      <!-- 分区3 合单必要条件 -->
+      <!-- 分区3 合单条件 -->
       <div class="sec">
-        <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>合单必要条件<span class="cnt">系统固定条件不可关闭</span></div>
+        <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>合单条件<span class="cnt">准入条件固定 + 可选分组条件逐项勾选</span></div>
         <div class="sec-b">
+          <div class="sub-h">准入条件（不可逐项关闭）</div>
           <div class="sub-tb-wrap">
             <table class="sub-tb" style="min-width:720px">
-              <thead><tr><th style="width:44px">#</th><th style="width:180px">条件</th><th>判定口径</th><th style="width:150px">类型</th></tr></thead>
+              <thead><tr><th style="width:44px">#</th><th style="width:180px">条件</th><th>判定口径</th><th style="width:110px">类型</th></tr></thead>
               <tbody id="f-conds"></tbody>
             </table>
           </div>
-          <div class="fgrid" style="margin-top:16px">
-            <div class="fitem"><div class="flabel">可选条件</div>
-              <div class="fctrl">
-                <div class="swrow">
-                  <div class="swmain"><div class="swlabel">运输方式一致</div><div class="swhint">公路与快递等不同方式不可同车合并（R-OM36）</div></div>
-                  <span class="switch on" id="sw-mode" onclick="toggleSwitch('mode')"></span>
-                </div>
-                <div class="swrow">
-                  <div class="swmain"><div class="swlabel">紧急度一致</div><div class="swhint">高/紧急订单不与中/低订单合单，避免拉低时效（R-OM36）</div></div>
-                  <span class="switch on" id="sw-urg" onclick="toggleSwitch('urg')"></span>
-                </div>
-              </div></div>
-            <div class="fitem"><div class="flabel"><span class="req">*</span>时段宽度(小时)</div>
-              <div class="fctrl"><input class="txt mono" id="f-slot" type="number" min="1" max="24" value="2" oninput="markDirty()">
-                <div class="hint">1~24 整数；仅当订单无要求提货/到货时间窗（历史数据）时，按本宽度划分时段判定「相同」（R-OM35）</div></div></div>
+          <div class="sub-h" style="margin-top:16px">可选分组条件（勾选即作为分组键，未勾选不参与判定）</div>
+          <div class="cond-switch-list">
+            <div class="swrow"><div class="swmain"><div class="swlabel">收货工厂相同</div><div class="swhint">收货工厂代码一致（R-OM35）</div></div><span class="switch on" id="sw-factorySame" onclick="toggleCond('factorySame')"></span></div>
+            <div class="swrow"><div class="swmain"><div class="swlabel">供应商相同</div><div class="swhint">关闭时允许多供应商、多取货点，每单仍须非空（R-OM35/Q08）</div></div><span class="switch" id="sw-supplierSame" onclick="toggleCond('supplierSame')"></span></div>
+            <div class="swrow"><div class="swmain"><div class="swlabel">要求到货时间相同</div><div class="swhint">要求到货时间（单一时间点）精确一致（R-OM35）</div></div><span class="switch on" id="sw-arriveSame" onclick="toggleCond('arriveSame')"></span></div>
+            <div class="swrow"><div class="swmain"><div class="swlabel">要求提货时间相同</div><div class="swhint">要求提货时间（单一时间点）精确一致（R-OM35）</div></div><span class="switch on" id="sw-pickSame" onclick="toggleCond('pickSame')"></span></div>
+            <div class="swrow"><div class="swmain"><div class="swlabel">发货地址相同</div><div class="swhint">地址编码一致（R-OM35）</div></div><span class="switch on" id="sw-fromSame" onclick="toggleCond('fromSame')"></span></div>
+            <div class="swrow"><div class="swmain"><div class="swlabel">收货地址相同</div><div class="swhint">地址编码一致（R-OM35）</div></div><span class="switch on" id="sw-toSame" onclick="toggleCond('toSame')"></span></div>
+            <div class="swrow"><div class="swmain"><div class="swlabel">紧急度一致</div><div class="swhint">DICT-026 一致（R-OM36）</div></div><span class="switch on" id="sw-urgencySame" onclick="toggleCond('urgencySame')"></span></div>
           </div>
           <div class="sub-h">排除条件（系统固定，任一命中即不可合并）</div>
           <div class="condline">
             <span class="condtag ban">✕ 危险品属性冲突</span>
-            <span class="condtag ban">✕ 单张订单装载率 &gt;100%</span>
+            <span class="condtag ban">✕ 立即下发订单</span>
             <span class="condtag ban">✕ 订单已参与过本回合合单</span>
           </div>
         </div>
@@ -662,7 +666,7 @@
 
       <!-- 分区4 执行参数 -->
       <div class="sec">
-        <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>执行参数<span class="cnt">触发方式 + 装载率约束</span></div>
+        <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>执行参数<span class="cnt">触发方式 + 组内订单数上限（不计算装载率）</span></div>
         <div class="sec-b">
           <div class="fgrid">
             <div class="fitem"><div class="flabel"><span class="req">*</span>自动执行方式</div>
@@ -673,26 +677,14 @@
             <div class="fitem"><div class="flabel" id="f-exec-time-label"><span class="req">*</span>执行时间</div>
               <div class="fctrl"><input class="txt mono" id="f-exec-time" value="08:00" placeholder="HH:mm" oninput="markDirty()">
                 <div class="hint" id="f-exec-time-hint">每日 HH:mm 触发（R-OM38）</div></div></div>
-            <div class="fitem"><div class="flabel"><span class="req">*</span>装载率口径</div>
-              <div class="fctrl"><select class="sel" id="f-basis" onchange="renderCalc()">
-                <option>取较大值</option><option>体积装载率</option><option>重量装载率</option>
-              </select>
-              <div class="hint">默认取较大值，避免单一维度掩盖超载（DICT-028）</div></div></div>
-            <div class="fitem"><div class="flabel"><span class="req">*</span>合单装载率阈值(%)</div>
-              <div class="fctrl"><input class="txt mono" id="f-thr" type="number" min="1" max="100" step="0.01" value="85" oninput="renderCalc()">
-                <div class="hint">1~100，最多 2 位小数；<b>达到该装载率即停止继续合单</b>（R-OM37）</div></div></div>
-            <div class="fitem"><div class="flabel"><span class="req">*</span>装载率基准</div>
-              <div class="fctrl"><select class="sel" id="f-base" onchange="renderCalc()"></select>
-                <div class="hint">基准车型的核定容积/载重为分母，引用车辆主数据（PRD-TM-009），仅可选启用车型</div></div></div>
-            <div class="fitem"><div class="flabel">合单上限（订单数）</div>
+            <div class="fitem"><div class="flabel">组内订单数上限</div>
               <div class="fctrl"><input class="txt mono" id="f-max" type="number" min="1" max="999" value="20" oninput="markDirty()">
-                <div class="hint">单次最多合并的订单数，1~999（R-OM37）</div></div></div>
-            <div class="fitem span2"><div class="flabel">装载率试算</div>
-              <div class="fctrl"><div class="calc-bar" id="f-calc"></div></div></div>
+                <div class="hint">单组最多合并的订单数，1~999；组内订单数 &lt;2 不合并（R-OM37）</div></div></div>
+            <div class="fitem span2"><div class="flabel">下游说明</div>
+              <div class="fctrl"><div class="hint" style="font-size:13px">OMS 只合并订单/单据，不计算装载率、不限制车型；发布后 TMS 可按实际运力拆运输计划/任务，不拆 OMS 订单（V1.23）。</div></div></div>
           </div>
         </div>
       </div>
-
     </div>
     <div class="form-f">
       <button class="btn primary" onclick="saveForm()">保 存</button>
@@ -747,7 +739,7 @@
       </div>
       <div class="result-box hidden" id="d3-result">
         <b>导入完成：</b>成功 3 条，失败 1 条<br>
-        <span class="hint">失败原因：MG-60012 装载率阈值 120 超出 1~100（R-OM37）</span><br>
+        <span class="hint">失败原因：MG-60012 未开启任何合单条件（R-OM35）</span><br>
         <a href="javascript:void(0)" onclick="toast('错误明细已下载','info')">下载错误明细</a>
       </div>
     </div>
@@ -782,11 +774,11 @@
 <div class="mask hidden" id="dlg-d5" style="padding-top:4vh">
   <div class="modal" style="width:1180px;max-width:97vw;max-height:92vh;display:flex;flex-direction:column">
     <div class="modal-h">合单引擎模拟 <span class="dlg-tag">B09→D5</span>
-      <span class="muted" style="font-weight:400;font-size:12px;margin-left:8px">对 18 张演示订单执行 R-OM33~R-OM39（候选=已审核 17 张）：规则命中 → 必要条件分组 → 可选条件过滤 → 装载率累加</span>
+      <span class="muted" style="font-weight:400;font-size:12px;margin-left:8px">对 20 张演示订单执行 R-OM33~R-OM39（按规则候选状态过滤）：规则命中 → 按所选条件分组 → 排除过滤 → 组内订单数控制</span>
       <button class="modal-x" onclick="closeModal('dlg-d5')">✕</button></div>
     <div class="modal-b" style="flex:1;overflow-y:auto">
       <div class="calc-bar" style="margin-bottom:12px">
-        <span>候选订单池：<b>17</b> 张（状态=已审核，未参与过合单；另 1 张新建不参与）</span>
+        <span>候选订单池：<b>20</b> 张（按规则候选状态过滤；演示规则默认仅待发布，1 张新建不参与）</span>
         <span>订单场景：<b>零部件（一期固定）</b></span>
         <span>基准日：<b class="mono">2026-11-27</b></span>
         <span style="margin-left:auto"></span>
@@ -806,7 +798,7 @@
     <div class="modal-b">
       <div class="modal-warn">
         <div class="warn-ic">!</div>
-        <div>将按当前<b>启用且在有效期内</b>的规则立即执行一次合单，候选订单为同域内状态「已审核」且未参与过合单的订单（新建订单须先审核）。</div>
+        <div>将按当前<b>启用且在有效期内</b>的规则立即执行一次合单，候选订单按各规则「候选订单状态」过滤，且未参与过合单。</div>
       </div>
       <div class="hint" style="margin-top:10px">执行过程加锁，同一订单在一次合单中只被合并一次，重复触发不重复合并（R-OM38）；执行结果写入合单监控（PRD-OM-005）</div>
       <div class="result-box hidden" id="run-result"></div>
@@ -861,161 +853,176 @@ const SCENES = ['零部件','备件','整车','KD','零星领料'];   /* 字典�
 /* 单据类型取自 PRD-OM-006，仅启用类型可选；排序单/退货单为停用预留（历史规则保留展示） */
 const TYPES  = ['ASN','TWD拉动单','调拨单'];
 const TYPES_RESERVED = ['排序单','退货单'];
+const STATUSES = ['新建','待发布'];
 /* 收货工厂（PRD-MD-013 模拟数据口径） */
 const FACTORIES = ['上海青浦工厂', '苏州园区工厂', '宁波北仑工厂', '广州黄埔工厂', '武汉东西湖工厂', '合肥高新工厂'];
 const SUPPLIERS = {
   'S-20001': '上海联创供应链有限公司', 'S-20002': '苏州恒远精密制造有限公司',
   'S-20003': '北京中科华立电子有限公司', 'S-20004': '广州启润零部件有限公司'
 };
-const CARRIERS = {
-  'CY-10001': '华通快运（华东）', 'CY-10002': '恒邦物流（苏州）',
-  'CY-10003': '顺达车队（成都）', 'CY-10005': '万川物流（深圳）'
-};
 const ADDRESSES = {
   'AD-80001': '上海青浦工厂', 'AD-80002': '苏州园区收货点', 'AD-80003': '宁波北仑港仓',
   'AD-80004': '广州黄埔配送中心', 'AD-80006': '武汉东西湖仓', 'AD-80007': '合肥高新收货点'
 };
-/* 基准车型（引用 PRD-TM-009 车辆主数据的车型、核定容积与载重口径） */
-const BASE_VEHICLES = {
-  '厢式货车-4.2米': { volume:18,  load:4500 },
-  '厢式货车-9.6米': { volume:45,  load:15000 },
-  '冷藏车-7.6米':   { volume:32,  load:8000 },
-  '挂车-16米':      { volume:75,  load:30000 },
-  '牵引车-6×4':     { volume:'',  load:25000 },
-  '平板车-13米':    { volume:40,  load:12000, enabled:false }
-};
-/* 合单必要条件（系统固定，规则不可关闭） */
-const FIXED_CONDS = [
+const TRANSPORT_TYPES = ['自送','循环取货-专车','循环取货-拼车'];   /* 一期启用；循环配送/分段二期预留（DICT-015 V1.37） */
+
+/* 准入条件（不可逐项关闭） */
+const ACCESS_CONDS = [
   ['同域/同租户', '订单所属域一致', '系统固定'],
-  ['订单状态', '均为「已审核」（新建订单须先审核，直接发布订单不参与合单）', '系统固定'],
-  ['收货工厂相同', '收货工厂一致', '确认字段'],
-  ['供应商非空（可多供应商）', '每张订单供应商代码非空，不要求组内一致（支持多供应商多取货点；为空→「供应商未匹配」异常）', '系统固定'],
-  ['发货地址相同', '地址编码一致', '确认字段'],
-  ['收货地址相同', '地址编码一致', '确认字段'],
-  ['要求到货时间相同', '到货时间窗开始/结束均一致；无时间窗按「时段宽度」兜底', '确认字段'],
-  ['要求提货时间相同', '提货时间窗开始/结束均一致；无时间窗按「时段宽度」兜底', '系统固定'],
-  ['单据类型适配', '全部订单类型均在规则所选类型集合内', '确认字段'],
-  ['订单场景适配', '订单场景一期固定「零部件」，规则场景恒为零部件，场景维度恒适配', '确认字段']
+  ['候选订单状态', '仅待发布（新建订单须先审核，直接发布订单不参与）', '系统固定'],
+  ['供应商非空', '每张订单供应商代码非空（允许多供应商、多取货点）', '系统固定'],
+  ['单据类型适配', '全部订单类型均在规则所选类型集合内', '规则配置'],
+  ['订单场景适配', '订单场景一期固定「零部件」，规则场景恒为零部件', '规则配置'],
+  ['运输类型相同', '组内订单运输类型必须一致；不同运输类型不可同组合并', '系统固定'],
+  ['运输类型范围', '循环取货-专车/拼车的订单不参与 OMS 合单；循环配送-专车/拼车（二期预留）同样不参与', '系统固定']
 ];
+
+/* 可选分组条件（勾选即作为分组键，未勾选不参与判定） */
+const COND_DEFS = [
+  { k:'factorySame', label:'收货工厂相同', short:'工厂', def:true, hint:'收货工厂代码一致（R-OM35）' },
+  { k:'fromSame', label:'发货地址相同', short:'发货', def:true, hint:'地址编码一致（R-OM35）' },
+  { k:'toSame', label:'收货地址相同', short:'收货', def:true, hint:'地址编码一致（R-OM35）' },
+  { k:'arriveSame', label:'要求到货时间相同', short:'到货', def:true, hint:'要求到货时间（单一时间点）精确一致（R-OM35）' },
+  { k:'pickSame', label:'要求提货时间相同', short:'提货', def:true, hint:'要求提货时间（单一时间点）精确一致（R-OM35）' },
+  { k:'supplierSame', label:'供应商相同', short:'供应商', def:false, hint:'关闭时允许多供应商、多取货点，每单仍须非空（R-OM35/Q08）' },
+  { k:'urgencySame', label:'紧急度一致', short:'紧急', def:true, hint:'DICT-026 一致（R-OM36）' }
+];
+const COND_KEYS = COND_DEFS.map(c => c.k);
+const COND_FIELD = { factorySame:'factory', fromSame:'from', toSame:'to', arriveSame:'arriveTime', pickSame:'pickTime', supplierSame:'supp', urgencySame:'urgency' };
+function defaultConds(){
+  const o = {};
+  COND_DEFS.forEach(c => o[c.k] = c.def);
+  return o;
+}
 
 /* ================= 模拟规则 ================= */
 let rules = [
   { id:'MG-60001', desc:'华东零部件干线：ASN 与 TWD拉动单可互相合并，每日 08:00 定时合单', pri:10, enabled:true,
-    scenes:['零部件'], types:['ASN','TWD拉动单'], slot:2, modeSame:true, urgSame:true,
-    execMode:'定时执行', execTime:'08:00', loadBasis:'取较大值', threshold:85,
-    base:'厢式货车-9.6米', maxOrders:20, eff:'2026-11-01', exp:'', referenced:true,
+    scenes:['零部件'], types:['ASN','TWD拉动单'], statuses:['待发布'],
+    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, pickSame:true, supplierSame:false, urgencySame:true},
+    slot:2, execMode:'定时执行', execTime:'08:00', maxOrders:20, eff:'2026-11-01', exp:'', referenced:true,
     creator:'赵策略', updater:'赵策略', createTime:'2026-11-02 09:12:00', updateTime:'2026-11-24 16:05:12' },
   { id:'MG-60007', desc:'华东干线并行规则：同优先级验证「按规则编码升序」命中原（R-OM33）', pri:10, enabled:true,
-    scenes:['零部件'], types:['ASN'], slot:2, modeSame:true, urgSame:true,
-    execMode:'定时执行', execTime:'08:00', loadBasis:'取较大值', threshold:90,
-    base:'挂车-16米', maxOrders:25, eff:'2026-11-08', exp:'', referenced:false,
+    scenes:['零部件'], types:['ASN'], statuses:['待发布'],
+    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, pickSame:true, supplierSame:false, urgencySame:true},
+    slot:2, execMode:'定时执行', execTime:'08:00', maxOrders:25, eff:'2026-11-08', exp:'', referenced:false,
     creator:'赵策略', updater:'赵策略', createTime:'2026-11-08 10:20:00', updateTime:'2026-11-20 11:32:41' },
-  { id:'MG-60004', desc:'港口出口：订单发布时同步合单，基准车型容量待维护', pri:15, enabled:true,
-    scenes:['零部件'], types:['排序单'], slot:4, modeSame:true, urgSame:true,
-    execMode:'发布时执行', execTime:'', loadBasis:'取较大值', threshold:90,
-    base:'牵引车-6×4', maxOrders:10, eff:'2026-11-10', exp:'', referenced:true,
+  { id:'MG-60004', desc:'港口出口：调拨单合单，供应商相同开启，发布时执行', pri:15, enabled:true,
+    scenes:['零部件'], types:['调拨单'], statuses:['待发布'],
+    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, pickSame:true, supplierSame:true, urgencySame:false},
+    slot:4, execMode:'发布时执行', execTime:'', maxOrders:10, eff:'2026-11-10', exp:'', referenced:true,
     creator:'赵策略', updater:'赵策略', createTime:'2026-11-10 14:00:00', updateTime:'2026-11-26 09:18:22' },
-  { id:'MG-60002', desc:'华南配送：ASN 与调拨单合并，每 30 分钟周期执行，4.2 米车 80% 阈值', pri:20, enabled:true,
-    scenes:['零部件'], types:['ASN','调拨单'], slot:4, modeSame:true, urgSame:false,
-    execMode:'周期执行', execTime:'30', loadBasis:'体积装载率', threshold:80,
-    base:'厢式货车-4.2米', maxOrders:10, eff:'2026-11-05', exp:'', referenced:true,
+  { id:'MG-60002', desc:'华南配送：ASN 与调拨单合并，每 30 分钟周期执行，允许多供应商', pri:20, enabled:true,
+    scenes:['零部件'], types:['ASN','调拨单'], statuses:['待发布'],
+    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, pickSame:true, supplierSame:false, urgencySame:false},
+    slot:4, execMode:'周期执行', execTime:'30', maxOrders:10, eff:'2026-11-05', exp:'', referenced:true,
     creator:'赵策略', updater:'赵策略', createTime:'2026-11-05 10:12:33', updateTime:'2026-11-25 18:40:05' },
-  { id:'MG-60003', desc:'调拨单兜底合单：手动触发，5 张上限，4.2 米车兜底', pri:30, enabled:true,
-    scenes:['零部件'], types:['调拨单'], slot:8, modeSame:true, urgSame:false,
-    execMode:'手动执行', execTime:'', loadBasis:'取较大值', threshold:90,
-    base:'厢式货车-4.2米', maxOrders:5, eff:'2026-11-01', exp:'', referenced:false,
+  { id:'MG-60003', desc:'调拨单兜底合单：手动触发，5 张上限，允许新建订单', pri:30, enabled:true,
+    scenes:['零部件'], types:['调拨单'], statuses:['待发布'],
+    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, pickSame:true, supplierSame:true, urgencySame:true},
+    slot:8, execMode:'手动执行', execTime:'', maxOrders:5, eff:'2026-11-01', exp:'', referenced:false,
     creator:'赵策略', updater:'赵策略', createTime:'2026-11-01 16:20:18', updateTime:'2026-11-01 16:20:18' },
   { id:'MG-60005', desc:'自送合单（已被 MG-60002 取代，停用留档）', pri:40, enabled:false,
-    scenes:['零部件'], types:['ASN','调拨单'], slot:2, modeSame:true, urgSame:true,
-    execMode:'定时执行', execTime:'09:00', loadBasis:'取较大值', threshold:95,
-    base:'挂车-16米', maxOrders:30, eff:'2026-09-01', exp:'', referenced:false,
+    scenes:['零部件'], types:['ASN','调拨单'], statuses:['待发布'],
+    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, pickSame:true, supplierSame:false, urgencySame:true},
+    slot:2, execMode:'定时执行', execTime:'09:00', maxOrders:30, eff:'2026-09-01', exp:'', referenced:false,
     creator:'赵策略', updater:'赵策略', createTime:'2026-09-01 09:00:00', updateTime:'2026-11-12 15:10:00' },
   { id:'MG-60006', desc:'双十一大促临时合单（已过失效日期）', pri:5, enabled:true,
-    scenes:['零部件'], types:['ASN'], slot:2, modeSame:false, urgSame:false,
-    execMode:'定时执行', execTime:'07:00', loadBasis:'取较大值', threshold:95,
-    base:'挂车-16米', maxOrders:30, eff:'2026-11-01', exp:'2026-11-20', referenced:true,
+    scenes:['零部件'], types:['ASN'], statuses:['待发布'],
+    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, pickSame:true, supplierSame:false, urgencySame:false},
+    slot:2, execMode:'定时执行', execTime:'07:00', maxOrders:30, eff:'2026-11-01', exp:'2026-11-20', referenced:true,
     creator:'赵策略', updater:'赵策略', createTime:'2026-11-01 08:00:00', updateTime:'2026-11-21 09:05:00' }
 ];
 
 /* ================= 模拟候选订单 ================= */
 const SIM_ORDERS = [
-  /* A 组：零部件 / 同收货工厂·发货/收货地址·时间窗（供应商、承运商可不同） */
+  /* A 组：零部件 / 同收货工厂·发货/收货地址·时间点（供应商可不同） */
   { id:'OM-20261126-0011', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
-    from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
-    pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:12.4, wt:2100,
-    status:'已审核', createTime:'2026-11-26 08:10:00' },
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:12.4, wt:2100,
+    status:'待发布', createTime:'2026-11-26 08:10:00' },
   { id:'OM-20261126-0012', scene:'零部件', type:'TWD拉动单', factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
-    from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
-    pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:15.2, wt:2600,
-    status:'已审核', createTime:'2026-11-26 08:20:00' },
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:15.2, wt:2600,
+    status:'待发布', createTime:'2026-11-26 08:20:00' },
   { id:'OM-20261126-0013', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
-    from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
-    pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:16.0, wt:2400,
-    status:'已审核', createTime:'2026-11-26 08:35:00' },
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:16.0, wt:2400,
+    status:'待发布', createTime:'2026-11-26 08:35:00' },
   { id:'OM-20261126-0014', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
-    from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
-    pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:18.5, wt:3000,
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:18.5, wt:3000,
     status:'新建', createTime:'2026-11-26 09:00:00' },
   { id:'OM-20261126-0015', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
-    from:'AD-80003', to:'AD-80001', tmode:'快递', urgency:'中', danger:'否',
-    pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:9.0, wt:1200,
-    status:'已审核', createTime:'2026-11-26 09:10:00' },
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'快递', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:9.0, wt:1200,
+    status:'待发布', createTime:'2026-11-26 09:10:00' },
   { id:'OM-20261126-0016', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
-    from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'高', danger:'否',
-    pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:8.0, wt:1100,
-    status:'已审核', createTime:'2026-11-26 09:15:00' },
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'高', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:8.0, wt:1100,
+    status:'待发布', createTime:'2026-11-26 09:15:00' },
   { id:'OM-20261126-0017', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
-    from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'是',
-    pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:6.0, wt:900,
-    status:'已审核', createTime:'2026-11-26 09:20:00' },
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'是',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:6.0, wt:900,
+    status:'待发布', createTime:'2026-11-26 09:20:00' },
   { id:'OM-20261126-0018', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'',
-    from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
-    pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:5.0, wt:700,
-    status:'已审核', createTime:'2026-11-26 09:30:00' },
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:5.0, wt:700,
+    status:'待发布', createTime:'2026-11-26 09:30:00' },
   { id:'OM-20261126-0019', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'',         carr:'CY-10001',
-    from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
-    pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:5.5, wt:800,
-    status:'已审核', createTime:'2026-11-26 09:35:00' },
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:5.5, wt:800,
+    status:'待发布', createTime:'2026-11-26 09:35:00' },
   { id:'OM-20261126-0020', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
-    from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
-    pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:52.0, wt:20000,
-    status:'已审核', createTime:'2026-11-26 09:40:00' },
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:52.0, wt:20000,
+    status:'待发布', createTime:'2026-11-26 09:40:00' },
   { id:'OM-20261126-0021', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
-    from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
-    pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 15:00~17:00', vol:10.0, wt:1500,
-    status:'已审核', createTime:'2026-11-26 09:45:00' },
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 15:00', vol:10.0, wt:1500,
+    status:'待发布', createTime:'2026-11-26 09:45:00' },
   { id:'OM-20261126-0028', scene:'零部件', type:'调拨单',      factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
-    from:'AD-80003', to:'AD-80001', tmode:'公路', urgency:'中', danger:'否',
-    pickWin:'2026-11-27 08:00~10:00', arriveWin:'2026-11-28 14:00~16:00', vol:9.0, wt:1300,
-    status:'已审核', createTime:'2026-11-26 10:05:00' },
-  /* B 组：零部件调拨单，规则 MG-60002（体积口径 / 阈值 80% / 4.2 米车） */
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:9.0, wt:1300,
+    status:'待发布', createTime:'2026-11-26 10:05:00' },
+  /* B 组：零部件调拨单，规则 MG-60004（供应商相同开启 / 紧急度不限制） */
   { id:'OM-20261126-0022', scene:'零部件', type:'调拨单', factory:'宁波北仑工厂', supp:'S-20002', carr:'CY-10002',
-    from:'AD-80007', to:'AD-80003', tmode:'快递', urgency:'中', danger:'否',
-    pickWin:'2026-11-27 09:00~11:00', arriveWin:'2026-11-28 10:00~12:00', vol:7.4, wt:1200,
-    status:'已审核', createTime:'2026-11-26 10:12:00' },
+    from:'AD-80007', to:'AD-80003', transportType:'自送', tmode:'快递', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 09:00', arriveTime:'2026-11-28 10:00', vol:7.4, wt:1200,
+    status:'待发布', createTime:'2026-11-26 10:12:00' },
   { id:'OM-20261126-0023', scene:'零部件', type:'调拨单', factory:'宁波北仑工厂', supp:'S-20002', carr:'CY-10002',
-    from:'AD-80007', to:'AD-80003', tmode:'快递', urgency:'低', danger:'否',
-    pickWin:'2026-11-27 09:00~11:00', arriveWin:'2026-11-28 10:00~12:00', vol:6.8, wt:1100,
-    status:'已审核', createTime:'2026-11-26 10:18:00' },
-  /* C 组：零部件排序单，规则 MG-60004（基准车型缺核定容积） */
-  { id:'OM-20261126-0024', scene:'零部件', type:'排序单', factory:'苏州园区工厂', supp:'S-20003', carr:'CY-10001',
-    from:'AD-80006', to:'AD-80002', tmode:'公路', urgency:'中', danger:'否',
-    pickWin:'2026-11-27 13:00~15:00', arriveWin:'2026-11-29 09:00~11:00', vol:20.0, wt:3000,
-    status:'已审核', createTime:'2026-11-26 11:00:00' },
-  { id:'OM-20261126-0025', scene:'零部件', type:'排序单', factory:'苏州园区工厂', supp:'S-20003', carr:'CY-10001',
-    from:'AD-80006', to:'AD-80002', tmode:'公路', urgency:'中', danger:'否',
-    pickWin:'2026-11-27 13:00~15:00', arriveWin:'2026-11-29 09:00~11:00', vol:18.0, wt:2800,
-    status:'已审核', createTime:'2026-11-26 11:05:00' },
+    from:'AD-80007', to:'AD-80003', transportType:'自送', tmode:'快递', urgency:'低', danger:'否',
+    pickTime:'2026-11-27 09:00', arriveTime:'2026-11-28 10:00', vol:6.8, wt:1100,
+    status:'待发布', createTime:'2026-11-26 10:18:00' },
+  /* C 组：零部件调拨单，规则 MG-60004（同供应商可合） */
+  { id:'OM-20261126-0024', scene:'零部件', type:'调拨单', factory:'苏州园区工厂', supp:'S-20003', carr:'CY-10001',
+    from:'AD-80006', to:'AD-80002', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 13:00', arriveTime:'2026-11-29 09:00', vol:20.0, wt:3000,
+    status:'待发布', createTime:'2026-11-26 11:00:00' },
+  { id:'OM-20261126-0025', scene:'零部件', type:'调拨单', factory:'苏州园区工厂', supp:'S-20003', carr:'CY-10001',
+    from:'AD-80006', to:'AD-80002', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 13:00', arriveTime:'2026-11-29 09:00', vol:18.0, wt:2800,
+    status:'待发布', createTime:'2026-11-26 11:05:00' },
   /* D 组：零部件，组内仅 1 张 */
   { id:'OM-20261126-0026', scene:'零部件', type:'ASN', factory:'上海青浦工厂', supp:'S-20004', carr:'CY-10002',
-    from:'AD-80004', to:'AD-80001', tmode:'公路', urgency:'低', danger:'否',
-    pickWin:'2026-11-27 10:00~12:00', arriveWin:'2026-11-28 14:00~16:00', vol:20.0, wt:3500,
-    status:'已审核', createTime:'2026-11-26 12:10:00' },
-  /* E：零部件调拨单，匹配 MG-60002 后单张装载率 >100% */
+    from:'AD-80004', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'低', danger:'否',
+    pickTime:'2026-11-27 10:00', arriveTime:'2026-11-28 14:00', vol:20.0, wt:3500,
+    status:'待发布', createTime:'2026-11-26 12:10:00' },
+  /* E：零部件调拨单，供应商与 B 组不同，供应商相同开启时单独成组 */
   { id:'OM-20261126-0027', scene:'零部件', type:'调拨单', factory:'广州黄埔工厂', supp:'S-20004', carr:'CY-10003',
-    from:'AD-80001', to:'AD-80004', tmode:'公路', urgency:'中', danger:'否',
-    pickWin:'2026-11-27 14:00~16:00', arriveWin:'2026-11-29 14:00~16:00', vol:25.0, wt:4000,
-    status:'已审核', createTime:'2026-11-26 13:00:00' }
+    from:'AD-80001', to:'AD-80004', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 14:00', arriveTime:'2026-11-29 14:00', vol:25.0, wt:4000,
+    status:'待发布', createTime:'2026-11-26 13:00:00' },
+  /* F：与 A 组同条件但不同供应商，供应商相同关闭时并入 A 组 */
+  { id:'OM-20261126-0030', scene:'零部件', type:'ASN', factory:'上海青浦工厂', supp:'S-20002', carr:'CY-10002',
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:7.0, wt:1000,
+    status:'待发布', createTime:'2026-11-26 09:50:00' },
+  /* G：循环取货订单，不参与 OMS 合单（由 TMS 组单） */
+  { id:'OM-20261126-0031', scene:'零部件', type:'ASN', factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
+    from:'AD-80003', to:'AD-80001', transportType:'循环取货-专车', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:11.0, wt:1600,
+    status:'待发布', createTime:'2026-11-26 09:55:00' }
 ];
 
 /* ================= 状态 ================= */
@@ -1053,12 +1060,13 @@ function execBrief(r){
   if (r.execMode === '周期执行') return `周期 · 每 ${esc(r.execTime)} 分钟`;
   return esc(r.execMode);
 }
-function baseBrief(r){
-  const b = BASE_VEHICLES[r.base] || {};
-  const parts = [];
-  if (b.volume) parts.push(`${b.volume} m³`); else parts.push('<span class="bad">缺容积</span>');
-  if (b.load) parts.push(`${b.load} kg`); else parts.push('<span class="bad">缺载重</span>');
-  return `${esc(r.base)}<div class="hint">${parts.join(' / ')}</div>`;
+function condSummary(r){
+  const on = COND_KEYS.filter(k => r.conds[k]);
+  const off = COND_KEYS.filter(k => !r.conds[k]);
+  return `<span class="pill">${on.length}/${COND_KEYS.length} 项 · 上限 ${r.maxOrders}</span><div class="hint">${off.length ? '关闭：' + off.map(k => COND_DEFS.find(c => c.k === k).short).join('、') : '全部开启'}</div>`;
+}
+function statusPills(r){
+  return r.statuses.map(s => `<span class="pill">${esc(s)}</span>`).join('');
 }
 function renderList(){
   const list = getFiltered();
@@ -1067,16 +1075,14 @@ function renderList(){
     return `
     <tr data-id="${esc(r.id)}" class="${sel.has(r.id) ? 'selected' : ''}">
       <td class="c-check"><input type="checkbox" class="row-check" ${sel.has(r.id) ? 'checked' : ''} onchange="rowSel('${esc(r.id)}', this.checked)"></td>
-      <td class="mono" style="white-space:nowrap"><a class="link" href="javascript:void(0)" onclick="openDetail('${esc(r.id)}')">${esc(r.id)}</a></td>
+      <td class="mono" style="white-space:nowrap"><a class="link" href="javascript:void(0)" onclick="openDetail('${esc(r.id)}')">${esc(r.id)}</a>${!r.enabled ? '<div class="hint bad">停用</div>' : ''}</td>
       <td style="max-width:300px">${esc(r.desc)}</td>
       <td class="mono">${r.pri}</td>
-      <td>${r.scenes.map(s => `<span class="pill">${esc(s)}</span>`).join('')}</td>
       <td>${r.types.map(t => `<span class="pill">${esc(t)}</span>`).join('<span class="mx">⇄</span>')}</td>
+      <td>${statusPills(r)}</td>
+      <td>${condSummary(r)}</td>
       <td>${execBrief(r)}</td>
-      <td>${esc(r.loadBasis)}<div class="hint">阈值 ${esc(r.threshold)}% · 上限 ${esc(r.maxOrders)} 张</div></td>
-      <td>${baseBrief(r)}</td>
-      <td class="mono" style="white-space:nowrap">${esc(r.eff)} ~ ${r.exp ? esc(r.exp) : '长期'}${expired ? '<div class="hint bad">已过期，不参与合单</div>' : ''}</td>
-      <td>${r.enabled ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>'}</td>
+      <td class="mono" style="white-space:nowrap;font-size:12px">${esc(r.eff)}<br>~ ${r.exp ? esc(r.exp) : '长期'}${expired ? '<div class="hint bad">已过期</div>' : ''}</td>
       <td class="c-act">
         <button class="act" onclick="openDetail('${esc(r.id)}')">详情</button><span class="act-sep">|</span>
         <button class="act" onclick="openForm('edit','${esc(r.id)}')">编辑</button><span class="act-sep">|</span>
@@ -1086,7 +1092,7 @@ function renderList(){
           : `<button class="act" onclick="actEnable('${esc(r.id)}')">启用</button>`}
       </td>
     </tr>`;
-  }).join('') || `<tr><td colspan="12" class="empty">无符合条件的规则</td></tr>`;
+  }).join('') || `<tr><td colspan="10" class="empty">无符合条件的规则</td></tr>`;
   $('#p1-count').textContent = list.length;
   $('#p1-selcount').textContent = sel.size;
 }
@@ -1169,9 +1175,7 @@ function disableConfirm(){
 }
 
 /* ================= 合单引擎模拟（R-OM33~R-OM39） ================= */
-const EXC_LEVEL = { CONS_CARR_MISSING:'警告', SUPP_MISSING:'警告', MASTER_DISABLED:'警告',
-  PACKAGE_MISSING:'警告', BASE_CAPACITY_MISSING:'严重', SINGLE_OVERLOAD:'提示',
-  RULE_CONFLICT:'警告', EXEC_FAILED:'严重', DOWNSTREAM_FAILED:'严重' };
+const EXC_LEVEL = { SUPP_MISSING:'警告', RULE_CONFLICT:'警告', EXEC_FAILED:'严重', DOWNSTREAM_FAILED:'严重' };
 function inDate(r){ return (!r.eff || r.eff <= DEMO_TODAY) && (!r.exp || DEMO_TODAY <= r.exp); }
 function ruleFor(o){
   for (const r of sortedRules()){
@@ -1179,6 +1183,7 @@ function ruleFor(o){
     if (!inDate(r)) continue;
     if (!(r.scenes.includes('全部') || r.scenes.includes(o.scene))) continue;
     if (!r.types.includes(o.type)) continue;
+    if (!r.statuses.includes(o.status)) continue;
     return r;
   }
   return null;
@@ -1186,33 +1191,44 @@ function ruleFor(o){
 function noRuleWhy(o){
   const sceneOk = rules.filter(r => r.scenes.includes('全部') || r.scenes.includes(o.scene));
   const typeOk  = sceneOk.filter(r => r.types.includes(o.type));
-  const live    = typeOk.filter(r => r.enabled && inDate(r));
-  if (live.length === 0 && typeOk.length) {
-    const r = typeOk[0];
+  if (typeOk.length === 0) return `单据类型 ${o.type} 不在任何规则的所选类型集合内（R-OM34）`;
+  const statusOk = typeOk.filter(r => r.statuses.includes(o.status));
+  if (statusOk.length === 0) return `订单状态「${o.status}」不在适配规则的候选订单状态范围内（R-OM34/Q09）`;
+  const live = statusOk.filter(r => r.enabled && inDate(r));
+  if (live.length === 0) {
+    const r = statusOk[0];
     return `适配规则 ${r.id} ${r.enabled ? '已过期' : '已停用'}，不参与合单（R-OM32）`;
-  }
-  if (typeOk.length === 0 && sceneOk.length) {
-    return `单据类型 ${o.type} 不在适配规则 ${sceneOk.map(r => r.id).join('/')} 的所选类型集合内（R-OM34）`;
   }
   return '无启用且在有效期内的适配规则，保持原单（R-OM33）';
 }
-function basisPct(vol, wt, r){
-  const b = BASE_VEHICLES[r.base] || {};
-  const v = b.volume ? vol / b.volume * 100 : null;
-  const w = b.load ? wt / b.load * 100 : null;
-  if (r.loadBasis === '体积装载率') return v;
-  if (r.loadBasis === '重量装载率') return w;
-  return (v == null || w == null) ? null : Math.max(v, w);
+function isLoopTransport(t){ return /循环取货|循环配送/.test(t || ''); }
+function groupKey(o, r){
+  const c = r.conds;
+  return [
+    r.id,
+    c.factorySame ? o.factory : '',
+    c.fromSame ? o.from : '',
+    c.toSame ? o.to : '',
+    c.arriveSame ? o.arriveTime : '',
+    c.pickSame ? o.pickTime : '',
+    c.supplierSame ? o.supp : '',
+    o.transportType,
+    c.urgencySame ? o.urgency : ''
+  ].join('|');
 }
-/* 按装载率口径列出基准车型缺失的容量项 */
-function capacityLack(r){
-  const b = BASE_VEHICLES[r.base] || {};
-  const lacks = [];
-  if (r.loadBasis !== '重量装载率' && !b.volume) lacks.push('核定容积');
-  if (r.loadBasis !== '体积装载率' && !b.load) lacks.push('核定载重');
-  return lacks.join('、');
+function condValues(o, r){
+  const c = r.conds, p = [];
+  if (c.factorySame) p.push(['收货工厂', o.factory]);
+  if (c.fromSame) p.push(['发货地址', `${o.from} ${ADDRESSES[o.from] || ''}`]);
+  if (c.toSame) p.push(['收货地址', `${o.to} ${ADDRESSES[o.to] || ''}`]);
+  if (c.pickSame) p.push(['要求提货时间', o.pickTime]);
+  if (c.arriveSame) p.push(['要求到货时间', o.arriveTime]);
+  if (c.supplierSame) p.push(['供应商', `${o.supp} ${SUPPLIERS[o.supp] || ''}`]);
+  p.push(['运输类型', o.transportType]);
+  if (c.urgencySame) p.push(['紧急度', o.urgency]);
+  return p;
 }
-/* 异常去重合并（R-OM41：同码+同对象合并为一条，累计发生次数） */
+/* 异常去重合并（同码+同对象合并为一条，累计发生次数） */
 function dedupeExc(list){
   const map = new Map();
   list.forEach(e => {
@@ -1222,38 +1238,20 @@ function dedupeExc(list){
   });
   return [...map.values()];
 }
-function sigOf(o, r){
-  return [r.modeSame ? o.tmode : '', r.urgSame ? o.urgency : '', o.danger].join('|');
-}
-function sigDiff(a, b, r){
-  if (r.modeSame && a.tmode !== b.tmode) return `运输方式不一致（${b.tmode} ≠ ${a.tmode}，R-OM36）`;
-  if (r.urgSame && a.urgency !== b.urgency) return `紧急度不一致（${b.urgency} ≠ ${a.urgency}，R-OM36）`;
-  if (a.danger !== b.danger) return `危险品标识不一致（${b.danger} ≠ ${a.danger}，R-OM36）`;
-  return '不可合并';
-}
 function simulate(){
   const unmerged = [], exceptions = [], buckets = new Map();
   SIM_ORDERS.forEach(o => {
-    if (o.status !== '已审核') { unmerged.push({ o, why:`订单状态为「${o.status}」，仅已审核订单参与合单（R-OM35/Q09）` }); return; }
     if (!o.supp) {
       exceptions.push({ code:'SUPP_MISSING', level:EXC_LEVEL.SUPP_MISSING, objType:'订单', objNo:o.id,
         desc:`订单 ${o.id} 供应商为空，未参与合单` });
       unmerged.push({ o, why:'供应商为空，不参与合单（R-OM36）' }); return;
     }
+    if (isLoopTransport(o.transportType)) {
+      unmerged.push({ o, why:`运输类型为「${o.transportType}」，不参与 OMS 合单，由 TMS 组单（R-OM35）` }); return;
+    }
     const r = ruleFor(o);
     if (!r) { unmerged.push({ o, why:noRuleWhy(o) }); return; }
-    const single = basisPct(o.vol, o.wt, r);
-    if (single === null) {
-      exceptions.push({ code:'BASE_CAPACITY_MISSING', level:EXC_LEVEL.BASE_CAPACITY_MISSING, objType:'车型', objNo:r.base,
-        desc:`规则 ${r.id} 基准车型 ${r.base} 缺少${capacityLack(r)}，无法计算装载率` });
-      unmerged.push({ o, why:`基准车型缺少${capacityLack(r)}，无法计算装载率（R-OM37）` }); return;
-    }
-    if (single > 100) {
-      exceptions.push({ code:'SINGLE_OVERLOAD', level:EXC_LEVEL.SINGLE_OVERLOAD, objType:'订单', objNo:o.id,
-        desc:`订单 ${o.id} 单张装载率 ${single.toFixed(1)}%，不参与合单` });
-      unmerged.push({ o, why:`单张装载率 ${single.toFixed(1)}% >100%，单独成单（R-OM37）` }); return;
-    }
-    const k = [r.id, o.factory, o.from, o.to, o.pickWin, o.arriveWin].join('|');
+    const k = groupKey(o, r);
     if (!buckets.has(k)) buckets.set(k, { rule:r, orders:[] });
     buckets.get(k).orders.push(o);
   });
@@ -1261,45 +1259,52 @@ function simulate(){
   const groups = [];
   for (const bucket of buckets.values()) {
     const r = bucket.rule;
-    const orders = [...bucket.orders].sort((a,b) => a.pickWin.localeCompare(b.pickWin) || a.createTime.localeCompare(b.createTime));
-    const base = orders[0], bsig = sigOf(base, r);
-    const compat = [], incompat = [];
-    orders.forEach(o => (sigOf(o, r) === bsig ? compat : incompat).push(o));
-    incompat.forEach(o => unmerged.push({ o, why:sigDiff(base, o, r) }));
-
-    let cumV = 0, cumW = 0, acc = [], stopReason = null;
-    for (const o of compat) {
-      if (stopReason) { unmerged.push({ o, why:stopReason }); continue; }
-      if (acc.length >= r.maxOrders) {
-        stopReason = `达到合单上限 ${r.maxOrders} 张，停止合单（R-OM37）`;
-        unmerged.push({ o, why:stopReason }); continue;
+    const sorted = [...bucket.orders].sort((a,b) => a.pickTime.localeCompare(b.pickTime) || a.createTime.localeCompare(b.createTime));
+    const byDanger = new Map();
+    sorted.forEach(o => {
+      if (!byDanger.has(o.danger)) byDanger.set(o.danger, []);
+      byDanger.get(o.danger).push(o);
+    });
+    let primary = null, psize = -1;
+    byDanger.forEach((arr, d) => { if (arr.length > psize) { primary = d; psize = arr.length; } });
+    byDanger.forEach((arr, d) => {
+      if (d !== primary) {
+        arr.forEach(o => unmerged.push({ o, why:`危险品标识不一致（${d} ≠ ${primary}，R-OM36）` }));
+        return;
       }
-      const nV = cumV + o.vol, nW = cumW + o.wt;
-      const pct = basisPct(nV, nW, r);
-      if (pct > 100) {
-        stopReason = '加入后将超过 100% 硬上限，停止合单（R-OM37）';
-        unmerged.push({ o, why:stopReason }); continue;
+      const take = arr.slice(0, r.maxOrders);
+      const over = arr.slice(r.maxOrders);
+      over.forEach(o => unmerged.push({ o, why:`达到组内订单数上限 ${r.maxOrders} 张，停止合单（R-OM37）` }));
+      if (take.length < 2) {
+        take.forEach(o => unmerged.push({ o, rule:r }));
+        return;
       }
-      cumV = nV; cumW = nW; acc.push({ o, pct });
-      if (pct >= r.threshold) stopReason = `达到装载率阈值 ${r.threshold}%，停止继续合单（R-OM37）`;
-    }
-
-    if (acc.length < 2) {
-      acc.forEach(({ o }) => unmerged.push({ o, why:`同组仅 ${acc.length} 张（<2），不执行合并（R-OM37）` }));
-      continue;
-    }
-    const main = [...acc].map(x => x.o).sort((a,b) => a.createTime.localeCompare(b.createTime))[0];
-    groups.push({
-      rule: r, sample: base, members: acc, vol: cumV, wt: cumW,
-      pct: basisPct(cumV, cumW, r), main: main.id,
-      reached: basisPct(cumV, cumW, r) >= r.threshold
+      const main = [...take].sort((a,b) => a.createTime.localeCompare(b.createTime))[0];
+      groups.push({ rule:r, members:take, main:main.id, sample:take[0] });
     });
   }
+  const groupsByRule = new Map();
+  groups.forEach(g => {
+    if (!groupsByRule.has(g.rule.id)) groupsByRule.set(g.rule.id, []);
+    groupsByRule.get(g.rule.id).push(g);
+  });
+  unmerged.forEach(u => {
+    if (u.why || !u.rule) return;
+    const cands = (groupsByRule.get(u.rule.id) || []).slice().sort((a,b) => b.members.length - a.members.length);
+    if (!cands.length) { u.why = '同组仅 1 张（<2），不合并（R-OM37）'; return; }
+    const g = cands[0];
+    let reason = null;
+    for (const c of COND_DEFS) {
+      if (!u.rule.conds[c.k]) continue;
+      const f = COND_FIELD[c.k];
+      if (u.o[f] !== g.sample[f]) {
+        reason = `${c.short}不一致（${u.o[f] || '空'} ≠ ${g.sample[f] || '空'}，R-OM35）`;
+        break;
+      }
+    }
+    u.why = reason || '同组仅 1 张（<2），不合并（R-OM37）';
+  });
   return { groups, unmerged, exceptions: dedupeExc(exceptions), total: SIM_ORDERS.length };
-}
-function meter(pct, threshold){
-  const cls = pct > 100 ? 'bad' : (threshold && pct >= threshold ? '' : 'warn');
-  return `<div class="meter ${cls}"><i style="width:${Math.min(pct,100)}%"></i></div>`;
 }
 function runSim(){
   const res = simulate();
@@ -1308,7 +1313,7 @@ function runSim(){
   const lv = { '严重':'red', '警告':'yellow', '提示':'gray' };
   let html = `
     <div class="sim-sum">
-      <span>候选订单 <b>${res.total}</b> 张</span>
+      <span>演示订单 <b>${res.total}</b> 张</span>
       <span>命中规则 <b>${ruleIds.length ? ruleIds.map(esc).join('、') : '—'}</b></span>
       <span>生成合单组 <b>${res.groups.length}</b> 组</span>
       <span>合并订单 <b>${mergedOrders}</b> 张</span>
@@ -1316,40 +1321,37 @@ function runSim(){
       <span>产生异常 <b>${res.exceptions.length}</b> 条</span>
     </div>`;
 
-  html += `<div class="sub-h">① 合单组结果<span class="muted" style="font-weight:400;font-size:12px">（主单=组内最早创建订单，R-OM39）</span></div>`;
+  html += `<div class="sub-h">① 合单组结果<span class="muted" style="font-weight:400;font-size:12px">（主单=组内最早创建订单；发布后 TMS 可拆运输计划/任务，R-OM39）</span></div>`;
   if (!res.groups.length) {
     html += `<div class="grp"><div class="grp-sub">本次无满足条件的合单组</div></div>`;
   }
   res.groups.forEach((g, i) => {
-    const s = g.sample;
+    const vals = condValues(g.sample, g.rule);
     html += `
       <div class="grp">
         <div class="grp-h">
           <span class="gid">G${String(i+1).padStart(2,'0')}</span>
           <span class="pill">${esc(g.rule.id)}</span>
           <span>主单 <b class="mono">${esc(g.main)}</b></span>
-          <span class="sum">
-            <span>最终装载率 <b>${g.pct.toFixed(1)}%</b>（阈值 ${g.rule.threshold}%）</span>
-            <span>${g.reached ? '<span class="status green">已达目标</span>' : '<span class="status yellow">未达目标·组内已耗尽</span>'}</span>
-          </span>
+          <span class="sum"><span>成员 <b>${g.members.length}</b> 张</span><span class="muted">OMS 不计算装载率</span></span>
         </div>
         <div class="grp-sub">
-          收货工厂 ${esc(s.factory)} · 供应商 ${esc(s.supp)} ${esc(SUPPLIERS[s.supp]||'')} ·
-          ${esc(s.from)} ${esc(ADDRESSES[s.from]||'')} → ${esc(s.to)} ${esc(ADDRESSES[s.to]||'')}<br>
-          提货时间窗 ${esc(s.pickWin)} · 到货时间窗 ${esc(s.arriveWin)} · 装载率口径 ${esc(g.rule.loadBasis)} · 基准 ${esc(g.rule.base)}
+          <b>分组条件：</b>${vals.map(([k,v]) => `${esc(k)}=${esc(v)}`).join(' · ')}
         </div>
-        <table class="sub-tb" style="min-width:900px">
-          <thead><tr><th>订单号</th><th>单据类型</th><th>提货时间窗</th><th class="cell-num">体积(m³)</th><th class="cell-num">重量(kg)</th>
-            <th style="min-width:150px">累计装载率</th><th>结论</th></tr></thead>
-          <tbody>${g.members.map(m => `
+        <table class="sub-tb" style="min-width:960px">
+          <thead><tr><th>订单号</th><th>单据类型</th><th>供应商</th><th>运输类型</th><th>紧急度</th><th>危险品</th>
+            <th>要求提货时间</th><th>要求到货时间</th><th>结论</th></tr></thead>
+          <tbody>${g.members.map(o => `
             <tr>
-              <td class="mono">${esc(m.o.id)}</td>
-              <td>${esc(m.o.type)}</td>
-              <td class="mono">${esc(m.o.pickWin)}</td>
-              <td class="mono cell-num">${m.o.vol.toFixed(1)}</td>
-              <td class="mono cell-num">${m.o.wt}</td>
-              <td><div class="meter-cell">${meter(m.pct, g.rule.threshold)}<span class="mono">${m.pct.toFixed(1)}%</span></div></td>
-              <td>${m.o.id === g.main ? '<span class="status green">主单</span>' : '<span class="status blue">被合并</span>'}</td>
+              <td class="mono">${esc(o.id)}</td>
+              <td>${esc(o.type)}</td>
+              <td>${esc(o.supp)} ${esc(SUPPLIERS[o.supp] || '')}</td>
+              <td>${esc(o.transportType)}</td>
+              <td>${esc(o.urgency)}</td>
+              <td>${esc(o.danger)}</td>
+              <td class="mono">${esc(o.pickTime)}</td>
+              <td class="mono">${esc(o.arriveTime)}</td>
+              <td>${o.id === g.main ? '<span class="status green">主单</span>' : '<span class="status blue">被合并</span>'}</td>
             </tr>`).join('')}
           </tbody>
         </table>
@@ -1357,20 +1359,22 @@ function runSim(){
   });
 
   html += `<div class="sub-h">② 未合并订单<span class="muted" style="font-weight:400;font-size:12px">（保持原单状态，等待下一轮合单或单独发布）</span></div>
-    <div class="tbl-wrap"><table class="sub-tb stripe" style="min-width:1000px">
-      <thead><tr><th>订单号</th><th>场景</th><th>单据类型</th><th>收货工厂</th><th class="cell-num">体积(m³)</th><th>未合并原因</th></tr></thead>
+    <div class="tbl-wrap"><table class="sub-tb stripe" style="min-width:1100px">
+      <thead><tr><th>订单号</th><th>单据类型</th><th>收货工厂</th><th>供应商</th><th>运输类型</th><th>紧急度</th><th>危险品</th><th>未合并原因</th></tr></thead>
       <tbody>${res.unmerged.map(u => `
         <tr>
           <td class="mono">${esc(u.o.id)}</td>
-          <td>${esc(u.o.scene)}</td>
           <td>${esc(u.o.type)}</td>
           <td>${esc(u.o.factory)}</td>
-          <td class="mono cell-num">${u.o.vol.toFixed(1)}</td>
+          <td>${u.o.supp ? esc(u.o.supp) + ' ' + esc(SUPPLIERS[u.o.supp] || '') : '<span class="bad">空</span>'}</td>
+          <td>${esc(u.o.transportType)}</td>
+          <td>${esc(u.o.urgency)}</td>
+          <td>${esc(u.o.danger)}</td>
           <td style="color:var(--sub)">${esc(u.why)}</td>
-        </tr>`).join('') || '<tr><td colspan="7" class="empty">无</td></tr>'}
+        </tr>`).join('') || '<tr><td colspan="8" class="empty">无</td></tr>'}
       </tbody></table></div>`;
 
-  html += `<div class="sub-h">③ 异常输出<span class="muted" style="font-weight:400;font-size:12px">（写入合单监控 PRD-OM-005；同码+同对象去重合并，R-OM41）</span></div>
+  html += `<div class="sub-h">③ 异常输出<span class="muted" style="font-weight:400;font-size:12px">（写入合单监控 PRD-OM-005；同码+同对象去重合并）</span></div>
     <div class="tbl-wrap"><table class="sub-tb stripe" style="min-width:820px">
       <thead><tr><th>异常码</th><th>级别</th><th>对象类型</th><th>对象编号</th><th class="cell-num">发生次数</th><th>异常描述</th></tr></thead>
       <tbody>${res.exceptions.map(e => `
@@ -1383,7 +1387,7 @@ function runSim(){
           <td>${esc(e.desc)}</td>
         </tr>`).join('') || '<tr><td colspan="6" class="empty">无异常</td></tr>'}
       </tbody></table></div>
-    <div class="hint" style="margin-top:12px">模拟口径：按优先级升序遍历启用规则，首个适用范围适配的规则生效（R-OM33）；同一订单只被合并一次（R-OM38）；本模拟不落库，仅演示分组与装载率判定。</div>`;
+    <div class="hint" style="margin-top:12px">模拟口径：按优先级升序遍历启用规则，每张订单命中首个适用规则（R-OM33）；运输类型固定参与分组，不同运输类型不可同组；其余分组条件按规则勾选，未勾选不参与（R-OM35）；同一订单只被合并一次（R-OM38）。OMS 只合并订单，不计算装载率、不限制车型；发布后 TMS 可按实际运力拆运输计划/任务（V1.23）。</div>`;
 
   $('#sim-result').innerHTML = html;
   $('#sim-result').classList.remove('hidden');
@@ -1391,13 +1395,20 @@ function runSim(){
 }
 
 /* ================= P2 表单 ================= */
-function toggleSwitch(key){
-  if (key === 'mode') { draft.modeSame = !draft.modeSame; $('#sw-mode').classList.toggle('on', draft.modeSame); }
-  else { draft.urgSame = !draft.urgSame; $('#sw-urg').classList.toggle('on', draft.urgSame); }
+function toggleCond(key){
+  draft.conds[key] = !draft.conds[key];
+  const el = $('#sw-' + key);
+  if (el) el.classList.toggle('on', draft.conds[key]);
   formDirty = true;
 }
+function renderCondSwitches(){
+  COND_DEFS.forEach(c => {
+    const el = $('#sw-' + c.k);
+    if (el) el.classList.toggle('on', !!draft.conds[c.k]);
+  });
+}
 function renderPills(){
-  $('#f-scenes').value = '零部件';   /* 一期固定「零部件」，只读不可修改（R-OM34） */
+  $('#f-scenes').value = '零部件';
   const shown = [...TYPES, ...TYPES_RESERVED.filter(t => draft.types.includes(t))];
   $('#f-types').innerHTML = shown.map(s =>
     `<label class="mpop-item"><input type="checkbox" value="${esc(s)}" ${draft.types.includes(s) ? 'checked' : ''}
@@ -1407,7 +1418,6 @@ function renderPills(){
     : (arr.length > 2 ? `已选 ${arr.length} 项` : arr.join('、')) + ' ▾';
   renderMatrix();
 }
-/* 单据类型：多选下拉（带复选框面板），保留合并矩阵的多选语义 */
 function onTypeChk(cb){
   const v = cb.value, arr = draft.types;
   if (cb.checked) { if (!arr.includes(v)) arr.push(v); }
@@ -1431,20 +1441,12 @@ function renderMatrix(){
         `<span class="muted">所选 ${t.length} 类之间可互相合并（R-OM34）</span>`;
 }
 function renderCondTable(){
-  $('#f-conds').innerHTML = FIXED_CONDS.map((c, i) => `
+  $('#f-conds').innerHTML = ACCESS_CONDS.map((c, i) => `
     <tr><td class="mono">${i+1}</td><td>${esc(c[0])}</td><td>${esc(c[1])}</td>
       <td><span class="status gray">${esc(c[2])}</span></td></tr>`).join('');
 }
 function markDirty(){ formDirty = true; }
-function fillBaseOptions(selected){
-  const opts = Object.keys(BASE_VEHICLES).map(k => {
-    const b = BASE_VEHICLES[k];
-    const label = `${k}（${b.volume ? b.volume + ' m³' : '缺容积'} / ${b.load ? b.load + ' kg' : '缺载重'}）`;
-    const dis = b.enabled === false ? ' disabled' : '';
-    return `<option value="${esc(k)}"${k === selected ? ' selected' : ''}${dis}>${esc(label)}${b.enabled === false ? ' · 已停用' : ''}</option>`;
-  }).join('');
-  $('#f-base').innerHTML = opts;
-}
+function readStatuses(){ return ['待发布']; }
 function onExecModeChange(){
   draft.execMode = $('#f-exec-mode').value;
   const inp = $('#f-exec-time'), lab = $('#f-exec-time-label'), hint = $('#f-exec-time-hint');
@@ -1465,24 +1467,6 @@ function onExecModeChange(){
   }
   draft.execTime = inp.value;
   formDirty = true;
-  renderCalc();
-}
-function renderCalc(){
-  const basis = $('#f-basis').value, thr = Number($('#f-thr').value), v = $('#f-base').value;
-  const b = BASE_VEHICLES[v] || {};
-  const parts = [];
-  if (b.volume) parts.push(`<span>核定容积 <b class="mono">${b.volume} m³</b></span>`);
-  else parts.push(`<span>核定容积 <b class="bad">未维护</b></span>`);
-  if (b.load) parts.push(`<span>核定载重 <b class="mono">${b.load} kg</b></span>`);
-  else parts.push(`<span>核定载重 <b class="bad">未维护</b></span>`);
-  if (thr > 0) {
-    if (b.volume && basis !== '重量装载率')
-      parts.push(`<span>阈值 ${thr}% ≈ <b class="mono">${(b.volume * thr / 100).toFixed(2)} m³</b> 即停止</span>`);
-    if (b.load && basis !== '体积装载率')
-      parts.push(`<span>阈值 ${thr}% ≈ <b class="mono">${(b.load * thr / 100).toFixed(0)} kg</b> 即停止</span>`);
-  }
-  parts.push('<span class="muted">硬上限 100%，不允许超载合单（R-OM37）</span>');
-  $('#f-calc').innerHTML = parts.join('');
 }
 
 function openForm(mode, id){
@@ -1491,10 +1475,10 @@ function openForm(mode, id){
   draft = {
     desc: src ? src.desc : '', pri: src ? src.pri : 100,
     scenes: ['零部件'], types: src ? [...src.types] : [],
-    slot: src ? src.slot : 2, modeSame: src ? src.modeSame : true, urgSame: src ? src.urgSame : true,
+    statuses: ['待发布'],
+    conds: src ? { ...src.conds } : defaultConds(),
     execMode: src ? src.execMode : '定时执行', execTime: src ? String(src.execTime) : '08:00',
-    loadBasis: src ? src.loadBasis : '取较大值', threshold: src ? src.threshold : 85,
-    base: src ? src.base : '厢式货车-9.6米', maxOrders: src ? src.maxOrders : 20
+    maxOrders: src ? src.maxOrders : 20
   };
   $('#p2-title').textContent = mode === 'edit' ? `编辑合单规则 · ${id}` : '新增合单规则';
   $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
@@ -1505,16 +1489,10 @@ function openForm(mode, id){
   $('#f-eff').value = src ? src.eff : today();
   $('#f-exp').value = src ? src.exp : '';
   setRadio('f-enabled', src ? (src.enabled ? '是' : '否') : '是');
-  $('#f-slot').value = draft.slot;
-  $('#sw-mode').classList.toggle('on', draft.modeSame);
-  $('#sw-urg').classList.toggle('on', draft.urgSame);
   $('#f-exec-mode').value = draft.execMode;
-  fillBaseOptions(draft.base);
-  $('#f-basis').value = draft.loadBasis;
-  $('#f-thr').value = draft.threshold;
   $('#f-max').value = draft.maxOrders;
   formDirty = false;
-  renderPills(); renderCondTable(); onExecModeChange();
+  renderPills(); renderCondTable(); renderCondSwitches(); onExecModeChange();
   const mb = $('#dlg-p2 .modal-b'); if (mb) mb.scrollTop = 0;
   openModal('dlg-p2');
 }
@@ -1537,8 +1515,8 @@ function saveForm(){
   if (exp && exp < eff) { toast('失效日期不可早于生效日期', 'error'); return; }
   if (!draft.scenes.length) { toast('请选择订单场景', 'error'); return; }
   if (!draft.types.length) { toast('请至少选择 1 个单据类型（R-OM34）', 'error'); return; }
-  const slot = Number($('#f-slot').value);
-  if (!Number.isInteger(slot) || slot < 1 || slot > 24) { toast('时段宽度须为 1~24 的整数（R-OM35）', 'error'); return; }
+  const statuses = ['待发布'];
+  if (!COND_KEYS.some(k => draft.conds[k])) { toast('请至少开启 1 个合单条件（R-OM35）', 'error'); return; }
   const execMode = $('#f-exec-mode').value;
   let execTime = $('#f-exec-time').value.trim();
   if (execMode === '定时执行') {
@@ -1547,22 +1525,13 @@ function saveForm(){
     const n = Number(execTime);
     if (!Number.isInteger(n) || n < 1 || n > 1440) { toast('周期执行间隔须为 1~1440 分钟（R-OM38）', 'error'); return; }
   } else { execTime = ''; }
-  const thr = Number($('#f-thr').value);
-  if (!(thr >= 1 && thr <= 100)) { toast('装载率阈值须为 1~100（R-OM37）', 'error'); return; }
-  if (Math.round(thr * 100) !== thr * 100) { toast('装载率阈值最多 2 位小数（R-OM37）', 'error'); return; }
-  const base = $('#f-base').value;
-  if (!base) { toast('请选择装载率基准车型', 'error'); return; }
   const maxOrders = Number($('#f-max').value);
-  if (!Number.isInteger(maxOrders) || maxOrders < 1 || maxOrders > 999) { toast('合单上限须为 1~999 的整数（R-OM37）', 'error'); return; }
-  const b = BASE_VEHICLES[base] || {};
-  if ((draft.loadBasis !== '重量装载率' && !b.volume) || (draft.loadBasis !== '体积装载率' && !b.load)) {
-    toast('基准车型缺少核定容积或载重，无法计算装载率（R-OM37）', 'error'); return;
-  }
+  if (!Number.isInteger(maxOrders) || maxOrders < 1 || maxOrders > 999) { toast('组内订单数上限须为 1~999 的整数（R-OM37）', 'error'); return; }
 
   const payload = {
     desc: $('#f-desc').value.trim(), pri: p, scenes: [...draft.scenes], types: [...draft.types],
-    slot, modeSame: draft.modeSame, urgSame: draft.urgSame,
-    execMode, execTime, loadBasis: $('#f-basis').value, threshold: thr, base, maxOrders,
+    statuses: [...statuses], conds: { ...draft.conds },
+    execMode, execTime, maxOrders,
     enabled: getRadio('f-enabled') === '是', eff, exp
   };
   if (editingId) {
@@ -1582,10 +1551,10 @@ function openDetail(id){
   const r = rules.find(x => x.id === id); if (!r) return;
   currentDetailId = id;
   const expired = r.exp && r.exp < DEMO_TODAY;
+  const F = (label, val) => `<div class="detail-field"><span>${label}</span><strong>${val}</strong></div>`;
   $('#p3-title').textContent = `规则详情 · ${id}`;
   $('#p3-status').innerHTML = (r.enabled ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') +
     (expired ? ' <span class="status yellow">已过期</span>' : '');
-  const F = (label, val) => `<div class="detail-field"><span>${label}</span><strong>${val}</strong></div>`;
   $('#p3-base').innerHTML =
     F('规则编码', `<span class="mono">${esc(r.id)}</span>`) + F('优先级', `<span class="mono">${r.pri}</span>`) +
     F('是否启用', r.enabled ? '是' : '否') + F('有效期', `<span class="mono">${esc(r.eff)} ~ ${r.exp ? esc(r.exp) : '长期'}</span>`) +
@@ -1593,39 +1562,31 @@ function openDetail(id){
   $('#p3-scope').innerHTML =
     F('订单场景', r.scenes.map(s => `<span class="pill">${esc(s)}</span>`).join('')) +
     F('单据类型', r.types.map(t => `<span class="pill">${esc(t)}</span>`).join('')) +
-    F('时段宽度', `<span class="mono">${r.slot}</span> 小时（无时间窗历史数据的兜底口径）`) +
-    F('合单上限', `<span class="mono">${r.maxOrders}</span> 张`);
+    F('候选订单状态', '<span class="pill">待发布</span>（固定）') +
+    F('组内订单数上限', `<span class="mono">${r.maxOrders}</span> 张`);
   $('#p3-matrix').innerHTML = r.types.length > 1
     ? `<b>合并矩阵：</b>` + r.types.map(t => `<span class="pill">${esc(t)}</span>`).join('<span class="mx">⇄</span>') +
       `<span class="muted">所选 ${r.types.length} 类之间可互相合并；未选中的类型不参与本条规则（R-OM34）</span>`
     : `<b>合并矩阵：</b><span class="pill">${esc(r.types[0] || '—')}</span><span class="muted">单一类型，无互合对象</span>`;
   $('#p3-conds').innerHTML = `
-    <thead><tr><th style="width:44px">#</th><th style="width:180px">条件</th><th>判定口径</th><th style="width:120px">类型</th></tr></thead>
-    <tbody>` + FIXED_CONDS.map((c, i) => `<tr>
+    <thead><tr><th style="width:44px">#</th><th style="width:180px">条件</th><th>判定口径</th><th style="width:110px">类型</th></tr></thead>
+    <tbody>` + ACCESS_CONDS.map((c, i) => `<tr>
       <td class="mono">${i+1}</td><td>${esc(c[0])}</td><td>${esc(c[1])}</td>
       <td><span class="status gray">${esc(c[2])}</span></td></tr>`).join('') + `</tbody>`;
-  $('#p3-optional').innerHTML =
-    `<span class="condtag ${r.modeSame ? '' : 'lock'}">${r.modeSame ? '✓' : '—'} 运输方式一致：${r.modeSame ? '开启' : '关闭'}</span>` +
-    `<span class="condtag ${r.urgSame ? '' : 'lock'}">${r.urgSame ? '✓' : '—'} 紧急度一致：${r.urgSame ? '开启' : '关闭'}</span>`;
+  $('#p3-optional').innerHTML = COND_DEFS.map(c =>
+    `<span class="condtag ${r.conds[c.k] ? '' : 'lock'}">${r.conds[c.k] ? '✓' : '—'} ${esc(c.label)}：${r.conds[c.k] ? '开启' : '关闭'}</span>`
+  ).join('');
   $('#p3-exclude').innerHTML =
     '<span class="condtag ban">✕ 危险品属性冲突</span>' +
-    '<span class="condtag ban">✕ 单张订单装载率 &gt;100%</span>' +
+    '<span class="condtag ban">✕ 立即下发订单</span>' +
     '<span class="condtag ban">✕ 订单已参与过本回合合单</span>';
-  const b = BASE_VEHICLES[r.base] || {};
   $('#p3-exec').innerHTML =
     F('自动执行方式', esc(r.execMode)) +
     F('执行时间', r.execMode === '定时执行' ? `每日 <span class="mono">${esc(r.execTime)}</span>`
       : r.execMode === '周期执行' ? `每 <span class="mono">${esc(r.execTime)}</span> 分钟`
       : '—（忽略）') +
-    F('装载率口径', esc(r.loadBasis)) +
-    F('合单装载率阈值', `<span class="mono">${esc(r.threshold)}%</span>（达到即停止）`) +
-    F('装载率基准', `${esc(r.base)}<div class="hint">${b.volume ? b.volume + ' m³' : '缺容积'} / ${b.load ? b.load + ' kg' : '缺载重'}</div>`) +
-    F('合单上限', `<span class="mono">${esc(r.maxOrders)}</span> 张`) +
-    `<div class="detail-field" style="grid-column:1/-1"><span>装载率试算</span><strong>
-      ${b.volume && r.loadBasis !== '重量装载率' ? `体积阈值 ≈ ${(b.volume * r.threshold / 100).toFixed(2)} m³` : ''}
-      ${b.volume && r.loadBasis !== '重量装载率' && b.load && r.loadBasis !== '体积装载率' ? ' · ' : ''}
-      ${b.load && r.loadBasis !== '体积装载率' ? `重量阈值 ≈ ${(b.load * r.threshold / 100).toFixed(0)} kg` : ''}
-      <span class="muted" style="font-weight:400;font-size:12px"> · 硬上限 100%，不允许超载合单</span></strong></div>`;
+    F('组内订单数上限', `<span class="mono">${esc(r.maxOrders)}</span> 张`) +
+    `<div class="detail-field" style="grid-column:1/-1"><span>下游拆计划/任务</span><strong>OMS 不计算装载率、不限制车型；发布后 TMS 可按实际运力拆运输计划/任务，不拆 OMS 订单（V1.23）</strong></div>`;
   $('#p3-sys').innerHTML =
     F('创建人', esc(r.creator)) + F('创建时间', `<span class="mono">${esc(r.createTime)}</span>`) +
     F('最后更新人', esc(r.updater)) + F('最后更新时间', `<span class="mono">${esc(r.updateTime)}</span>`);
@@ -1636,6 +1597,8 @@ function p3Edit(){ if (currentDetailId) openForm('edit', currentDetailId); }
 /* ================= D6 手动执行合单（R-OM38） ================= */
 function confirmRun(){
   const batch = 'EX-' + stamp() + '-01';
+  const res = simulate();
+  const merged = res.groups.reduce((s,g) => s + g.members.length, 0);
   const box = $('#run-result');
   box.classList.remove('hidden');
   box.innerHTML = `<b>已提交手动合单任务</b><br>
@@ -1644,9 +1607,10 @@ function confirmRun(){
   toast(`已提交手动合单任务 ${batch}`, 'info');
   setTimeout(() => {
     box.innerHTML = `<b>执行完成（模拟）</b><br>
-      候选订单 17 张（已审核）· 成功合单 2 组 · 合并订单 5 张 · 异常 4 条（严重 1 / 警告 2 / 提示 1）<br>
+      演示订单 ${res.total} 张（按规则候选状态过滤）· 生成合单组 ${res.groups.length} 组 · 合并订单 ${merged} 张 · 未合并 ${res.unmerged.length} 张 · 异常 ${res.exceptions.length} 条<br>
+      <span class="hint">OMS 只合并订单，不计算装载率；发布后 TMS 可按实际运力拆运输计划/任务。</span><br>
       <a class="link" href="PRD-OM-005-合单监控-原型.html" target="_blank">前往合单监控查看执行记录与异常 →</a>`;
-    toast('手动合单执行完成：2 组 / 5 张', 'success');
+    toast(`手动合单执行完成：${res.groups.length} 组 / ${merged} 张`, 'success');
   }, 1200);
 }
 
@@ -1679,12 +1643,13 @@ $$('.mask').forEach(m => m.addEventListener('click', e => {
 
 /* ================= 初始化 ================= */
 renderList();
+
 </script>
 
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-TM-018-道口主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-018-道口主数据-原型.html", "PRD-OM-001-订单管理-原型.html": "../PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-TM-005-路线匹配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html", "PRD-OM-006-单据类型-原型.html": "../基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-TM-017-月台主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-017-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
+  var REL={"PRD-TM-018-道口主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-018-道口主数据-原型.html", "PRD-TM-019-路段库-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-019-路段库-原型.html", "PRD-OM-001-订单管理-原型.html": "../PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-OM-006-单据类型-原型.html": "../基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-TM-017-月台主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-017-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

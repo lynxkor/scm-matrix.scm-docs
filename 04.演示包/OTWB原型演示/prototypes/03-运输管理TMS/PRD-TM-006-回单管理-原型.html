@@ -123,6 +123,7 @@
 </style>
 </head>
 <body>
+<div style="background:#FAF6EA;border-bottom:1px solid #EFE3BF;color:#8C6D12;padding:10px 16px;font-size:13px">回单由 <b>WMS 收货回传</b> 生成，运输任务送达不生成回单；本页附件与签收结果只读，不提供上传。</div>
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-006 回单管理 · 高保真交互原型</div>
@@ -432,9 +433,9 @@ let records=[
     ],
     exceptions:[],
     atts:[
-      {name:'回单原件-金东一厂-20261128.pdf', type:'回单原件', size:'1.8MB', src:'签收上传', by:'王操作员', at:'2026-11-28 10:22'},
-      {name:'签收现场-01.jpg', type:'回单原件', size:'860KB', src:'签收上传', by:'王操作员', at:'2026-11-28 10:22'},
-      {name:'签收现场-02.jpg', type:'回单原件', size:'912KB', src:'签收上传', by:'王操作员', at:'2026-11-28 10:23'}
+      {name:'回单原件-金东一厂-20261128.pdf', type:'回单原件', size:'1.8MB', src:'WMS回传', by:'王操作员', at:'2026-11-28 10:22'},
+      {name:'签收现场-01.jpg', type:'回单原件', size:'860KB', src:'WMS回传', by:'王操作员', at:'2026-11-28 10:22'},
+      {name:'签收现场-02.jpg', type:'回单原件', size:'912KB', src:'WMS回传', by:'王操作员', at:'2026-11-28 10:23'}
     ],
     logs:[
       {t:'回单创建（随运输任务生成）', m:'2026-11-27 18:40 · 系统 · 配载确认生成任务 TT-20261128-0101', hl:false},
@@ -480,7 +481,7 @@ let records=[
       {no:2, type:'货物短少', pcs:1, desc:'清单 60 箱，实收 59 箱，缺 1 箱控制器', resp:'待定', by:'王操作员', at:'2026-11-28 11:08', state:'待处理'}
     ],
     atts:[
-      {name:'回单原件-金东二厂-20261128.pdf', type:'回单原件', size:'2.1MB', src:'签收上传', by:'王操作员', at:'2026-11-28 11:06'},
+      {name:'回单原件-金东二厂-20261128.pdf', type:'回单原件', size:'2.1MB', src:'WMS回传', by:'王操作员', at:'2026-11-28 11:06'},
       {name:'异常现场-破损.jpg', type:'异常凭证', size:'734KB', src:'异常录入', by:'王操作员', at:'2026-11-28 11:08'}
     ],
     logs:[
@@ -502,8 +503,8 @@ let records=[
     orders:[{oms:'OM-20261125-0088', oln:1, plan:'TP-20261126-0004', line:1, mat:'MAT-40008 螺旋弹簧', danger:'否', pkg:'PKG-030 编织袋', pcs:50, vol:12.5, gw:900, exPcs:0}],
     exceptions:[],
     atts:[
-      {name:'回单原件-备件仓-20261127.pdf', type:'回单原件', size:'1.5MB', src:'签收上传', by:'赵师傅', at:'2026-11-27 15:12'},
-      {name:'签收现场.jpg', type:'回单原件', size:'690KB', src:'签收上传', by:'赵师傅', at:'2026-11-27 15:13'}
+      {name:'回单原件-备件仓-20261127.pdf', type:'回单原件', size:'1.5MB', src:'WMS回传', by:'赵师傅', at:'2026-11-27 15:12'},
+      {name:'签收现场.jpg', type:'回单原件', size:'690KB', src:'WMS回传', by:'赵师傅', at:'2026-11-27 15:13'}
     ],
     logs:[
       {t:'回单创建（随运输任务生成）', m:'2026-11-26 07:30 · 系统 · 配载确认生成任务 TT-20261127-0015', hl:false},
@@ -523,7 +524,7 @@ let records=[
     plans:[{id:'TP-20261126-0008', oms:'OM-20261126-0061', status:'已发运', ps:'2026-11-27 07:00 ~ 09:00', ds:'2026-11-27 14:00 ~ 16:00', pcs:40}],
     orders:[{oms:'OM-20261126-0061', oln:1, plan:'TP-20261126-0008', line:1, mat:'MAT-10021 前保险杠', danger:'否', pkg:'PKG-001 周转箱', pcs:40, vol:15.2, gw:1100, exPcs:0}],
     exceptions:[],
-    atts:[{name:'回单原件-金东一厂-20261127.pdf', type:'回单原件', size:'1.7MB', src:'签收上传', by:'王操作员', at:'2026-11-27 09:12'}],
+    atts:[{name:'回单原件-金东一厂-20261127.pdf', type:'回单原件', size:'1.7MB', src:'WMS回传', by:'王操作员', at:'2026-11-27 09:12'}],
     logs:[
       {t:'回单创建（随运输任务生成）', m:'2026-11-26 18:10 · 系统 · 配载确认生成任务 TT-20261127-0018', hl:false},
       {t:'签收完成', m:'2026-11-27 09:10 · 王操作员 · 签收人李仓管', hl:false},
@@ -570,7 +571,7 @@ let records=[
     plans:[{id:'TP-20261127-0028', oms:'OM-20261127-0090', status:'已完成', ps:'2026-11-28 07:00 ~ 09:00', ds:'2026-11-28 12:00 ~ 14:00', pcs:45}],
     orders:[{oms:'OM-20261127-0090', oln:1, plan:'TP-20261127-0028', line:1, mat:'MAT-40008 螺旋弹簧', danger:'否', pkg:'PKG-030 编织袋', pcs:45, vol:11.2, gw:810, exPcs:0}],
     exceptions:[],
-    atts:[{name:'回单原件-备件仓-20261128.pdf', type:'回单原件', size:'1.4MB', src:'签收上传', by:'赵师傅', at:'2026-11-28 09:50'}],
+    atts:[{name:'回单原件-备件仓-20261128.pdf', type:'回单原件', size:'1.4MB', src:'WMS回传', by:'赵师傅', at:'2026-11-28 09:50'}],
     logs:[
       {t:'回单创建（随运输任务生成）', m:'2026-11-27 21:00 · 系统', hl:false},
       {t:'签收完成', m:'2026-11-28 09:48 · 赵师傅 · 签收人沈；结果正常', hl:true}
@@ -855,7 +856,7 @@ function openDetail(id){
     </div>
     <div class="card-h" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line-soft)">关联运输计划</div>
     <div style="overflow:auto">
-      <table><thead><tr><th>运输计划号</th><th>主单OMS订单号</th><th>计划状态</th><th>提货时间窗</th><th>到货时间窗</th><th>本次任务配载件数</th></tr></thead>
+      <table><thead><tr><th>运输计划号</th><th>主单OMS订单号</th><th>计划状态</th><th>计划提货时间</th><th>计划到货时间</th><th>本次任务配载件数</th></tr></thead>
       <tbody>${r.plans.map(p=>`<tr>
         <td><a class="link mono" href="javascript:void(0)" onclick="toast('演示：跳转运输计划 ${esc(p.id)}')">${esc(p.id)}</a></td>
         <td class="mono">${esc(p.oms)}</td><td>${statusTag(p.status)}</td>
@@ -984,7 +985,7 @@ function saveSign(){
     r.exceptions.push({no:r.exceptions.length+1,type:ex.type,pcs:ex.pcs,desc:ex.desc,resp:ex.resp,
       by:ME[role],at:sign,state:'待处理'});
   }
-  d1Files.forEach(f=>r.atts.push({name:f.name,type:'回单原件',size:f.size,src:'签收上传',by:ME[role],at:sign}));
+  d1Files.forEach(f=>r.atts.push({name:f.name,type:'回单原件',size:f.size,src:'WMS回传',by:ME[role],at:sign}));
   r.logs.push({t:'签收完成'+(ex?'（异常）':''),m:`${sign} · ${ME[role]} · 签收人 ${signer}；结果 ${result}`,hl:true});
   if(ex) r.logs.push({t:'异常录入',m:`${sign} · ${ME[role]} · ${ex.type} ${ex.pcs} 件`,hl:true});
   if(d1Files.length) r.logs.push({t:'附件上传',m:`${sign} · ${ME[role]} · ${d1Files.length} 个附件`,hl:true});
@@ -1189,6 +1190,14 @@ function saveExport(){
 /* ========== 初始化 ========== */
 document.getElementById('btn-export').disabled=!canExport();
 switchRole('sched');
+</script>
+<script>
+(function(){ try{
+  document.querySelectorAll('button').forEach(function(b){
+    var t=(b.getAttribute('onclick')||'');
+    if(t.indexOf('att-file')>=0 || (b.textContent||'').indexOf('上传附件')>=0){ b.style.display='none'; }
+  });
+}catch(e){} })();
 </script>
 </body>
 </html>

@@ -107,7 +107,7 @@
   <div class="page-head">
     <div>
       <div class="page-title">运输异常池</div>
-      <div class="page-sub">PRD-TM-016 · V1.2 · 统一记录计划生成、承运商/路线匹配、拆段组单、自动配载、交接与部分段取消异常</div>
+      <div class="page-sub">PRD-TM-016 · V1.3 · 统一记录计划生成、承运商/路线匹配、组单、自动配载等异常（拆段/交接/部分段取消二期预留）</div>
     </div>
     <div class="right"><button class="btn primary" onclick="toast('异常由系统自动生成，无需手工新增（演示）','ok')">异常生成说明</button></div>
   </div>
@@ -169,15 +169,15 @@
 const EXC = {
   CARR_MISSING:        {name:'承运商未匹配', level:'警告', source:'承运商匹配', blocking:'是', sug:'跳转计划指派承运商，指派后自动闭环'},
   ROUTE_MISSING:       {name:'路线未匹配',   level:'警告', source:'路线匹配',   blocking:'否', sug:'跳转计划变更路线或维护路线规则'},
-  SPLIT_FAILED:        {name:'拆段失败',     level:'严重', source:'拆段组单',   blocking:'是', sug:'人工指定段或调整路线'},
-  SPLIT_TIME_INFEASIBLE:{name:'拆段时间不可行',level:'严重',source:'拆段组单',  blocking:'是', sug:'调整时间窗或人工指定段'},
+  SPLIT_FAILED:        {name:'拆段失败（二期预留）',     level:'严重', source:'拆段组单',   blocking:'是', sug:'人工指定段或调整路线'},
+  SPLIT_TIME_INFEASIBLE:{name:'拆段时间不可行（二期预留）',level:'严重',source:'拆段组单',  blocking:'是', sug:'调整计划时间或人工指定段'},
   STOP_LIMIT:          {name:'停靠点超限',   level:'警告', source:'拆段组单',   blocking:'是', sug:'调整停靠点上限或拆任务'},
   LOOP_GROUP_FAIL:     {name:'循环组单不满足',level:'警告', source:'拆段组单',  blocking:'是', sug:'调整订单或人工组单'},
   AUTO_LOAD_FAIL:      {name:'自动配载失败', level:'严重', source:'自动配载',   blocking:'是', sug:'跳转配载人工处理或重试'},
-  HANDOVER_DIFF:       {name:'段间交接差异', level:'严重', source:'段间交接',   blocking:'是', sug:'核对交接件数/箱标签后放行'},
-  PARTIAL_CANCEL:      {name:'部分段取消',   level:'严重', source:'执行',       blocking:'是', sug:'重排、补段或关闭计划'},
+  HANDOVER_DIFF:       {name:'段间交接差异（二期预留）', level:'严重', source:'段间交接',   blocking:'是', sug:'核对交接件数/箱标签后放行'},
+  PARTIAL_CANCEL:      {name:'部分段取消（二期预留）',   level:'严重', source:'执行',       blocking:'是', sug:'重排、补段或关闭计划'},
   PLAN_GEN_FAIL:       {name:'计划生成失败', level:'严重', source:'计划生成',   blocking:'是', sug:'重推或修正主数据后重试'},
-  WINDOW_MISSING:      {name:'时间窗缺失',   level:'警告', source:'计划生成',   blocking:'是', sug:'维护计划提货/到货时间窗'}
+  WINDOW_MISSING:      {name:'计划时间缺失',   level:'警告', source:'计划生成',   blocking:'是', sug:'维护计划提货/计划到货时间'}
 };
 
 /* ================= 演示数据 ================= */
@@ -186,18 +186,18 @@ let exceptions = [
    desc:'计划生成时未命中承运商分配规则，承运商为空，无法进入配载', times:3, first:'2026-12-02 08:00:03', last:'2026-12-02 09:40:12', status:'待处理', handler:'', handleTime:'', handleNote:'', logs:[{t:'2026-12-02 08:00:03',by:'系统',act:'生成',note:'承运商分配规则无命中'},{t:'2026-12-02 09:40:12',by:'系统',act:'再次发生',note:'调度仍未指派承运商'}]},
   {id:'EX-20261202-0002', code:'ROUTE_MISSING', objType:'运输计划', objNo:'TP-20261126-0006', oms:'OM-20261126-0041', orders:'OM-20261126-0041', carrier:'CY-10005', factory:'零跑汽车（金东一厂）', from:'宁波北仑仓', to:'金华金东一厂', transportType:'自送',
    desc:'未匹配到路线，按参数「进异常池」生成异常并阻断配载', times:1, first:'2026-12-02 08:05:20', last:'2026-12-02 08:05:20', status:'待处理', handler:'', handleTime:'', handleNote:'', logs:[{t:'2026-12-02 08:05:20',by:'系统',act:'生成',note:'路线匹配策略未命中'}]},
-  {id:'EX-20261202-0003', code:'SPLIT_FAILED', objType:'运输计划', objNo:'TP-20261126-0003', oms:'OM-20261126-0033', orders:'OM-20261126-0033、OM-20261126-0034', carrier:'CY-10002', factory:'零跑汽车（钱塘工厂）', from:'金华金东一厂', to:'杭州钱塘工厂', transportType:'分段',
-   desc:'分段路线有向图无可达路径，自动拆段失败', times:2, first:'2026-12-02 08:02:11', last:'2026-12-02 09:12:06', status:'处理中', handler:'赵调度', handleTime:'2026-12-02 09:12:06', handleNote:'已转人工指定段', logs:[{t:'2026-12-02 08:02:11',by:'系统',act:'生成',note:'无可用分段路线'},{t:'2026-12-02 09:12:06',by:'赵调度',act:'跳转维护',note:'打开计划人工拆段'}]},
+  {id:'EX-20261202-0003', code:'LOOP_GROUP_FAIL', objType:'运输计划', objNo:'TP-20261126-0003', oms:'OM-20261126-0033', orders:'OM-20261126-0033、OM-20261126-0034', carrier:'CY-10002', factory:'零跑汽车（钱塘工厂）', from:'金华金东一厂', to:'杭州钱塘工厂', transportType:'循环取货-拼车',
+   desc:'循环取货组单不满足：3 张订单取货计划时间超出容差，无法组同一环线', times:2, first:'2026-12-02 08:02:11', last:'2026-12-02 09:12:06', status:'处理中', handler:'赵调度', handleTime:'2026-12-02 09:12:06', handleNote:'已转人工组单', logs:[{t:'2026-12-02 08:02:11',by:'系统',act:'生成',note:'取货计划时间超出组单容差'},{t:'2026-12-02 09:12:06',by:'赵调度',act:'跳转维护',note:'打开计划人工组单'}]},
   {id:'EX-20261202-0004', code:'AUTO_LOAD_FAIL', objType:'运输计划', objNo:'TP-20261126-0007', oms:'OM-20261126-0044', orders:'OM-20261126-0044', carrier:'CY-10001', factory:'零跑汽车（金东二厂）', from:'上海嘉定仓', to:'金华金东二厂', transportType:'自送',
    desc:'立即下发自动配载失败：无可用运力（承运商空闲车辆为 0）', times:1, first:'2026-12-02 08:10:45', last:'2026-12-02 08:10:45', status:'待处理', handler:'', handleTime:'', handleNote:'', logs:[{t:'2026-12-02 08:10:45',by:'系统',act:'生成',note:'无可用运力，已转人工配载'}]},
-  {id:'EX-20261202-0005', code:'HANDOVER_DIFF', objType:'交接记录', objNo:'HO-20261202-0003', oms:'OM-20261126-0033', orders:'OM-20261126-0033', carrier:'CY-10005', factory:'零跑汽车（钱塘工厂）', from:'萧山中转仓', to:'杭州钱塘工厂', transportType:'分段',
-   desc:'段间交接件数不一致：前段卸货 80 件，后段接收 78 件，差异 2 件', times:1, first:'2026-12-02 10:20:18', last:'2026-12-02 10:20:18', status:'待处理', handler:'', handleTime:'', handleNote:'', logs:[{t:'2026-12-02 10:20:18',by:'系统',act:'生成',note:'交接件数差异，阻断后段提货'}]},
-  {id:'EX-20261202-0006', code:'PARTIAL_CANCEL', objType:'运输计划', objNo:'TP-20261126-0008', oms:'OM-20261126-0050', orders:'OM-20261126-0050', carrier:'CY-10003', factory:'零跑汽车（金东一厂）', from:'宁波北仑仓', to:'金华金东一厂', transportType:'分段',
-   desc:'分段计划第 2 段已取消、第 1 段未完成，计划打「异常」标识', times:1, first:'2026-12-02 11:05:02', last:'2026-12-02 11:05:02', status:'处理中', handler:'王调度', handleTime:'2026-12-02 11:20:00', handleNote:'已安排补段', logs:[{t:'2026-12-02 11:05:02',by:'系统',act:'生成',note:'部分段取消，转异常池人工处理'},{t:'2026-12-02 11:20:00',by:'王调度',act:'跳转维护',note:'打开计划补段'}]},
+  {id:'EX-20261202-0005', code:'AUTO_LOAD_FAIL', objType:'运输计划', objNo:'TP-20261126-0009', oms:'OM-20261126-0055', orders:'OM-20261126-0055', carrier:'CY-10005', factory:'零跑汽车（钱塘工厂）', from:'萧山中转仓', to:'杭州钱塘工厂', transportType:'自送',
+   desc:'自动配载失败：无可用运力（承运商空闲车辆为 0）', times:1, first:'2026-12-02 10:20:18', last:'2026-12-02 10:20:18', status:'待处理', handler:'', handleTime:'', handleNote:'', logs:[{t:'2026-12-02 10:20:18',by:'系统',act:'生成',note:'无可用运力，已转人工配载'}]},
+  {id:'EX-20261202-0006', code:'PLAN_GEN_FAIL', objType:'运输计划', objNo:'TP-20261126-0010', oms:'OM-20261126-0060', orders:'OM-20261126-0060', carrier:'CY-10003', factory:'零跑汽车（金东一厂）', from:'宁波北仑仓', to:'金华金东一厂', transportType:'自送',
+   desc:'OMS 推单后计划生成失败：物料主数据缺少包装信息', times:1, first:'2026-12-02 11:05:02', last:'2026-12-02 11:05:02', status:'处理中', handler:'王调度', handleTime:'2026-12-02 11:20:00', handleNote:'已修正物料包装后重推', logs:[{t:'2026-12-02 11:05:02',by:'系统',act:'生成',note:'物料包装信息缺失，计划生成失败'},{t:'2026-12-02 11:20:00',by:'王调度',act:'跳转维护',note:'打开物料主数据维护'}]},
   {id:'EX-20261202-0007', code:'STOP_LIMIT', objType:'运输计划', objNo:'TP-20261126-0004', oms:'OM-20261126-0061', orders:'OM-20261126-0061、OM-20261126-0062、OM-20261126-0063', carrier:'CY-10008', factory:'零跑汽车（钱塘工厂）', from:'杭州钱塘工厂', to:'杭州钱塘工厂', transportType:'循环取货-专车',
    desc:'循环取货停靠点 8 个，超过参数上限 6 个', times:1, first:'2026-12-02 07:45:10', last:'2026-12-02 07:45:10', status:'已处理', handler:'赵调度', handleTime:'2026-12-02 08:30:00', handleNote:'已拆为两批循环任务', logs:[{t:'2026-12-02 07:45:10',by:'系统',act:'生成',note:'停靠点超限'},{t:'2026-12-02 08:30:00',by:'赵调度',act:'关闭',note:'已拆为两批任务，异常闭环'}]},
   {id:'EX-20261202-0008', code:'WINDOW_MISSING', objType:'运输计划', objNo:'TP-20261126-0005', oms:'OM-20261126-0070', orders:'OM-20261126-0070', carrier:'CY-10005', factory:'零跑汽车（金东二厂）', from:'上海嘉定仓', to:'金华金东二厂', transportType:'自送',
-   desc:'计划提货时间窗缺失，进入配载前被阻断', times:2, first:'2026-12-02 09:00:00', last:'2026-12-02 09:15:00', status:'已忽略', handler:'王调度', handleTime:'2026-12-02 09:18:00', handleNote:'该计划为测试数据，暂不维护', logs:[{t:'2026-12-02 09:00:00',by:'系统',act:'生成',note:'时间窗缺失'},{t:'2026-12-02 09:18:00',by:'王调度',act:'忽略',note:'该计划为测试数据，暂不维护'}]}
+   desc:'计划提货时间缺失，进入配载前被阻断', times:2, first:'2026-12-02 09:00:00', last:'2026-12-02 09:15:00', status:'已忽略', handler:'王调度', handleTime:'2026-12-02 09:18:00', handleNote:'该计划为测试数据，暂不维护', logs:[{t:'2026-12-02 09:00:00',by:'系统',act:'生成',note:'计划时间缺失'},{t:'2026-12-02 09:18:00',by:'王调度',act:'忽略',note:'该计划为测试数据，暂不维护'}]}
 ];
 
 const LEVEL_CLS={严重:'red',警告:'yellow',提示:'gray'};

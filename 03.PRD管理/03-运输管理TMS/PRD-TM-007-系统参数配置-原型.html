@@ -113,7 +113,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-007 系统参数配置 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 系统设置-系统参数配置 · V1.3（草稿） · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 系统设置-系统参数配置 · V1.8（草稿） · 模拟数据</div>
   </div>
   <div class="pb-role">当前角色
     <select id="role-sel" onchange="switchRole(this.value)">
@@ -273,22 +273,22 @@ const params=[
   {code:'TM_PLAN_RETRY_INTERVALS',name:'计划生成失败重试间隔',summary:'每次重试前等待的分钟数',group:'计划与策略',type:'文本',value:'1/5/15',def:'1/5/15',
    options:[],effect:'即时生效',source:'PRD-TM-002 Q05',range:'斜杠分隔正整数，单位分钟，1~120/段，最多 10 段',unit:'',maxlen:60,
    impact:'按重试序号取间隔；段数少于重试次数时按最后一段重复。保存后新发生的失败按新间隔执行，已在等待的重试不重排。'},
-  {code:'TM_SPLIT_ENABLED',name:'自动拆段开关',summary:'分段计划是否自动拆段',group:'计划与策略',type:'开关',value:'启用',def:'启用',
+  {code:'TM_SPLIT_ENABLED',name:'自动拆段开关',summary:'分段计划是否自动拆段（二期预留）',group:'计划与策略',type:'开关',value:'启用',def:'启用',
    options:['启用','停用'],effect:'新计划生效',source:'PRD-TM-002 R-TM79',range:'启用/停用',unit:'',
-   impact:'停用后分段计划不自动拆段，整单转异常池由人工拆段；自送/循环取货-专车/循环取货-拼车不受影响。'},
-  {code:'TM_SPLIT_STRATEGY',name:'拆段策略',summary:'多条路径可选时按最少段/最快/优先级选路',group:'计划与策略',type:'枚举',value:'最少段',def:'最少段',
+   impact:'停用后分段计划不自动拆段，整单转异常池由人工拆段（二期预留）；自送/循环取货-专车/循环取货-拼车不受影响。'},
+  {code:'TM_SPLIT_STRATEGY',name:'拆段策略',summary:'多条路径可选时按最少段/最快/优先级选路（二期预留）',group:'计划与策略',type:'枚举',value:'最少段',def:'最少段',
    options:['最少段','最快时效','路线优先级'],effect:'新计划生效',source:'PRD-TM-002 R-TM79',range:'最少段/最快时效/路线优先级',unit:'',
    impact:'决定有向图选路权重；直达优先另由「直达优先」参数控制。'},
-  {code:'TM_SPLIT_MAX_LEGS',name:'最大拆分段数',summary:'一张计划最多拆成几段',group:'计划与策略',type:'整数',value:'3',def:'3',
+  {code:'TM_SPLIT_MAX_LEGS',name:'最大拆分段数',summary:'一张计划最多拆成几段（二期预留）',group:'计划与策略',type:'整数',value:'3',def:'3',
    options:[],effect:'新计划生效',source:'PRD-TM-002 R-TM79',range:'2~10 段',unit:'段',min:2,max:10,
    impact:'超过上限不自动拆段，转异常池人工指定；循环取货固定 1 段不受此限。'},
-  {code:'TM_SPLIT_DIRECT_FIRST',name:'直达优先',summary:'有直达路线时优先不拆段',group:'计划与策略',type:'开关',value:'启用',def:'启用',
+  {code:'TM_SPLIT_DIRECT_FIRST',name:'直达优先',summary:'有直达路线时优先不拆段（二期预留）',group:'计划与策略',type:'开关',value:'启用',def:'启用',
    options:['启用','停用'],effect:'新计划生效',source:'PRD-TM-002 R-TM79',range:'启用/停用',unit:'',
    impact:'启用=有 A→C 直达即 1 段；停用=允许按拆段策略选择更快的拆分方案。'},
-  {code:'TM_SPLIT_TRANSFER_BUFFER_MIN',name:'段间交接缓冲',summary:'前段到达与后段发车预留分钟数',group:'计划与策略',type:'整数',value:'30',def:'30',
+  {code:'TM_SPLIT_TRANSFER_BUFFER_MIN',name:'段间交接缓冲',summary:'前段到达与后段发车预留分钟数（二期预留）',group:'计划与策略',type:'整数',value:'30',def:'30',
    options:[],effect:'新计划生效',source:'PRD-TM-002 R-TM79',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
    impact:'拆段时间窗推导时加到前段到达时间上，避免交接时间不足。'},
-  {code:'TM_SPLIT_ALLOW_MANUAL',name:'允许人工调整段',summary:'是否允许调度增删段、改路线/时间窗',group:'计划与策略',type:'开关',value:'启用',def:'启用',
+  {code:'TM_SPLIT_ALLOW_MANUAL',name:'允许人工调整段',summary:'是否允许调度增删段、改路线/时间窗（二期预留）',group:'计划与策略',type:'开关',value:'启用',def:'启用',
    options:['启用','停用'],effect:'即时生效',source:'PRD-TM-002 R-TM83',range:'启用/停用',unit:'',
    impact:'停用后仅系统拆段；异常池人工处理不受影响。'},
   {code:'TM_LOOP_GROUP_WINDOW_MIN',name:'循环取货组单容差',summary:'取货时间窗相差多少分钟内可组同一环线',group:'计划与策略',type:'整数',value:'120',def:'120',
