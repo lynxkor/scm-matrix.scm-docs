@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OTWB 方案B · 端到端流程与状态机</title>
+<style>
+  :root{
+    --bg:#EEF2EE; --card:#FFFFFF; --line:#DCE4DC; --text:#1F2937; --muted:#6B7280;
+    --green:#2F6B4F; --green-weak:#E9F2EB; --blue:#28527A; --blue-weak:#EDF3FB;
+    --yellow:#8C6D12; --yellow-weak:#FAF3DD; --red:#A33A3A; --red-weak:#FCF1F1;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
+  .wrap{max-width:1680px;margin:0 auto;padding:28px 24px 60px}
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:18px}
+  .top h1{margin:0;font-size:26px;letter-spacing:.2px}
+  .top p{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.7}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .pill{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--muted);white-space:nowrap}
+  .nav{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 22px}
+  .nav a{text-decoration:none;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 14px;font-size:13px}
+  .nav a b{color:var(--green);margin-right:6px}
+  .page{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(31,41,55,.06);padding:20px 22px 22px;margin-bottom:26px;page-break-after:always}
+  .page:last-of-type{page-break-after:auto}
+  .page-h{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:12px}
+  .page-h h2{margin:0;font-size:18px}
+  .page-h p{margin:4px 0 0;color:var(--muted);font-size:12.5px;line-height:1.6}
+  .page-h a{font-size:12px;color:var(--blue);text-decoration:none;white-space:nowrap;border:1px solid #D6E0F5;background:var(--blue-weak);border-radius:6px;padding:6px 9px}
+  .fig{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .fig img{display:block;width:100%;height:auto}
+  .take{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .take div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#FAFCFA;font-size:12.5px;line-height:1.7;color:#4B5563}
+  .take b{display:block;color:var(--text);font-size:12.5px;margin-bottom:3px}
+  .take .warn{background:#FFFDF5;border-color:#E7CF9E}
+  .take .risk{background:#FCF7F7;border-color:#E3BDBD}
+  .foot{color:var(--muted);font-size:12px;line-height:1.8;border-top:1px solid var(--line);padding-top:14px;margin-top:8px}
+  @media (max-width:1100px){.take{grid-template-columns:1fr}.top{flex-direction:column;align-items:flex-start}.meta{justify-content:flex-start}}
+  @media print{
+    @page{size:A4 landscape;margin:8mm}
+    body{background:#fff}
+    .wrap{max-width:none;padding:0}
+    .top,.nav,.foot{display:none}
+    .page{border:0;box-shadow:none;border-radius:0;padding:0;margin:0;page-break-after:always;page-break-inside:avoid;break-inside:avoid}
+    .page-h{margin-bottom:6px}
+    .take{grid-template-columns:repeat(3,1fr)}
+    .fig img{width:auto;max-width:100%;max-height:145mm;margin:0 auto}
+    .take div{padding:7px 9px;font-size:11px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>OTWB 方案 B · 端到端流程与状态机</h1>
+      <p>评审用图：订单 → 运输计划 → 配载/任务 → 提货/送达 → OMS 待回单 → WMS 回单 → OMS 已完成；含回单撤销与超期补录。</p>
+    </div>
+    <div class="meta">
+      <span class="pill">OM-001 V1.49</span>
+      <span class="pill">TM-002 V1.36</span>
+      <span class="pill">TM-004 V1.30</span>
+      <span class="pill">TM-006 V1.13</span>
+      <span class="pill">2026-12-07</span>
+    </div>
+  </div>
+
+  <div class="nav">
+    <a href="#p1"><b>01</b>端到端主流程</a>
+    <a href="#p2"><b>02</b>OMS 订单状态机</a>
+    <a href="#p3"><b>03</b>事件时序</a>
+  </div>
+
+  <section class="page" id="p1">
+    <div class="page-h">
+      <div>
+        <h2>01 · 端到端主流程</h2>
+        <p>主链路：OMS 发布 → TMS 计划/配载/任务 → 提货/送达 → OMS 待回单 → WMS 回传 → OMS 完成；异常分支含超期、回传异常、人工补录、回单撤销。</p>
+      </div>
+      <a href="01-端到端主流程.svg" download>下载 SVG</a>
+    </div>
+    <div class="fig"><img src="01-端到端主流程.svg" alt="端到端主流程"></div>
+    <div class="take">
+      <div><b>完成边界</b>TMS 计划/任务在送达时完成；OMS 订单在回单回写后才完成，待回单期间不可关闭。</div>
+      <div class="warn"><b>回单异常</b>WMS 超期/回传异常不改变订单状态，进异常池 POD_OVERDUE；人工补录后重新触发 E-TM-23。</div>
+      <div class="risk"><b>逆向</b>仅回单撤销（E-TM-24）可将 OMS 已完成回退待回单；任务/计划不因回单撤销重新执行。</div>
+    </div>
+  </section>
+
+  <section class="page" id="p2">
+    <div class="page-h">
+      <div>
+        <h2>02 · OMS 订单状态机</h2>
+        <p>9 态；核心新增「待回单」：签收后进入，回单回写后完成；待回单不可关闭、不可编辑。</p>
+      </div>
+      <a href="02-OMS订单状态机.svg" download>下载 SVG</a>
+    </div>
+    <div class="fig"><img src="02-OMS订单状态机.svg" alt="OMS 订单状态机"></div>
+    <div class="take">
+      <div><b>正向</b>执行中 → 待回单（E-TM-21 送达）→ 已完成（E-TM-23 回单）。</div>
+      <div class="warn"><b>门禁</b>回单节点为订单完成前置；待回单状态不可关闭、不可编辑。</div>
+      <div class="risk"><b>逆向</b>已完成 → 待回单，仅 E-TM-24 回单撤销，受结算/结案条件约束。</div>
+    </div>
+  </section>
+
+  <section class="page" id="p3">
+    <div class="page-h">
+      <div>
+        <h2>03 · 状态推进与事件时序</h2>
+        <p>OMS / TMS / WMS / 异常池四方交互；覆盖 WMS 早到暂存、事件乱序、超期告警、人工补录。</p>
+      </div>
+      <a href="03-事件时序.svg" download>下载 SVG</a>
+    </div>
+    <div class="fig"><img src="03-事件时序.svg" alt="事件时序"></div>
+    <div class="take">
+      <div><b>早到</b>WMS 回传早于任务签收时暂存，任务送达后落单，避免“任务运输中、回单已签收”。</div>
+      <div><b>乱序</b>E-TM-23 先到则 OMS 暂存；E-TM-21 后到不得回退已完成，状态单调推进。</div>
+      <div class="risk"><b>超期</b>送达后 24h 未回传 → POD_OVERDUE；OMS 保持待回单，人工补录后完成。</div>
+    </div>
+  </section>
+
+  <div class="foot">
+    说明：图中状态与事件以 PRD-OM-001 V1.49、PRD-TM-002 V1.36、PRD-TM-004 V1.30、PRD-TM-006 V1.13 为准；SVG 可直接拖入 PPT/Visio 使用。<br>
+    评审关注点：① 待回单期间不可关闭；② 回单异常/超期不阻断但需可见；③ 回单撤销回退待回单；④ 任务/计划完成与 OMS 完成边界。
+  </div>
+</div>
+</body>
+</html>

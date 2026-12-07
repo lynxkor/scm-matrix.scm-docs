@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="2000" viewBox="0 0 1800 2000" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2F6B4F"/>
+    </marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#A33A3A"/>
+    </marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8A938A"/>
+    </marker>
+  </defs>
+  <rect width="1800" height="2000" fill="#FFFFFF"/>
+  <text x="48" y="48" font-size="28" font-weight="700" fill="#1F2937">OTWB 方案 B · 端到端流程图（详细）</text>
+  <text x="48" y="78" font-size="13" fill="#6B7280">从 OMS 发布开始，经 TMS 计划/配载/任务、司机提货/送达、OMS 待回单、WMS 回传，到 OMS 完成；含异常与逆向。</text>
+
+  <!-- phase bands -->
+  <rect x="36" y="108" width="1728" height="540" rx="10" fill="#F7FAF7" stroke="#E3EAE3"/>
+  <rect x="36" y="660" width="1728" height="220" rx="10" fill="#F7F9FC" stroke="#E1E7F0"/>
+  <rect x="36" y="870" width="1728" height="380" rx="10" fill="#F7F9FC" stroke="#E1E7F0"/>
+  <rect x="36" y="1250" width="1728" height="690" rx="10" fill="#FBF8F2" stroke="#EFE6D6"/>
+  
+
+  <text x="54" y="132" font-size="14" font-weight="700" fill="#4B5563">01 · OMS 发布与 TMS 计划</text>
+  <text x="54" y="684" font-size="14" font-weight="700" fill="#4B5563">02 · 配载与接单</text>
+  <text x="54" y="894" font-size="14" font-weight="700" fill="#4B5563">03 · 提货、运输与送达</text>
+  <text x="54" y="1274" font-size="14" font-weight="700" fill="#8C6D12">04 · 回单闭环与异常/逆向</text>
+  
+
+  <!-- start -->
+  <rect x="690" y="118" width="420" height="64" rx="32" fill="#E9F2EB" stroke="#9FC6AA" stroke-width="2"/>
+  <text x="900" y="146" text-anchor="middle" font-size="17" font-weight="700" fill="#1F2937">OMS 订单创建 / 审核 / 发布</text>
+  <text x="900" y="168" text-anchor="middle" font-size="12" fill="#2F6B4F">发布成功 → I-OM-01 推送 TMS</text>
+
+  <path d="M900 182 V210" fill="none" stroke="#2F6B4F" stroke-width="2.2" marker-end="url(#a)"/>
+
+  <!-- D1 -->
+  <path d="M900 210 L1100 270 L900 330 L700 270 Z" fill="#FFFDF5" stroke="#E7CF9E" stroke-width="2"/>
+  <text x="900" y="262" text-anchor="middle" font-size="15" font-weight="700" fill="#8C6D12">运输类型 / 立即下发？</text>
+  <text x="900" y="284" text-anchor="middle" font-size="11.5" fill="#8C6D12">自送 / 循环取货 / 立即下发</text>
+
+  <!-- branch boxes -->
+  <rect x="160" y="380" width="340" height="88" rx="9" fill="#FFFFFF" stroke="#BFD3C3" stroke-width="1.8"/>
+  <text x="330" y="408" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2937">自送 / 普通</text>
+  <text x="330" y="431" text-anchor="middle" font-size="12" fill="#4B5563">TMS 生成运输计划</text>
+  <text x="330" y="451" text-anchor="middle" font-size="11.5" fill="#6B7280">一单一计划；匹配路线/承运商</text>
+
+  <rect x="680" y="380" width="440" height="76" rx="9" fill="#FFFFFF" stroke="#E7CF9E" stroke-width="1.8"/>
+  <text x="900" y="407" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2937">循环取货</text>
+  <text x="900" y="430" text-anchor="middle" font-size="12" fill="#4B5563">进入运输需求池，等待组单</text>
+
+  <rect x="680" y="480" width="440" height="64" rx="9" fill="#FFFFFF" stroke="#E7CF9E" stroke-width="1.6"/>
+  <text x="900" y="505" text-anchor="middle" font-size="13.5" fill="#1F2937">按工厂 / 路线 / 到货时间 / 供应商组待组单</text>
+  <text x="900" y="526" text-anchor="middle" font-size="11.5" fill="#6B7280">专车/拼车不混组；到货时间容差</text>
+
+  <rect x="680" y="568" width="440" height="58" rx="9" fill="#FFFFFF" stroke="#E7CF9E" stroke-width="1.6"/>
+  <text x="900" y="592" text-anchor="middle" font-size="14" font-weight="700" fill="#1F2937">组单生成运输计划</text>
+  <text x="900" y="612" text-anchor="middle" font-size="11.5" fill="#6B7280">组单结果写批次记录；未组单进异常</text>
+
+  <rect x="1300" y="380" width="340" height="88" rx="9" fill="#FFFFFF" stroke="#BFD3C3" stroke-width="1.8"/>
+  <text x="1470" y="408" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2937">立即下发</text>
+  <text x="1470" y="431" text-anchor="middle" font-size="12" fill="#4B5563">生成计划并自动配载</text>
+  <text x="1470" y="451" text-anchor="middle" font-size="11.5" fill="#6B7280">生成任务（待接单），不等人工</text>
+
+  <!-- D1 arrows -->
+  <path d="M700 270 H330 V380" fill="none" stroke="#2F6B4F" stroke-width="2.2" marker-end="url(#a)"/>
+  <text x="470" y="262" font-size="12" fill="#2F6B4F">自送</text>
+  <path d="M900 330 V380" fill="none" stroke="#2F6B4F" stroke-width="2.2" marker-end="url(#a)"/>
+  <text x="912" y="360" font-size="12" fill="#2F6B4F">循环取货</text>
+  <path d="M1100 270 H1470 V380" fill="none" stroke="#2F6B4F" stroke-width="2.2" marker-end="url(#a)"/>
+  <text x="1200" y="262" font-size="12" fill="#2F6B4F">立即下发</text>
+
+  <path d="M900 456 V480" fill="none" stroke="#8C6D12" stroke-width="2" marker-end="url(#ag)"/>
+  <path d="M900 544 V568" fill="none" stroke="#8C6D12" stroke-width="2" marker-end="url(#ag)"/>
+
+  <!-- task merge -->
+  <rect x="660" y="700" width="480" height="64" rx="9" fill="#E9F2EB" stroke="#9FC6AA" stroke-width="2"/>
+  <text x="900" y="727" text-anchor="middle" font-size="16" font-weight="700" fill="#1F2937">配载确认 → 运输任务（待接单）</text>
+  <text x="900" y="748" text-anchor="middle" font-size="11.5" fill="#2F6B4F">一车一任务；计划/段=已配载；任务快照停靠点/里程/箱标签</text>
+
+  <path d="M330 468 V660 H900 V700" fill="none" stroke="#2F6B4F" stroke-width="2.2" marker-end="url(#a)"/>
+  <path d="M900 626 V700" fill="none" stroke="#2F6B4F" stroke-width="2.2" marker-end="url(#a)"/>
+  <path d="M1470 468 V660 H900 V700" fill="none" stroke="#2F6B4F" stroke-width="2.2" marker-end="url(#a)"/>
+
+  <!-- accept -->
+  <rect x="660" y="792" width="480" height="58" rx="9" fill="#FFFFFF" stroke="#C8D4E5" stroke-width="1.8"/>
+  <text x="900" y="818" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2937">司机 APP 接单 → 待提货</text>
+  <text x="900" y="838" text-anchor="middle" font-size="11.5" fill="#6B7280">仅执行司机本人可接单；计划回写已接单</text>
+  <path d="M900 764 V792" fill="none" stroke="#2F6B4F" stroke-width="2.2" marker-end="url(#a)"/>
+
+  <!-- pickup -->
+  <rect x="660" y="882" width="480" height="82" rx="9" fill="#FFFFFF" stroke="#C8D4E5" stroke-width="1.8"/>
+  <text x="900" y="909" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2937">提货确认</text>
+  <text x="900" y="932" text-anchor="middle" font-size="12" fill="#4B5563">工厂起点：出发确认，免扫码/免拍照</text>
+  <text x="900" y="951" text-anchor="middle" font-size="12" fill="#4B5563">供应商/自送取货点：扫码+拍照（1~6 张）</text>
+  <path d="M900 850 V882" fill="none" stroke="#2F6B4F" stroke-width="2.2" marker-end="url(#a)"/>
+
+  <!-- E20 -->
+  <rect x="660" y="994" width="480" height="60" rx="9" fill="#EDF3FB" stroke="#B9CCE4" stroke-width="2"/>
+  <text x="900" y="1020" text-anchor="middle" font-size="15" font-weight="700" fill="#28527A">E-TM-20 提货回写 → OMS 执行中</text>
+  <text x="900" y="1040" text-anchor="middle" font-size="11.5" fill="#28527A">任务运输中；计划已发运；箱标签在途</text>
+  <path d="M900 964 V994" fill="none" stroke="#2F6B4F" stroke-width="2.2" marker-end="url(#a)"/>
+
+  <!-- transit -->
+  <rect x="660" y="1084" width="480" height="56" rx="9" fill="#FFFFFF" stroke="#C8D4E5" stroke-width="1.8"/>
+  <text x="900" y="1108" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1F2937">运输 / 逐点提货 / 打卡 / 定位</text>
+  <text x="900" y="1128" text-anchor="middle" font-size="11.5" fill="#6B7280">循环取货按停靠点顺序；GPS 可选</text>
+  <path d="M900 1054 V1084" fill="none" stroke="#2F6B4F" stroke-width="2.2" marker-end="url(#a)"/>
+
+  <!-- delivery -->
+  <rect x="660" y="1174" width="480" height="66" rx="9" fill="#E9F2EB" stroke="#9FC6AA" stroke-width="2"/>
+  <text x="900" y="1201" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2937">送达确认 E-TM-21 → OMS 待回单</text>
+  <text x="900" y="1222" text-anchor="middle" font-size="11.5" fill="#2F6B4F">任务已签收；计划/段已完成；不扫码/不拍照</text>
+  <path d="M900 1140 V1174" fill="none" stroke="#2F6B4F" stroke-width="2.2" marker-end="url(#a)"/>
+
+  <!-- D2 -->
+  <path d="M900 1240 V1280" fill="none" stroke="#2F6B4F" stroke-width="2.2" marker-end="url(#a)"/>
+  <path d="M900 1280 L1100 1340 L900 1400 L700 1340 Z" fill="#FFFDF5" stroke="#E7CF9E" stroke-width="2"/>
+  <text x="900" y="1332" text-anchor="middle" font-size="15" font-weight="700" fill="#8C6D12">WMS 回传时任务已签收？</text>
+  <text x="900" y="1354" text-anchor="middle" font-size="11.5" fill="#8C6D12">早到 / 正常 / 晚到</text>
+
+  <!-- early buffer -->
+  <rect x="180" y="1300" width="350" height="82" rx="9" fill="#FFFDF5" stroke="#E7CF9E" stroke-width="1.8"/>
+  <text x="355" y="1328" text-anchor="middle" font-size="15" font-weight="700" fill="#8C6D12">否：回传暂存</text>
+  <text x="355" y="1351" text-anchor="middle" font-size="12" fill="#6B5A2A">任务未签收，不建回单</text>
+  <text x="355" y="1370" text-anchor="middle" font-size="11.5" fill="#6B5A2A">签收后自动落单</text>
+  <path d="M700 1340 H530" fill="none" stroke="#8C6D12" stroke-width="2" marker-end="url(#ag)"/>
+  <text x="560" y="1330" font-size="12" fill="#8C6D12">否</text>
+
+  <!-- POD creation -->
+  <rect x="660" y="1440" width="480" height="62" rx="9" fill="#E9F2EB" stroke="#9FC6AA" stroke-width="2"/>
+  <text x="900" y="1466" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2937">是：生成回单（已签收 / 签收异常）</text>
+  <text x="900" y="1487" text-anchor="middle" font-size="11.5" fill="#2F6B4F">一任务一单；任务回单状态=已回传</text>
+  <path d="M900 1400 V1440" fill="none" stroke="#2F6B4F" stroke-width="2.2" marker-end="url(#a)"/>
+  <text x="912" y="1426" font-size="12" fill="#2F6B4F">是</text>
+
+  <path d="M530 1360 H620 V1440 H660" fill="none" stroke="#8C6D12" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ag)"/>
+  <text x="548" y="1400" font-size="11.5" fill="#8C6D12">签收后落单</text>
+
+  <!-- D3 -->
+  <path d="M900 1502 V1530" fill="none" stroke="#2F6B4F" stroke-width="2.2" marker-end="url(#a)"/>
+  <path d="M900 1530 L1100 1590 L900 1650 L700 1590 Z" fill="#FCF7F7" stroke="#E3BDBD" stroke-width="2"/>
+  <text x="900" y="1582" text-anchor="middle" font-size="15" font-weight="700" fill="#A33A3A">回单异常 / 超期？</text>
+  <text x="900" y="1604" text-anchor="middle" font-size="11.5" fill="#8A4B4B">回传异常 / 超期未回传</text>
+
+  <!-- exception -->
+  <rect x="180" y="1550" width="350" height="82" rx="9" fill="#FCF7F7" stroke="#E3BDBD" stroke-width="1.8"/>
+  <text x="355" y="1578" text-anchor="middle" font-size="15" font-weight="700" fill="#A33A3A">是：异常池 / 人工补录</text>
+  <text x="355" y="1601" text-anchor="middle" font-size="12" fill="#8A4B4B">POD_OVERDUE</text>
+  <text x="355" y="1620" text-anchor="middle" font-size="11.5" fill="#8A4B4B">任务列表筛选 → 补录回单</text>
+  <path d="M700 1590 H530" fill="none" stroke="#A33A3A" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="560" y="1580" font-size="12" fill="#A33A3A">是</text>
+
+  <!-- complete -->
+  <rect x="1240" y="1560" width="380" height="62" rx="9" fill="#E9F2EB" stroke="#9FC6AA" stroke-width="2"/>
+  <text x="1430" y="1586" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2937">否：E-TM-23 → OMS 已完成</text>
+  <text x="1430" y="1607" text-anchor="middle" font-size="11.5" fill="#2F6B4F">回单节点完成；订单可关闭</text>
+  <path d="M1100 1590 H1240" fill="none" stroke="#2F6B4F" stroke-width="2.2" marker-end="url(#a)"/>
+  <text x="1150" y="1580" font-size="12" fill="#2F6B4F">否</text>
+
+  <!-- manual back to E-TM-23 -->
+  <path d="M355 1632 V1690 H1430 V1622" fill="none" stroke="#A33A3A" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ar)"/>
+  <text x="760" y="1684" font-size="12" fill="#A33A3A">人工补录回单后重新发 E-TM-23</text>
+
+  <!-- revoke -->
+  <path d="M1430 1560 C1430 1510 1120 1510 1120 1240" fill="none" stroke="#A33A3A" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ar)"/>
+  <text x="1160" y="1490" font-size="12" fill="#A33A3A">E-TM-24 回单撤销 → OMS 待回单</text>
+
+  <!-- notes -->
+  <rect x="1240" y="1180" width="430" height="120" rx="8" fill="#FFFDF5" stroke="#E7CF9E" stroke-dasharray="4 3"/>
+  <text x="1256" y="1206" font-size="12.5" font-weight="700" fill="#8C6D12">边界</text>
+  <text x="1256" y="1228" font-size="12" fill="#6B5A2A">TMS 任务/计划在送达时完成；</text>
+  <text x="1256" y="1248" font-size="12" fill="#6B5A2A">OMS 订单在回单回写后才完成。</text>
+  <text x="1256" y="1268" font-size="12" fill="#6B5A2A">待回单期间不可关闭、不可编辑。</text>
+  <text x="1256" y="1288" font-size="11.5" fill="#8C6D12">回单签收异常也算回单已回写。</text>
+
+  <!-- legend -->
+  <line x1="48" y1="1940" x2="96" y2="1940" stroke="#2F6B4F" stroke-width="2.4"/>
+  <text x="106" y="1945" font-size="12.5" fill="#4B5563">正常流转</text>
+  <line x1="230" y1="1940" x2="278" y2="1940" stroke="#A33A3A" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="288" y="1945" font-size="12.5" fill="#4B5563">异常 / 逆向</text>
+  <text x="1360" y="1945" font-size="12" fill="#6B7280">OMS-001 V1.49 / TM-002 V1.36 / TM-004 V1.30 / TM-006 V1.13</text>
+</svg>

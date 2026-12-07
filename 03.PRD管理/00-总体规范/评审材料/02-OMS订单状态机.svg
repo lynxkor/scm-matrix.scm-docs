@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2F6B4F"/>
+    </marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#A33A3A"/>
+    </marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8A938A"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="900" fill="#FFFFFF"/>
+  <text x="48" y="44" font-size="26" font-weight="700" fill="#1F2937">OMS 订单状态机（方案 B）</text>
+  <text x="48" y="72" font-size="13" fill="#6B7280">9 态：新建 / 待发布 / 已发布 / 发布失败 / 执行中 / 待回单 / 已完成 / 已关闭 / 已取消｜PRD-OM-001 V1.49</text>
+
+  <!-- nodes -->
+  <g>
+    <rect x="80" y="160" width="150" height="72" rx="12" fill="#F3F5F3" stroke="#B9C2B9" stroke-width="1.6"/>
+    <text x="155" y="193" text-anchor="middle" font-size="16" font-weight="700" fill="#1F2937">新建</text>
+    <text x="155" y="214" text-anchor="middle" font-size="11.5" fill="#6B7280">初始状态</text>
+  </g>
+  <g>
+    <rect x="300" y="160" width="150" height="72" rx="12" fill="#EDF3FB" stroke="#B9CCE4" stroke-width="1.6"/>
+    <text x="375" y="193" text-anchor="middle" font-size="16" font-weight="700" fill="#1F2937">待发布</text>
+    <text x="375" y="214" text-anchor="middle" font-size="11.5" fill="#28527A">审核完成</text>
+  </g>
+  <g>
+    <rect x="540" y="160" width="150" height="72" rx="12" fill="#E9F2EB" stroke="#B6CFBC" stroke-width="1.6"/>
+    <text x="615" y="193" text-anchor="middle" font-size="16" font-weight="700" fill="#1F2937">已发布</text>
+    <text x="615" y="214" text-anchor="middle" font-size="11.5" fill="#2F6B4F">已推送 TMS</text>
+  </g>
+  <g>
+    <rect x="780" y="160" width="150" height="72" rx="12" fill="#EDF3FB" stroke="#B9CCE4" stroke-width="1.6"/>
+    <text x="855" y="193" text-anchor="middle" font-size="16" font-weight="700" fill="#1F2937">执行中</text>
+    <text x="855" y="214" text-anchor="middle" font-size="11.5" fill="#28527A">提货事件驱动</text>
+  </g>
+  <g>
+    <rect x="1020" y="160" width="150" height="72" rx="12" fill="#FAF3DD" stroke="#E7CF9E" stroke-width="2"/>
+    <text x="1095" y="193" text-anchor="middle" font-size="16" font-weight="700" fill="#8C6D12">待回单</text>
+    <text x="1095" y="214" text-anchor="middle" font-size="11.5" fill="#8C6D12">不可关闭 / 不可编辑</text>
+  </g>
+  <g>
+    <rect x="1260" y="160" width="170" height="72" rx="12" fill="#E9F2EB" stroke="#9FC6AA" stroke-width="2"/>
+    <text x="1345" y="193" text-anchor="middle" font-size="16" font-weight="700" fill="#1F2937">已完成</text>
+    <text x="1345" y="214" text-anchor="middle" font-size="11.5" fill="#2F6B4F">回单已回写</text>
+  </g>
+
+  <g>
+    <rect x="540" y="400" width="150" height="72" rx="12" fill="#FCF1F1" stroke="#E3BDBD" stroke-width="1.6"/>
+    <text x="615" y="433" text-anchor="middle" font-size="16" font-weight="700" fill="#A33A3A">发布失败</text>
+    <text x="615" y="454" text-anchor="middle" font-size="11.5" fill="#8A4B4B">可重推 / 可取消</text>
+  </g>
+  <g>
+    <rect x="780" y="400" width="150" height="72" rx="12" fill="#F3F5F3" stroke="#B9C2B9" stroke-width="1.6"/>
+    <text x="855" y="433" text-anchor="middle" font-size="16" font-weight="700" fill="#4B5563">已关闭</text>
+    <text x="855" y="454" text-anchor="middle" font-size="11.5" fill="#6B7280">终态，不可逆</text>
+  </g>
+  <g>
+    <rect x="300" y="400" width="150" height="72" rx="12" fill="#F3F5F3" stroke="#B9C2B9" stroke-width="1.6"/>
+    <text x="375" y="433" text-anchor="middle" font-size="16" font-weight="700" fill="#4B5563">已取消</text>
+    <text x="375" y="454" text-anchor="middle" font-size="11.5" fill="#6B7280">终态，不可逆</text>
+  </g>
+
+  <!-- main forward -->
+  <path d="M230 196 H300" fill="none" stroke="#2F6B4F" stroke-width="2" marker-end="url(#a)"/>
+  <text x="238" y="185" font-size="11.5" fill="#2F6B4F">审核</text>
+
+  <path d="M450 196 H540" fill="none" stroke="#2F6B4F" stroke-width="2" marker-end="url(#a)"/>
+  <text x="458" y="185" font-size="11.5" fill="#2F6B4F">发布</text>
+
+  <path d="M690 196 H780" fill="none" stroke="#2F6B4F" stroke-width="2" marker-end="url(#a)"/>
+  <text x="698" y="185" font-size="11.5" fill="#2F6B4F">E-TM-20 提货</text>
+
+  <path d="M930 196 H1020" fill="none" stroke="#2F6B4F" stroke-width="2" marker-end="url(#a)"/>
+  <text x="938" y="185" font-size="11.5" fill="#2F6B4F">E-TM-21 送达</text>
+
+  <path d="M1170 196 H1260" fill="none" stroke="#2F6B4F" stroke-width="2" marker-end="url(#a)"/>
+  <text x="1178" y="185" font-size="11.5" fill="#2F6B4F">E-TM-23 回单</text>
+
+  <!-- top bypass 新建 -> 已发布 -->
+  <path d="M155 160 C155 95 615 95 615 160" fill="none" stroke="#8A938A" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ag)"/>
+  <text x="320" y="112" font-size="11.5" fill="#6B7280">发布（可跳过审核）</text>
+
+  <!-- cancel / fail -->
+  <path d="M375 232 V400" fill="none" stroke="#8A938A" stroke-width="2" marker-end="url(#ag)"/>
+  <text x="385" y="320" font-size="11.5" fill="#6B7280">取消</text>
+
+  <path d="M155 232 V436 H300" fill="none" stroke="#8A938A" stroke-width="2" marker-end="url(#ag)"/>
+  <text x="168" y="360" font-size="11.5" fill="#6B7280">取消</text>
+
+  <path d="M155 232 V300 H615 V400" fill="none" stroke="#A33A3A" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="420" y="290" font-size="11.5" fill="#A33A3A">发布失败（TMS 生成失败）</text>
+
+  <path d="M615 400 V232" fill="none" stroke="#8A938A" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ag)"/>
+  <text x="625" y="320" font-size="11.5" fill="#6B7280">重推</text>
+
+  <path d="M540 436 H450" fill="none" stroke="#8A938A" stroke-width="2" marker-end="url(#ag)"/>
+  <text x="458" y="425" font-size="11.5" fill="#6B7280">取消</text>
+
+  <!-- close -->
+  <path d="M615 232 V360 H780 V400" fill="none" stroke="#8A938A" stroke-width="2" marker-end="url(#ag)"/>
+  <text x="625" y="352" font-size="11.5" fill="#6B7280">关闭（下游未生成运单）</text>
+
+  <path d="M855 232 V400" fill="none" stroke="#8A938A" stroke-width="2" marker-end="url(#ag)"/>
+  <text x="865" y="320" font-size="11.5" fill="#6B7280">关闭</text>
+
+  <!-- reverse -->
+  <path d="M1345 160 C1345 100 1095 100 1095 160" fill="none" stroke="#A33A3A" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ar)"/>
+  <text x="1170" y="118" font-size="11.5" fill="#A33A3A">E-TM-24 回单撤销（受控）</text>
+
+  <!-- notes -->
+  <rect x="1010" y="260" width="420" height="96" rx="8" fill="#FFFDF5" stroke="#E7CF9E" stroke-dasharray="4 3"/>
+  <text x="1026" y="286" font-size="12.5" font-weight="700" fill="#8C6D12">待回单规则</text>
+  <text x="1026" y="308" font-size="12" fill="#6B5A2A">签收（E-TM-21）后进入；等待 WMS 回单。</text>
+  <text x="1026" y="328" font-size="12" fill="#6B5A2A">不可关闭、不可编辑；回单回写（E-TM-23）后完成。</text>
+  <text x="1026" y="348" font-size="12" fill="#6B5A2A">超期/异常不改变状态，仅进异常池 POD_OVERDUE。</text>
+
+  <rect x="1010" y="400" width="420" height="86" rx="8" fill="#F7FAF7" stroke="#CFE0D4" stroke-dasharray="4 3"/>
+  <text x="1026" y="426" font-size="12.5" font-weight="700" fill="#2F6B4F">已完成规则</text>
+  <text x="1026" y="448" font-size="12" fill="#4B5563">回单已回传（正常/签收异常均算回单已回写）。</text>
+  <text x="1026" y="468" font-size="12" fill="#4B5563">仅允许 E-TM-24 回单撤销回退到待回单。</text>
+
+  <rect x="80" y="560" width="640" height="196" rx="9" fill="#FAFCFA" stroke="#DCE4DC"/>
+  <text x="98" y="588" font-size="13" font-weight="700" fill="#1F2937">评审关注</text>
+  <text x="98" y="614" font-size="12" fill="#4B5563">① 待回单为订单完成前置：不可关闭、不可编辑，仅回单回写（E-TM-23）后完成。</text>
+  <text x="98" y="638" font-size="12" fill="#4B5563">② 回单签收异常也置已完成；异常件数/差异走 WMS 货差与 BMS，不阻断订单完成。</text>
+  <text x="98" y="662" font-size="12" fill="#4B5563">③ 已完成仅允许 E-TM-24 回单撤销回退待回单，受结算/结案条件约束。</text>
+  <text x="98" y="686" font-size="12" fill="#4B5563">④ 历史流程缺回单节点：订单快照自动追加并告警，流程下次编辑须补配。</text>
+  <text x="98" y="710" font-size="12" fill="#4B5563">⑤ TMS 任务/计划在送达时完成，不等于 OMS 订单完成；两者边界需在评审确认。</text>
+  <text x="98" y="734" font-size="11.5" fill="#6B7280">来源：PRD-OM-001 V1.49 / PRD-OM-003 V1.16 / PRD-TM-006 V1.13</text>
+  <!-- legend -->
+  <line x1="48" y1="850" x2="86" y2="850" stroke="#2F6B4F" stroke-width="2"/>
+  <text x="94" y="854" font-size="11.5" fill="#4B5563">正向流转</text>
+  <line x1="180" y1="850" x2="218" y2="850" stroke="#8A938A" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="226" y="854" font-size="11.5" fill="#4B5563">取消 / 关闭 / 重推</text>
+  <line x1="350" y1="850" x2="388" y2="850" stroke="#A33A3A" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="396" y="854" font-size="11.5" fill="#4B5563">失败 / 回单撤销</text>
+</svg>

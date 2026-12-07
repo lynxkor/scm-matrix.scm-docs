@@ -53,9 +53,9 @@ OTWB 业务中台 · 原型演示包 V1.6
   - PRD-MD-013  工厂主数据  V1.1，含 PRD 文档
 
 订单管理 OMS（7 个）
-  - PRD-OM-001  订单管理  V1.49，含 PRD 文档
+  - PRD-OM-001  订单管理  V1.50，含 PRD 文档
   - PRD-OM-007  订单池  V1.4，含 PRD 文档
-  - PRD-OM-008  订单全链路监控  V1.2，含 PRD 文档
+  - PRD-OM-008  订单全链路监控  V1.3，含 PRD 文档
   - PRD-OM-006  单据类型  V1.1，含 PRD 文档
   - PRD-OM-003  订单流程配置  V1.16，含 PRD 文档
   - PRD-OM-004  合单规则  V1.31，含 PRD 文档
@@ -63,13 +63,13 @@ OTWB 业务中台 · 原型演示包 V1.6
 
 运输管理 TMS（21 个）
   - PRD-TM-001  运力池管理  V1.7，含 PRD 文档
-  - PRD-TM-002  运输计划  V1.36，含 PRD 文档
+  - PRD-TM-002  运输计划  V1.37，含 PRD 文档
   - PRD-TM-003  配载管理  V1.26，含 PRD 文档
   - PRD-TM-004  运输任务  V1.30，含 PRD 文档
   - PRD-TM-006  回单管理  V1.13，含 PRD 文档
-  - PRD-TM-007  系统参数配置  V1.11，含 PRD 文档
+  - PRD-TM-007  系统参数配置  V1.12，含 PRD 文档
   - PRD-TM-013  箱标签追溯  V1.1，含 PRD 文档
-  - PRD-TM-021  运输需求池  V1.4，含 PRD 文档
+  - PRD-TM-021  运输需求池  V1.5，含 PRD 文档
   - PRD-TM-008  司机主数据  V1.2，含 PRD 文档
   - PRD-TM-009  车辆主数据  V1.7，含 PRD 文档
   - PRD-TM-010  路线主数据  V3.5，含 PRD 文档
@@ -81,7 +81,7 @@ OTWB 业务中台 · 原型演示包 V1.6
   - PRD-TM-020  供应商组  V1.6，含 PRD 文档
   - PRD-TM-005  路线匹配规则  V1.19，含 PRD 文档
   - PRD-TM-015  承运商分配规则  V2.5，含 PRD 文档
-  - PRD-TM-016  运输异常池  V1.7，含 PRD 文档
+  - PRD-TM-016  运输异常池  V1.8，含 PRD 文档
   - PRD-TM-014  预约工作台  V1.9，含 PRD 文档
 
 结算管理 BMS（2 个）

@@ -273,7 +273,7 @@
               <div class="qitem"><div class="qlabel">运输类型</div>
                 <select class="sel" id="o-q3"><option>全部</option><option>自送</option><option>循环取货-专车</option><option>循环取货-拼车</option></select></div>
               <div class="qitem"><div class="qlabel">组单子状态</div>
-                <select class="sel" id="o-q4"><option>全部</option><option>组单等待中</option><option>未成组</option><option>未挂批</option></select></div>
+                <select class="sel" id="o-q4"><option>全部</option><option>待组单</option><option>未组单</option><option>未匹配路线</option></select></div>
               <div class="qitem"><div class="qlabel">当前节点</div>
                 <select class="sel" id="o-q5"><option>全部</option><option>订单审核</option><option>订单发布</option><option>发货订单生成</option><option>配载计划</option><option>运单生成</option><option>提货</option><option>送达</option><option>签收</option><option>回单</option></select></div>
               <div class="qitem"><div class="qlabel">节点超时</div>
@@ -304,7 +304,7 @@
           <div class="pager"><span>共 <b id="o-count">0</b> 条</span><span class="muted">第 1 页 / 共 1 页</span></div>
         </div>
         <div class="note-strip">
-          <b>演示导引：</b>①<b>组单等待段</b>（全链路唯一盲区）——OM-20261207-0102 显示"组单等待中·截止 12-08 05:40"（挂批事件，R-TM162），当前节点停在「订单发布」后；OM-20261206-0092 显示"未成组：到货时间超容差"＋异常标识，点击跳异常池；②<b>下游实时列</b>——OM-20261207-0105 演示下游查询失败标识与【重试下游状态】（R-OM77）；③<b>节点超时</b>——OM-20261206-0098 提货节点超时标红；④<b>循环取货「发货订单生成」＝成批</b>——OM-20261206-0088 组单等待结束后节点推进（R-OM43 V1.46）；⑤看板只读，一切处置经【跳转处理】到对应模块（R-OM75）。
+          <b>演示导引：</b>①<b>待组单阶段</b>（全链路唯一盲区）——OM-20261207-0102 显示"待组单·截止 12-08 05:40"（待组单事件，R-TM162），当前节点停在「订单发布」后；OM-20261206-0092 显示"未组单：到货时间超容差"＋异常标识，点击跳异常池；②<b>下游实时列</b>——OM-20261207-0105 演示下游查询失败标识与【重试下游状态】（R-OM77）；③<b>节点超时</b>——OM-20261206-0098 提货节点超时标红；④<b>循环取货「发货订单生成」＝组单</b>——OM-20261206-0088 待组单结束后节点推进（R-OM43 V1.46）；⑤看板只读，一切处置经【跳转处理】到对应模块（R-OM75）。
         </div>
       </section>
 
@@ -387,12 +387,12 @@ let orders = [
     chain:{pool:'OP-20261207-0031', batch:'—', plan:'', task:'', pod:'', bm:''},
     poolSeg:true },
   { no:'OM-20261206-0092', ext:'TWD-WMS-40117', st:'已发布', type:'循环取货-拼车', urg:'中',
-    node:'订单发布', nodeT:'26 小时', overdue:false, grp:{k:'未成组', reason:'到货时间超容差', exc:'EX-20261206-0011'},
+    node:'订单发布', nodeT:'26 小时', overdue:false, grp:{k:'未组单', reason:'到货时间超容差', exc:'EX-20261206-0011'},
     plan:'—', task:'—', car:'—', pod:'未开始', pay:'未结算', downFail:false,
     chain:{pool:'OP-20261205-0018', batch:'LB-20261206-0002', plan:'', task:'', pod:'', bm:''},
     poolSeg:true },
   { no:'OM-20261206-0110', ext:'ASN-SRM-88347', st:'已发布', type:'循环取货-专车', urg:'高',
-    node:'订单发布', nodeT:'5 小时', overdue:false, grp:{k:'未挂批', reason:'未匹配循环取货路线', exc:'EX-20261206-0015'},
+    node:'订单发布', nodeT:'5 小时', overdue:false, grp:{k:'未匹配路线', reason:'未匹配循环取货路线', exc:'EX-20261206-0015'},
     plan:'—', task:'—', car:'—', pod:'未开始', pay:'未结算', downFail:false,
     chain:{pool:'OP-20261206-0044', batch:'', plan:'', task:'', pod:'', bm:''},
     poolSeg:true },
@@ -453,10 +453,10 @@ let pools = [
 function grpCell(o){
   if (!o.grp) return '<span class="muted">—</span>';
   if (o.grp.k === '等待中')
-    return `<span class="status blue">组单等待中</span><div class="hint">截止 ${esc(o.grp.cut)}</div>`;
-  if (o.grp.k === '未成组')
-    return `<span class="status red">未成组</span><div class="hint">${esc(o.grp.reason)} · <a class="link" href="javascript:void(0)" onclick="jump('exc')">${esc(o.grp.exc)}</a></div>`;
-  return `<span class="status yellow">未挂批</span><div class="hint">${esc(o.grp.reason)} · <a class="link" href="javascript:void(0)" onclick="jump('exc')">${esc(o.grp.exc)}</a></div>`;
+    return `<span class="status blue">待组单</span><div class="hint">截止 ${esc(o.grp.cut)}</div>`;
+  if (o.grp.k === '未组单')
+    return `<span class="status red">未组单</span><div class="hint">${esc(o.grp.reason)} · <a class="link" href="javascript:void(0)" onclick="jump('exc')">${esc(o.grp.exc)}</a></div>`;
+  return `<span class="status yellow">未匹配路线</span><div class="hint">${esc(o.grp.reason)} · <a class="link" href="javascript:void(0)" onclick="jump('exc')">${esc(o.grp.exc)}</a></div>`;
 }
 function downCell(v, miss){
   if (miss) return '<span class="status yellow">查询失败</span>';
@@ -471,7 +471,7 @@ function renderStats(){
   const todayPub = orders.filter(o => o.st === '已发布' || o.st === '执行中').length;
   $('#stats').innerHTML = `
     <div class="stat"><div class="k">今日发布</div><div class="v">${todayPub}<small>单</small></div><div class="s">已发布＋执行中（今日活跃）</div></div>
-    <div class="stat"><div class="k">组单等待中</div><div class="v">${waiting}<small>单</small></div><div class="s">等待 ${orders.filter(o=>o.grp&&o.grp.k==='等待中').length} · 未成组 ${orders.filter(o=>o.grp&&o.grp.k==='未成组').length} · 未挂批 ${orders.filter(o=>o.grp&&o.grp.k==='未挂批').length}</div></div>
+    <div class="stat"><div class="k">待组单</div><div class="v">${waiting}<small>单</small></div><div class="s">等待 ${orders.filter(o=>o.grp&&o.grp.k==='等待中').length} · 未组单 ${orders.filter(o=>o.grp&&o.grp.k==='未组单').length} · 未匹配路线 ${orders.filter(o=>o.grp&&o.grp.k==='未匹配路线').length}</div></div>
     <div class="stat"><div class="k">节点超时</div><div class="v" style="color:var(--red)">${overdue}<small>单</small></div><div class="s">按流程超时提醒标红（PRD-OM-003）</div></div>
     <div class="stat"><div class="k">池单滞留预警</div><div class="v" style="color:#8C6D12">${poolWarn}<small>单</small></div><div class="s">黄 ${pools.filter(p=>p.warn==='黄色预警').length} · 红 ${pools.filter(p=>p.warn==='红色预警').length}（R-OM63）</div></div>`;
 }
@@ -483,7 +483,7 @@ function filteredOrders(){
     (!q.no || o.no.toLowerCase().includes(q.no) || (o.ext||'').toLowerCase().includes(q.no)) &&
     (q.st === '全部' || o.st === q.st) &&
     (q.type === '全部' || o.type === q.type) &&
-    (q.grp === '全部' || (o.grp ? (q.grp === '组单等待中' ? o.grp.k==='等待中' : (q.grp==='未成组' ? o.grp.k==='未成组' : o.grp.k==='未挂批')) : false)) &&
+    (q.grp === '全部' || (o.grp ? (q.grp === '待组单' ? o.grp.k==='等待中' : (q.grp==='未组单' ? o.grp.k==='未组单' : o.grp.k==='未匹配路线')) : false)) &&
     (q.node === '全部' || o.node === q.node) &&
     (q.od === '全部' || (q.od === '已超时') === !!o.overdue));
 }
@@ -586,17 +586,17 @@ function openDetail(kind, no){
     if (o.grp) {
       segs.push(`
       <div class="tl-seg-t">组单段 <span class="pill">运输需求池（R-TM162 事件）</span></div>
-      <div class="tl-item"><span class="tl-dot ${o.grp.k==='等待中'?'doing':(o.grp.k==='未成组'?'err':'warn')}"></span><div class="tl-main">
-        <div class="tl-name">${o.grp.k==='等待中' ? '已挂批·等待成批' : (o.grp.k==='未成组' ? '未成组' : '未挂批')}</div>
-        <div class="tl-meta">${o.grp.k==='等待中' ? `批次截止 ${esc(o.grp.cut)} · 到点自动成批` : `${esc(o.grp.reason)} · 异常 ${esc(o.grp.exc || '—')}（点击异常跳 PRD-TM-016 处置）`}</div>
+      <div class="tl-item"><span class="tl-dot ${o.grp.k==='等待中'?'doing':(o.grp.k==='未组单'?'err':'warn')}"></span><div class="tl-main">
+        <div class="tl-name">${o.grp.k==='等待中' ? '待组单·等待组单' : (o.grp.k==='未组单' ? '未组单' : '未匹配路线')}</div>
+        <div class="tl-meta">${o.grp.k==='等待中' ? `批次截止 ${esc(o.grp.cut)} · 到点自动组单` : `${esc(o.grp.reason)} · 异常 ${esc(o.grp.exc || '—')}（点击异常跳 PRD-TM-016 处置）`}</div>
       </div></div>`);
     }
     if (o.groupSeg) {
       const g = o.groupSeg;
       segs.push(`
-      <div class="tl-seg-t">组单段 <span class="pill">成批完成</span></div>
-      <div class="tl-item"><span class="tl-dot done"></span><div class="tl-main"><div class="tl-name">挂批等待</div><div class="tl-meta">截止 ${esc(g.cut)} · 到期成批触发</div></div></div>
-      <div class="tl-item"><span class="tl-dot done"></span><div class="tl-main"><div class="tl-name">成批 ${esc(g.batch)} → 计划 ${esc(g.plan)}</div><div class="tl-meta">「发货订单生成」节点以此时点完成（R-OM43 V1.46）</div></div></div>`);
+      <div class="tl-seg-t">组单段 <span class="pill">组单完成</span></div>
+      <div class="tl-item"><span class="tl-dot done"></span><div class="tl-main"><div class="tl-name">待待组单</div><div class="tl-meta">截止 ${esc(g.cut)} · 到期组单触发</div></div></div>
+      <div class="tl-item"><span class="tl-dot done"></span><div class="tl-main"><div class="tl-name">组单 ${esc(g.batch)} → 计划 ${esc(g.plan)}</div><div class="tl-meta">「发货订单生成」节点以此时点完成（R-OM43 V1.46）</div></div></div>`);
     }
     segs.push(`
       <div class="tl-seg-t">订单段 <span class="pill">流程快照 · ${esc(o.node)}${o.overdue ? '（超时）' : ''}</span></div>
