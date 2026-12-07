@@ -113,7 +113,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-007 系统参数配置 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 系统设置-系统参数配置 · V1.8（草稿） · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 系统设置-系统参数配置 · V1.10（草稿） · 模拟数据</div>
   </div>
   <div class="pb-role">当前角色
     <select id="role-sel" onchange="switchRole(this.value)">
@@ -291,7 +291,7 @@ const params=[
   {code:'TM_SPLIT_ALLOW_MANUAL',name:'允许人工调整段',summary:'是否允许调度增删段、改路线/时间窗（二期预留）',group:'计划与策略',type:'开关',value:'启用',def:'启用',
    options:['启用','停用'],effect:'即时生效',source:'PRD-TM-002 R-TM83',range:'启用/停用',unit:'',
    impact:'停用后仅系统拆段；异常池人工处理不受影响。'},
-  {code:'TM_LOOP_GROUP_WINDOW_MIN',name:'循环取货组单容差',summary:'取货时间窗相差多少分钟内可组同一环线',group:'计划与策略',type:'整数',value:'120',def:'120',
+  {code:'TM_LOOP_GROUP_WINDOW_MIN',name:'循环取货组单容差',summary:'要求到货时间相差多少分钟内可组同一环线',group:'计划与策略',type:'整数',value:'120',def:'120',
    options:[],effect:'新计划生效',source:'PRD-TM-002 R-TM80',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
    impact:'超出容差不组同一循环计划，按多个环线批次处理。'},
   {code:'TM_LOOP_MAX_STOPS',name:'环线最大停靠点数',summary:'单条循环计划最多几个取货停靠点',group:'计划与策略',type:'整数',value:'10',def:'10',

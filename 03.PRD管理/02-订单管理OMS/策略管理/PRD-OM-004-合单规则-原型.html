@@ -308,6 +308,17 @@
   .sub-h { font-weight: 600; font-size: 13px; color: var(--ink); margin: 16px 0 8px; display: flex; align-items: center; gap: 8px; }
   .sub-h:first-child { margin-top: 0; }
 
+  /* 子折叠块（准入条件等固定只读内容，默认折叠置底） */
+  .subsec { border: 1px dashed var(--line); border-radius: var(--radius-sm); margin-top: 16px; background: #FCFBFB; }
+  .subsec-h { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; background: var(--line-soft);
+              font-weight: 600; font-size: 13px; color: var(--ink); cursor: pointer; user-select: none; transition: background var(--t-fast); }
+  .subsec-h:hover { background: var(--brand-weak); }
+  .subsec-h .arrow { font-size: 10px; color: var(--brand); transition: transform var(--t-fast); display: inline-block; }
+  .subsec.closed .arrow { transform: rotate(-90deg); }
+  .subsec-h .cnt { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 400; }
+  .subsec-b { padding: 12px; border-top: 1px solid var(--line-soft); }
+  .subsec.closed .subsec-b { display: none; }
+
   /* Toast */
   #toast { position: fixed; left: 50%; top: 80px; transform: translateX(-50%); z-index: 300;
            display: flex; flex-direction: column; gap: 8px; align-items: center; }
@@ -345,7 +356,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-OM-004 合单规则 · 高保真交互原型</div>
-    <div class="pb-sub">订单管理 OMS · 策略管理-合单规则 · V1.25（草稿） · 覆盖 P1 规则列表 / P2 规则配置 / P3 规则详情 + D1~D6；按钮与 R-OM32~R-OM39 以模拟数据实现，含手动执行合单、合单引擎模拟（规则命中 → 可选条件分组 → 排除过滤 → 组内订单数控制），OMS 不计算装载率，发布后 TMS 可拆运输计划/任务</div>
+    <div class="pb-sub">订单管理 OMS · 策略管理-合单规则 · V1.31（草稿） · <b>一期不启用（二期预留）</b>——一期订单发布即一单一计划推送 TMS；本原型为二期启用设计预览 · 覆盖 P1 规则列表 / P2 规则配置 / P3 规则详情 + D1~D6；按钮与 R-OM32~R-OM39 以模拟数据实现，含手动执行合单、合单引擎模拟（规则命中 → 固定准入＋可选条件分组 → 排除过滤 → 组内订单数控制）；供应商/到货时间/发货收货地址为固定准入（V1.28），提货时间条件已移除，OMS 不计算装载率，发布后 TMS 可拆运输计划/任务</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 规则列表</button>
@@ -518,7 +529,7 @@
         </div>
 
         <div class="note-strip">
-          <b>演示导引：</b>①R-OM32 编码——新增时输入重复编码「MG-60001」提示已存在，编辑时编码只读；②R-OM33 优先级——列表按优先级升序，MG-60001 与 MG-60007 同为优先级 10，按编码升序 MG-60001 先命中；③R-OM34 范围——MG-60001 勾选「ASN ⇄ TWD拉动单」，两类可互合；候选状态固定为「待发布」，新建订单 OM-20261126-0014 不参与；④合单条件可选——MG-60001 关闭「供应商相同」，供应商 S-20002 的订单可与 S-20001 同组合并；开启后该订单将单独成组；⑤条件差异——紧急度「高」、要求到货时间不同的订单默认不并入主组，在规则配置中关闭对应开关即可合并；⑥「单张订单装载率 >100%」已取消——OM-20261126-0020（52 m³）本轮可正常并入，OMS 不再按装载率限制；⑦运输类型为固定准入条件——组内必须一致、不同运输类型不可同组；循环取货订单不参与 OMS 合单，由 TMS 组单（循环配送/分段二期预留）；⑧供应商为空的订单生成「供应商未匹配」异常；⑨点击【合单引擎模拟】查看 20 张演示订单的完整分组、未合并原因与异常。
+          <b>演示导引：</b>①R-OM32 编码——新增时输入重复编码「MG-60001」提示已存在，编辑时编码只读；②R-OM33 优先级——列表按优先级升序，MG-60001 与 MG-60007 同为优先级 10，按编码升序 MG-60001 先命中；③R-OM34 范围——MG-60001 勾选「ASN ⇄ TWD拉动单」，两类可互合；候选状态固定为「待发布」，新建订单 OM-20261126-0014 不参与；④固定准入（V1.28）——供应商/要求到货时间/发货收货地址为系统固定条件、不可关闭：OM-20261126-0030（供应商 S-20002，其余同 A 组）因供应商不同单独成组；⑤可选条件——紧急度「高」的订单默认不并入主组，关闭「紧急度一致」开关即可合并；要求到货时间不同（OM-20261126-0021）为固定条件差异，不可通过配置合并；⑥「单张订单装载率 >100%」已取消——OM-20261126-0020（52 m³）本轮可正常并入，OMS 不再按装载率限制；⑦运输类型为固定准入条件——组内必须一致、不同运输类型不可同组；循环取货订单不参与 OMS 合单，由 TMS 组单（循环配送/分段二期预留）；准入条件为系统固定项，在合单条件分区最下方默认折叠，点击标题展开查看；⑧供应商为空的订单生成「供应商未匹配」异常；⑨点击【合单引擎模拟】查看 20 张演示订单的完整分组、未合并原因与异常。
         </div>
       </section>
 
@@ -544,13 +555,16 @@
           </div>
         </div>
         <div class="dcard">
-          <div class="dcard-t">合单条件<span class="muted" style="font-weight:400;font-size:12px">（准入条件 + 可选分组条件 + 排除条件）</span></div>
+          <div class="dcard-t">合单条件<span class="muted" style="font-weight:400;font-size:12px">（可选分组条件 + 排除条件 + 准入条件）</span></div>
           <div class="dcard-b">
-            <div style="overflow-x:auto"><table class="d-tb" id="p3-conds"></table></div>
-            <div class="sub-h" style="margin-top:16px">可选分组条件（勾选即作为分组键）</div>
+            <div class="sub-h">可选分组条件（勾选即作为分组键）</div>
             <div class="condline" id="p3-optional"></div>
             <div class="sub-h">排除条件（任一命中即不可合并）</div>
             <div class="condline" id="p3-exclude"></div>
+            <div class="subsec closed" id="p3-access-sec">
+              <div class="subsec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>准入条件（不可逐项关闭）<span class="cnt">系统固定 11 项，只读；点击展开查看判定口径</span></div>
+              <div class="subsec-b"><div style="overflow-x:auto"><table class="d-tb" id="p3-conds"></table></div></div>
+            </div>
           </div>
         </div>
         <div class="dcard">
@@ -636,30 +650,37 @@
 
       <!-- 分区3 合单条件 -->
       <div class="sec">
-        <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>合单条件<span class="cnt">准入条件固定 + 可选分组条件逐项勾选</span></div>
+        <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>合单条件<span class="cnt">可选分组条件逐项勾选 + 固定准入条件锁定 + 排除条件固定；准入条件只读、默认折叠置底</span></div>
         <div class="sec-b">
-          <div class="sub-h">准入条件（不可逐项关闭）</div>
-          <div class="sub-tb-wrap">
-            <table class="sub-tb" style="min-width:720px">
-              <thead><tr><th style="width:44px">#</th><th style="width:180px">条件</th><th>判定口径</th><th style="width:110px">类型</th></tr></thead>
-              <tbody id="f-conds"></tbody>
-            </table>
-          </div>
-          <div class="sub-h" style="margin-top:16px">可选分组条件（勾选即作为分组键，未勾选不参与判定）</div>
+          <div class="sub-h">可选分组条件（勾选即作为分组键，未勾选不参与判定）</div>
           <div class="cond-switch-list">
             <div class="swrow"><div class="swmain"><div class="swlabel">收货工厂相同</div><div class="swhint">收货工厂代码一致（R-OM35）</div></div><span class="switch on" id="sw-factorySame" onclick="toggleCond('factorySame')"></span></div>
-            <div class="swrow"><div class="swmain"><div class="swlabel">供应商相同</div><div class="swhint">关闭时允许多供应商、多取货点，每单仍须非空（R-OM35/Q08）</div></div><span class="switch" id="sw-supplierSame" onclick="toggleCond('supplierSame')"></span></div>
-            <div class="swrow"><div class="swmain"><div class="swlabel">要求到货时间相同</div><div class="swhint">要求到货时间（单一时间点）精确一致（R-OM35）</div></div><span class="switch on" id="sw-arriveSame" onclick="toggleCond('arriveSame')"></span></div>
-            <div class="swrow"><div class="swmain"><div class="swlabel">要求提货时间相同</div><div class="swhint">要求提货时间（单一时间点）精确一致（R-OM35）</div></div><span class="switch on" id="sw-pickSame" onclick="toggleCond('pickSame')"></span></div>
-            <div class="swrow"><div class="swmain"><div class="swlabel">发货地址相同</div><div class="swhint">地址编码一致（R-OM35）</div></div><span class="switch on" id="sw-fromSame" onclick="toggleCond('fromSame')"></span></div>
-            <div class="swrow"><div class="swmain"><div class="swlabel">收货地址相同</div><div class="swhint">地址编码一致（R-OM35）</div></div><span class="switch on" id="sw-toSame" onclick="toggleCond('toSame')"></span></div>
             <div class="swrow"><div class="swmain"><div class="swlabel">紧急度一致</div><div class="swhint">DICT-026 一致（R-OM36）</div></div><span class="switch on" id="sw-urgencySame" onclick="toggleCond('urgencySame')"></span></div>
           </div>
+          <div class="sub-h">固定准入条件（V1.28，系统锁定、不可关闭）</div>
+          <div class="condline">
+            <span class="condtag">✓ 供应商相同</span>
+            <span class="condtag">✓ 要求到货时间相同</span>
+            <span class="condtag">✓ 发货地址相同</span>
+            <span class="condtag">✓ 收货地址相同</span>
+          </div>
+          <div class="hint" style="margin-top:6px">自送为供应商自行送达、一单一车一趟，不存在多供应商合单组；TMS 计划头为单点时间/单一起讫，上述条件固定一致以保证子单履约不失真（R-OM35）；「要求提货时间相同」已移除（V1.28）。</div>
           <div class="sub-h">排除条件（系统固定，任一命中即不可合并）</div>
           <div class="condline">
             <span class="condtag ban">✕ 危险品属性冲突</span>
             <span class="condtag ban">✕ 立即下发订单</span>
             <span class="condtag ban">✕ 订单已参与过本回合合单</span>
+          </div>
+          <div class="subsec closed" id="f-access-sec">
+            <div class="subsec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>准入条件（不可逐项关闭）<span class="cnt">系统固定 11 项，只读；点击展开查看判定口径</span></div>
+            <div class="subsec-b">
+              <div class="sub-tb-wrap">
+                <table class="sub-tb" style="min-width:720px">
+                  <thead><tr><th style="width:44px">#</th><th style="width:180px">条件</th><th>判定口径</th><th style="width:110px">类型</th></tr></thead>
+                  <tbody id="f-conds"></tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -870,28 +891,37 @@ const TRANSPORT_TYPES = ['自送','循环取货-专车','循环取货-拼车']; 
 const ACCESS_CONDS = [
   ['同域/同租户', '订单所属域一致', '系统固定'],
   ['候选订单状态', '仅待发布（新建订单须先审核，直接发布订单不参与）', '系统固定'],
-  ['供应商非空', '每张订单供应商代码非空（允许多供应商、多取货点）', '系统固定'],
+  ['供应商非空', '每张订单供应商代码非空（空值生成「供应商未匹配」异常）', '系统固定'],
   ['单据类型适配', '全部订单类型均在规则所选类型集合内', '规则配置'],
   ['订单场景适配', '订单场景一期固定「零部件」，规则场景恒为零部件', '规则配置'],
   ['运输类型相同', '组内订单运输类型必须一致；不同运输类型不可同组合并', '系统固定'],
-  ['运输类型范围', '循环取货-专车/拼车的订单不参与 OMS 合单；循环配送-专车/拼车（二期预留）同样不参与', '系统固定']
+  ['运输类型范围', '循环取货-专车/拼车的订单不参与 OMS 合单；循环配送-专车/拼车（二期预留）同样不参与', '系统固定'],
+  ['供应商相同', '供应商代码一致；自送一供应商一组，不存在多供应商合单组（V1.28）', '系统固定'],
+  ['要求到货时间相同', '要求到货时间（单一时间点）精确一致；TMS 计划头单点时间的前提（V1.28）', '系统固定'],
+  ['发货地址相同', '地址编码一致；自送计划单一起点（V1.28）', '系统固定'],
+  ['收货地址相同', '地址编码一致；自送计划单一终点（V1.28）', '系统固定']
 ];
 
-/* 可选分组条件（勾选即作为分组键，未勾选不参与判定） */
+/* 可选分组条件（勾选即作为分组键，未勾选不参与判定）——V1.28 收敛为 2 项 */
 const COND_DEFS = [
   { k:'factorySame', label:'收货工厂相同', short:'工厂', def:true, hint:'收货工厂代码一致（R-OM35）' },
-  { k:'fromSame', label:'发货地址相同', short:'发货', def:true, hint:'地址编码一致（R-OM35）' },
-  { k:'toSame', label:'收货地址相同', short:'收货', def:true, hint:'地址编码一致（R-OM35）' },
-  { k:'arriveSame', label:'要求到货时间相同', short:'到货', def:true, hint:'要求到货时间（单一时间点）精确一致（R-OM35）' },
-  { k:'pickSame', label:'要求提货时间相同', short:'提货', def:true, hint:'要求提货时间（单一时间点）精确一致（R-OM35）' },
-  { k:'supplierSame', label:'供应商相同', short:'供应商', def:false, hint:'关闭时允许多供应商、多取货点，每单仍须非空（R-OM35/Q08）' },
   { k:'urgencySame', label:'紧急度一致', short:'紧急', def:true, hint:'DICT-026 一致（R-OM36）' }
 ];
+/* 固定准入条件（V1.28，系统锁定不可关闭；引擎按 true 参与） */
+const FIXED_CONDS = [
+  { k:'supplierSame', label:'供应商相同', short:'供应商', hint:'自送一供应商一组，不存在多供应商合单组（V1.28）' },
+  { k:'arriveSame', label:'要求到货时间相同', short:'到货', hint:'单一时间点精确一致；TMS 计划头单点时间的前提（V1.28）' },
+  { k:'fromSame', label:'发货地址相同', short:'发货', hint:'自送计划单一起点（V1.28）' },
+  { k:'toSame', label:'收货地址相同', short:'收货', hint:'自送计划单一终点（V1.28）' }
+];
+const FIXED_KEYS = FIXED_CONDS.map(c => c.k);
+const ALL_CONDS = [...COND_DEFS, ...FIXED_CONDS];
 const COND_KEYS = COND_DEFS.map(c => c.k);
-const COND_FIELD = { factorySame:'factory', fromSame:'from', toSame:'to', arriveSame:'arriveTime', pickSame:'pickTime', supplierSame:'supp', urgencySame:'urgency' };
+const COND_FIELD = { factorySame:'factory', fromSame:'from', toSame:'to', arriveSame:'arriveTime', supplierSame:'supp', urgencySame:'urgency' };
 function defaultConds(){
   const o = {};
   COND_DEFS.forEach(c => o[c.k] = c.def);
+  FIXED_CONDS.forEach(c => o[c.k] = true);
   return o;
 }
 
@@ -899,44 +929,44 @@ function defaultConds(){
 let rules = [
   { id:'MG-60001', desc:'华东零部件干线：ASN 与 TWD拉动单可互相合并，每日 08:00 定时合单', pri:10, enabled:true,
     scenes:['零部件'], types:['ASN','TWD拉动单'], statuses:['待发布'],
-    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, pickSame:true, supplierSame:false, urgencySame:true},
+    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, supplierSame:true, urgencySame:true},
     slot:2, execMode:'定时执行', execTime:'08:00', maxOrders:20, eff:'2026-11-01', exp:'', referenced:true,
     creator:'赵策略', updater:'赵策略', createTime:'2026-11-02 09:12:00', updateTime:'2026-11-24 16:05:12' },
   { id:'MG-60007', desc:'华东干线并行规则：同优先级验证「按规则编码升序」命中原（R-OM33）', pri:10, enabled:true,
     scenes:['零部件'], types:['ASN'], statuses:['待发布'],
-    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, pickSame:true, supplierSame:false, urgencySame:true},
+    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, supplierSame:true, urgencySame:true},
     slot:2, execMode:'定时执行', execTime:'08:00', maxOrders:25, eff:'2026-11-08', exp:'', referenced:false,
     creator:'赵策略', updater:'赵策略', createTime:'2026-11-08 10:20:00', updateTime:'2026-11-20 11:32:41' },
-  { id:'MG-60004', desc:'港口出口：调拨单合单，供应商相同开启，发布时执行', pri:15, enabled:true,
+  { id:'MG-60004', desc:'港口出口：调拨单合单，紧急度不限，发布时执行', pri:15, enabled:true,
     scenes:['零部件'], types:['调拨单'], statuses:['待发布'],
-    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, pickSame:true, supplierSame:true, urgencySame:false},
+    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, supplierSame:true, urgencySame:false},
     slot:4, execMode:'发布时执行', execTime:'', maxOrders:10, eff:'2026-11-10', exp:'', referenced:true,
     creator:'赵策略', updater:'赵策略', createTime:'2026-11-10 14:00:00', updateTime:'2026-11-26 09:18:22' },
-  { id:'MG-60002', desc:'华南配送：ASN 与调拨单合并，每 30 分钟周期执行，允许多供应商', pri:20, enabled:true,
+  { id:'MG-60002', desc:'华南配送：ASN 与调拨单合并，每 30 分钟周期执行，紧急度不限', pri:20, enabled:true,
     scenes:['零部件'], types:['ASN','调拨单'], statuses:['待发布'],
-    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, pickSame:true, supplierSame:false, urgencySame:false},
+    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, supplierSame:true, urgencySame:false},
     slot:4, execMode:'周期执行', execTime:'30', maxOrders:10, eff:'2026-11-05', exp:'', referenced:true,
     creator:'赵策略', updater:'赵策略', createTime:'2026-11-05 10:12:33', updateTime:'2026-11-25 18:40:05' },
   { id:'MG-60003', desc:'调拨单兜底合单：手动触发，5 张上限，允许新建订单', pri:30, enabled:true,
     scenes:['零部件'], types:['调拨单'], statuses:['待发布'],
-    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, pickSame:true, supplierSame:true, urgencySame:true},
+    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, supplierSame:true, urgencySame:true},
     slot:8, execMode:'手动执行', execTime:'', maxOrders:5, eff:'2026-11-01', exp:'', referenced:false,
     creator:'赵策略', updater:'赵策略', createTime:'2026-11-01 16:20:18', updateTime:'2026-11-01 16:20:18' },
   { id:'MG-60005', desc:'自送合单（已被 MG-60002 取代，停用留档）', pri:40, enabled:false,
     scenes:['零部件'], types:['ASN','调拨单'], statuses:['待发布'],
-    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, pickSame:true, supplierSame:false, urgencySame:true},
+    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, supplierSame:true, urgencySame:true},
     slot:2, execMode:'定时执行', execTime:'09:00', maxOrders:30, eff:'2026-09-01', exp:'', referenced:false,
     creator:'赵策略', updater:'赵策略', createTime:'2026-09-01 09:00:00', updateTime:'2026-11-12 15:10:00' },
   { id:'MG-60006', desc:'双十一大促临时合单（已过失效日期）', pri:5, enabled:true,
     scenes:['零部件'], types:['ASN'], statuses:['待发布'],
-    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, pickSame:true, supplierSame:false, urgencySame:false},
+    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, supplierSame:true, urgencySame:false},
     slot:2, execMode:'定时执行', execTime:'07:00', maxOrders:30, eff:'2026-11-01', exp:'2026-11-20', referenced:true,
     creator:'赵策略', updater:'赵策略', createTime:'2026-11-01 08:00:00', updateTime:'2026-11-21 09:05:00' }
 ];
 
 /* ================= 模拟候选订单 ================= */
 const SIM_ORDERS = [
-  /* A 组：零部件 / 同收货工厂·发货/收货地址·时间点（供应商可不同） */
+  /* A 组：零部件 / 同收货工厂·发货/收货地址·到货时间点（供应商相同为固定准入） */
   { id:'OM-20261126-0011', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
     from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
     pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:12.4, wt:2100,
@@ -985,7 +1015,7 @@ const SIM_ORDERS = [
     from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
     pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:9.0, wt:1300,
     status:'待发布', createTime:'2026-11-26 10:05:00' },
-  /* B 组：零部件调拨单，规则 MG-60004（供应商相同开启 / 紧急度不限制） */
+  /* B 组：零部件调拨单，规则 MG-60004（紧急度不限；供应商相同为固定准入） */
   { id:'OM-20261126-0022', scene:'零部件', type:'调拨单', factory:'宁波北仑工厂', supp:'S-20002', carr:'CY-10002',
     from:'AD-80007', to:'AD-80003', transportType:'自送', tmode:'快递', urgency:'中', danger:'否',
     pickTime:'2026-11-27 09:00', arriveTime:'2026-11-28 10:00', vol:7.4, wt:1200,
@@ -1008,12 +1038,12 @@ const SIM_ORDERS = [
     from:'AD-80004', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'低', danger:'否',
     pickTime:'2026-11-27 10:00', arriveTime:'2026-11-28 14:00', vol:20.0, wt:3500,
     status:'待发布', createTime:'2026-11-26 12:10:00' },
-  /* E：零部件调拨单，供应商与 B 组不同，供应商相同开启时单独成组 */
+  /* E：零部件调拨单，供应商与 B 组不同，固定准入下单独成组 */
   { id:'OM-20261126-0027', scene:'零部件', type:'调拨单', factory:'广州黄埔工厂', supp:'S-20004', carr:'CY-10003',
     from:'AD-80001', to:'AD-80004', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
     pickTime:'2026-11-27 14:00', arriveTime:'2026-11-29 14:00', vol:25.0, wt:4000,
     status:'待发布', createTime:'2026-11-26 13:00:00' },
-  /* F：与 A 组同条件但不同供应商，供应商相同关闭时并入 A 组 */
+  /* F：与 A 组同条件但供应商不同，固定准入下单独成组（V1.28 前可关闭合并） */
   { id:'OM-20261126-0030', scene:'零部件', type:'ASN', factory:'上海青浦工厂', supp:'S-20002', carr:'CY-10002',
     from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
     pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:7.0, wt:1000,
@@ -1210,7 +1240,6 @@ function groupKey(o, r){
     c.fromSame ? o.from : '',
     c.toSame ? o.to : '',
     c.arriveSame ? o.arriveTime : '',
-    c.pickSame ? o.pickTime : '',
     c.supplierSame ? o.supp : '',
     o.transportType,
     c.urgencySame ? o.urgency : ''
@@ -1221,7 +1250,6 @@ function condValues(o, r){
   if (c.factorySame) p.push(['收货工厂', o.factory]);
   if (c.fromSame) p.push(['发货地址', `${o.from} ${ADDRESSES[o.from] || ''}`]);
   if (c.toSame) p.push(['收货地址', `${o.to} ${ADDRESSES[o.to] || ''}`]);
-  if (c.pickSame) p.push(['要求提货时间', o.pickTime]);
   if (c.arriveSame) p.push(['要求到货时间', o.arriveTime]);
   if (c.supplierSame) p.push(['供应商', `${o.supp} ${SUPPLIERS[o.supp] || ''}`]);
   p.push(['运输类型', o.transportType]);
@@ -1294,7 +1322,7 @@ function simulate(){
     if (!cands.length) { u.why = '同组仅 1 张（<2），不合并（R-OM37）'; return; }
     const g = cands[0];
     let reason = null;
-    for (const c of COND_DEFS) {
+    for (const c of ALL_CONDS) {
       if (!u.rule.conds[c.k]) continue;
       const f = COND_FIELD[c.k];
       if (u.o[f] !== g.sample[f]) {
@@ -1387,7 +1415,7 @@ function runSim(){
           <td>${esc(e.desc)}</td>
         </tr>`).join('') || '<tr><td colspan="6" class="empty">无异常</td></tr>'}
       </tbody></table></div>
-    <div class="hint" style="margin-top:12px">模拟口径：按优先级升序遍历启用规则，每张订单命中首个适用规则（R-OM33）；运输类型固定参与分组，不同运输类型不可同组；其余分组条件按规则勾选，未勾选不参与（R-OM35）；同一订单只被合并一次（R-OM38）。OMS 只合并订单，不计算装载率、不限制车型；发布后 TMS 可按实际运力拆运输计划/任务（V1.23）。</div>`;
+    <div class="hint" style="margin-top:12px">模拟口径：按优先级升序遍历启用规则，每张订单命中首个适用规则（R-OM33）；固定准入条件（运输类型、供应商、要求到货时间、发货/收货地址）恒参与分组；可选条件（收货工厂、紧急度）按规则勾选，未勾选不参与（R-OM35）；同一订单只被合并一次（R-OM38）。OMS 只合并订单，不计算装载率、不限制车型；发布后 TMS 可按实际运力拆运输计划/任务（V1.23）。</div>`;
 
   $('#sim-result').innerHTML = html;
   $('#sim-result').classList.remove('hidden');
@@ -1396,6 +1424,7 @@ function runSim(){
 
 /* ================= P2 表单 ================= */
 function toggleCond(key){
+  if (FIXED_KEYS.includes(key)) return;   /* 固定准入条件不可关闭（V1.28） */
   draft.conds[key] = !draft.conds[key];
   const el = $('#sw-' + key);
   if (el) el.classList.toggle('on', draft.conds[key]);
@@ -1493,6 +1522,7 @@ function openForm(mode, id){
   $('#f-max').value = draft.maxOrders;
   formDirty = false;
   renderPills(); renderCondTable(); renderCondSwitches(); onExecModeChange();
+  $('#f-access-sec').classList.add('closed');   /* 准入条件每次打开默认折叠 */
   const mb = $('#dlg-p2 .modal-b'); if (mb) mb.scrollTop = 0;
   openModal('dlg-p2');
 }
@@ -1516,7 +1546,7 @@ function saveForm(){
   if (!draft.scenes.length) { toast('请选择订单场景', 'error'); return; }
   if (!draft.types.length) { toast('请至少选择 1 个单据类型（R-OM34）', 'error'); return; }
   const statuses = ['待发布'];
-  if (!COND_KEYS.some(k => draft.conds[k])) { toast('请至少开启 1 个合单条件（R-OM35）', 'error'); return; }
+  /* 固定准入条件（供应商/到货时间/发货收货地址）恒开启，可选条件允许全部关闭（V1.28） */
   const execMode = $('#f-exec-mode').value;
   let execTime = $('#f-exec-time').value.trim();
   if (execMode === '定时执行') {
@@ -1550,6 +1580,7 @@ function saveForm(){
 function openDetail(id){
   const r = rules.find(x => x.id === id); if (!r) return;
   currentDetailId = id;
+  $('#p3-access-sec').classList.add('closed');   /* 准入条件每次打开默认折叠 */
   const expired = r.exp && r.exp < DEMO_TODAY;
   const F = (label, val) => `<div class="detail-field"><span>${label}</span><strong>${val}</strong></div>`;
   $('#p3-title').textContent = `规则详情 · ${id}`;
@@ -1575,6 +1606,8 @@ function openDetail(id){
       <td><span class="status gray">${esc(c[2])}</span></td></tr>`).join('') + `</tbody>`;
   $('#p3-optional').innerHTML = COND_DEFS.map(c =>
     `<span class="condtag ${r.conds[c.k] ? '' : 'lock'}">${r.conds[c.k] ? '✓' : '—'} ${esc(c.label)}：${r.conds[c.k] ? '开启' : '关闭'}</span>`
+  ).join('') + FIXED_CONDS.map(c =>
+    `<span class="condtag">✓ ${esc(c.label)}：固定准入（V1.28）</span>`
   ).join('');
   $('#p3-exclude').innerHTML =
     '<span class="condtag ban">✕ 危险品属性冲突</span>' +

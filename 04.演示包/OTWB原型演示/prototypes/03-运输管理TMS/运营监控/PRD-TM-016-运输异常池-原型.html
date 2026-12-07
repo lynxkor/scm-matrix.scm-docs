@@ -175,6 +175,7 @@ const EXC = {
   LOOP_GROUP_FAIL:     {name:'循环组单不满足',level:'警告', source:'拆段组单',  blocking:'是', sug:'调整订单或人工组单'},
   AUTO_LOAD_FAIL:      {name:'自动配载失败', level:'严重', source:'自动配载',   blocking:'是', sug:'跳转配载人工处理或重试'},
   HANDOVER_DIFF:       {name:'段间交接差异（二期预留）', level:'严重', source:'段间交接',   blocking:'是', sug:'核对交接件数/箱标签后放行'},
+  POD_OVERDUE:         {name:'回单超期未回传', level:'警告', source:'回单回传', blocking:'否', sug:'跟进 WMS 回传；回传后自动闭环'},
   PARTIAL_CANCEL:      {name:'部分段取消（二期预留）',   level:'严重', source:'执行',       blocking:'是', sug:'重排、补段或关闭计划'},
   PLAN_GEN_FAIL:       {name:'计划生成失败', level:'严重', source:'计划生成',   blocking:'是', sug:'重推或修正主数据后重试'},
   WINDOW_MISSING:      {name:'计划时间缺失',   level:'警告', source:'计划生成',   blocking:'是', sug:'维护计划提货/计划到货时间'}

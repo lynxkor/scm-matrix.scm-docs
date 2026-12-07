@@ -123,7 +123,7 @@
 </style>
 </head>
 <body>
-<div style="background:#FAF6EA;border-bottom:1px solid #EFE3BF;color:#8C6D12;padding:10px 16px;font-size:13px">回单由 <b>WMS 收货回传</b> 生成，运输任务送达不生成回单；本页附件与签收结果只读，不提供上传。</div>
+<div style="background:#FAF6EA;border-bottom:1px solid #EFE3BF;color:#8C6D12;padding:10px 16px;font-size:13px">回单由 <b>WMS 收货回传</b> 生成，<b>正常回传直接签收</b>（无需人工）；回单生成后向 OMS 发 <b>E-TM-23</b>，订单由「待回单」置「已完成」；仅“回传异常/超期”补录或“已撤销”重签。</div>
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-006 回单管理 · 高保真交互原型</div>
@@ -165,7 +165,7 @@
         <div class="fitem"><div class="flabel">关联订单号</div><input class="txt" id="q-oms" placeholder="模糊匹配"></div>
         <div class="fitem"><div class="flabel">关联计划号</div><input class="txt" id="q-plan" placeholder="模糊匹配"></div>
         <div class="fitem"><div class="flabel">签收状态</div>
-          <select class="sel" id="q-status"><option value="">全部</option><option>待签收</option><option>已签收</option><option>签收异常</option><option>已撤销</option><option>已作废</option></select>
+          <select class="sel" id="q-status"><option value="">全部</option><option>回传异常</option><option>已签收</option><option>签收异常</option><option>已撤销</option><option>已作废</option></select>
         </div>
         <div class="fitem"><div class="flabel">签收结果</div>
           <select class="sel" id="q-result"><option value="">全部</option><option>正常</option><option>异常</option></select>
@@ -209,7 +209,7 @@
     </div>
 
     <div class="note">
-      演示数据覆盖全部签收状态：POD-…0001 已签收（2 计划 / 3 订单，里程取路线标准里程）、POD-…0002 待签收（可签收，含异常校验）、POD-…0003 签收异常（2 条异常记录）、POD-…0004 已签收且已结算且任务已结案（锁定撤销/异常/附件增删）、POD-…0005 已撤销（可凭原回单号重新签收）、POD-…0006 已作废（任务取消）、POD-…0008/0009 属誉鼎物流（切换角色为承运商操作员验证数据权限）。<br>
+      演示数据覆盖全部签收状态：POD-…0001 已签收（2 计划 / 3 订单，里程取路线标准里程）、POD-…0002 回传异常（可补录，含异常校验）、POD-…0003 签收异常（2 条异常记录）、POD-…0004 已签收且已结算且任务已结案（锁定撤销/异常/附件增删）、POD-…0005 已撤销（可凭原回单号重新签收）、POD-…0006 已作废（任务取消）、POD-…0008/0009 属誉鼎物流（切换角色为承运商操作员验证数据权限）。<br>
       规则演示：① 签收——签收时间须 ≥ 实际到货时间且 ≤ 当前时间，签收结果=异常时异常类型/件数/说明必填且件数合计不得超过签收件数；② 撤销签收——已结算或任务已结案时按钮置灰并提示"该回单已结算，不可撤销签收"；撤销后任务回运输中、车辆不回占、沿用原回单号可重新签收；③ 异常录入——异常记录只增不删，累计件数受限；④ 附件——最多 9 个、单个 ≤10MB、仅 jpg/png/pdf，已结算仅可预览下载；⑤ 里程——按"路线标准里程→轨迹里程→人工录入"取值并标识来源，取不到标「待补」、由调度【里程修正】；Q13 计费口径未定，原型只演示取数与来源标识，不涉及计费规则。<br>
       ⑥ 箱标签（V1.4）：P1 可按箱标签号反查回单；关联订单明细展示每行箱标签数，新增「箱标签核对」子表按停靠点展示标签状态/签收结果/异常归属；签收弹窗展示本停靠点箱标签数；异常录入可选填关联箱标签号（须属于本回单）；【追溯】跳转 PRD-TM-013 箱标签追溯原型；一期不做扫码核对。
     </div>
@@ -446,7 +446,7 @@ let records=[
   },
   {
     id:'POD-20261128-0002', task:'TT-20261128-0102', plate:'浙G·33333', driver:'陈师傅', carrier:'宏图物流',
-    status:'待签收', result:'', taskStatus:'运输中',
+    status:'回传异常', result:'', taskStatus:'已签收',
     from:'金华金东一厂', to:'杭州钱塘工厂', fromCode:'ADDR-20015', toCode:'ADDR-30022',
     route:'RT-003 金东→钱塘调拨线', mileage:128.5, mileSrc:'轨迹里程', mRoute:126.0, mTrack:128.5,
     settle:'未结算', settleNo:'', arriveTime:'2026-11-28 14:40', signTime:'',
@@ -548,7 +548,7 @@ let records=[
   },
   {
     id:'POD-20261128-0008', task:'TT-20261128-0120', plate:'浙B·55555', driver:'赵师傅', carrier:'誉鼎物流',
-    status:'待签收', result:'', taskStatus:'运输中',
+    status:'回传异常', result:'', taskStatus:'已签收',
     from:'上海嘉定仓', to:'金华金东二厂', fromCode:'ADDR-11008', toCode:'ADDR-20031',
     route:'RT-011 上海西北→金义区域线', mileage:310.0, mileSrc:'路线标准里程', mRoute:310.0, mTrack:null,
     settle:'未结算', settleNo:'', arriveTime:'2026-11-28 13:10', signTime:'',
@@ -618,7 +618,7 @@ function labelTrace(code){
 function scoped(){ return role==='carrier' ? records.filter(r=>r.carrier===MY_CARRIER) : records.slice(); }
 function own(r){ return role!=='carrier' || r.carrier===MY_CARRIER; }
 function isOps(){ return role==='sched'||role==='carrier'; }
-function canSign(r){ return isOps()&&own(r)&&['待签收','已撤销'].includes(r.status)&&r.taskStatus==='运输中'; }
+function canSign(r){ return isOps()&&own(r)&&((r.status==='回传异常'&&r.taskStatus==='已签收')||(r.status==='已撤销'&&r.taskStatus==='运输中')); }
 function canRevoke(r){ return isOps()&&own(r)&&['已签收','签收异常'].includes(r.status)&&r.taskStatus==='已签收'&&r.settle==='未结算'; }
 function canExcept(r){ return isOps()&&own(r)&&['已签收','签收异常'].includes(r.status)&&r.settle==='未结算'; }
 function canUpload(r){ return isOps()&&own(r)&&['已签收','签收异常'].includes(r.status)&&r.settle==='未结算'; }
@@ -631,7 +631,7 @@ function cur(){ return records.find(r=>r.id===currentId); }
 /* ========== 通用 ========== */
 function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
 function statusTag(s){
-  const map={'待签收':'gray','已签收':'green','签收异常':'red','已撤销':'yellow','已作废':'gray'};
+  const map={'待签收':'gray','已签收':'green','签收异常':'red','已撤销':'yellow','已作废':'gray','回传异常':'red'};
   return `<span class="tag ${map[s]||'gray'}">${esc(s)}</span>`;
 }
 function resultTag(v){
@@ -670,7 +670,7 @@ function p2tab(t){
 /* ========== 列表 ========== */
 function renderStats(){
   const base=scoped();
-  const keys=['总计','待签收','已签收','签收异常','已撤销','已作废'];
+  const keys=['总计','待签收','回传异常','已签收','签收异常','已撤销','已作废'];
   const active=document.getElementById('q-status').value||'总计';
   document.getElementById('stats').innerHTML=keys.map(k=>{
     const n=k==='总计'?base.length:base.filter(r=>r.status===k).length;
@@ -738,7 +738,7 @@ function renderList(){
       <td>${settleTag(r.settle)}${r.taskStatus==='已完成'?'<div class="muted" style="font-size:11px;margin-top:2px">任务已结案</div>':''}</td>
       <td><div class="c-act">
         <button class="act" onclick="openDetail('${r.id}')">详情</button>
-        <button class="act" onclick="openSign('${r.id}')" ${canSign(r)?'':'disabled'} title="${canSign(r)?'签收':'仅待签收且任务运输中可签收'}">签收</button>
+        <button class="act" onclick="openSign('${r.id}')" ${canSign(r)?'':'disabled'} title="${canSign(r)?'补录/重签':'仅回传异常或已撤销可人工处理'}">补录/重签</button>
         <button class="act" onclick="openRevoke('${r.id}')" ${canRevoke(r)?'':'disabled'} title="${canRevoke(r)?'撤销签收':r.settle==='已结算'?'该回单已结算，不可撤销签收':'仅已签收/签收异常、任务已签收未结案且未结算可撤销'}">撤销</button>
         <button class="act" onclick="openExcept('${r.id}')" ${canExcept(r)?'':'disabled'} title="${canExcept(r)?'签收异常录入':r.settle==='已结算'?'该回单已结算，不可录入异常':'仅已签收/签收异常且未结算可录入'}">异常</button>
         <button class="act" onclick="openAttach('${r.id}')">附件</button>
@@ -874,7 +874,7 @@ function openDetail(id){
   const setBtn=(id,ok,title)=>{
     const b=document.getElementById(id); b.disabled=!ok; b.title=title||'';
   };
-  setBtn('p2-sign-btn',canSign(r),canSign(r)?'签收':'仅待签收且任务运输中可签收');
+  setBtn('p2-sign-btn',canSign(r),canSign(r)?'补录/重签':'仅回传异常或已撤销可人工处理');
   setBtn('p2-revoke-btn',canRevoke(r),canRevoke(r)?'撤销签收':r.settle==='已结算'?'该回单已结算，不可撤销签收':'仅任务已签收未结案且回单未结算可撤销');
   setBtn('p2-except-btn',canExcept(r),canExcept(r)?'签收异常录入':'仅已签收/签收异常且未结算可录入');
   setBtn('p2-mile-btn',canMileage(r),role!=='sched'?'仅调度可修正里程':r.settle==='已结算'?'该回单已结算，不可修正里程':'里程修正');

@@ -119,7 +119,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-002 运输计划 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运输管理-运输计划 · V1.25（草稿） · 自送 / 循环取货-专车 / 循环取货-拼车（一期）· 分段/循环配送二期预留 · 段与停靠点 · 箱标签快照与追溯 · P2 子 Tab</div>
+    <div class="pb-sub">运输管理 TMS · 运输管理-运输计划 · V1.30（草稿） · 自送 / 循环取货-专车 / 循环取货-拼车（一期）· 分段/循环配送二期预留 · 段与停靠点 · 箱标签快照与追溯 · P2 子 Tab</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" id="tab-p1" onclick="showTab('p1')">运输计划列表</button>
@@ -142,6 +142,8 @@
         <div class="fitem"><div class="flabel">收货工厂</div><input class="txt" id="q-factory" placeholder="工厂名称"></div>
         <div class="fitem"><div class="flabel">计划状态</div>
           <select class="sel" id="q-status"><option value="">全部</option><option>待配载</option><option>部分配载</option><option>已配载</option><option>已接单</option><option>已发运</option><option>已完成</option><option>已取消</option></select>
+          <div class="fitem"><div class="flabel">回单状态</div>
+            <select class="sel" id="q-pod"><option value="">全部</option><option>未开始</option><option>待回传</option><option>部分回传</option><option>已回传</option><option>回传异常</option><option>超期</option></select></div>
         </div>
         <div class="fitem"><div class="flabel">承运商</div><input class="txt" id="q-carr" placeholder="代码/名称；输入「待指派」筛选未匹配"></div>
         <div class="fitem"><div class="flabel">要求提货日期</div><input class="txt" id="q-date" type="date"></div>
@@ -163,7 +165,7 @@
         <table class="sticky-act">
           <thead><tr>
             <th>运输计划号</th><th style="width:96px">运输类型</th><th style="min-width:155px">主单OMS订单号 / 来源</th><th style="min-width:160px">供应商（汇总）/ 收货工厂</th><th>承运商</th>
-            <th style="min-width:180px">发货/收货地址</th><th style="min-width:145px">路线</th><th>要求提货 → 到货</th><th>计划状态</th><th style="min-width:145px">配载进度</th><th style="width:90px">箱标签</th><th style="width:250px">操作</th>
+            <th style="min-width:180px">发货/收货地址</th><th style="min-width:145px">路线</th><th>要求提货 → 到货</th><th>计划状态</th><th>回单状态</th><th style="min-width:145px">配载进度</th><th style="width:90px">箱标签</th><th style="width:250px">操作</th>
           </tr></thead>
           <tbody id="p1-body"></tbody>
         </table>
@@ -506,6 +508,7 @@ function renderList(){
   const qSupp=document.getElementById('q-supp').value.trim();
   const qFactory=document.getElementById('q-factory').value.trim();
   const qStatus=document.getElementById('q-status').value;
+  const qPod=document.getElementById('q-pod').value;
   const qCarr=document.getElementById('q-carr').value.trim();
   const qDate=document.getElementById('q-date').value;
   const qUrg=document.getElementById('q-urg').value;
@@ -517,6 +520,7 @@ function renderList(){
     (!qSupp||p.supplier.includes(qSupp)) &&
     (!qFactory||(p.factory||'').includes(qFactory)) &&
     (!qStatus||p.status===qStatus) &&
+    (!qPod||planPod(p)===qPod) &&
     (!qCarr||(qCarr==='待指派'?!p.carrier:carrName(p.carrier).includes(qCarr))) &&
     (!qDate||p.pickupDate===qDate) &&
     (!qUrg||p.urgency===qUrg) &&
@@ -539,6 +543,7 @@ function renderList(){
       <td>${p.route?`<div class="ellip mono" style="max-width:150px" title="${esc(p.route)}">${esc(p.route)}</div><span class="muted" style="font-size:11px">${esc(p.routeSource||'')}</span>`:'<span class="muted">未匹配</span>'}</td>
       <td>${esc(p.pickupDate)}<br><span class="muted">${esc(p.deliveryDate)}</span></td>
       <td>${statusTag(p.status)}</td>
+      <td>${planPodTag(planPod(p))}</td>
       <td><div class="mono" style="font-size:12px">${p.allocPcs}/${p.totalPcs}</div><div class="bar" style="width:90px;margin-top:3px"><i style="width:${Math.min(100,Math.round(p.allocPcs/p.totalPcs*100))}%"></i></div></td>
       <td>${totalLabels(p)?`<a class="link mono" href="javascript:void(0)" onclick="openDetail('${p.id}');setTimeout(()=>p2Tab('labels'),80)">${totalLabels(p)} 个</a>`:'<span class="muted">—</span>'}</td>
       <td><div class="c-act">
@@ -550,8 +555,22 @@ function renderList(){
     </tr>`;
   }).join('');
 }
+function planPod(p){
+  if(p.podStatus)return p.podStatus;
+  if(p.status==='已完成')return '已回传';
+  if(p.status==='已发运')return '待回传';
+  return '未开始';
+}
+function planPodTag(s){
+  if(s==='已回传')return '<span class="tag green">已回传</span>';
+  if(s==='回传异常')return '<span class="tag red">回传异常</span>';
+  if(s==='超期')return '<span class="tag red">超期</span>';
+  if(s==='部分回传')return '<span class="tag orange">部分回传</span>';
+  if(s==='待回传')return '<span class="tag orange">待回传</span>';
+  return '<span class="muted">—</span>';
+}
 function resetQuery(){
-  ['q-id','q-oms','q-supp','q-factory','q-status','q-carr','q-date','q-urg','q-route','q-label'].forEach(id=>document.getElementById(id).value='');
+  ['q-id','q-oms','q-supp','q-factory','q-status','q-pod','q-carr','q-date','q-urg','q-route','q-label'].forEach(id=>document.getElementById(id).value='');
   renderList();
 }
 function showTab(t){
