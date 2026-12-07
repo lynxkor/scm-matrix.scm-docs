@@ -229,6 +229,18 @@
   .dfield > span:first-child { display: block; color: var(--muted); font-size: 12px; }
   .dfield strong { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--ink); word-break: break-all; }
 
+  /* ===== P2 详情子 Tab（与订单管理详情 P3 统一形式） ===== */
+  .subtabs { display: flex; gap: 4px; align-items: flex-end; }
+  .subtab { border: 0; background: none; padding: 12px 14px; font-size: 14px; color: var(--muted);
+            border-bottom: 2px solid transparent; cursor: pointer; font-family: inherit; }
+  .subtab:hover { color: var(--ink); }
+  .subtab.active { color: var(--brand); border-bottom-color: var(--brand); font-weight: 600; }
+
+  /* ===== P2 详情页头（与订单管理详情 P3 统一，V1.4 整页形式） ===== */
+  .p3-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .p3-head .ttl { font-size: 16px; font-weight: 600; color: var(--ink); }
+  .p3-head .acts { margin-left: auto; display: flex; gap: 8px; }
+
   /* ===== 校验结果 ===== */
   .err-row { display: flex; gap: 10px; padding: 10px 12px; border: 1px solid var(--line-soft);
              border-radius: var(--radius-sm); margin-bottom: 8px; align-items: flex-start; background: #FCFBFB; }
@@ -287,7 +299,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-OM-007 订单池 · 高保真交互原型</div>
-    <div class="pb-sub">订单管理 OMS · 订单中心-订单池 · V1.3（草稿） · 覆盖 P1 池单列表 / P2 池单详情 + D1 作废；按钮 B01~B10 与 R-OM56~R-OM66 以模拟数据实现（含重校验、MDM 自动重校验演示、作废、滞留预警；校验通过下发生成待发布订单，系统自动审核）</div>
+    <div class="pb-sub">订单管理 OMS · 订单中心-订单池 · V1.4（草稿） · 覆盖 P1 池单列表 / P2 池单详情（整页，与订单管理详情 P3 统一：页头操作栏＋池单信息卡片＋子 Tab 单据内容/校验结果/原始报文/流转记录）+ D1 作废；按钮 B01~B10 与 R-OM56~R-OM66 以模拟数据实现（含重校验、MDM 自动重校验演示、作废、滞留预警；校验通过下发生成待发布订单，系统自动审核）</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 池单列表</button>
@@ -434,23 +446,18 @@
           </div>
         </div>
       </section>
+
+      <!-- ═══════════ P2 池单详情（整页，与订单管理详情 P3 统一） ═══════════ -->
+      <section id="screen-p2" class="hidden">
+        <div class="p3-head">
+          <span class="ttl" id="p2-title">池单详情</span>
+          <div class="acts" id="p2-acts"></div>
+        </div>
+        <div class="hint" id="p2-sub" style="margin:-8px 0 16px"></div>
+        <div id="p2-body"></div>
+      </section>
     </div>
   </main>
-</div>
-
-<!-- ═══════════ P2 池单详情抽屉 ═══════════ -->
-<div class="mask right hidden" id="dlg-p2">
-  <div class="drawer wide">
-    <div class="drawer-h">
-      <div>
-        <div class="dt" id="p2-title">池单详情</div>
-        <div class="hint" id="p2-sub"></div>
-      </div>
-      <button class="modal-x" onclick="closeDetail()" title="关闭">✕</button>
-    </div>
-    <div class="drawer-b" id="p2-body"></div>
-    <div class="drawer-f" id="p2-foot"></div>
-  </div>
 </div>
 
 <!-- ═══════════ D1 作废确认框 ═══════════ -->
@@ -782,7 +789,7 @@ function demoFix(id){
   dispatch(p);
   toast(`演示：${names} 已补充维护，自动重校验通过，已下发并生成订单 ${p.omsNo}（待发布）`, 'success');
   renderList();
-  if (drawerId === id) openDetail(id);
+  if (drawerId === id) openDetail(id, true);
 }
 
 /* ================= D1 作废 ================= */
@@ -816,7 +823,7 @@ function confirmCancel(){
   closeModal('dlg-cancel');
   sel.clear();
   renderList();
-  if (drawerId && cancelCtx.ids.includes(drawerId)) openDetail(drawerId);
+  if (drawerId && cancelCtx.ids.includes(drawerId)) openDetail(drawerId, true);
   toast(`已作废 ${n} 条池单（原因：${reason}）`, 'success');
 }
 
@@ -849,7 +856,7 @@ function flowOf(p){
   (p.flowExtra || []).forEach(f => list.push(f));
   return list;
 }
-function openDetail(id){
+function openDetail(id, keep){
   const p = pool.find(x => x.id === id);
   if (!p) return;
   drawerId = id;
@@ -878,6 +885,10 @@ function openDetail(id){
       <td>${(l.tags || []).length ? `<span class="pill">${l.tags.length} 个</span><span class="mono muted">${esc((l.tags || []).join('; '))}</span>` : '<span class="muted">—</span>'}</td>
     </tr>`).join('');
 
+  const flowHtml = flowOf(p).map((f, i) => `<div class="log-item"><div class="log-dot"></div>
+    <div class="log-time">${esc(f[0])}</div><div class="log-by">${esc(f[1])}</div>
+    <div style="flex:1"><b>${esc(f[2])}</b>：${esc(f[3])}</div></div>`).join('');
+
   $('#p2-body').innerHTML = `
     <div class="readonly-note"><b>池单只读（R-OM60）：</b>不提供编辑、手工转正或强制下发入口。校验失败仅支持：主数据类 → 补主数据后自动重校验；上游数据类 → 作废退回上游修正后重推。</div>
 
@@ -900,44 +911,43 @@ function openDetail(id){
     </div>
 
     <div class="dcard">
-      <div class="dcard-t">单据内容（报文解析结果，只读）</div>
-      <div class="dcard-b">
-        <div class="dgrid" style="margin-bottom:12px">
-          ${d('供应商', p.supCode ? `<span class="mono">${esc(p.supCode)}</span> ${esc(p.supName)}` : '')}
-          ${d('收货工厂', `<span class="mono">${esc(p.plantCode)}</span> ${esc(p.plantName)}`)}
-          ${d('运输类型', p.transportType)}
-          ${d('要求提货时间', `<span class="mono">${p.reqPick || ''}</span>`)}
-          ${d('要求到货时间', `<span class="mono">${p.reqArrive || ''}</span>`)}
-          ${d('发货地址', esc(p.shipAddr))}
-          ${d('收货地址', esc(p.recvAddr))}
-          ${d('紧急度 / 立即下发', '中 / 否（下发默认值）')}
+      <div class="dcard-t" style="padding-left:6px">
+        <div class="subtabs" id="p2-tabs">
+          <button class="subtab active" data-tab="content" onclick="poolTab('content')">单据内容</button>
+          <button class="subtab" data-tab="errs" onclick="poolTab('errs')">校验结果<span class="muted" style="font-weight:400;font-size:12px">（${p.errors.length}）</span></button>
+          <button class="subtab" data-tab="raw" onclick="poolTab('raw')">原始报文</button>
+          <button class="subtab" data-tab="flow" onclick="poolTab('flow')">流转记录</button>
         </div>
-        <div class="tbl-wrap">
-          <table class="sub-tb">
-            <thead><tr><th>行号</th><th>物料编码</th><th>物料名称</th><th>订单数量</th><th>计量单位</th><th>件数</th><th>箱标签</th></tr></thead>
-            <tbody>${linesHtml}</tbody>
-          </table>
-        </div>
-        <div class="hint">一期上游报文不携带「紧急度」「立即下发」：池单不解析；下发生成订单时按默认值赋值（紧急度=中、立即下发=否，V1.1/R-OM59）。生成订单状态=待发布（系统自动审核，审核人=系统，V1.3），无需人工审核、可直接参与合单与发布。</div>
       </div>
-    </div>
-
-    <div class="dcard">
-      <div class="dcard-t">校验结果 <span class="muted" style="font-weight:400;font-size:12px">全量错误逐条记录，行级定位；主数据类错误提供【跳转维护】</span></div>
-      <div class="dcard-b">${errHtml}</div>
-    </div>
-
-    <div class="dcard">
-      <div class="dcard-t">原始报文快照 <span class="muted" style="font-weight:400;font-size:12px">只读，不随导出输出（R-OM66）</span></div>
-      <div class="dcard-b"><pre class="json">${esc(payloadOf(p))}</pre></div>
-    </div>
-
-    <div class="dcard">
-      <div class="dcard-t">流转记录</div>
       <div class="dcard-b">
-        ${flowOf(p).map((f, i) => `<div class="log-item"><div class="log-dot"></div>
-          <div class="log-time">${esc(f[0])}</div><div class="log-by">${esc(f[1])}</div>
-          <div style="flex:1"><b>${esc(f[2])}</b>：${esc(f[3])}</div></div>`).join('')}
+        <div id="ptab-content">
+          <div class="dgrid" style="margin-bottom:12px">
+            ${d('供应商', p.supCode ? `<span class="mono">${esc(p.supCode)}</span> ${esc(p.supName)}` : '')}
+            ${d('收货工厂', `<span class="mono">${esc(p.plantCode)}</span> ${esc(p.plantName)}`)}
+            ${d('运输类型', p.transportType)}
+            ${d('要求提货时间', `<span class="mono">${p.reqPick || ''}</span>`)}
+            ${d('要求到货时间', `<span class="mono">${p.reqArrive || ''}</span>`)}
+            ${d('发货地址', esc(p.shipAddr))}
+            ${d('收货地址', esc(p.recvAddr))}
+            ${d('紧急度 / 立即下发', '中 / 否（下发默认值）')}
+          </div>
+          <div class="tbl-wrap">
+            <table class="sub-tb">
+              <thead><tr><th>行号</th><th>物料编码</th><th>物料名称</th><th>订单数量</th><th>计量单位</th><th>件数</th><th>箱标签</th></tr></thead>
+              <tbody>${linesHtml}</tbody>
+            </table>
+          </div>
+          <div class="hint">一期上游报文不携带「紧急度」「立即下发」：池单不解析；下发生成订单时按默认值赋值（紧急度=中、立即下发=否，V1.1/R-OM59）。生成订单状态=待发布（系统自动审核，审核人=系统，V1.3），无需人工审核、可直接参与合单与发布。</div>
+        </div>
+        <div id="ptab-errs" class="hidden">
+          <div class="hint" style="margin:0 0 8px">全量错误逐条记录，行级定位；主数据类错误提供【跳转维护】</div>
+          ${errHtml}
+        </div>
+        <div id="ptab-raw" class="hidden">
+          <div class="hint" style="margin:0 0 8px">只读，不随导出输出（R-OM66）</div>
+          <pre class="json">${esc(payloadOf(p))}</pre>
+        </div>
+        <div id="ptab-flow" class="hidden">${flowHtml}</div>
       </div>
     </div>`;
 
@@ -945,16 +955,32 @@ function openDetail(id){
   const kinds = new Set(p.errors.map(e => ERR[e.code].type));
   const demoBtn = canAct && kinds.has('主数据类')
     ? `<button class="btn" onclick="demoFix('${p.id}')" title="原型演示入口：正式由 MDM 变更事件自动触发（R-OM61）">演示：模拟已补主数据并重校验</button>` : '';
-  $('#p2-foot').innerHTML = `
-    ${canAct ? `<button class="btn primary" onclick="recheck('${p.id}'); openDetail('${p.id}')">重校验</button>` : ''}
+  $('#p2-acts').innerHTML = `
+    ${canAct ? `<button class="btn primary" onclick="recheck('${p.id}', false); openDetail('${p.id}', true)">重校验</button>` : ''}
     ${demoBtn}
     ${canAct ? `<button class="btn" onclick="openCancel(['${p.id}'], false)">作废</button>` : ''}
     ${p.status === '已下发' ? `<button class="btn" onclick="viewOrder('${p.id}')">查看订单</button>` : ''}
-    <button class="btn" onclick="closeDetail()">关 闭</button>`;
+    <button class="btn" onclick="switchScreen('p1')">返回</button>`;
 
-  openModal('dlg-p2');
+  poolTab(keep ? curPoolTab : 'content');
+  switchScreen('p2');
 }
-function closeDetail(){ drawerId = null; closeModal('dlg-p2'); }
+function closeDetail(){ drawerId = null; switchScreen('p1'); }
+function switchScreen(k){
+  $$('section[id^="screen-"]').forEach(x => x.classList.add('hidden'));
+  const el = $('#screen-' + k);
+  if (el) el.classList.remove('hidden');
+  $$('.ptab').forEach(t => t.classList.toggle('active', t.dataset.k === k));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* P2 详情子 Tab（与订单管理详情 P3 统一；重开默认单据内容，操作后重开保持当前 Tab） */
+let curPoolTab = 'content';
+function poolTab(k){
+  curPoolTab = k;
+  $$('#p2-tabs .subtab').forEach(b => b.classList.toggle('active', b.dataset.tab === k));
+  ['content','errs','raw','flow'].forEach(t => { const el = $('#ptab-' + t); if (el) el.classList.toggle('hidden', t !== k); });
+}
 function jumpFix(code){
   const k = ERR[code];
   if (!k || !k.jump){ toast('该错误无跳转维护入口', 'info'); return; }
@@ -965,17 +991,12 @@ function jumpFix(code){
 /* ================= 页签 / 弹窗遮罩 ================= */
 $$('.ptab').forEach(t => t.addEventListener('click', () => {
   const k = t.dataset.k;
-  $$('.ptab').forEach(x => x.classList.toggle('active', x === t));
-  if (k === 'p1'){ closeDetail(); }
-  if (k === 'p2'){
-    const first = pool.find(p => p.status === '校验失败') || pool[0];
-    openDetail(first.id);
-  }
+  if (k === 'p2'){ openDetail(drawerId || (pool.find(p => p.status === '校验失败') || pool[0]).id); return; }
+  switchScreen(k);
 }));
 $$('.mask').forEach(m => m.addEventListener('click', e => {
   if (e.target !== m) return;
   m.classList.add('hidden');
-  if (m.id === 'dlg-p2') drawerId = null;
 }));
 
 /* ================= 初始化 ================= */

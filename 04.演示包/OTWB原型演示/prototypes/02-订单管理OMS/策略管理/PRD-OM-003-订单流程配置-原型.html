@@ -541,7 +541,7 @@
               <span class="start-node">● 订单创建（固定起点）</span>
               <button class="btn sm primary" onclick="nodeAdd()">＋ 新增行</button>
               <button class="btn sm" onclick="nodeDel()">删除行</button>
-              <span class="hint">新增时默认预置完整链路，勾选不需要的节点【删除行】即可；节点顺序须符合单据链路先后：审核 &lt; 发布 &lt; 发货订单 &lt; 配载 &lt; 运单 &lt; 提货 &lt; 送达 &lt; 签收 &lt; 回单 &lt; 关闭（R-OM28）</span>
+              <span class="hint">新增时默认预置完整链路，勾选不需要的节点【删除行】即可（回单节点必配、不可删除）；节点顺序须符合单据链路先后：审核 &lt; 发布 &lt; 发货订单 &lt; 配载 &lt; 运单 &lt; 提货 &lt; 送达 &lt; 签收 &lt; 回单 &lt; 关闭（R-OM28）</span>
             </div>
             <table>
               <thead><tr>
@@ -869,7 +869,7 @@ const NODE_DEFS = [
   { name:'回单',         method:'自动', role:'客服' },
   { name:'订单关闭',     method:'手工', role:'订单员' }
 ];
-/* 执行方式固定为自动、不可修改的节点（V1.14 / R-OM29） */
+/* 执行方式固定为自动、不可修改的节点（V1.16 / R-OM29） */
 const FIXED_AUTO = new Set(['订单审核','提货','送达','签收','回单']);
 const NAMES = NODE_DEFS.map(n => n.name);
 const RANK = Object.fromEntries(NAMES.map((n, i) => [n, i]));
@@ -889,7 +889,8 @@ let flows = [
       { node:'运单生成', required:true, method:'自动', timeout:2, remark:'' },
       { node:'提货', required:true, method:'手工', timeout:12, remark:'' },
       { node:'送达', required:true, method:'自动', timeout:24, remark:'' },
-      { node:'签收', required:true, method:'手工', timeout:8, remark:'' },
+      { node:'签收', required:true, method:'自动', timeout:8, remark:'' },
+      { node:'回单', required:true, method:'自动', timeout:120, remark:'WMS 回单后自动完成' },
       { node:'订单关闭', required:true, method:'手工', timeout:72, remark:'' }
     ] },
   { id:'FL-7002', name:'零部件TWD拉动单循环取货流程', priority:20, scenes:['零部件'], otypes:['TWD拉动单'], ttypes:['循环取货-专车'],
@@ -903,8 +904,8 @@ let flows = [
       { node:'运单生成', required:true, method:'自动', timeout:2, remark:'' },
       { node:'提货', required:true, method:'手工', timeout:12, remark:'' },
       { node:'送达', required:true, method:'自动', timeout:24, remark:'' },
-      { node:'签收', required:true, method:'手工', timeout:8, remark:'' },
-      { node:'回单', required:true, method:'手工', timeout:120, remark:'纸质回单归档' },
+      { node:'签收', required:true, method:'自动', timeout:8, remark:'' },
+      { node:'回单', required:true, method:'自动', timeout:120, remark:'WMS 回单后自动完成' },
       { node:'订单关闭', required:true, method:'手工', timeout:72, remark:'' }
     ] },
   { id:'FL-7003', name:'零部件ASN循环取货拼车直发流程', priority:30, scenes:['零部件'], otypes:['ASN'], ttypes:['循环取货-拼车'],
@@ -915,7 +916,8 @@ let flows = [
       { node:'订单发布', required:true, method:'手工', timeout:2, remark:'' },
       { node:'发货订单生成', required:true, method:'自动', timeout:1, remark:'' },
       { node:'运单生成', required:true, method:'自动', timeout:2, remark:'未配置配载节点' },
-      { node:'签收', required:true, method:'手工', timeout:48, remark:'' },
+      { node:'签收', required:true, method:'自动', timeout:48, remark:'' },
+      { node:'回单', required:true, method:'自动', timeout:120, remark:'WMS 回单后自动完成' },
       { node:'订单关闭', required:true, method:'手工', timeout:72, remark:'' }
     ] },
   { id:'FL-7004', name:'零部件ASN循环取货专车完整流程', priority:40, scenes:['零部件'], otypes:['ASN'], ttypes:['循环取货-专车'],
@@ -928,7 +930,8 @@ let flows = [
       { node:'运单生成', required:true, method:'自动', timeout:2, remark:'' },
       { node:'提货', required:true, method:'手工', timeout:24, remark:'' },
       { node:'送达', required:true, method:'自动', timeout:48, remark:'' },
-      { node:'签收', required:true, method:'手工', timeout:12, remark:'' },
+      { node:'签收', required:true, method:'自动', timeout:12, remark:'' },
+      { node:'回单', required:true, method:'自动', timeout:120, remark:'WMS 回单后自动完成' },
       { node:'订单关闭', required:true, method:'手工', timeout:72, remark:'' }
     ] },
   { id:'FL-7005', name:'循环取货-拼车流程', priority:50, scenes:['零部件'], otypes:['TWD拉动单'], ttypes:['循环取货-拼车'],
@@ -938,7 +941,8 @@ let flows = [
       { node:'订单审核', required:true, method:'手工', timeout:4, remark:'' },
       { node:'订单发布', required:true, method:'手工', timeout:2, remark:'' },
       { node:'提货', required:true, method:'手工', timeout:24, remark:'拼车点交付' },
-      { node:'签收', required:true, method:'手工', timeout:2, remark:'' },
+      { node:'签收', required:true, method:'自动', timeout:2, remark:'' },
+      { node:'回单', required:true, method:'自动', timeout:120, remark:'WMS 回单后自动完成' },
       { node:'订单关闭', required:true, method:'手工', timeout:72, remark:'' }
     ] },
   { id:'FL-7006', name:'零部件ASN自送-旧版流程', priority:99, scenes:['零部件'], otypes:['ASN'], ttypes:['自送'],
@@ -947,6 +951,8 @@ let flows = [
     nodes:[
       { node:'订单审核', method:'自动', timeout:4, remark:'' },
       { node:'订单发布', required:true, method:'手工', timeout:2, remark:'' },
+      { node:'签收', required:true, method:'自动', timeout:8, remark:'' },
+      { node:'回单', required:true, method:'自动', timeout:120, remark:'WMS 回单后自动完成' },
       { node:'订单关闭', required:true, method:'手工', timeout:72, remark:'' }
     ] },
   { id:'FL-7007', name:'零部件ASN自送-停用流程', priority:60, scenes:['零部件'], otypes:['ASN'], ttypes:['自送'],
@@ -971,7 +977,8 @@ const SYS_DEFAULT = {
     { node:'订单发布', required:true, method:'手工', timeout:4, remark:'' },
     { node:'发货订单生成', required:true, method:'自动', timeout:1, remark:'' },
     { node:'运单生成', required:true, method:'自动', timeout:2, remark:'' },
-    { node:'签收', required:true, method:'手工', timeout:48, remark:'' },
+    { node:'签收', required:true, method:'自动', timeout:48, remark:'' },
+      { node:'回单', required:true, method:'自动', timeout:120, remark:'WMS 回单后自动完成' },
     { node:'订单关闭', required:true, method:'手工', timeout:72, remark:'' }
   ]
 };
@@ -1283,6 +1290,7 @@ function defaultNodes(){
 function nodeDel(){
   const idx = $$('#node-tbody .row-check').map((c, i) => c.checked ? i : -1).filter(i => i >= 0);
   if (!idx.length) { toast('请先勾选要删除的节点行', 'error'); return; }
+  if (idx.some(i => draft.nodes[i] && draft.nodes[i].node === '回单')) { toast('回单节点为订单完成前置，不可删除（R-OM28）', 'error'); return; }
   idx.sort((a, b) => b - a).forEach(i => draft.nodes.splice(i, 1));
   formDirty = true; renderNodes();
 }
@@ -1300,6 +1308,7 @@ function validateNodes(nodes){
   const names = nodes.map(n => n.node);
   if (names.some(n => !n)) return '请为每一行选择单据节点';
   if (new Set(names).size !== names.length) return '该单据节点已在链路中，不可重复（R-OM28）';
+  if (!names.includes('回单')) return '回单节点为订单完成前置，必须配置（R-OM28）';
   for (let i = 1; i < nodes.length; i++) {
     if (RANK[nodes[i].node] <= RANK[nodes[i - 1].node])
       return `节点顺序不符合单据链路：${nodes[i - 1].node}需在${nodes[i].node}之前（R-OM28）`;
