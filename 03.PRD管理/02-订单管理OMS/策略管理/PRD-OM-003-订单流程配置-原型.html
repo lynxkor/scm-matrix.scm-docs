@@ -305,7 +305,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-OM-003 订单流程配置 · 高保真交互原型</div>
-    <div class="pb-sub">订单管理 OMS · 策略管理-订单流程配置 · V1.12（草稿） · 实现 P1/P2/P3/P9 + D1~D5，按钮 B01~B24 与规则 R-OM25~R-OM31 以模拟数据实现，可点击体验</div>
+    <div class="pb-sub">订单管理 OMS · 策略管理-订单流程配置 · V1.17（草稿） · 节点链路顺序固定不可调（取消上移/下移） · 实现 P1/P2/P3/P9 + D1~D5，按钮 B01~B24 与规则 R-OM25~R-OM31 以模拟数据实现，可点击体验</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 流程列表</button>
@@ -342,7 +342,7 @@
   </div>
   <div class="sb-mod open"><span class="arr">▶</span>订单管理 OMS</div>
   <div class="sb-modbody">
-    <div class="sb-item nav" onclick="navTo('PRD-OM-001-订单管理-原型.html')">订单管理</div>
+    <div class="sb-item nav" onclick="navTo('PRD-OM-001-零部件订单-原型.html')">零部件订单</div>
     <div class="sb-group"><span class="arr">▶</span>基础资料</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-OM-006-单据类型-原型.html')">单据类型</div>
@@ -541,7 +541,7 @@
               <span class="start-node">● 订单创建（固定起点）</span>
               <button class="btn sm primary" onclick="nodeAdd()">＋ 新增行</button>
               <button class="btn sm" onclick="nodeDel()">删除行</button>
-              <span class="hint">新增时默认预置完整链路，勾选不需要的节点【删除行】即可（回单节点必配、不可删除）；节点顺序须符合单据链路先后：审核 &lt; 发布 &lt; 发货订单 &lt; 配载 &lt; 运单 &lt; 提货 &lt; 送达 &lt; 签收 &lt; 回单 &lt; 关闭（R-OM28）</span>
+              <span class="hint">新增时默认预置完整链路，勾选不需要的节点【删除行】即可（回单节点必配、不可删除）；节点顺序按系统预设链路固定（审核 &lt; 发布 &lt; 发货订单 &lt; 配载 &lt; 运单 &lt; 提货 &lt; 送达 &lt; 签收 &lt; 回单 &lt; 关闭），**不可调整**；选择节点后按预设位置自动排列（R-OM28）</span>
             </div>
             <table>
               <thead><tr>
@@ -550,7 +550,6 @@
                 <th style="width:150px">单据节点 *</th>
                 <th style="width:110px">执行方式</th>
                 <th style="width:110px">超时提醒(h)</th>
-                <th style="width:80px">排序</th>
               </tr></thead>
               <tbody id="node-tbody"></tbody>
             </table>
@@ -689,16 +688,16 @@
               <rect x="30" y="500" width="1060" height="140" rx="8" fill="#F8F8F8" stroke="#E6E6E5"/>
               <line x1="50" y1="525" x2="88" y2="525" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4"/>
               <text x="96" y="529" font-size="11.5" fill="#3B3E3B">虚线箭头 = 单击按钮后打开目标弹窗/页面（本原型中均可实际点击体验）</text>
-              <text x="50" y="552" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗：P1【启用 B07】；P2【保存 B10 / 取消 B11 / 节点链路 新增行·删除行·上移·下移 B12~B15】；P3【编辑 B16 / 返回 B17】</text>
+              <text x="50" y="552" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗：P1【启用 B07】；P2【保存 B10 / 取消 B11 / 节点链路 新增行·删除行 B12~B13】；P3【编辑 B16 / 返回 B17】</text>
               <text x="50" y="571" font-size="11.5" fill="#3B3E3B">弹窗内【确认 B18/B19】【下载模板 B20】【上传附件 B21】【导出 B22】【执行预览 B23 / 关闭 B24】；P1 每行提供【详情 / 编辑 / 删除 / 停用·启用】</text>
               <text x="50" y="590" font-size="11.5" fill="#3B3E3B">流程编码唯一、SYS-DEFAULT 保留（R-OM25）；优先级 1~999 升序遍历、首个命中（R-OM26）；三维适用范围 + 生效期（R-OM27）</text>
-              <text x="50" y="609" font-size="11.5" fill="#3B3E3B">节点自"订单创建"起始，顺序须符合链路先后、不可逆序、不可重复、至少一个（R-OM28）；新增默认预置完整链路，不需要的节点直接删除（配置即必经）；订单审核/提货/送达/签收/回单执行方式固定自动、超时 1~720h（R-OM29）</text>
+              <text x="50" y="609" font-size="11.5" fill="#3B3E3B">节点自"订单创建"起始，顺序按系统预设链路固定、不可调整、不可重复、至少一个（R-OM28）；新增默认预置完整链路，不需要的节点直接删除（配置即必经）；订单审核/提货/送达/签收/回单执行方式固定自动、超时 1~720h（R-OM29）</text>
               <text x="50" y="628" font-size="11.5" fill="#3B3E3B">未命中走系统默认流程；订单按匹配快照驱动、流程变更不追溯（R-OM30）；节点完成由业务动作/下游事件回写履历（R-OM31）</text>
             </svg>
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用、流程预览、导入、导出。【新增/编辑】弹出 P2（基本信息 / 适用范围 / 节点链路 三分区），适用范围中场景为下拉只读（固定零部件）、类型/运输类型用复选标签维护，节点链路以"订单创建"为固定起点、新增时默认预置完整链路（勾选【删除行】移除不需要的节点即可）、支持 ↑↓ 调整，保存校验节点先后（R-OM28）、执行方式与超时（R-OM29）。<br>
+          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用、流程预览、导入、导出。【新增/编辑】弹出 P2（基本信息 / 适用范围 / 节点链路 三分区），适用范围中场景为下拉只读（固定零部件）、类型/运输类型用复选标签维护，节点链路以"订单创建"为固定起点、新增时默认预置完整链路（勾选【删除行】移除不需要的节点即可）、节点顺序按系统预设链路固定、不可调整，保存校验链路（R-OM28）、执行方式与超时（R-OM29）。<br>
           <b>规则演示数据：</b>FL-7001（零部件 + ASN + 自送，优先级 10）与 FL-7006（同组合，优先级 99）同时启用——流程预览选"零部件/ASN/自送"命中 FL-7001（R-OM26 首个命中）；FL-7003（零部件 + 循环取货-拼车）不含配载节点，体现"不需要的节点直接删除、配置即必经"（R-OM28）；FL-7004（零部件 + 循环取货-专车）为完整链路；FL-7007 已停用、FL-7005 含循环取货-拼车；选"零部件/ASN/自送"可看到 FL-7007 因停用被跳过的遍历过程。SYS-DEFAULT 为系统内置默认流程，只读、不可编辑删除（R-OM30）。
         </div>
       </section>
@@ -1243,7 +1242,11 @@ function nodeOptions(selected){
   return '<option value="">请选择节点</option>' + NAMES.map(n =>
     `<option value="${esc(n)}" ${n === selected ? 'selected' : ''}>${esc(n)}</option>`).join('');
 }
+function sortNodes(){
+  (draft.nodes || []).sort((a, b) => (RANK[a.node] ?? 999) - (RANK[b.node] ?? 999));
+}
 function renderNodes(){
+  sortNodes();
   const nodes = draft.nodes || [];
   const cnt = $('#sec-node-cnt');
   if (cnt) cnt.textContent = nodes.length + ' 个节点';
@@ -1258,11 +1261,7 @@ function renderNodes(){
         <option value="自动" ${n.method === '自动' ? 'selected' : ''}>自动</option>
         <option value="手工" ${n.method !== '自动' ? 'selected' : ''}>手工</option></select>`}</td>
       <td><input class="txt" type="number" min="1" max="720" value="${n.timeout ?? ''}" placeholder="选填" oninput="onNodeField(${i},'timeout',this.value)"></td>
-      <td style="white-space:nowrap">
-        <button class="ord-btn" title="上移" onclick="moveNode(${i},-1)" ${i === 0 ? 'disabled' : ''}>↑</button>
-        <button class="ord-btn" title="下移" onclick="moveNode(${i},1)" ${i === nodes.length - 1 ? 'disabled' : ''}>↓</button>
-      </td>
-    </tr>`).join('') || `<tr><td colspan="6" class="empty">尚未配置节点：点击【新增行】添加单据节点；至少配置一个节点（R-OM28）</td></tr>`;
+    </tr>`).join('') || `<tr><td colspan="5" class="empty">尚未配置节点：点击【新增行】选择单据节点（按预设链路自动排列）；至少配置一个节点（R-OM28）</td></tr>`;
 }
 function onNodeField(i, key, v){
   if (key === 'timeout') draft.nodes[i].timeout = v === '' ? '' : v;
@@ -1293,13 +1292,6 @@ function nodeDel(){
   if (idx.some(i => draft.nodes[i] && draft.nodes[i].node === '回单')) { toast('回单节点为订单完成前置，不可删除（R-OM28）', 'error'); return; }
   idx.sort((a, b) => b - a).forEach(i => draft.nodes.splice(i, 1));
   formDirty = true; renderNodes();
-}
-function moveNode(i, dir){
-  const nodes = draft.nodes, j = i + dir;
-  if (j < 0 || j >= nodes.length) return;
-  [nodes[i], nodes[j]] = [nodes[j], nodes[i]];
-  formDirty = true; renderNodes();
-  toast(`顺序已调整，序号按 10 步长重排（R-OM28）`, 'info');
 }
 
 /* 节点链路校验（R-OM28 / R-OM29） */
@@ -1489,7 +1481,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-TM-018-道口主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-018-道口主数据-原型.html", "PRD-TM-019-路段库-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-019-路段库-原型.html", "PRD-OM-001-订单管理-原型.html": "../PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-OM-006-单据类型-原型.html": "../基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-TM-017-月台主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-017-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
+  var REL={"PRD-TM-018-道口主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-018-道口主数据-原型.html", "PRD-TM-019-路段库-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-019-路段库-原型.html", "PRD-OM-001-零部件订单-原型.html": "../PRD-OM-001-零部件订单-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-OM-006-单据类型-原型.html": "../基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "PRD-OM-005-合单监控-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-TM-017-月台主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-017-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

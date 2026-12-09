@@ -229,14 +229,14 @@
   .dfield > span:first-child { display: block; color: var(--muted); font-size: 12px; }
   .dfield strong { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--ink); word-break: break-all; }
 
-  /* ===== P2 详情子 Tab（与订单管理详情 P3 统一形式） ===== */
+  /* ===== P2 详情子 Tab（与零部件订单详情 P3 统一形式） ===== */
   .subtabs { display: flex; gap: 4px; align-items: flex-end; }
   .subtab { border: 0; background: none; padding: 12px 14px; font-size: 14px; color: var(--muted);
             border-bottom: 2px solid transparent; cursor: pointer; font-family: inherit; }
   .subtab:hover { color: var(--ink); }
   .subtab.active { color: var(--brand); border-bottom-color: var(--brand); font-weight: 600; }
 
-  /* ===== P2 详情页头（与订单管理详情 P3 统一，V1.4 整页形式） ===== */
+  /* ===== P2 详情页头（与零部件订单详情 P3 统一，V1.4 整页形式） ===== */
   .p3-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
   .p3-head .ttl { font-size: 16px; font-weight: 600; color: var(--ink); }
   .p3-head .acts { margin-left: auto; display: flex; gap: 8px; }
@@ -299,7 +299,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-OM-007 订单池 · 高保真交互原型</div>
-    <div class="pb-sub">订单管理 OMS · 订单中心-订单池 · V1.4（草稿） · 覆盖 P1 池单列表 / P2 池单详情（整页，与订单管理详情 P3 统一：页头操作栏＋池单信息卡片＋子 Tab 单据内容/校验结果/原始报文/流转记录）+ D1 作废；按钮 B01~B10 与 R-OM56~R-OM66 以模拟数据实现（含重校验、MDM 自动重校验演示、作废、滞留预警；校验通过下发生成待发布订单，系统自动审核）</div>
+    <div class="pb-sub">订单管理 OMS · 订单中心-订单池 · V1.4（草稿） · 覆盖 P1 池单列表 / P2 池单详情（整页，与零部件订单详情 P3 统一：页头操作栏＋池单信息卡片＋子 Tab 单据内容/校验结果/原始报文/流转记录）+ D1 作废；按钮 B01~B10 与 R-OM56~R-OM66 以模拟数据实现（含重校验、MDM 自动重校验演示、作废、滞留预警；校验通过下发生成待发布订单，系统自动审核）</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 池单列表</button>
@@ -331,7 +331,7 @@
     </div>
     <div class="sb-mod open"><span class="arr">▶</span>订单管理 OMS</div>
     <div class="sb-modbody">
-      <div class="sb-item nav" onclick="navTo('PRD-OM-001-订单管理-原型.html')">订单管理</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-001-零部件订单-原型.html')">零部件订单</div>
       <div class="sb-item nav active" onclick="navTo('PRD-OM-007-订单池-原型.html')">订单池</div>
       <div class="sb-group"><span class="arr">▶</span>基础资料</div>
       <div class="sb-items collapsed">
@@ -447,7 +447,7 @@
         </div>
       </section>
 
-      <!-- ═══════════ P2 池单详情（整页，与订单管理详情 P3 统一） ═══════════ -->
+      <!-- ═══════════ P2 池单详情（整页，与零部件订单详情 P3 统一） ═══════════ -->
       <section id="screen-p2" class="hidden">
         <div class="p3-head">
           <span class="ttl" id="p2-title">池单详情</span>
@@ -974,7 +974,7 @@ function switchScreen(k){
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-/* P2 详情子 Tab（与订单管理详情 P3 统一；重开默认单据内容，操作后重开保持当前 Tab） */
+/* P2 详情子 Tab（与零部件订单详情 P3 统一；重开默认单据内容，操作后重开保持当前 Tab） */
 let curPoolTab = 'content';
 function poolTab(k){
   curPoolTab = k;
@@ -1007,7 +1007,7 @@ renderList();
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
   var REL={
-    "PRD-OM-001-订单管理-原型.html":"PRD-OM-001-订单管理-原型.html",
+    "PRD-OM-001-零部件订单-原型.html":"PRD-OM-001-零部件订单-原型.html",
     "PRD-OM-007-订单池-原型.html":"PRD-OM-007-订单池-原型.html",
     "PRD-OM-003-订单流程配置-原型.html":"策略管理/PRD-OM-003-订单流程配置-原型.html",
     "PRD-OM-004-合单规则-原型.html":"策略管理/PRD-OM-004-合单规则-原型.html",

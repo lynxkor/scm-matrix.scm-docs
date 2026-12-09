@@ -218,7 +218,7 @@
     <div class="sb-modbody">
       <div class="sb-group open"><span class="arr">▶</span>订单中心</div>
       <div class="sb-items">
-        <div class="sb-item nav" onclick="navTo('PRD-OM-001-订单管理-原型.html')">订单管理</div>
+        <div class="sb-item nav" onclick="navTo('PRD-OM-001-零部件订单-原型.html')">零部件订单</div>
         <div class="sb-item nav" onclick="navTo('PRD-OM-007-订单池-原型.html')">订单池</div>
         <div class="sb-item nav active" onclick="navTo('PRD-OM-008-订单全链路监控-原型.html')">全链路监控</div>
       </div>
@@ -656,8 +656,8 @@ function jumpHandle(no){
   const o = orders.find(x => x.no === no); if (!o) return;
   if (o.grp && o.grp.k !== '等待中') { jump('exc'); return; }
   if (o.grp) { toast('跳转运输需求池并按订单过滤（PRD-TM-021）…', 'info'); setTimeout(() => navTo('PRD-TM-021-运输需求池-原型.html'), 350); return; }
-  if (o.st === '待发布' || o.st === '新建') { toast('跳转订单管理（PRD-OM-001）…', 'info'); setTimeout(() => navTo('PRD-OM-001-订单管理-原型.html'), 350); return; }
-  if (o.st === '发布失败') { toast('跳转订单管理重推（PRD-OM-001 R-OM09）…', 'info'); setTimeout(() => navTo('PRD-OM-001-订单管理-原型.html'), 350); return; }
+  if (o.st === '待发布' || o.st === '新建') { toast('跳转零部件订单（PRD-OM-001）…', 'info'); setTimeout(() => navTo('PRD-OM-001-零部件订单-原型.html'), 350); return; }
+  if (o.st === '发布失败') { toast('跳转零部件订单重推（PRD-OM-001 R-OM09）…', 'info'); setTimeout(() => navTo('PRD-OM-001-零部件订单-原型.html'), 350); return; }
   if (o.plan && o.plan !== '—') { toast('跳转运输计划详情（PRD-TM-002）…', 'info'); setTimeout(() => navTo('PRD-TM-002-运输计划-原型.html'), 350); return; }
   jump('pool');
 }
@@ -669,7 +669,7 @@ renderStats(); renderOrders(); renderPool();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-OM-001-订单管理-原型.html":"PRD-OM-001-订单管理-原型.html","PRD-OM-007-订单池-原型.html":"PRD-OM-007-订单池-原型.html","PRD-OM-008-订单全链路监控-原型.html":"PRD-OM-008-订单全链路监控-原型.html","PRD-OM-003-订单流程配置-原型.html":"策略管理/PRD-OM-003-订单流程配置-原型.html","PRD-OM-004-合单规则-原型.html":"策略管理/PRD-OM-004-合单规则-原型.html","PRD-OM-005-合单监控-原型.html":"策略管理/PRD-OM-005-合单监控-原型.html","PRD-TM-002-运输计划-原型.html":"../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html","PRD-TM-004-运输任务-原型.html":"../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html","PRD-TM-016-运输异常池-原型.html":"../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html","PRD-TM-021-运输需求池-原型.html":"../../03-运输管理TMS/PRD-TM-021-运输需求池-原型.html","PRD-BM-002-结算单-原型.html":"../../04-结算管理BMS/PRD-BM-002-结算单-原型.html","PRD-MD-002-承运商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html","PRD-MD-004-供应商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html","PRD-MD-003-物料主数据-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html","PRD-MD-009-物料供应商地址映射-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html","PRD-MD-007-地址主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html","PRD-MD-013-工厂主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html"};
+  var REL={"PRD-OM-001-零部件订单-原型.html":"PRD-OM-001-零部件订单-原型.html","PRD-OM-007-订单池-原型.html":"PRD-OM-007-订单池-原型.html","PRD-OM-008-订单全链路监控-原型.html":"PRD-OM-008-订单全链路监控-原型.html","PRD-OM-003-订单流程配置-原型.html":"策略管理/PRD-OM-003-订单流程配置-原型.html","PRD-OM-004-合单规则-原型.html":"策略管理/PRD-OM-004-合单规则-原型.html","PRD-OM-005-合单监控-原型.html":"策略管理/PRD-OM-005-合单监控-原型.html","PRD-TM-002-运输计划-原型.html":"../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html","PRD-TM-004-运输任务-原型.html":"../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html","PRD-TM-016-运输异常池-原型.html":"../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html","PRD-TM-021-运输需求池-原型.html":"../../03-运输管理TMS/PRD-TM-021-运输需求池-原型.html","PRD-BM-002-结算单-原型.html":"../../04-结算管理BMS/PRD-BM-002-结算单-原型.html","PRD-MD-002-承运商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html","PRD-MD-004-供应商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html","PRD-MD-003-物料主数据-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html","PRD-MD-009-物料供应商地址映射-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html","PRD-MD-007-地址主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html","PRD-MD-013-工厂主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

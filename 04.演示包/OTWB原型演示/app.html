@@ -246,7 +246,7 @@ const DATA = {
   "package": {
     "name": "OTWB 业务中台 · 原型演示",
     "version": "V1.6",
-    "built": "2026-12-07"
+    "built": "2026-12-08"
   },
   "modules": [
     {
@@ -411,10 +411,10 @@ const DATA = {
       "group": "根目录",
       "desc": "全渠道接单：主子表订单、多类型、订单来源按通道判定、场景固定零部件、收货工厂带出收货地址、包装物料关系、运输类型判定、审核发布、承运商匹配、发布失败重推、订单流程链路与节点状态、导入导出",
       "rules": "",
-      "version": "V1.50",
-      "file": "PRD-OM-001-订单管理-原型.html",
-      "path": "02-订单管理OMS/PRD-OM-001-订单管理-原型.html",
-      "doc": "02-订单管理OMS/PRD-OM-001-订单管理.md"
+      "version": "V1.51",
+      "file": "PRD-OM-001-零部件订单-原型.html",
+      "path": "02-订单管理OMS/PRD-OM-001-零部件订单-原型.html",
+      "doc": "02-订单管理OMS/PRD-OM-001-零部件订单.md"
     },
     {
       "id": "PRD-OM-007",
@@ -427,18 +427,6 @@ const DATA = {
       "file": "PRD-OM-007-订单池-原型.html",
       "path": "02-订单管理OMS/PRD-OM-007-订单池-原型.html",
       "doc": "02-订单管理OMS/PRD-OM-007-订单池.md"
-    },
-    {
-      "id": "PRD-OM-008",
-      "name": "订单全链路监控",
-      "module": "OMS",
-      "group": "根目录",
-      "desc": "（一期暂缓·二期预留）从池单接收到结算的跨段聚合只读看板：订单进度（当前节点＋超时＋组单等待子状态）/ 池单双页签、下游列实时关联查询、链路详情时间线与全链路单据号追溯",
-      "rules": "R-OM75~R-OM80",
-      "version": "V1.3",
-      "file": "PRD-OM-008-订单全链路监控-原型.html",
-      "path": "02-订单管理OMS/PRD-OM-008-订单全链路监控-原型.html",
-      "doc": "02-订单管理OMS/PRD-OM-008-订单全链路监控.md"
     },
     {
       "id": "PRD-OM-006",
@@ -463,30 +451,6 @@ const DATA = {
       "file": "PRD-OM-003-订单流程配置-原型.html",
       "path": "02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html",
       "doc": "02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置.md"
-    },
-    {
-      "id": "PRD-OM-004",
-      "name": "合单规则",
-      "module": "OMS",
-      "group": "策略管理",
-      "desc": "订单合单策略：合单条件与执行方式（定时/周期/发布时/手动）、装载率口径、合单监控异常处理",
-      "rules": "",
-      "version": "V1.31",
-      "file": "PRD-OM-004-合单规则-原型.html",
-      "path": "02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html",
-      "doc": "02-订单管理OMS/策略管理/PRD-OM-004-合单规则.md"
-    },
-    {
-      "id": "PRD-OM-005",
-      "name": "合单监控",
-      "module": "OMS",
-      "group": "策略管理",
-      "desc": "合单引擎执行监控：监控类型、异常级别与处理状态、检查器与动作、重推闭环",
-      "rules": "",
-      "version": "V1.7",
-      "file": "PRD-OM-005-合单监控-原型.html",
-      "path": "02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html",
-      "doc": "02-订单管理OMS/策略管理/PRD-OM-005-合单监控.md"
     },
     {
       "id": "PRD-TM-001",
@@ -559,18 +523,6 @@ const DATA = {
       "file": "PRD-TM-007-系统参数配置-原型.html",
       "path": "03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html",
       "doc": "03-运输管理TMS/PRD-TM-007-系统参数配置.md"
-    },
-    {
-      "id": "PRD-TM-013",
-      "name": "箱标签追溯",
-      "module": "TMS",
-      "group": "根目录",
-      "desc": "以箱标签号为主键，一屏追溯 OMS 订单→运输计划→运输任务→回单全链路；链路时间线、节点明细、关联单据与异常记录；只读实时聚合、不做扫码核对",
-      "rules": "R-TM112~115",
-      "version": "V1.1",
-      "file": "PRD-TM-013-箱标签追溯-原型.html",
-      "path": "03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html",
-      "doc": "03-运输管理TMS/PRD-TM-013-箱标签追溯.md"
     },
     {
       "id": "PRD-TM-021",
@@ -663,7 +615,7 @@ const DATA = {
       "group": "基础资料",
       "desc": "",
       "rules": "",
-      "version": "V1.1",
+      "version": "V1.2",
       "file": "PRD-TM-018-道口主数据-原型.html",
       "path": "03-运输管理TMS/基础资料/PRD-TM-018-道口主数据-原型.html",
       "doc": "03-运输管理TMS/基础资料/PRD-TM-018-道口主数据.md"
@@ -691,18 +643,6 @@ const DATA = {
       "file": "PRD-TM-020-供应商组-原型.html",
       "path": "03-运输管理TMS/基础资料/PRD-TM-020-供应商组-原型.html",
       "doc": "03-运输管理TMS/基础资料/PRD-TM-020-供应商组.md"
-    },
-    {
-      "id": "PRD-TM-005",
-      "name": "路线匹配规则",
-      "module": "TMS",
-      "group": "策略管理",
-      "desc": "路线匹配策略：显式规则→内置自动匹配→未命中处理；分段路线组成有向图自动拆段（二期预留），循环取货-专车按工厂/仓库命中、拼车按覆盖区域匹配；系统参数在 PRD-TM-007 维护，含匹配测试",
-      "rules": "R-TM47~54、84~85",
-      "version": "V1.19",
-      "file": "PRD-TM-005-路线匹配规则-原型.html",
-      "path": "03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则-原型.html",
-      "doc": "03-运输管理TMS/策略管理/PRD-TM-005-路线匹配规则.md"
     },
     {
       "id": "PRD-TM-015",
@@ -735,7 +675,7 @@ const DATA = {
       "group": "入场协同",
       "desc": "入场预约创建与管理：月台日历窗口、时段容量看板、超容放行、改约/取消、到场/完成/爽约恢复、司机端入厂预约",
       "rules": "R-TM119~R-TM128",
-      "version": "V1.9",
+      "version": "V1.10",
       "file": "PRD-TM-014-预约工作台-原型.html",
       "path": "03-运输管理TMS/入场协同/PRD-TM-014-预约工作台-原型.html",
       "doc": "03-运输管理TMS/入场协同/PRD-TM-014-预约工作台.md"

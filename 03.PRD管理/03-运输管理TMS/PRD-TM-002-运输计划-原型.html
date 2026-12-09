@@ -435,7 +435,7 @@ plans.forEach(p => Object.assign(p, LEG_DATA[p.id] || { transportType:'自送', 
 Object.assign(plans.find(p => p.id === 'TP-20261126-0004'), {
   factory:'零跑汽车（钱塘工厂）', supplier:'循环取货批次（3 家供应商）', carrier:'CY-10008',
   route:'RT-004 钱塘环线（循环取货-专车）', from:'杭州钱塘工厂', to:'杭州钱塘工厂',
-  routeSource:'规则命中', routeNote:'循环取货规则：工厂/仓库＋路线类型命中（专车不限取货区域）', mode:'公路'
+  routeSource:'规则命中', routeNote:'循环取货规则：工厂/仓库＋运输类型命中（专车不限取货区域）', mode:'公路'
 });
 /* V1.18 行级供应商（循环取货计划行间不同；其余计划行级=计划头，由渲染回退） */
 Object.assign(plans.find(p => p.id === 'TP-20261126-0004').lines[0], {supp:'杭州弹簧厂'});

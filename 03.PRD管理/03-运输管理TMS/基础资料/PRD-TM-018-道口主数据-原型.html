@@ -260,7 +260,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-018 道口主数据 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 基础资料-道口 · V1.1（草稿） · 实现 P1/P2/P3/P9 + D1~D2，按钮 B01~B04、B07~B10、B13~B16 与规则 R-MD119~R-MD122 以模拟数据实现，可点击体验</div>
+    <div class="pb-sub">运输管理 TMS · 基础资料-道口 · V1.2（草稿） · 实现 P1/P2/P3/P9 + D1~D2，按钮 B01~B04、B07~B10、B13~B16 与规则 R-MD119~R-MD123 以模拟数据实现 · 新增状态字段（DICT-063，预约业务事件驱动），可点击体验</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 道口列表</button>
@@ -296,7 +296,7 @@
   </div>
   <div class="sb-mod"><span class="arr">▶</span>订单管理 OMS</div>
   <div class="sb-modbody collapsed">
-    <div class="sb-item nav" onclick="navTo('PRD-OM-001-订单管理-原型.html')">订单管理</div>
+    <div class="sb-item nav" onclick="navTo('PRD-OM-001-零部件订单-原型.html')">零部件订单</div>
     <div class="sb-group"><span class="arr">▶</span>基础资料</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-OM-006-单据类型-原型.html')">单据类型</div>
@@ -350,7 +350,7 @@
     <div class="topbar">
       <div class="page-head">
         <span class="page-title">道口主数据</span>
-        <span class="page-sub">运输管理 / 基础资料 / 道口 · 维护道口与月台的绑定关系</span>
+        <span class="page-sub">运输管理 / 基础资料 / 道口 · 维护道口与月台的绑定关系 · 状态由预约业务事件驱动（DICT-063）</span>
       </div>
       <div class="user-chip"><div class="ava">张</div>主数据管理员 · 张三</div>
     </div>
@@ -369,6 +369,8 @@
               <div class="qitem"><div class="qlabel">工厂编码</div><input class="txt" id="q-fact" placeholder="工厂编码/名称，模糊匹配"></div>
               <div class="qitem"><div class="qlabel">是否启用</div>
                 <select class="sel" id="q-enabled"><option>全部</option><option>是</option><option>否</option></select></div>
+              <div class="qitem"><div class="qlabel">状态</div>
+                <select class="sel" id="q-status"><option>全部</option><option>空闲</option><option>占用</option><option>停用</option><option>预约</option></select></div>
               <div class="qitem"><div class="qlabel">创建时间</div>
                 <div class="qrange"><input class="txt" type="date" id="q-date1" title="开始日期"><span class="muted">~</span><input class="txt" type="date" id="q-date2" title="结束日期"></div></div>
               <div class="qact" style="margin-top:8px">
@@ -393,7 +395,7 @@
               <tr>
                 <th class="c-check"><input type="checkbox" id="ck-all"></th>
                 <th>工厂编码</th><th>月台编码</th><th>月台名称</th><th>道口编码</th><th>道口名称</th><th>优先级</th><th>地址名称</th>
-                <th>是否启用</th><th>最后更新时间</th><th style="width:180px">操作</th>
+                <th>是否启用</th><th>状态</th><th>最后更新时间</th><th style="width:180px">操作</th>
               </tr>
             </thead>
             <tbody id="p1-tbody"></tbody>
@@ -447,7 +449,10 @@
                 <div class="fctrl">
                   <label class="radio"><input type="radio" name="f-enabled" value="是" checked onchange="markDirty()">是</label>
                   <label class="radio"><input type="radio" name="f-enabled" value="否" onchange="markDirty()">否</label>
-                  <div class="hint">停用后入厂协同不可选择该道口（R-MD121）</div></div></div>
+                  <div class="hint">停用后入厂协同不可选择该道口，状态同步锁定「停用」（R-MD121/R-MD123）</div></div></div>
+              <div class="fitem"><div class="flabel">状态</div>
+                <div class="fctrl"><input class="txt" id="f-status" readonly>
+                <div class="hint">系统按预约业务事件更新（预约生成/改约→预约、到场→占用、完成/取消/爽约→空闲），只读不可修改（R-MD123）</div></div></div>
             </div>
             </div>
           </div>
@@ -516,7 +521,7 @@
               <rect x="720" y="36" width="370" height="86" rx="10" fill="#FAF6EA" stroke="#E0C98F"/>
               <text x="740" y="64" font-size="14" font-weight="800" fill="#0A0E0A">P2 新增/编辑道口（弹窗表单）</text>
               <text x="740" y="84" font-size="11" fill="#3B3E3B">单区：月台编码 / 道口编码 / 道口名称 / 优先级</text>
-              <text x="740" y="102" font-size="11" fill="#3B3E3B">工厂编码 / 地址名称（带出） / 是否启用</text>
+              <text x="740" y="102" font-size="11" fill="#3B3E3B">工厂编码 / 地址名称（带出） / 是否启用 / 状态（只读）</text>
               <text x="1070" y="64" font-size="11" fill="#9D9F9D" text-anchor="end">← 新增 B01 / 行内编辑 B02</text>
 
               <rect x="720" y="152" width="370" height="62" rx="10" fill="#E9FAEB" stroke="#009100"/>
@@ -551,7 +556,7 @@
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2（单区基本信息），先选月台并自动带出工厂/地址，再维护道口编码、名称、优先级与是否启用；保存校验：道口编码唯一（R-MD119）、月台必选且须启用（R-MD119）、优先级 1~999（R-MD120）。规则演示数据：GT-0001/GT-0004 已被预约引用（删除触发 R-MD122）；GT-0008 为停用状态。
+          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2（单区基本信息），先选月台并自动带出工厂/地址，再维护道口编码、名称、优先级与是否启用；保存校验：道口编码唯一（R-MD119）、月台必选且须启用（R-MD119）、优先级 1~999（R-MD120）。规则演示数据：GT-0001/GT-0004 已被预约引用（删除触发 R-MD122）；GT-0008 为停用状态。<br><b>状态（DICT-063/R-MD123）：</b>状态由预约业务事件驱动、主数据侧只读——GT-0001「占用」（预约已到场作业中）、GT-0003/GT-0006「预约」（已预约未到场）、其余启用道口「空闲」、GT-0008「停用」；停用道口状态锁定「停用」，重新启用后按在途预约恢复（演示置空闲）；P1 可按状态筛选。
         </div>
       </section>
 
@@ -660,15 +665,17 @@ const DOCKS = {
 };
 
 /* ================= 模拟数据：道口 ================= */
+/* status = 运行状态（DICT-063）：由预约工作台业务事件驱动（R-MD123），主数据侧只读；
+   演示：GT-0001 占用（预约已到场作业中）、GT-0003/GT-0006 预约（已预约未到场）、GT-0008 停用（停用锁定） */
 let gates = [
-  { id:'GT-0001', name:'东门1号道口', dock:'DK-90001', priority:10, enabled:true, referenced:true, updateTime:'2026-11-18 14:22:31' },
-  { id:'GT-0002', name:'东门2号道口', dock:'DK-90001', priority:20, enabled:true, referenced:false, updateTime:'2026-11-16 09:05:12' },
-  { id:'GT-0003', name:'北门1号道口', dock:'DK-90003', priority:10, enabled:true, referenced:true, updateTime:'2026-11-10 16:44:03' },
-  { id:'GT-0004', name:'北门2号道口', dock:'DK-90003', priority:20, enabled:true, referenced:false, updateTime:'2026-11-19 11:30:45' },
-  { id:'GT-0005', name:'南门道口', dock:'DK-90004', priority:30, enabled:true, referenced:false, updateTime:'2026-11-12 10:18:26' },
-  { id:'GT-0006', name:'冷链道口', dock:'DK-90005', priority:10, enabled:true, referenced:false, updateTime:'2026-11-20 09:55:33' },
-  { id:'GT-0007', name:'危化道口', dock:'DK-90006', priority:10, enabled:true, referenced:false, updateTime:'2026-11-17 15:02:57' },
-  { id:'GT-0008', name:'备用道口', dock:'DK-90008', priority:50, enabled:false, referenced:false, updateTime:'2026-11-05 13:40:19' }
+  { id:'GT-0001', name:'东门1号道口', dock:'DK-90001', priority:10, enabled:true, referenced:true,  status:'占用', updateTime:'2026-11-18 14:22:31' },
+  { id:'GT-0002', name:'东门2号道口', dock:'DK-90001', priority:20, enabled:true, referenced:false, status:'空闲', updateTime:'2026-11-16 09:05:12' },
+  { id:'GT-0003', name:'北门1号道口', dock:'DK-90003', priority:10, enabled:true, referenced:true,  status:'预约', updateTime:'2026-11-10 16:44:03' },
+  { id:'GT-0004', name:'北门2号道口', dock:'DK-90003', priority:20, enabled:true, referenced:false, status:'空闲', updateTime:'2026-11-19 11:30:45' },
+  { id:'GT-0005', name:'南门道口', dock:'DK-90004', priority:30, enabled:true, referenced:false, status:'空闲', updateTime:'2026-11-12 10:18:26' },
+  { id:'GT-0006', name:'冷链道口', dock:'DK-90005', priority:10, enabled:true, referenced:false, status:'预约', updateTime:'2026-11-20 09:55:33' },
+  { id:'GT-0007', name:'危化道口', dock:'DK-90006', priority:10, enabled:true, referenced:false, status:'空闲', updateTime:'2026-11-17 15:02:57' },
+  { id:'GT-0008', name:'备用道口', dock:'DK-90008', priority:50, enabled:false, referenced:false, status:'停用', updateTime:'2026-11-05 13:40:19' }
 ];
 const CREATED_BACK_DAYS = [186, 145, 210, 122, 168, 99, 240, 74];
 gates.forEach((g, i) => {
@@ -681,6 +688,14 @@ const addrName = code => (ADDRESSES[code] ? ADDRESSES[code].name : '—');
 const factName = code => (FACTORIES[code] ? FACTORIES[code].name : '—');
 const dockFactory = code => (DOCKS[code] ? DOCKS[code].factory : '');
 const dockAddr = code => (DOCKS[code] ? DOCKS[code].addr : '');
+/* 道口运行状态（DICT-063）：停用（是否启用=否）锁定优先；其余按业务事件维护值展示 */
+const gateStatus = g => g.enabled ? (g.status || '空闲') : '停用';
+const statusBadge = s => ({
+  '空闲': '<span class="status green">空闲</span>',
+  '占用': '<span class="status yellow">占用</span>',
+  '预约': '<span class="status blue">预约</span>',
+  '停用': '<span class="status gray">停用</span>'
+}[s] || esc(s));
 
 /* ================= 状态 ================= */
 let sel = new Set();
@@ -709,7 +724,8 @@ function getFiltered(){
   const q = { code: $('#q-code').value.trim().toLowerCase(), name: $('#q-name').value.trim(),
               dock: $('#q-dock').value.trim(), dockname: $('#q-dockname').value.trim(),
               fact: $('#q-fact').value.trim().toLowerCase(),
-              enabled: $('#q-enabled').value, d1: $('#q-date1').value, d2: $('#q-date2').value };
+              enabled: $('#q-enabled').value, status: $('#q-status').value,
+              d1: $('#q-date1').value, d2: $('#q-date2').value };
   return gates.filter(g => {
     const d = DOCKS[g.dock] || {};
     const fn = d.factory ? factName(d.factory) : '';
@@ -719,6 +735,7 @@ function getFiltered(){
       (!q.dockname || (d.name || '').includes(q.dockname)) &&
       (!q.fact || (d.factory && (d.factory.toLowerCase().includes(q.fact) || fn.includes(q.fact)))) &&
       (q.enabled === '全部' || (q.enabled === '是') === g.enabled) &&
+      (q.status === '全部' || gateStatus(g) === q.status) &&
       (!q.d1 || g.createdAt.slice(0, 10) >= q.d1) &&
       (!q.d2 || g.createdAt.slice(0, 10) <= q.d2);
   });
@@ -742,6 +759,7 @@ function renderList(){
       <td>${g.priority}</td>
       <td>${esc(addrName(d.addr))}</td>
       <td>${g.enabled ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
+      <td>${statusBadge(gateStatus(g))}</td>
       <td class="muted mono">${esc(g.updateTime)}</td>
       <td class="c-act">
         <button class="act" onclick="event.stopPropagation();rowAct('view','${esc(g.id)}')">详情</button><span class="act-sep">|</span><button class="act" onclick="event.stopPropagation();rowAct('edit','${esc(g.id)}')">编辑</button><span class="act-sep">|</span><button class="act danger" onclick="event.stopPropagation();rowAct('delete','${esc(g.id)}')">删除</button><span class="act-sep">|</span>${g.enabled
@@ -749,7 +767,7 @@ function renderList(){
           : `<button class="act" onclick="event.stopPropagation();rowAct('enable','${esc(g.id)}')">启用</button>`}
       </td>
     </tr>`;
-  }).join('') || `<tr><td colspan="11" class="empty">未查询到符合条件的道口记录</td></tr>`;
+  }).join('') || `<tr><td colspan="12" class="empty">未查询到符合条件的道口记录</td></tr>`;
   $$('#p1-tbody tr[data-id]').forEach(tr =>
     tr.addEventListener('click', () => { const id = tr.dataset.id;
       sel.has(id) ? sel.delete(id) : sel.add(id); renderList(); }));
@@ -757,7 +775,7 @@ function renderList(){
 }
 function resetQuery(){
   ['q-code','q-name','q-dock','q-dockname','q-fact','q-date1','q-date2'].forEach(id => $('#'+id).value = '');
-  $('#q-enabled').value = '全部'; renderList();
+  $('#q-enabled').value = '全部'; $('#q-status').value = '全部'; renderList();
 }
 $('#ck-all').addEventListener('change', function(){
   const list = getFiltered();
@@ -784,8 +802,8 @@ function tb(action){
     case 'enable': {
       const ok = arr.filter(g => !g.enabled);
       if (!ok.length) { toast('请勾选"是否启用=否"的道口记录', 'error'); return; }
-      ok.forEach(g => g.enabled = true); renderList();
-      toast(`已启用 ${ok.length} 条道口记录`, 'success'); break; }
+      ok.forEach(g => { g.enabled = true; g.status = '空闲'; }); renderList();
+      toast(`已启用 ${ok.length} 条道口记录（状态按在途预约恢复，演示置「空闲」）`, 'success'); break; }
   }
 }
 function rowAct(action, id){
@@ -800,8 +818,8 @@ function rowAct(action, id){
       pending = [id];
       $('#d2-count').textContent = 1; $('#d2-ids').textContent = id; openModal('dlg-d2'); break;
     case 'enable':
-      g.enabled = true; renderList();
-      toast(`已启用道口 ${id}`, 'success'); break;
+      g.enabled = true; g.status = '空闲'; renderList();
+      toast(`已启用道口 ${id}（状态按在途预约恢复，演示置「空闲」）`, 'success'); break;
   }
 }
 
@@ -818,9 +836,9 @@ function doDelete(){
 }
 function doDisable(){
   const arr = pending.map(id => gates.find(g => g.id === id)).filter(Boolean);
-  arr.forEach(g => g.enabled = false);
+  arr.forEach(g => { g.enabled = false; g.status = '停用'; });
   closeModal('dlg-d2'); pending = []; renderList();
-  toast(`已停用 ${arr.length} 条道口记录`, 'success');
+  toast(`已停用 ${arr.length} 条道口记录（状态同步置「停用」）`, 'success');
 }
 
 /* ================= P2 表单 ================= */
@@ -864,6 +882,7 @@ function fillForm(){
   $('#f-id').value = draft.id; $('#f-name').value = draft.name;
   $('#f-pri').value = draft.priority;
   setRadio('f-enabled', draft.enabled ? '是' : '否');
+  $('#f-status').value = editingId ? gateStatus(draft) : '空闲（保存后生效）';
 }
 function saveForm(){
   const id = $('#f-id').value.trim(), name = $('#f-name').value.trim();
@@ -881,6 +900,10 @@ function saveForm(){
   if (!Number.isInteger(pri) || pri < 1 || pri > 999) { ensureSec(0); toast('优先级须为 1~999 的正整数（R-MD120）', 'error'); return; }
   draft.id = id; draft.name = name; draft.dock = dock; draft.priority = pri;
   draft.enabled = getRadio('f-enabled') === '是';
+  /* 状态由业务事件驱动（R-MD123）：停用锁定「停用」；启用时保留在途运行态（无则空闲） */
+  draft.status = draft.enabled
+    ? ((orig && orig.enabled && orig.status && orig.status !== '停用') ? orig.status : '空闲')
+    : '停用';
   draft.updateTime = now(); if (!draft.createdAt) draft.createdAt = now();
   if (editingId) { const i = gates.findIndex(g => g.id === editingId); draft.referenced = gates[i].referenced; gates[i] = draft; }
   else { draft.referenced = false; gates.push(draft); }
@@ -902,6 +925,7 @@ function openDetail(id){
   $('#p3-title').textContent = `道口详情 · ${g.id} ${g.name}`;
   $('#p3-tags').innerHTML =
     (g.enabled ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') +
+    ' ' + statusBadge(gateStatus(g)) +
     (g.referenced ? ' <span class="status yellow">已被预约引用</span>' : '');
   $('#p3-base').innerHTML = [
     ['工厂编码', d.factory ? `<span class="mono">${esc(d.factory)}</span>` : '<span class="muted">—</span>'],
@@ -912,6 +936,7 @@ function openDetail(id){
     ['优先级', esc(g.priority)],
     ['地址名称', esc(addrName(d.addr))],
     ['是否启用', g.enabled ? '是' : '否'],
+    ['状态', statusBadge(gateStatus(g))],
     ['最后更新时间', `<span class="mono">${esc(g.updateTime)}</span>`]
   ].map(([k, v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
   switchScreen('p3');
@@ -940,7 +965,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-TM-018-道口主数据-原型.html": "PRD-TM-018-道口主数据-原型.html", "PRD-TM-019-路段库-原型.html": "PRD-TM-019-路段库-原型.html", "PRD-OM-001-订单管理-原型.html": "../../02-订单管理OMS/PRD-OM-001-订单管理-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-OM-006-单据类型-原型.html": "../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "PRD-MD-007-地址主数据-原型.html", "PRD-TM-017-月台主数据-原型.html": "PRD-TM-017-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
+  var REL={"PRD-TM-018-道口主数据-原型.html": "PRD-TM-018-道口主数据-原型.html", "PRD-TM-019-路段库-原型.html": "PRD-TM-019-路段库-原型.html", "PRD-OM-001-零部件订单-原型.html": "../../02-订单管理OMS/PRD-OM-001-零部件订单-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-OM-006-单据类型-原型.html": "../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "PRD-MD-007-地址主数据-原型.html", "PRD-TM-017-月台主数据-原型.html": "PRD-TM-017-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}
