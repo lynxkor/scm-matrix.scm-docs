@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD-TM-007 系统参数配置 · 高保真交互原型</title>
+<style>
+  :root{
+    --bg:#F8F8F8;--panel:#fff;--ink:#0A0E0A;--sub:#3B3E3B;--muted:#9D9F9D;
+    --line:#E6E6E5;--line-soft:#F8F7F7;--brand:#009100;--brand-hover:#00A800;
+    --brand-weak:#E9FAEB;--red:#B91919;--red-weak:#F8E8E8;
+    --yellow:#C8A12B;--yellow-weak:#FAF6EA;--blue:#2261DD;--blue-weak:#E9EEF9;
+    --shadow:0 4px 10px rgba(10,14,10,.12);--shadow-lg:0 10px 24px rgba(10,14,10,.15);
+    --radius:8px;--radius-sm:4px;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{color:var(--sub);background:var(--bg);line-height:1.5;font-size:14px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+  button,select,textarea,input{font:inherit}button{cursor:pointer}
+  .hidden{display:none!important}.mono{font-family:"SF Mono",Consolas,monospace;font-size:13px;white-space:nowrap}
+  .muted{color:var(--muted)}.req{color:var(--red);margin-right:2px}.b{font-weight:600;color:var(--ink)}
+  .proto-bar{position:sticky;top:0;z-index:95;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    min-height:64px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line)}
+  .pb-t{font-size:16px;font-weight:600;color:var(--ink)}
+  .pb-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .pb-role{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+  .pb-role select{height:30px;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;color:var(--sub);padding:0 8px}
+  .wrap{max-width:1320px;margin:0 auto;padding:16px 20px 32px}
+  .page-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .page-title{font-size:18px;font-weight:600;color:var(--ink)}
+  .page-sub{font-size:13px;color:var(--muted)}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .stat .n{font-size:24px;font-weight:700;color:var(--ink);line-height:1.2}
+  .stat .l{font-size:12px;color:var(--muted);margin-top:4px}
+  .stat .d{font-size:12px;color:var(--sub);margin-top:6px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+  .card-h{min-height:46px;padding:0 16px;border-bottom:1px solid var(--line-soft);font-weight:600;font-size:14px;
+    color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card-b{padding:14px 16px}
+  .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;align-items:end}
+  .fitem{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .flabel{font-size:12px;color:var(--sub)}
+  .fctrl{display:flex;align-items:center;gap:6px}
+  .txt,.sel{height:32px;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;color:var(--sub);padding:0 10px;width:100%}
+  .txt:focus,.sel:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-weak)}
+  .btn{height:32px;padding:0 14px;border:1px solid var(--line);border-radius:var(--radius-sm);color:var(--sub);
+    background:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;line-height:1}
+  .btn:hover{border-color:var(--brand);color:var(--brand)}
+  .btn.primary{color:#fff;border-color:var(--brand);background:var(--brand)}
+  .btn.primary:hover{background:var(--brand-hover);border-color:var(--brand-hover);color:#fff}
+  .btn.sm{height:28px;padding:0 10px;font-size:13px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  table{width:100%;border-collapse:collapse;font-size:13px;color:var(--sub)}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:middle}
+  th{color:var(--sub);background:var(--line-soft);font-weight:600;white-space:nowrap;border-bottom:1px solid var(--line)}
+  tbody tr:hover{background:var(--line-soft)}
+  td.empty{text-align:center;color:var(--muted);padding:30px 12px}
+  .link{color:var(--brand);text-decoration:none}.link:hover{text-decoration:underline}
+  .act{border:0;background:none;padding:0;color:var(--brand);font-size:13px;line-height:20px;cursor:pointer}
+  .act:hover{text-decoration:underline}.act:disabled{color:var(--muted);cursor:not-allowed;text-decoration:none}
+  .c-act{white-space:nowrap;display:flex;gap:10px;flex-wrap:wrap}
+  .list{min-width:1276px;table-layout:fixed}
+  .list td,.list th{white-space:nowrap}
+  .ellip{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pname{font-weight:600;color:var(--ink);line-height:1.35}
+  .list .psum{font-size:12px;color:var(--muted);line-height:1.45;margin-top:2px;white-space:normal;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:12px;white-space:nowrap}
+  .tag.gray{background:#F1F1F1;color:#666}.tag.yellow{background:var(--yellow-weak);color:#8C6D12}
+  .tag.blue{background:var(--blue-weak);color:var(--blue)}.tag.green{background:var(--brand-weak);color:var(--brand)}
+  .tag.red{background:var(--red-weak);color:var(--red)}
+  .tag.purple{background:#F3EDFF;color:#6B4FBB}
+  .kv{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed #EFEFEF;font-size:13px}
+  .kv:last-child{border-bottom:0}
+  .kv .k{width:110px;flex-shrink:0;color:var(--muted)}
+  .kv .v{color:var(--ink);min-width:0;word-break:break-all}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+  .mask{position:fixed;inset:0;z-index:120;background:rgba(10,14,10,.35);display:flex;align-items:flex-start;justify-content:center;padding-top:60px;overflow:auto}
+  .modal{width:min(580px,calc(100vw - 32px));background:#fff;border-radius:var(--radius);box-shadow:var(--shadow-lg);overflow:hidden;margin-bottom:40px}
+  .modal.wide{width:min(860px,calc(100vw - 32px))}
+  .modal-h{min-height:52px;padding:0 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);font-weight:600;color:var(--ink)}
+  .modal-x{margin-left:auto;border:0;background:none;font-size:18px;color:var(--muted);line-height:1}
+  .modal-b{padding:16px;max-height:calc(100vh - 200px);overflow:auto}
+  .modal-f{padding:12px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;background:#FCFCFC}
+  .form-row{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+  .form-row label{font-size:13px;color:var(--sub)}
+  .fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px}
+  .fgrid .fitem{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .fgrid .fitem.wide{grid-column:1/-1}
+  .fgrid .fitem.span2{grid-column:span 2}
+  .ro-v{min-height:32px;display:flex;align-items:center;font-size:13px;color:var(--ink);word-break:break-all}
+  textarea.txt{height:76px;padding:8px 10px;resize:vertical}
+  .hint{font-size:12px;color:var(--muted);line-height:1.6}
+  .err{font-size:12px;color:var(--red);line-height:1.6}
+  .toast{position:fixed;right:20px;bottom:20px;z-index:200;display:flex;flex-direction:column;gap:8px;max-width:420px}
+  .toast .t{background:#0A0E0A;color:#fff;padding:9px 14px;border-radius:6px;font-size:13px;box-shadow:var(--shadow)}
+  .toast .t.ok{background:#1B5E20}.toast .t.err{background:#B91919}.toast .t.warn{background:#8C6D12}
+  .note{font-size:12px;color:var(--muted);line-height:1.8;margin-top:10px}
+  .sec-h{padding:10px 12px;background:var(--line-soft);border:1px solid var(--line);border-radius:var(--radius-sm);
+    font-weight:600;font-size:13px;color:var(--ink);display:flex;align-items:center;gap:6px;margin-bottom:10px}
+  .sec-b{padding:2px 2px 12px}
+  .radio{display:inline-flex;align-items:center;gap:4px;margin-right:14px;font-size:13px}
+  .impact{background:var(--yellow-weak);border:1px solid #EBDDB7;border-radius:6px;padding:9px 11px;font-size:12.5px;color:#6B5410;line-height:1.7}
+  .empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+  .empty-state .et{font-size:16px;font-weight:600;color:var(--sub);margin-bottom:6px}
+  @media(max-width:1100px){.filters{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:1fr}}
+  @media(max-width:720px){.filters,.fgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="proto-bar">
+  <div>
+    <div class="pb-t">PRD-TM-007 系统参数配置 · 高保真交互原型</div>
+    <div class="pb-sub">运输管理 TMS · 系统设置-系统参数配置 · V1.10（草稿） · 模拟数据</div>
+  </div>
+  <div class="pb-role">当前角色
+    <select id="role-sel" onchange="switchRole(this.value)">
+      <option>系统管理员</option>
+      <option>策略管理员</option>
+      <option>调度主管</option>
+      <option>调度员</option>
+    </select>
+  </div>
+</div>
+
+<div class="wrap">
+  <section id="page-main">
+    <div class="page-head">
+      <div class="page-title">系统参数配置</div>
+      <div class="page-sub">TMS 全局参数统一维护入口 · 模块册只引用参数编码，不重复配置</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="n" id="st-total">26</div><div class="l">参数总数</div><div class="d">5 个分组 · 首批 26 项</div></div>
+      <div class="stat"><div class="n" id="st-changed">0</div><div class="l">已调整</div><div class="d">当前值≠默认值</div></div>
+      <div class="stat"><div class="n" id="st-last" style="font-size:15px;line-height:1.6">—</div><div class="l">最近变更</div><div class="d" id="st-last-by">—</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-b">
+        <div class="filters">
+          <div class="fitem"><div class="flabel">参数分组</div>
+            <select class="sel" id="q-group"><option value="">全部</option><option>计划与策略</option><option>配载与装载</option><option>运力监控</option><option>在途跟踪</option><option>入厂协同</option></select></div>
+          <div class="fitem"><div class="flabel">参数关键词</div><input class="txt" id="q-kw" placeholder="参数编码 / 名称，模糊匹配"></div>
+          <div class="fitem"><div class="flabel">生效方式</div>
+            <select class="sel" id="q-effect"><option value="">全部</option><option>即时生效</option><option>下次刷新生效</option><option>下次进入生效</option><option>新计划生效</option></select></div>
+          <div class="fitem"><div class="flabel">调整状态</div>
+            <label class="radio" style="height:32px"><input type="checkbox" id="q-changed"> 仅看已调整</label></div>
+        </div>
+        <div class="fctrl" style="justify-content:flex-end;gap:8px;margin-top:10px">
+          <button class="btn primary" onclick="renderList()">查询</button>
+          <button class="btn" onclick="resetQuery()">重置</button>
+        </div>
+      </div>
+      <div class="card-h">参数列表 <span class="muted" id="p-count" style="font-weight:400"></span>
+        <span style="flex:1"></span>
+        <div class="toolbar">
+          <button class="btn sm" onclick="refreshList()">刷新</button>
+          <button class="btn sm" onclick="openExport()">导出</button>
+        </div>
+      </div>
+      <div class="card-b" style="padding:0;overflow:auto">
+        <table class="list">
+          <colgroup>
+            <col style="width:232px"><col style="width:200px"><col style="width:80px"><col style="width:64px">
+            <col style="width:136px"><col style="width:100px"><col style="width:88px"><col style="width:60px">
+            <col style="width:146px"><col style="width:170px">
+          </colgroup>
+          <thead><tr>
+            <th>参数编码</th><th>参数名称</th><th>参数分组</th><th>数据类型</th><th>当前值</th><th>默认值</th>
+            <th>生效方式</th><th>已调整</th><th>最后修改</th><th>操作</th>
+          </tr></thead>
+          <tbody id="param-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="note">
+      <b>演示说明：</b>①参数由系统预置，不支持新增/删除；当前值与默认值不一致时展示「已调整」；
+      ②【编辑】按数据类型渲染控件并校验取值范围，变更原因必填；策略开关停用、未命中处理切「进异常池」会二次确认；
+      ③【恢复默认】仅对已调整参数开放，默认值不可编辑；【变更历史】只读；
+      ④演示数据：运力池自动刷新间隔=60 秒、GPS 信号异常阈值=3 小时为已调整项，可体验恢复默认；
+      ⑤右上角切换角色可演示权限：策略管理员仅可编辑「计划与策略」组，调度主管只读，调度员不可见本菜单。
+    </div>
+  </section>
+
+  <section id="page-denied" class="hidden">
+    <div class="card"><div class="empty-state">
+      <div class="et">无权限访问</div>
+      <div>系统参数配置仅对系统管理员、策略管理员与调度主管开放。</div>
+    </div></div>
+  </section>
+</div>
+
+<!-- 编辑参数 -->
+<div class="mask hidden" id="dlg-d1">
+  <div class="modal wide">
+    <div class="modal-h"><span id="d1-title">编辑参数</span><button class="modal-x" onclick="closeModal('dlg-d1')">✕</button></div>
+    <div class="modal-b" id="d1-body"></div>
+    <div class="modal-f"><button class="btn" onclick="closeModal('dlg-d1')">取消</button><button class="btn primary" onclick="saveEdit()">保存</button></div>
+  </div>
+</div>
+
+<!-- 恢复默认 -->
+<div class="mask hidden" id="dlg-d2">
+  <div class="modal">
+    <div class="modal-h">恢复默认<button class="modal-x" onclick="closeModal('dlg-d2')">✕</button></div>
+    <div class="modal-b" id="d2-body"></div>
+    <div class="modal-f"><button class="btn" onclick="closeModal('dlg-d2')">取消</button><button class="btn primary" onclick="doReset()">确认</button></div>
+  </div>
+</div>
+
+<!-- 变更历史 -->
+<div class="mask hidden" id="dlg-d3">
+  <div class="modal wide">
+    <div class="modal-h">变更历史 <span class="hint" id="d3-sub" style="font-weight:400"></span><button class="modal-x" onclick="closeModal('dlg-d3')">✕</button></div>
+    <div class="modal-b" id="d3-body"></div>
+    <div class="modal-f"><button class="btn" onclick="closeModal('dlg-d3')">关闭</button></div>
+  </div>
+</div>
+
+<!-- 导出 -->
+<div class="mask hidden" id="dlg-d4">
+  <div class="modal">
+    <div class="modal-h">导出<button class="modal-x" onclick="closeModal('dlg-d4')">✕</button></div>
+    <div class="modal-b">
+      <div class="form-row"><label>导出范围</label>
+        <label class="radio"><input type="radio" name="exp" value="current" checked>当前查询结果（<span id="exp-cur">0</span> 项）</label>
+        <label class="radio"><input type="radio" name="exp" value="all">全部参数（<span id="exp-all">10</span> 项）</label>
+        <div class="hint">导出列与列表一致，另含取值范围、影响说明与来源册；异步任务，完成后在下载中心获取。</div>
+      </div>
+      <div class="form-row"><label>文件格式</label><div class="ro-v mono">xlsx</div></div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeModal('dlg-d4')">取消</button><button class="btn primary" onclick="doExport()">导出</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast-box"></div>
+
+<script>
+/* ================= 工具 ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg,type){const b=$('#toast-box'),t=document.createElement('div');
+  t.className='t'+(type==='ok'?' ok':type==='err'?' err':type==='warn'?' warn':'');
+  t.textContent=msg;b.appendChild(t);setTimeout(()=>t.remove(),3800);}
+function openModal(id){$('#'+id).classList.remove('hidden');}
+function closeModal(id){$('#'+id).classList.add('hidden');}
+function nowStr(){const d=new Date(),p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;}
+
+/* ================= 模拟数据 ================= */
+let CURRENT_ROLE='系统管理员';
+const GROUP_ORDER=['计划与策略','配载与装载','运力监控','在途跟踪','入厂协同'];
+const params=[
+  {code:'TM_ROUTE_MATCH_ENABLED',name:'路线匹配策略开关',summary:'路线匹配总开关；停用后新计划不做任何匹配',group:'计划与策略',type:'开关',value:'启用',def:'启用',
+   options:['启用','停用'],effect:'新计划生效',source:'PRD-TM-005 ',range:'启用/停用',unit:'',
+   impact:'停用后新生成运输计划不执行任何路线匹配，路线留空并按「未命中处理」参数执行；历史计划不回刷。'},
+  {code:'TM_ROUTE_BUILTIN_ENABLED',name:'内置自动匹配开关',summary:'仅控制算法兜底层，不影响显式规则',group:'计划与策略',type:'开关',value:'启用',def:'启用',
+   options:['启用','停用'],effect:'新计划生效',source:'PRD-TM-005 ',range:'启用/停用',unit:'',
+   impact:'仅控制第②层内置自动匹配（发货/收货地址精确→区域兜底）；显式规则与未命中处理不受影响。'},
+  {code:'TM_ROUTE_MISS_HANDLING',name:'未命中处理',summary:'匹配不到路线时：留空放行或进异常池',group:'计划与策略',type:'枚举',value:'留空放行',def:'留空放行',
+   options:['留空放行','进异常池'],effect:'新计划生效',source:'PRD-TM-005 ',range:'留空放行/进异常池',unit:'',
+   impact:'留空放行=路线留空、不进异常池、不阻断配载；进异常池=生成「路线未匹配」异常，处理闭环后方可配载。'},
+  {code:'TM_ROUTE_MATCH_NOTE',name:'路线匹配配置说明',summary:'记录参数调整背景，不参与计算',group:'计划与策略',type:'文本',value:'',def:'',
+   options:[],effect:'即时生效',source:'PRD-TM-005 ',range:'≤200 字',unit:'',maxlen:200,
+   impact:'仅记录参数调整背景，不参与匹配计算。'},
+  {code:'TM_PLAN_RETRY_TIMES',name:'计划生成失败自动重试次数',summary:'OMS 推单后生成失败时自动重试几次',group:'计划与策略',type:'整数',value:'3',def:'3',
+   options:[],effect:'即时生效',source:'PRD-TM-002 Q05',range:'0~10；0=不自动重试',unit:'次',min:0,max:10,
+   impact:'控制 OMS 推送成功后 TMS 生成计划失败时的自动重试次数；0 时仅保留手动【重推】。'},
+  {code:'TM_PLAN_RETRY_INTERVALS',name:'计划生成失败重试间隔',summary:'每次重试前等待的分钟数',group:'计划与策略',type:'文本',value:'1/5/15',def:'1/5/15',
+   options:[],effect:'即时生效',source:'PRD-TM-002 Q05',range:'斜杠分隔正整数，单位分钟，1~120/段，最多 10 段',unit:'',maxlen:60,
+   impact:'按重试序号取间隔；段数少于重试次数时按最后一段重复。保存后新发生的失败按新间隔执行，已在等待的重试不重排。'},
+  {code:'TM_SPLIT_ENABLED',name:'自动拆段开关',summary:'分段计划是否自动拆段（二期预留）',group:'计划与策略',type:'开关',value:'启用',def:'启用',
+   options:['启用','停用'],effect:'新计划生效',source:'PRD-TM-002 R-TM79',range:'启用/停用',unit:'',
+   impact:'停用后分段计划不自动拆段，整单转异常池由人工拆段（二期预留）；自送/循环取货-专车/循环取货-拼车不受影响。'},
+  {code:'TM_SPLIT_STRATEGY',name:'拆段策略',summary:'多条路径可选时按最少段/最快/优先级选路（二期预留）',group:'计划与策略',type:'枚举',value:'最少段',def:'最少段',
+   options:['最少段','最快时效','路线优先级'],effect:'新计划生效',source:'PRD-TM-002 R-TM79',range:'最少段/最快时效/路线优先级',unit:'',
+   impact:'决定有向图选路权重；直达优先另由「直达优先」参数控制。'},
+  {code:'TM_SPLIT_MAX_LEGS',name:'最大拆分段数',summary:'一张计划最多拆成几段（二期预留）',group:'计划与策略',type:'整数',value:'3',def:'3',
+   options:[],effect:'新计划生效',source:'PRD-TM-002 R-TM79',range:'2~10 段',unit:'段',min:2,max:10,
+   impact:'超过上限不自动拆段，转异常池人工指定；循环取货固定 1 段不受此限。'},
+  {code:'TM_SPLIT_DIRECT_FIRST',name:'直达优先',summary:'有直达路线时优先不拆段（二期预留）',group:'计划与策略',type:'开关',value:'启用',def:'启用',
+   options:['启用','停用'],effect:'新计划生效',source:'PRD-TM-002 R-TM79',range:'启用/停用',unit:'',
+   impact:'启用=有 A→C 直达即 1 段；停用=允许按拆段策略选择更快的拆分方案。'},
+  {code:'TM_SPLIT_TRANSFER_BUFFER_MIN',name:'段间交接缓冲',summary:'前段到达与后段发车预留分钟数（二期预留）',group:'计划与策略',type:'整数',value:'30',def:'30',
+   options:[],effect:'新计划生效',source:'PRD-TM-002 R-TM79',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
+   impact:'拆段时间窗推导时加到前段到达时间上，避免交接时间不足。'},
+  {code:'TM_SPLIT_ALLOW_MANUAL',name:'允许人工调整段',summary:'是否允许调度增删段、改路线/时间窗（二期预留）',group:'计划与策略',type:'开关',value:'启用',def:'启用',
+   options:['启用','停用'],effect:'即时生效',source:'PRD-TM-002 R-TM83',range:'启用/停用',unit:'',
+   impact:'停用后仅系统拆段；异常池人工处理不受影响。'},
+  {code:'TM_LOOP_GROUP_WINDOW_MIN',name:'循环取货组单容差',summary:'要求到货时间相差多少分钟内可组同一环线',group:'计划与策略',type:'整数',value:'120',def:'120',
+   options:[],effect:'新计划生效',source:'PRD-TM-002 R-TM80',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
+   impact:'超出容差不组同一循环计划，按多个环线批次处理。'},
+  {code:'TM_LOOP_MAX_STOPS',name:'环线最大停靠点数',summary:'单条循环计划最多几个取货停靠点',group:'计划与策略',type:'整数',value:'10',def:'10',
+   options:[],effect:'新计划生效',source:'PRD-TM-002 R-TM80',range:'2~50 个',unit:'个',min:2,max:50,
+   impact:'超过上限拆为多个循环任务/计划，仍须返回工厂/仓库。'},
+  {code:'TM_LOAD_VOLUME_MAX_PCT',name:'自动配载容积率上限',summary:'自动配载组车时单车容积利用率的上限',group:'配载与装载',type:'整数',value:'95',def:'95',
+   options:[],effect:'即时生效',source:'PRD-TM-003（自动配载）',range:'50~100 %',unit:'%',min:50,max:100,
+   impact:'自动配载并入 OMS 订单后任务容积利用率不得超过该值，超出则不再并入、另组车辆；单张订单自身超上限时仍整单配载并提示人工确认；车厢容积未维护时跳过容积判断；手动配载不受限制。'},
+  {code:'TM_CAPACITY_REFRESH_SECONDS',name:'运力池自动刷新间隔',summary:'运力池列表多久自动刷新一次',group:'运力监控',type:'整数',value:'60',def:'30',
+   options:[],effect:'下次刷新生效',source:'PRD-TM-001 ',range:'10~300 秒',unit:'秒',min:10,max:300,
+   impact:'控制运力池自动刷新周期；手动【刷新】不受影响。间隔调整在下一个刷新周期生效，不立即触发刷新。'},
+  {code:'TM_CAPACITY_AUTO_REFRESH',name:'运力池自动刷新默认状态',summary:'进入运力池时自动刷新默认开/关',group:'运力监控',type:'开关',value:'开启',def:'开启',
+   options:['开启','关闭'],effect:'下次进入生效',source:'PRD-TM-001 ',range:'开启/关闭',unit:'',
+   impact:'用户下次进入运力池时自动刷新开关的初始状态；页面内仍可临时关闭，不写回参数。'},
+  {code:'TM_TRACK_GPS_TIMEOUT_HOURS',name:'GPS 信号异常阈值',summary:'定位多久未更新就标「信号异常」',group:'在途跟踪',type:'整数',value:'3',def:'2',
+   options:[],effect:'即时生效',source:'PRD-TM-004 ',range:'1~72 小时',unit:'小时',min:1,max:72,
+   impact:'最新定位时间距当前超过该阈值，运输任务展示「信号异常」；不改变任务状态、不阻断流转。'},
+  {code:'TM_TRACK_RETENTION_DAYS',name:'轨迹回放保留天数',summary:'轨迹回放最多可查多少天',group:'在途跟踪',type:'整数',value:'90',def:'90',
+   options:[],effect:'即时生效',source:'PRD-TM-004 ',range:'7~365 天',unit:'天',min:7,max:365,
+   impact:'控制轨迹回放可查询范围；不得超过 GPS 平台实际留存天数，超出部分按实际可查数据展示。'},
+  {code:'TM_APPT_SLOT_MINUTES',name:'预约时段粒度（分钟）',summary:'预约容量看板与时段选择的切分粒度',group:'入厂协同',type:'枚举',value:'30',def:'30',
+   options:['15','30','60'],effect:'即时生效',source:'PRD-TM-014 ',range:'15/30/60 分钟',unit:'分钟',
+   impact:'预约时段按该粒度切分；修改后看板与新建预约按新粒度，已产生预约保留原时段。'},
+  {code:'TM_APPT_DEFAULT_CAPACITY',name:'默认时段容量（车）',summary:'月台+时段未配置容量时的默认值',group:'入厂协同',type:'整数',value:'2',def:'2',
+   options:[],effect:'即时生效',source:'PRD-TM-014 ',range:'1~99 车',unit:'车',min:1,max:99,
+   impact:'仅对未配置时段容量配置的工厂/月台/时段生效。'},
+  {code:'TM_APPT_OPEN_DAYS',name:'预约可提前天数',summary:'今日起可预约的未来天数',group:'入厂协同',type:'整数',value:'30',def:'30',
+   options:[],effect:'即时生效',source:'PRD-TM-014 ',range:'1~365 天',unit:'天',min:1,max:365,
+   impact:'超出天数的日期不可新建预约；已产生预约不受影响。'},
+  {code:'TM_APPT_ARRIVE_EARLY_MIN',name:'可提前到场分钟数',summary:'时段开始前多少分钟可登记到场',group:'入厂协同',type:'整数',value:'30',def:'30',
+   options:[],effect:'即时生效',source:'PRD-TM-014 ',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
+   impact:'早于可到场开始时间需调度确认；自动到场同样受此窗口约束。'},
+  {code:'TM_APPT_ARRIVE_LATE_MIN',name:'可迟到到场分钟数',summary:'时段结束后多少分钟内仍可登记到场',group:'入厂协同',type:'整数',value:'30',def:'30',
+   options:[],effect:'即时生效',source:'PRD-TM-014 ',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
+   impact:'晚于可到场结束时间需调度确认。'},
+  {code:'TM_APPT_NO_SHOW_MIN',name:'爽约判定分钟数',summary:'时段结束后多久仍未到场判爽约',group:'入厂协同',type:'整数',value:'30',def:'30',
+   options:[],effect:'即时生效',source:'PRD-TM-014 ',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
+   impact:'系统定时任务按「时段结束＋该分钟数」置已爽约并释放容量。'},
+  {code:'TM_APPT_AUTO_CHECKIN',name:'自动到场开关',summary:'任务到达围栏/司机打卡是否自动到场',group:'入厂协同',type:'开关',value:'启用',def:'启用',
+   options:['启用','停用'],effect:'即时生效',source:'PRD-TM-014 ',range:'启用/停用',unit:'',
+   impact:'启用时任务到达工厂围栏或司机打卡定位在围栏内自动匹配预约并置已到场；关闭时仅人工登记。'}
+];
+let history={
+  TM_CAPACITY_REFRESH_SECONDS:[
+    {time:'2026-11-29 16:45',user:'李调度',before:'30',after:'60',reason:'接口压力较大，适当降低刷新频率'}
+  ],
+  TM_TRACK_GPS_TIMEOUT_HOURS:[
+    {time:'2026-11-30 10:05',user:'赵管理',before:'2',after:'3',reason:'冬季运输时效波动，放宽信号异常判定'}
+  ],
+  TM_ROUTE_MATCH_ENABLED:[
+    {time:'2026-11-25 10:10',user:'王策略',before:'停用',after:'启用',reason:'策略规则维护完成，恢复自动匹配'}
+  ]
+};
+function getParam(code){return params.find(p=>p.code===code);}
+function latest(code){return (history[code]||[])[0]||null;}
+function isAdjusted(p){return String(p.value)!==String(p.def);}
+function canEdit(p){
+  if(CURRENT_ROLE==='系统管理员')return true;
+  if(CURRENT_ROLE==='策略管理员')return p.group==='计划与策略';
+  return false;
+}
+function canView(){return CURRENT_ROLE!=='调度员';}
+function fmtVal(p,v){
+  if(v===''||v===undefined||v===null)return '—';
+  if(p.type==='整数'&&p.unit)return esc(v)+' '+p.unit;
+  return esc(v);
+}
+function valTag(p,which){
+  const v=p[which];
+  if(p.type==='开关'){
+    const on=(v==='启用'||v==='开启');
+    return `<span class="tag ${on?'green':'gray'}">${esc(v)}</span>`;
+  }
+  if(p.code==='TM_ROUTE_MISS_HANDLING'){
+    return `<span class="tag ${v==='进异常池'?'red':'green'}">${esc(v)}</span>`;
+  }
+  return `<span class="mono">${fmtVal(p,v)}</span>`;
+}
+
+/* ================= 列表 ================= */
+function filtered(){
+  const g=$('#q-group').value,kw=$('#q-kw').value.trim().toLowerCase(),
+        e=$('#q-effect').value,only=$('#q-changed').checked;
+  return params.filter(p=>(!g||p.group===g)
+    &&(!kw||p.code.toLowerCase().includes(kw)||p.name.includes(kw))
+    &&(!e||p.effect===e)
+    &&(!only||isAdjusted(p)))
+    .sort((a,b)=>GROUP_ORDER.indexOf(a.group)-GROUP_ORDER.indexOf(b.group)||a.code.localeCompare(b.code));
+}
+function renderStats(){
+  const adj=params.filter(isAdjusted).length;
+  $('#st-total').textContent=params.length;
+  $('#st-changed').textContent=adj;
+  let last=null,lastCode='';
+  Object.keys(history).forEach(code=>{const h=history[code][0];if(h&&(!last||h.time>last.time)){last=h;lastCode=code;}});
+  $('#st-last').textContent=last?last.time:'—';
+  $('#st-last-by').textContent=last?`${last.user} · ${lastCode}`:'暂无变更';
+}
+function renderList(){
+  if(!canView()){$('#page-main').classList.add('hidden');$('#page-denied').classList.remove('hidden');return;}
+  $('#page-main').classList.remove('hidden');$('#page-denied').classList.add('hidden');
+  const arr=filtered();
+  $('#p-count').textContent=`（共 ${arr.length} 项）`;
+  $('#param-body').innerHTML=arr.length?arr.map(p=>{
+    const h=latest(p.code),adj=isAdjusted(p),editable=canEdit(p);
+    return `<tr>
+      <td><a class="link mono" href="javascript:void(0)" onclick="openHistory('${p.code}')" title="${esc(p.code)}">${esc(p.code)}</a></td>
+      <td><div class="pname">${esc(p.name)}</div><div class="psum" title="${esc(p.summary||'')}">${esc(p.summary||'—')}</div></td>
+      <td><span class="tag ${p.group==='计划与策略'?'blue':p.group==='配载与装载'?'purple':p.group==='运力监控'?'yellow':'green'}">${esc(p.group)}</span></td>
+      <td>${esc(p.type)}</td>
+      <td>${valTag(p,'value')}</td>
+      <td class="muted">${valTag(p,'def')}</td>
+      <td>${esc(p.effect)}</td>
+      <td>${adj?'<span class="tag yellow">已调整</span>':'<span class="tag gray">默认</span>'}</td>
+      <td class="mono">${h?`${esc(h.user)}<br><span class="muted">${esc(h.time)}</span>`:'<span class="muted">系统初始化</span>'}</td>
+      <td class="c-act">
+        <button class="act" ${editable?'':'disabled title="无该分组编辑权限"'} onclick="openEdit('${p.code}')">编辑</button>
+        <button class="act" ${(editable&&adj)?'':'disabled title="'+(adj?'无该分组编辑权限':'当前值已为默认值')+'"'} onclick="openReset('${p.code}')">恢复默认</button>
+        <button class="act" title="变更历史" onclick="openHistory('${p.code}')">历史</button>
+      </td>
+    </tr>`;}).join(''):'<tr><td class="empty" colspan="10">无符合条件的参数</td></tr>';
+  renderStats();
+}
+function resetQuery(){$('#q-group').value='';$('#q-kw').value='';$('#q-effect').value='';$('#q-changed').checked=false;renderList();}
+function refreshList(){renderList();toast('已刷新参数列表','ok');}
+function switchRole(role){CURRENT_ROLE=role;renderList();
+  if(!canView())toast('当前角色不可见系统参数配置菜单','warn');
+  else if(role==='策略管理员')toast('策略管理员仅可编辑「计划与策略」组','info');
+  else if(role==='调度主管')toast('调度主管仅可查看与导出','info');}
+
+/* ================= 编辑 ================= */
+let EDIT=null;
+function openEdit(code){
+  const p=getParam(code);if(!p||!canEdit(p)){toast('无参数编辑权限','err');return;}
+  EDIT={code,orig:p.value};
+  $('#d1-title').textContent=`D1 编辑参数 · ${p.name}`;
+  const control=()=>{
+    if(p.type==='开关'||p.type==='枚举'){
+      return `<div class="fctrl" style="height:32px">`+p.options.map(o=>
+        `<label class="radio"><input type="radio" name="e-val" value="${esc(o)}" ${p.value===o?'checked':''}>${esc(o)}</label>`).join('')+`</div>`;
+    }
+    if(p.type==='整数'){
+      return `<div class="fctrl"><input class="txt" id="e-val" type="number" step="1" min="${p.min}" max="${p.max}" value="${esc(p.value)}" style="max-width:200px"><span class="hint">${esc(p.unit)}</span></div>`;
+    }
+    return `<input class="txt" id="e-val" maxlength="${p.maxlen||200}" value="${esc(p.value)}" style="max-width:100%">`;
+  };
+  $('#d1-body').innerHTML=`
+    <div class="sec-h">参数信息（只读）</div><div class="sec-b"><div class="fgrid">
+      <div class="fitem"><div class="flabel">参数编码</div><div class="ro-v mono">${esc(p.code)}</div></div>
+      <div class="fitem"><div class="flabel">参数名称</div><div class="ro-v">${esc(p.name)}</div></div>
+      <div class="fitem wide"><div class="flabel">作用简述</div><div class="ro-v">${esc(p.summary||'—')}</div></div>
+      <div class="fitem"><div class="flabel">参数分组</div><div class="ro-v">${esc(p.group)}</div></div>
+      <div class="fitem"><div class="flabel">数据类型</div><div class="ro-v">${esc(p.type)}</div></div>
+      <div class="fitem"><div class="flabel">默认值</div><div class="ro-v">${fmtVal(p,p.def)}</div></div>
+      <div class="fitem"><div class="flabel">生效方式</div><div class="ro-v">${esc(p.effect)}</div></div>
+      <div class="fitem span2"><div class="flabel">取值范围 / 校验</div><div class="ro-v">${esc(p.range)}</div></div>
+      <div class="fitem"><div class="flabel">来源册</div><div class="ro-v">${esc(p.source)}</div></div>
+    </div></div>
+    <div class="sec-h">影响说明</div><div class="sec-b"><div class="impact">${esc(p.impact)}</div></div>
+    <div class="sec-h">调整</div><div class="sec-b"><div class="fgrid">
+      <div class="fitem wide"><div class="flabel"><span class="req">*</span>当前值</div>${control()}<div class="hint" id="e-err"></div></div>
+      <div class="fitem wide"><div class="flabel"><span class="req">*</span>变更原因（1~200 字）</div>
+        <textarea class="txt" id="e-reason" maxlength="200" placeholder="请说明本次调整原因，写入变更历史"></textarea></div>
+    </div></div>`;
+  openModal('dlg-d1');
+}
+function editValue(){
+  const p=getParam(EDIT.code);
+  if(p.type==='开关'||p.type==='枚举'){
+    const x=document.querySelector('input[name="e-val"]:checked');return x?x.value:'';
+  }
+  return $('#e-val').value.trim();
+}
+function validateValue(p,v){
+  if(p.type==='整数'){
+    if(!/^\d+$/.test(v))return `请输入整数（${p.range}）`;
+    const n=Number(v);if(n<p.min||n>p.max)return `${p.name}须为 ${p.min}~${p.max} ${p.unit}`;
+  }
+  if(p.type==='文本'&&p.maxlen&&v.length>p.maxlen)return `长度不得超过 ${p.maxlen} 字`;
+  if(p.code==='TM_PLAN_RETRY_INTERVALS'){
+    const segs=v.split('/');
+    if(segs.length<1||segs.length>10)return '重试间隔须为 1~10 段';
+    for(const s of segs){if(!/^\d+$/.test(s))return '重试间隔须为斜杠分隔的正整数';const n=Number(s);if(n<1||n>120)return '每段间隔须为 1~120 分钟';}
+    const times=Number(getParam('TM_PLAN_RETRY_TIMES').value);
+    if(times>0&&segs.length>times)return `间隔段数不得超过重试次数（当前 ${times} 次）`;
+  }
+  return '';
+}
+function saveEdit(){
+  const p=getParam(EDIT.code),v=editValue(),reason=$('#e-reason').value.trim(),errEl=$('#e-err');
+  let err=validateValue(p,v);
+  if(!err&&!reason)err='请填写变更原因';
+  if(!err&&reason.length>200)err='变更原因不得超过 200 字';
+  if(err){errEl.textContent=err;errEl.className='err';return;}
+  errEl.textContent='';errEl.className='hint';
+  if(v===String(p.value)){toast('参数值未变化，无需保存','warn');return;}
+  if(p.code==='TM_ROUTE_MATCH_ENABLED'&&p.value==='启用'&&v==='停用'){
+    if(!confirm('停用后新生成计划将不再自动匹配路线，确认保存？'))return;
+  }
+  if(p.code==='TM_ROUTE_MISS_HANDLING'&&v==='进异常池'){
+    if(!confirm('改为「进异常池」后，新计划未匹配路线将进入异常池并阻断配载，确认保存？'))return;
+  }
+  const before=p.value;p.value=v;
+  history[p.code]=history[p.code]||[];
+  history[p.code].unshift({time:nowStr(),user:CURRENT_ROLE,before,after:v,reason});
+  closeModal('dlg-d1');renderList();
+  toast(`参数已保存，${p.effect}`,'ok');
+  if(p.code==='TM_PLAN_RETRY_TIMES'&&v==='0')toast('已关闭自动重试，失败后需手动重推','warn');
+}
+
+/* ================= 恢复默认 ================= */
+let RESET_CODE=null;
+function openReset(code){
+  const p=getParam(code);if(!p||!canEdit(p)||!isAdjusted(p)){toast('该参数不可恢复默认','err');return;}
+  RESET_CODE=code;
+  $('#d2-body').innerHTML=`
+    <div class="kv"><div class="k">参数</div><div class="v"><span class="mono">${esc(p.code)}</span> · ${esc(p.name)}</div></div>
+    <div class="kv"><div class="k">当前值</div><div class="v">${valTag(p,'value')}</div></div>
+    <div class="kv"><div class="k">默认值</div><div class="v">${valTag(p,'def')}</div></div>
+    <div class="kv"><div class="k">生效方式</div><div class="v">${esc(p.effect)}</div></div>
+    <div class="form-row" style="margin-top:12px"><label><span class="req">*</span>变更原因（1~200 字）</label>
+      <textarea class="txt" id="r-reason" maxlength="200" placeholder="请说明恢复默认原因，写入变更历史"></textarea>
+      <div class="hint" id="r-err"></div></div>
+    <div class="hint">默认值由系统内置，不可编辑。</div>`;
+  openModal('dlg-d2');
+}
+function doReset(){
+  const p=getParam(RESET_CODE),reason=$('#r-reason').value.trim(),errEl=$('#r-err');
+  if(!reason){errEl.textContent='请填写变更原因';errEl.className='err';return;}
+  if(reason.length>200){errEl.textContent='变更原因不得超过 200 字';errEl.className='err';return;}
+  const before=p.value;p.value=p.def;
+  history[p.code]=history[p.code]||[];
+  history[p.code].unshift({time:nowStr(),user:CURRENT_ROLE,before,after:p.def,reason});
+  closeModal('dlg-d2');renderList();
+  toast('已恢复默认值','ok');
+}
+
+/* ================= 变更历史 ================= */
+function openHistory(code){
+  const p=getParam(code),arr=history[code]||[];
+  $('#d3-sub').textContent=`${p.code} · ${p.name}（只读）`;
+  const rows=arr.length?arr.map((h,i)=>`<tr>
+      <td>${i+1}</td><td class="mono">${esc(h.time)}</td><td>${esc(h.user)}</td>
+      <td>${esc(h.before)}</td><td>${esc(h.after)}</td><td>${esc(h.reason)}</td>
+    </tr>`).join(''):'<tr><td class="empty" colspan="6">暂无变更记录</td></tr>';
+  $('#d3-body').innerHTML=`
+    <div class="kv"><div class="k">参数编码</div><div class="v mono">${esc(p.code)}</div></div>
+    <div class="kv"><div class="k">作用简述</div><div class="v">${esc(p.summary||'—')}</div></div>
+    <div class="kv"><div class="k">默认值</div><div class="v">${fmtVal(p,p.def)}</div></div>
+    <div class="kv"><div class="k">当前值</div><div class="v">${fmtVal(p,p.value)}</div></div>
+    <table style="margin-top:12px">
+      <thead><tr><th style="width:50px">序号</th><th style="width:140px">修改时间</th><th style="width:110px">操作人</th>
+        <th style="width:120px">变更前</th><th style="width:120px">变更后</th><th>变更原因</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="hint" style="margin-top:10px">变更历史只读、不可修改删除，保留≥3 年。</div>`;
+  openModal('dlg-d3');
+}
+
+/* ================= 导出 ================= */
+function openExport(){
+  const n=filtered().length;
+  $('#exp-cur').textContent=n;$('#exp-all').textContent=params.length;
+  openModal('dlg-d4');
+}
+function doExport(){
+  const scope=document.querySelector('input[name="exp"]:checked').value;
+  closeModal('dlg-d4');
+  toast(`已加入导出队列：${scope==='all'?'全部参数':`当前查询 ${filtered().length} 项`}`,'ok');
+}
+
+/* ================= 初始化 ================= */
+renderList();
+</script>
+</body>
+</html>

@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD-OM-004 合单规则 · 高保真交互原型</title>
+<style>
+  /* ============================================================
+     设计令牌 — 对齐 lcdesign-web（LC Design）视觉基线
+     主色 #009100 · 正文 14px · 表头 #F8F7F7 · 圆角 4/8px
+     ============================================================ */
+  :root {
+    --bg: #F8F8F8; --panel: #FFFFFF; --sidebar-bg: #FFFFFF;
+    --ink: #0A0E0A; --sub: #3B3E3B; --muted: #9D9F9D;
+    --line: #E6E6E5; --line-soft: #F8F7F7;
+    --brand: #009100; --brand-hover: #00A800; --brand-dark: #007400;
+    --brand-weak: #E9FAEB; --brand-edge: #B7E0B9;
+    --red: #B91919; --red-weak: #F8E8E8;
+    --yellow: #C8A12B; --yellow-weak: #FAF6EA;
+    --blue: #2261DD; --blue-weak: #E9EEF9;
+    --shadow: 0 4px 10px rgba(10, 14, 10, .12);
+    --shadow-lg: 0 10px 24px rgba(10, 14, 10, .15);
+    --radius: 8px; --radius-sm: 4px; --radius-pill: 999px;
+    --t-fast: .15s ease;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { color: var(--sub); background: var(--bg); line-height: 1.5;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+         font-size: 14px; }
+  button, select, textarea, input { font: inherit; }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+  .mono { font-family: "SF Mono", Consolas, monospace; font-size: 13px; }
+  .muted { color: var(--muted); }
+  .bad { color: var(--red); }
+
+  /* ===== 原型导航条 ===== */
+  .proto-bar { position: sticky; top: 0; z-index: 95; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+               min-height: 64px; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+  .proto-bar .pb-t { font-size: 16px; font-weight: 600; color: var(--ink); }
+  .proto-bar .pb-sub { font-size: 12px; color: var(--muted); margin-top: 2px; max-width: 1100px; }
+  .ptabs { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+  .ptab { height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-sm); background: transparent;
+          color: var(--sub); font-size: 14px; transition: all var(--t-fast); }
+  .ptab:hover { background: var(--line-soft); color: var(--brand); }
+  .ptab.active { background: var(--brand-weak); color: var(--brand); font-weight: 600; }
+
+  /* ===== 平台框架 ===== */
+  .app { display: flex; min-height: calc(100vh - 64px); }
+  .sidebar { width: 200px; flex-shrink: 0; background: var(--sidebar-bg); border-right: 1px solid var(--line);
+             padding: 12px 8px; position: sticky; top: 64px; height: calc(100vh - 64px); overflow-y: auto; }
+  .sb-brand { display: flex; gap: 8px; align-items: center; height: 40px; padding: 0 8px 8px; }
+  .sb-mark { width: 28px; height: 28px; border-radius: var(--radius-sm); display: grid; place-items: center;
+             color: #fff; font-weight: 600; font-size: 12px; background: var(--brand); }
+  .sb-brand strong { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .sb-group { color: var(--muted); font-size: 12px; padding: 12px 8px 4px; }
+  .sb-item { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px;
+             border-radius: var(--radius-sm); font-size: 14px; color: var(--sub); transition: all var(--t-fast); }
+  .sb-item:hover { background: var(--line-soft); color: var(--brand); }
+  .sb-item.active { background: var(--brand-weak); color: var(--brand); font-weight: 500; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { min-height: 56px; background: #fff; border-bottom: 1px solid var(--line);
+            display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 16px;
+            position: sticky; top: 64px; z-index: 90; }
+  .page-head { display: flex; align-items: baseline; gap: 16px; min-width: 0; flex-wrap: wrap; }
+  .page-title { font-size: 16px; font-weight: 500; color: var(--ink); }
+  .page-sub { font-size: 14px; color: var(--sub); }
+  .user-chip { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--sub); }
+  .user-chip .ava { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+                    color: #fff; font-size: 12px; font-weight: 600; background: var(--brand); }
+  .content { flex: 1; padding: 16px 16px 24px; min-width: 0; }
+
+  /* ===== 卡片 ===== */
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
+  .card-h { min-height: 48px; padding: 0 16px; border-bottom: 1px solid var(--line-soft); font-weight: 600; font-size: 14px;
+            color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-b { padding: 16px; }
+
+  /* ===== 按钮 ===== */
+  .btn { height: 32px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+         color: var(--sub); background: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+         font-size: 14px; line-height: 1; transition: all var(--t-fast); white-space: nowrap; }
+  .btn:hover { border-color: var(--brand); color: var(--brand); }
+  .btn:focus-visible { outline: 2px solid var(--brand-weak); outline-offset: 1px; }
+  .btn.primary { color: #fff; border-color: var(--brand); background: var(--brand); }
+  .btn.primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); color: #fff; }
+  .btn.danger { color: #fff; border-color: var(--red); background: var(--red); }
+  .btn.danger:hover { opacity: .9; color: #fff; }
+  .btn.sm { height: 28px; padding: 0 10px; font-size: 13px; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* ===== 表格 ===== */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--sub); }
+  th, td { padding: 12px; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: middle; }
+  th { color: var(--sub); background: var(--line-soft); font-weight: 600; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  tbody tr { transition: background var(--t-fast); }
+  tbody tr:hover { background: var(--line-soft); }
+  table.stripe tbody tr:nth-child(even) { background: #FCFBFB; }
+  tbody tr.selected, tbody tr.selected:hover { background: var(--brand-weak); }
+  .c-check { text-align: center; width: 40px; }
+  .tbl-wrap { overflow-x: auto; }
+
+  /* ===== 行内操作列 ===== */
+  .c-act { white-space: nowrap; }
+  /* 宽表：操作列固定在右侧，横向滚动时始终可见 */
+  table.sticky-act th, table.sticky-act td { padding: 10px; }
+  table.sticky-act th:last-child, table.sticky-act td:last-child {
+    position: sticky; right: 0; background: #fff; box-shadow: -8px 0 10px -8px rgba(10, 14, 10, .18); }
+  table.sticky-act tbody tr:nth-child(even) td:last-child { background: #FCFBFB; }
+  table.sticky-act tbody tr:hover td:last-child { background: var(--line-soft); }
+  table.sticky-act tbody tr.selected td:last-child { background: var(--brand-weak); }
+  .act { border: 0; background: none; padding: 0; height: auto; font-size: 13px; line-height: 20px;
+         color: var(--brand); text-decoration: none; transition: color var(--t-fast); }
+  .act:hover { color: var(--brand-hover); text-decoration: underline; }
+  .act:focus-visible { outline: 2px solid var(--brand-weak); outline-offset: 2px; border-radius: 2px; }
+  .act.danger { color: var(--red); }
+  .act.danger:hover { color: #D32020; text-decoration: underline; }
+  .act-sep { color: var(--line); margin: 0 6px; font-size: 12px; }
+  td.empty { text-align: center; color: var(--muted); padding: 32px 12px; }
+  .link { color: var(--brand); text-decoration: none; }
+  .link:hover { text-decoration: underline; }
+
+  /* ===== 标签 ===== */
+  .status { display: inline-flex; align-items: center; gap: 4px; height: 22px; border-radius: var(--radius-sm);
+            padding: 0 10px; border: 1px solid transparent; font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .status.green { color: var(--brand); background: var(--brand-weak); border-color: var(--brand-edge); }
+  .status.gray { color: var(--sub); background: var(--line-soft); border-color: var(--line); }
+  .status.blue { color: var(--blue); background: var(--blue-weak); border-color: #D6E0F5; }
+  .status.yellow { color: #8C6D12; background: var(--yellow-weak); border-color: #EFE3BF; }
+  .status.red { color: var(--red); background: var(--red-weak); border-color: #F0D0D0; }
+  .pill { display: inline-flex; align-items: center; height: 20px; border-radius: var(--radius-sm); padding: 0 8px;
+          font-size: 12px; background: var(--line-soft); border: 1px solid var(--line); color: var(--sub); margin-right: 4px;
+          white-space: nowrap; }
+  .mx { color: var(--brand); font-size: 12px; margin: 0 6px; }
+
+  /* ===== 查询区 ===== */
+  .qgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 24px; }
+  .qitem { display: flex; align-items: center; gap: 8px; }
+  .qlabel { width: 96px; text-align: right; font-size: 14px; color: var(--sub); flex-shrink: 0; }
+  .qact { display: flex; gap: 8px; align-items: center; justify-content: flex-start; }
+
+  /* ===== 输入控件 ===== */
+  .txt, .sel { width: 100%; height: 32px; padding: 0 12px; border: 1px solid var(--line);
+               border-radius: var(--radius-sm); font-size: 14px; color: var(--sub); background: #fff; outline: none;
+               transition: border-color var(--t-fast); }
+  .txt::placeholder, .ta::placeholder { color: var(--muted); }
+  .txt:focus, .sel:focus, .ta:focus { border-color: var(--brand); }
+  .txt:disabled, .sel:disabled { background: var(--bg); color: var(--muted); cursor: not-allowed; }
+  .ta { width: 100%; min-height: 72px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+        font-size: 14px; color: var(--sub); background: #fff; outline: none; resize: vertical; transition: border-color var(--t-fast); }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); margin: 0; }
+  .txt.sm, .sel.sm { height: 28px; padding: 0 8px; font-size: 13px; }
+  .cell-num { text-align: right; }
+
+  /* ===== 工具栏 / 分页 ===== */
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line-soft); }
+  .toolbar .sep { width: 1px; height: 16px; background: var(--line); margin: 0 4px; }
+  .pager { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 12px 16px;
+           color: var(--sub); font-size: 14px; flex-wrap: wrap; }
+  .pager b { color: var(--ink); font-weight: 600; }
+  .pg-btn { min-width: 24px; height: 24px; padding: 0 6px; border: 1px solid var(--line); background: #fff; border-radius: var(--radius-sm);
+            font-size: 13px; color: var(--sub); }
+  .pg-btn:hover { border-color: var(--brand); color: var(--brand); }
+  .pg-btn.active { border-color: var(--brand); color: var(--brand); font-weight: 600; }
+  .pg-sel { height: 28px; width: auto; padding: 0 8px; font-size: 13px; }
+  .pg-jump { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  .pg-input { width: 44px; height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+              text-align: center; color: var(--sub); background: #fff; outline: none; }
+  .pg-input:focus { border-color: var(--brand); }
+
+  /* ===== 弹窗与分区 ===== */
+  .mask { position: fixed; inset: 0; background: rgba(10, 14, 10, .4); display: flex; align-items: flex-start;
+          justify-content: center; padding-top: 10vh; z-index: 100; }
+  .modal { width: 500px; max-width: 92vw; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-lg);
+           animation: pop .18s ease; }
+  .modal.xl { width: 1080px; max-width: 96vw; max-height: 88vh; display: flex; flex-direction: column; }
+  .modal.xl .modal-b { flex: 1; overflow-y: auto; padding: 16px; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } }
+  .modal-h { min-height: 52px; padding: 0 20px; font-weight: 600; font-size: 16px; color: var(--ink);
+             border-bottom: 1px solid var(--line-soft); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .dlg-tag { font-size: 12px; font-weight: 500; font-family: "SF Mono", Consolas, monospace;
+             background: var(--brand-weak); color: var(--brand); border-radius: var(--radius-sm); padding: 2px 8px; }
+  .modal-x { border: 0; background: none; color: var(--muted); font-size: 16px; line-height: 1; }
+  .modal-x:hover { color: var(--ink); }
+  .modal-b { padding: 20px; font-size: 14px; color: var(--sub); line-height: 1.6; }
+  .modal-f { min-height: 56px; padding: 0 20px; border-top: 1px solid var(--line-soft); display: flex;
+             align-items: center; justify-content: flex-end; gap: 8px; background: #fff; }
+  .modal-warn { display: flex; gap: 12px; align-items: flex-start; }
+  .warn-ic { width: 26px; height: 26px; border-radius: 50%; background: var(--yellow-weak); color: var(--yellow);
+             font-weight: 600; display: grid; place-items: center; flex-shrink: 0; font-size: 14px; }
+  .warn-ic.red { background: var(--red-weak); color: var(--red); }
+
+  /* 表单 */
+  .sec { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; background: #fff; overflow: visible; }
+  .sec-h { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; background: var(--line-soft);
+           font-weight: 600; font-size: 14px; color: var(--ink); cursor: pointer; user-select: none; transition: background var(--t-fast); }
+  .sec-h:hover { background: var(--brand-weak); }
+  .sec-h .arrow { font-size: 10px; color: var(--brand); transition: transform var(--t-fast); display: inline-block; }
+  .sec.closed .arrow { transform: rotate(-90deg); }
+  .sec-h .cnt { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 400; }
+  .sec-b { padding: 16px; border-top: 1px solid var(--line-soft); }
+  .sec.closed .sec-b { display: none; }
+  .fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+  .fitem { display: flex; align-items: flex-start; }
+  .flabel { width: 118px; text-align: right; padding-right: 12px; color: var(--sub); font-size: 14px;
+            flex-shrink: 0; line-height: 32px; }
+  .flabel .req { color: var(--red); margin-right: 4px; }
+  .fctrl { flex: 1; min-width: 0; }
+  .span2 { grid-column: 1 / -1; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+  .radio { display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; line-height: 32px; cursor: pointer; font-size: 14px; color: var(--sub); }
+  .form-f { min-height: 56px; padding: 0 16px; border-top: 1px solid var(--line); display: flex; align-items: center;
+            justify-content: flex-end; gap: 8px; background: #fff; }
+  .sub-tb-wrap { overflow-x: auto; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); }
+  .sub-tb { min-width: 640px; }
+  .sub-tb th, .sub-tb td { padding: 8px 10px; font-size: 13px; }
+  .sub-tb th { font-size: 13px; background: var(--line-soft); }
+  .sub-tb td.empty { padding: 24px 12px; }
+
+  /* 复选胶囊 */
+  .chkline { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chkpill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; cursor: pointer;
+             border: 1px solid var(--line); border-radius: var(--radius-pill); font-size: 13px; color: var(--sub);
+             background: #fff; transition: all var(--t-fast); user-select: none; }
+  .chkpill:hover { border-color: var(--brand); color: var(--brand); }
+  .chkpill.on { background: var(--brand-weak); border-color: var(--brand-edge); color: var(--brand); font-weight: 500; }
+
+  /* 多选下拉（单据类型） */
+  .mpop { position: relative; }
+  .mpop-panel { position: absolute; top: calc(100% + 4px); left: 0; z-index: 120; background: #fff;
+                border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow);
+                padding: 6px; max-height: 220px; overflow-y: auto; min-width: 240px; display: none; }
+  .mpop.open .mpop-panel { display: block; }
+  .mpop-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--radius-sm);
+               cursor: pointer; font-size: 13px; color: var(--sub); white-space: nowrap; }
+  .mpop-item:hover { background: var(--line-soft); }
+  .msel-btn { text-align: left; cursor: pointer; }
+
+  /* 开关 */
+  .switch { position: relative; display: inline-block; width: 38px; height: 20px; border-radius: var(--radius-pill);
+            background: var(--line); transition: background var(--t-fast); cursor: pointer; flex-shrink: 0; vertical-align: middle; }
+  .switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+                   background: #fff; transition: left var(--t-fast); box-shadow: 0 1px 2px rgba(0, 0, 0, .2); }
+  .switch.on { background: var(--brand); }
+  .switch.on::after { left: 20px; }
+  .swrow { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; }
+  .swrow + .swrow { border-top: 1px dashed var(--line); }
+  .swrow .swlabel { font-size: 14px; color: var(--ink); }
+  .swrow .swhint { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .swrow .swmain { flex: 1; }
+  /* 可选分组条件：紧凑卡片，一行 3 个 */
+  .cond-switch-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; }
+  .cond-switch-list .swrow { align-items: center; padding: 9px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; gap: 8px; }
+  .cond-switch-list .swrow + .swrow { border-top: 1px solid var(--line); }
+  .cond-switch-list .swlabel { font-size: 13px; line-height: 1.4; }
+  .cond-switch-list .swhint { font-size: 11px; line-height: 1.45; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* 条件只读块 */
+  .condline { display: flex; flex-wrap: wrap; gap: 8px; }
+  .condtag { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; font-size: 12px;
+             border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fff; color: var(--sub); }
+  .condtag.lock { background: var(--line-soft); color: var(--sub); }
+  .condtag.ban { background: var(--red-weak); border-color: #F0D0D0; color: var(--red); }
+
+  /* 合并矩阵 */
+  .matrix { padding: 10px 12px; border: 1px dashed var(--brand-edge); border-radius: var(--radius-sm);
+            background: #F6FBF6; font-size: 13px; color: var(--sub); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  /* 试算条 */
+  .calc-bar { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: 10px 12px; margin-top: 4px;
+              background: var(--line-soft); border: 1px solid var(--line-soft); border-radius: var(--radius-sm);
+              font-size: 13px; color: var(--sub); }
+  .calc-bar b { color: var(--ink); }
+  .calc-bar b.bad { color: var(--red); }
+
+  /* 详情页 */
+  .dcard { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
+  .dcard-t { min-height: 44px; padding: 0 16px; background: var(--line-soft); border-bottom: 1px solid var(--line-soft);
+             font-weight: 600; font-size: 14px; color: var(--ink); display: flex; gap: 8px; align-items: center; }
+  .dcard-b { padding: 16px; }
+  .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .detail-field { padding: 12px; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); background: #FCFBFB; }
+  .detail-field > span:first-child { display: block; color: var(--muted); font-size: 12px; }
+  .detail-field strong { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--ink); word-break: break-all; }
+  .d-tb { min-width: 700px; }
+  .d-tb td, .d-tb th { padding: 10px 12px; font-size: 13px; }
+  .p3-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .p3-head .ttl { font-size: 16px; font-weight: 600; color: var(--ink); }
+  .p3-head .acts { margin-left: auto; display: flex; gap: 8px; }
+
+  /* 模拟结果 */
+  .sim-sum { display: flex; gap: 20px; flex-wrap: wrap; padding: 12px 16px; border: 1px solid var(--brand-edge);
+             background: #F6FBF6; border-radius: var(--radius-sm); font-size: 13px; color: var(--sub); margin-bottom: 14px; }
+  .sim-sum b { color: var(--ink); font-size: 15px; }
+  .grp { border: 1px solid var(--line); border-radius: var(--radius-sm); margin-bottom: 12px; overflow: hidden; }
+  .grp-h { padding: 10px 14px; background: var(--line-soft); border-bottom: 1px solid var(--line-soft);
+           font-size: 13px; color: var(--sub); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .grp-h .gid { font-weight: 600; color: var(--ink); }
+  .grp-h .sum { margin-left: auto; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .grp-h .sum b { color: var(--brand); }
+  .grp-h .sum b.no { color: var(--yellow); }
+  .grp-sub { padding: 6px 14px; font-size: 12px; color: var(--muted); background: #fff; border-bottom: 1px solid var(--line-soft); }
+  .meter { height: 6px; background: var(--line-soft); border-radius: 3px; overflow: hidden; min-width: 72px; }
+  .meter > i { display: block; height: 100%; background: var(--brand); }
+  .meter.warn > i { background: var(--yellow); }
+  .meter.bad > i { background: var(--red); }
+  .meter-cell { display: flex; align-items: center; gap: 8px; min-width: 130px; }
+  .sub-h { font-weight: 600; font-size: 13px; color: var(--ink); margin: 16px 0 8px; display: flex; align-items: center; gap: 8px; }
+  .sub-h:first-child { margin-top: 0; }
+
+  /* 子折叠块（准入条件等固定只读内容，默认折叠置底） */
+  .subsec { border: 1px dashed var(--line); border-radius: var(--radius-sm); margin-top: 16px; background: #FCFBFB; }
+  .subsec-h { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; background: var(--line-soft);
+              font-weight: 600; font-size: 13px; color: var(--ink); cursor: pointer; user-select: none; transition: background var(--t-fast); }
+  .subsec-h:hover { background: var(--brand-weak); }
+  .subsec-h .arrow { font-size: 10px; color: var(--brand); transition: transform var(--t-fast); display: inline-block; }
+  .subsec.closed .arrow { transform: rotate(-90deg); }
+  .subsec-h .cnt { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 400; }
+  .subsec-b { padding: 12px; border-top: 1px solid var(--line-soft); }
+  .subsec.closed .subsec-b { display: none; }
+
+  /* Toast */
+  #toast { position: fixed; left: 50%; top: 80px; transform: translateX(-50%); z-index: 300;
+           display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .toast-item { padding: 10px 16px; border-radius: var(--radius-sm); color: #fff; font-size: 14px;
+                box-shadow: var(--shadow); animation: tin .2s ease; max-width: 80vw; }
+  @keyframes tin { from { opacity: 0; transform: translateY(-8px); } }
+  .toast-info { background: var(--sub); }
+  .toast-success { background: var(--brand); }
+  .toast-error { background: var(--red); }
+  .toast-warn { background: var(--yellow); }
+  .note-strip { border: 1px solid var(--brand-edge); background: #F6FBF6; border-radius: var(--radius);
+                padding: 12px 16px; font-size: 14px; color: var(--sub); line-height: 1.7; }
+  .upload-box { border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: 20px; text-align: center;
+                color: var(--muted); font-size: 13px; background: #FCFBFB; }
+  .radio-line { display: flex; align-items: center; gap: 6px; margin: 8px 0; cursor: pointer; }
+  .result-box { margin-top: 12px; background: var(--yellow-weak); border: 1px solid #EFE3BF; border-radius: var(--radius-sm); padding: 12px; }
+
+  /* ===== 侧栏三级导航（模块→组→项，可折叠＋可跳转；演示导航） ===== */
+  .sb-mod { display:flex; align-items:center; gap:6px; padding:8px; margin-top:6px; font-size:13px; font-weight:600;
+            color:var(--ink); cursor:pointer; user-select:none; border-radius:var(--radius-sm); }
+  .sb-mod:hover { background:var(--line-soft); color:var(--brand); }
+  .sb-mod .arr, .sb-group .arr { font-size:9px; display:inline-block; transition:transform .15s ease; color:var(--muted); }
+  .sb-mod.open .arr, .sb-group.open .arr { transform:rotate(90deg); }
+  .sb-modbody.collapsed, .sb-items.collapsed { display:none; }
+  .sb-group { display:flex; align-items:center; gap:6px; cursor:pointer; user-select:none; }
+  .sb-group:hover { color:var(--brand); }
+  .sb-item { min-height:30px; font-size:13.5px; }
+  .sb-item.nav { cursor:pointer; }
+  .sb-item.nav:hover { background:var(--line-soft); color:var(--brand); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ 原型导航条 ═══════════ -->
+<div class="proto-bar">
+  <div>
+    <div class="pb-t">PRD-OM-004 合单规则 · 高保真交互原型</div>
+    <div class="pb-sub">订单管理 OMS · 策略管理-合单规则 · V1.31（草稿） · <b>一期不启用（二期预留）</b>——一期订单发布即一单一计划推送 TMS；本原型为二期启用设计预览 · 覆盖 P1 规则列表 / P2 规则配置 / P3 规则详情 + D1~D6；按钮与 R-OM32~R-OM39 以模拟数据实现，含手动执行合单、合单引擎模拟（规则命中 → 固定准入＋可选条件分组 → 排除过滤 → 组内订单数控制）；供应商/到货时间/发货收货地址为固定准入（V1.28），提货时间条件已移除，OMS 不计算装载率，发布后 TMS 可拆运输计划/任务</div>
+  </div>
+  <div class="ptabs">
+    <button class="ptab active" data-k="p1">P1 规则列表</button>
+    <button class="ptab" data-k="p2">P2 规则配置</button>
+    <button class="ptab" data-k="p3">P3 规则详情</button>
+  </div>
+</div>
+
+<div class="app">
+  <!-- ═══════════ 左侧菜单 ═══════════ -->
+  <aside class="sidebar">
+  <div class="sb-brand"><div class="sb-mark">OT</div><strong>OTWB 平台</strong></div>
+  <div class="sb-mod"><span class="arr">▶</span>基础资料 MDM</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-group"><span class="arr">▶</span>合作伙伴</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-002-承运商主数据-原型.html')">承运商</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-004-供应商主数据-原型.html')">供应商</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>货物与包装</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-003-物料主数据-原型.html')">物料</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-009-物料供应商地址映射-原型.html')">物料供应商地址映射</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-012-包装物料关系-原型.html')">包装物料关系</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-014-托盘主数据-原型.html')">托盘</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>地点与设施</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-007-地址主数据-原型.html')">地址</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-010-区域主数据-原型.html')">区域</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-013-工厂主数据-原型.html')">工厂</div>
+    </div>
+  </div>
+  <div class="sb-mod open"><span class="arr">▶</span>订单管理 OMS</div>
+  <div class="sb-modbody">
+    <div class="sb-group"><span class="arr">▶</span>订单中心</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-001-零部件订单-原型.html')">零部件订单</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-007-订单池-原型.html')">订单池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-008-订单全链路监控-原型（二期）.html')">全链路监控（二期）</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>基础资料</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-006-单据类型-原型.html')">单据类型</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>策略管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-003-订单流程配置-原型.html')">订单流程配置</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-004-合单规则-原型（二期）.html')">合单规则（二期）</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-005-合单监控-原型（二期）.html')">合单监控（二期）</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>运输管理 TMS</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-group"><span class="arr">▶</span>计划管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-021-运输需求池-原型.html')">运输需求池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-002-运输计划-原型.html')">运输计划</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>调度执行</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-003-配载管理-原型.html')">配载工作台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-004-运输任务-原型.html')">运输任务</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>交付回单</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-013-箱标签追溯-原型（二期）.html')">箱标签追溯（二期）</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>运营监控</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-016-运输异常池-原型.html')">运输异常池</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>运输基础资料</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-009-车辆主数据-原型.html')">车辆</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-012-车队主数据-原型.html')">车队</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-020-供应商组-原型.html')">供应商组</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
+      <div class="sb-item" title="原型待建" style="color:var(--muted);cursor:default">运输类型</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-019-路段库-原型.html')">路段库</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-017-月台主数据-原型.html')">月台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-011-月台日历-原型.html')">月台日历</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-018-道口主数据-原型.html')">道口</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>策略管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-015-承运商分配规则-原型.html')">承运商分配规则</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-022-定时任务管理-原型.html')">定时任务管理</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>入厂协同</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-014-预约工作台-原型.html')">预约工作台</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>系统设置</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-007-系统参数配置-原型.html')">系统参数配置</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>结算管理 BMS</div>
+  <div class="sb-modbody collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-BM-001-计费规则配置-原型.html')">计费规则配置</div>
+      <div class="sb-item nav" onclick="navTo('PRD-BM-002-结算单-原型.html')">结算单</div>
+  </div>
+</aside>
+
+  <!-- ═══════════ 主区域 ═══════════ -->
+  <main class="main">
+    <div class="topbar">
+      <div class="page-head">
+        <span class="page-title">合单规则</span>
+        <span class="page-sub">订单管理 / 策略管理 / 合单规则 · 发布前按规则所选条件合并订单，不计算装载率；发布后 TMS 可按实际运力拆运输计划/任务</span>
+      </div>
+      <div class="user-chip"><div class="ava">赵</div>物流策略管理员 · 赵策略</div>
+    </div>
+
+    <div class="content">
+
+      <!-- ═══════════ P1 规则列表 ═══════════ -->
+      <section id="screen-p1">
+        <div class="card">
+          <div class="card-b">
+            <div class="qgrid">
+              <div class="qitem"><div class="qlabel">规则编码</div><input class="txt mono" id="q-code" placeholder="支持模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">优先级</div><input class="txt mono" type="number" id="q-pri" min="1" max="999" placeholder="1~999"></div>
+              <div class="qitem"><div class="qlabel">订单场景</div>
+                <select class="sel" id="q-scene">
+                  <option>全部</option><option>零部件</option>
+                </select></div>
+              <div class="qitem"><div class="qlabel">单据类型</div>
+                <select class="sel" id="q-type">
+                  <option>全部</option><option>ASN</option><option>TWD拉动单</option><option>调拨单</option><option>排序单</option><option>退货单</option>
+                </select></div>
+              <div class="qitem"><div class="qlabel">自动执行方式</div>
+                <select class="sel" id="q-exec">
+                  <option>全部</option><option>定时执行</option><option>周期执行</option><option>发布时执行</option><option>手动执行</option>
+                </select></div>
+              <div class="qitem"><div class="qlabel">是否启用</div>
+                <select class="sel" id="q-enabled"><option>全部</option><option>是</option><option>否</option></select></div>
+              <div class="qact" style="margin-top:8px">
+                <button class="btn primary" onclick="renderList()">查 询</button>
+                <button class="btn" onclick="resetQuery()">重 置</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">合单规则列表 <span class="muted" style="font-weight:400;font-size:11px">P1 主界面 · 按优先级升序展示，同优先级按规则编码升序（R-OM33）</span></div>
+          <div class="toolbar">
+            <button class="btn primary" onclick="tb('add')">＋ 新增</button>
+            <button class="btn" onclick="tb('delete')">删除</button>
+            <span class="sep"></span>
+            <button class="btn" onclick="tb('enable')">启用</button>
+            <button class="btn" onclick="tb('disable')">停用</button>
+            <span class="sep"></span>
+            <button class="btn primary" onclick="tb('run')">手动执行合单</button>
+            <button class="btn" onclick="tb('sim')">合单引擎模拟</button>
+            <span class="sep"></span>
+            <button class="btn" onclick="tb('import')">导入</button>
+            <button class="btn" onclick="tb('export')">导出</button>
+          </div>
+          <div class="tbl-wrap">
+            <table class="stripe sticky-act" style="min-width:1120px;font-size:13px">
+              <thead>
+                <tr>
+                  <th class="c-check"><input type="checkbox" id="ck-all"></th>
+                  <th>规则编码</th><th style="min-width:170px">规则描述</th><th>优先级</th>
+                  <th style="min-width:120px">单据类型（可互合）</th>
+                  <th style="min-width:80px">候选状态</th><th style="min-width:130px">合单条件</th>
+                  <th style="min-width:100px">自动执行</th>
+                  <th style="min-width:110px">有效期</th>
+                  <th style="width:150px">操作</th>
+                </tr>
+              </thead>
+              <tbody id="p1-tbody"></tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <span>共 <b id="p1-count">0</b> 条</span>
+            <span class="muted">已勾选 <b id="p1-selcount">0</b> 条</span>
+            <select class="sel pg-sel" aria-label="每页条数">
+              <option>10 条/页</option><option>20 条/页</option><option>50 条/页</option>
+            </select>
+            <button class="pg-btn" aria-label="上一页">‹</button>
+            <button class="pg-btn active">1</button>
+            <button class="pg-btn" aria-label="下一页">›</button>
+            <span class="pg-jump">前往 <input class="pg-input" value="1" aria-label="页码"> 页</span>
+          </div>
+        </div>
+
+        <div class="note-strip">
+          <b>演示导引：</b>①R-OM32 编码——新增时输入重复编码「MG-60001」提示已存在，编辑时编码只读；②R-OM33 优先级——列表按优先级升序，MG-60001 与 MG-60007 同为优先级 10，按编码升序 MG-60001 先命中；③R-OM34 范围——MG-60001 勾选「ASN ⇄ TWD拉动单」，两类可互合；候选状态固定为「待发布」，新建订单 OM-20261126-0014 不参与；④固定准入（V1.28）——供应商/要求到货时间/发货收货地址为系统固定条件、不可关闭：OM-20261126-0030（供应商 S-20002，其余同 A 组）因供应商不同单独成组；⑤可选条件——紧急度「高」的订单默认不并入主组，关闭「紧急度一致」开关即可合并；要求到货时间不同（OM-20261126-0021）为固定条件差异，不可通过配置合并；⑥「单张订单装载率 >100%」已取消——OM-20261126-0020（52 m³）本轮可正常并入，OMS 不再按装载率限制；⑦运输类型为固定准入条件——组内必须一致、不同运输类型不可同组；循环取货订单不参与 OMS 合单，由 TMS 组单（循环配送/分段二期预留）；准入条件为系统固定项，在合单条件分区最下方默认折叠，点击标题展开查看；⑧供应商为空的订单生成「供应商未匹配」异常；⑨点击【合单引擎模拟】查看 20 张演示订单的完整分组、未合并原因与异常。
+        </div>
+      </section>
+
+      <!-- ═══════════ P3 规则详情 ═══════════ -->
+      <section id="screen-p3" class="hidden">
+        <div class="p3-head">
+          <span class="ttl" id="p3-title">规则详情</span>
+          <span id="p3-status"></span>
+          <div class="acts">
+            <button class="btn primary" onclick="p3Edit()">编辑</button>
+            <button class="btn" onclick="switchScreen('p1')">返回</button>
+          </div>
+        </div>
+        <div class="dcard">
+          <div class="dcard-t">基本信息</div>
+          <div class="dcard-b"><div class="detail-grid" id="p3-base"></div></div>
+        </div>
+        <div class="dcard">
+          <div class="dcard-t">适用范围<span class="muted" style="font-weight:400;font-size:12px">（场景 + 单据类型矩阵 + 候选订单状态）</span></div>
+          <div class="dcard-b">
+            <div class="detail-grid" id="p3-scope"></div>
+            <div class="matrix" style="margin-top:12px" id="p3-matrix"></div>
+          </div>
+        </div>
+        <div class="dcard">
+          <div class="dcard-t">合单条件<span class="muted" style="font-weight:400;font-size:12px">（可选分组条件 + 排除条件 + 准入条件）</span></div>
+          <div class="dcard-b">
+            <div class="sub-h">可选分组条件（勾选即作为分组键）</div>
+            <div class="condline" id="p3-optional"></div>
+            <div class="sub-h">排除条件（任一命中即不可合并）</div>
+            <div class="condline" id="p3-exclude"></div>
+            <div class="subsec closed" id="p3-access-sec">
+              <div class="subsec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>准入条件（不可逐项关闭）<span class="cnt">系统固定 11 项，只读；点击展开查看判定口径</span></div>
+              <div class="subsec-b"><div style="overflow-x:auto"><table class="d-tb" id="p3-conds"></table></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="dcard">
+          <div class="dcard-t">执行参数</div>
+          <div class="dcard-b"><div class="detail-grid" id="p3-exec"></div></div>
+        </div>
+        <div class="dcard">
+          <div class="dcard-t">系统信息</div>
+          <div class="dcard-b"><div class="detail-grid" id="p3-sys"></div></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════ P2 新增/编辑规则 ═══════════ -->
+<div class="mask hidden" id="dlg-p2" style="padding-top:56px">
+  <div class="modal xl">
+    <div class="modal-h"><span id="p2-title">新增合单规则</span>
+      <span class="dlg-tag" id="p2-tag">P2 新增模式</span>
+      <span style="flex:1"></span>
+      <span class="muted" style="font-weight:400;font-size:11px;margin-right:10px">分区纵向展示 · 点击标题栏折叠/展开</span>
+      <button class="modal-x" onclick="cancelForm()">✕</button>
+    </div>
+    <div class="modal-b">
+
+      <!-- 分区1 基本信息 -->
+      <div class="sec">
+        <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>基本信息<span class="cnt">必填：规则编码、优先级、订单场景、单据类型</span></div>
+        <div class="sec-b">
+          <div class="fgrid">
+            <div class="fitem"><div class="flabel"><span class="req">*</span>规则编码</div>
+              <div class="fctrl"><input class="txt mono" id="f-code" maxlength="30" placeholder="仅字母、数字、-、_" oninput="markDirty()">
+                <div class="hint">域内唯一，仅字母/数字/-/_，保存后不可修改（R-OM32）</div></div></div>
+            <div class="fitem"><div class="flabel"><span class="req">*</span>优先级</div>
+              <div class="fctrl"><input class="txt mono" id="f-pri" type="number" min="1" max="999" value="100" oninput="markDirty()">
+                <div class="hint">1~999，数值越小越优先；同优先级按规则编码升序（R-OM33）</div></div></div>
+            <div class="fitem span2"><div class="flabel">规则描述</div>
+              <div class="fctrl"><textarea class="ta" id="f-desc" maxlength="500" placeholder="规则用途说明，如：华东零部件干线 ASN 与 TWD拉动单合并" oninput="markDirty()"></textarea>
+                <div class="hint">最多 500 字</div></div></div>
+            <div class="fitem"><div class="flabel"><span class="req">*</span>是否启用</div>
+              <div class="fctrl">
+                <label class="radio"><input type="radio" name="f-enabled" value="是" checked onchange="markDirty()">是</label>
+                <label class="radio"><input type="radio" name="f-enabled" value="否" onchange="markDirty()">否</label>
+                <div class="hint">停用后不参与合单，历史已合单结果不受影响（R-OM32）</div></div></div>
+            <div class="fitem"><div class="flabel"><span class="req">*</span>生效日期</div>
+              <div class="fctrl"><input class="txt" type="date" id="f-eff" onchange="markDirty()">
+                <div class="hint">默认当天</div></div></div>
+            <div class="fitem"><div class="flabel">失效日期</div>
+              <div class="fctrl"><input class="txt" type="date" id="f-exp" onchange="markDirty()">
+                <div class="hint">为空=长期有效；失效日期≥生效日期</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分区2 适用范围 -->
+      <div class="sec">
+        <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>适用范围<span class="cnt">订单场景固定零部件（只读） + 单据类型矩阵 + 候选状态</span></div>
+        <div class="sec-b">
+          <div class="fgrid">
+            <div class="fitem span2"><div class="flabel"><span class="req">*</span>订单场景</div>
+              <div class="fctrl"><select class="sel" id="f-scenes" disabled title="一期固定零部件，不可修改">
+                  <option>零部件</option>
+                </select>
+                <div class="hint">下拉单选，一期固定「零部件」，只读不可修改；备件/整车/KD/零星领料后续版本开放（R-OM34）</div></div></div>
+            <div class="fitem span2"><div class="flabel"><span class="req">*</span>单据类型</div>
+              <div class="fctrl">
+                <div class="mpop" id="f-types-pop">
+                  <button type="button" class="sel msel-btn" id="f-types-btn" onclick="toggleTypePop(event)">请选择 ▾</button>
+                  <div class="mpop-panel" id="f-types"></div>
+                </div>
+                <div class="hint">引用单据类型主数据（PRD-OM-006），仅启用类型可选；排序单/退货单为停用预留。多选 = <b>所选类型之间可互相合并</b>；未选中的类型不参与本条规则（R-OM34）</div></div></div>
+            <div class="fitem span2"><div class="flabel">候选订单状态</div>
+              <div class="fctrl"><span class="pill">待发布</span>
+                <div class="hint">固定仅「待发布」；新建订单须先审核，新建直接发布的订单不参与合单（V1.23、R-OM34）</div></div></div>
+            <div class="fitem span2"><div class="flabel">合并矩阵</div>
+              <div class="fctrl"><div class="matrix" id="f-matrix"></div>
+                <div class="hint">示例：勾选 ASN + TWD拉动单 → 两类可同组合并；调拨单未勾选则不参与</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分区3 合单条件 -->
+      <div class="sec">
+        <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>合单条件<span class="cnt">可选分组条件逐项勾选 + 固定准入条件锁定 + 排除条件固定；准入条件只读、默认折叠置底</span></div>
+        <div class="sec-b">
+          <div class="sub-h">可选分组条件（勾选即作为分组键，未勾选不参与判定）</div>
+          <div class="cond-switch-list">
+            <div class="swrow"><div class="swmain"><div class="swlabel">收货工厂相同</div><div class="swhint">收货工厂代码一致（R-OM35）</div></div><span class="switch on" id="sw-factorySame" onclick="toggleCond('factorySame')"></span></div>
+            <div class="swrow"><div class="swmain"><div class="swlabel">紧急度一致</div><div class="swhint">DICT-026 一致（R-OM36）</div></div><span class="switch on" id="sw-urgencySame" onclick="toggleCond('urgencySame')"></span></div>
+          </div>
+          <div class="sub-h">固定准入条件（V1.28，系统锁定、不可关闭）</div>
+          <div class="condline">
+            <span class="condtag">✓ 供应商相同</span>
+            <span class="condtag">✓ 要求到货时间相同</span>
+            <span class="condtag">✓ 发货地址相同</span>
+            <span class="condtag">✓ 收货地址相同</span>
+          </div>
+          <div class="hint" style="margin-top:6px">自送为供应商自行送达、一单一车一趟，不存在多供应商合单组；TMS 计划头为单点时间/单一起讫，上述条件固定一致以保证子单履约不失真（R-OM35）；「要求提货时间相同」已移除（V1.28）。</div>
+          <div class="sub-h">排除条件（系统固定，任一命中即不可合并）</div>
+          <div class="condline">
+            <span class="condtag ban">✕ 危险品属性冲突</span>
+            <span class="condtag ban">✕ 立即下发订单</span>
+            <span class="condtag ban">✕ 订单已参与过本回合合单</span>
+          </div>
+          <div class="subsec closed" id="f-access-sec">
+            <div class="subsec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>准入条件（不可逐项关闭）<span class="cnt">系统固定 11 项，只读；点击展开查看判定口径</span></div>
+            <div class="subsec-b">
+              <div class="sub-tb-wrap">
+                <table class="sub-tb" style="min-width:720px">
+                  <thead><tr><th style="width:44px">#</th><th style="width:180px">条件</th><th>判定口径</th><th style="width:110px">类型</th></tr></thead>
+                  <tbody id="f-conds"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分区4 执行参数 -->
+      <div class="sec">
+        <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>执行参数<span class="cnt">触发方式 + 组内订单数上限（不计算装载率）</span></div>
+        <div class="sec-b">
+          <div class="fgrid">
+            <div class="fitem"><div class="flabel"><span class="req">*</span>自动执行方式</div>
+              <div class="fctrl"><select class="sel" id="f-exec-mode" onchange="onExecModeChange()">
+                <option>定时执行</option><option>周期执行</option><option>发布时执行</option><option>手动执行</option>
+              </select>
+              <div class="hint">定时=每日时刻；周期=每隔 N 分钟；发布时=订单发布动作内同步尝试；手动=有权限人员发起（R-OM38）</div></div></div>
+            <div class="fitem"><div class="flabel" id="f-exec-time-label"><span class="req">*</span>执行时间</div>
+              <div class="fctrl"><input class="txt mono" id="f-exec-time" value="08:00" placeholder="HH:mm" oninput="markDirty()">
+                <div class="hint" id="f-exec-time-hint">每日 HH:mm 触发（R-OM38）</div></div></div>
+            <div class="fitem"><div class="flabel">组内订单数上限</div>
+              <div class="fctrl"><input class="txt mono" id="f-max" type="number" min="1" max="999" value="20" oninput="markDirty()">
+                <div class="hint">单组最多合并的订单数，1~999；组内订单数 &lt;2 不合并（R-OM37）</div></div></div>
+            <div class="fitem span2"><div class="flabel">下游说明</div>
+              <div class="fctrl"><div class="hint" style="font-size:13px">OMS 只合并订单/单据，不计算装载率、不限制车型；发布后 TMS 可按实际运力拆运输计划/任务，不拆 OMS 订单（V1.23）。</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="form-f">
+      <button class="btn primary" onclick="saveForm()">保 存</button>
+      <button class="btn" onclick="cancelForm()">取 消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ D1 删除确认框 ═══════════ -->
+<div class="mask hidden" id="dlg-d1">
+  <div class="modal" style="width:440px">
+    <div class="modal-h">删除确认 <span class="dlg-tag">B03→D1</span>
+      <button class="modal-x" onclick="closeModal('dlg-d1')">✕</button></div>
+    <div class="modal-b"><div class="modal-warn">
+      <div class="warn-ic red">!</div>
+      <div id="d1-msg">删除后规则不可恢复，确认删除？</div></div>
+      <div class="hint" style="margin-top:8px">已被订单合单引用的规则不可删除，仅可停用（R-OM32）</div></div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-d1')">取 消</button>
+      <button class="btn danger" onclick="deleteConfirm()">删 除</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ D2 停用确认框 ═══════════ -->
+<div class="mask hidden" id="dlg-d2">
+  <div class="modal" style="width:440px">
+    <div class="modal-h">停用确认 <span class="dlg-tag">B06→D2</span>
+      <button class="modal-x" onclick="closeModal('dlg-d2')">✕</button></div>
+    <div class="modal-b"><div class="modal-warn">
+      <div class="warn-ic">!</div>
+      <div id="d2-msg">停用后规则不再参与合单，确认停用？</div></div>
+      <div class="hint" style="margin-top:8px">历史已合单结果不受影响（R-OM32）</div></div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-d2')">取 消</button>
+      <button class="btn primary" onclick="disableConfirm()">确认停用</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ D3 导入弹窗 ═══════════ -->
+<div class="mask hidden" id="dlg-d3">
+  <div class="modal" style="width:520px">
+    <div class="modal-h">导入合单规则 <span class="dlg-tag">B10→D3</span>
+      <button class="modal-x" onclick="closeModal('dlg-d3')">✕</button></div>
+    <div class="modal-b">
+      <div class="hint" style="margin-bottom:12px">导入模板含「规则表头」「适用范围」「执行参数」三个工作表，按规则编码关联；校验同手工新建（R-OM32~R-OM38），校验失败的规则整条不入库</div>
+      <div class="upload-box">
+        将文件拖到此处，或
+        <button class="btn sm" onclick="doImport()">点击上传</button>
+        <div class="hint" style="margin-top:6px">仅支持 .xlsx / .xls 文件，单次≤500 条</div>
+      </div>
+      <div class="result-box hidden" id="d3-result">
+        <b>导入完成：</b>成功 3 条，失败 1 条<br>
+        <span class="hint">失败原因：MG-60012 未开启任何合单条件（R-OM35）</span><br>
+        <a href="javascript:void(0)" onclick="toast('错误明细已下载','info')">下载错误明细</a>
+      </div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" onclick="toast('导入模板已下载（3 个工作表）','info')">下载模板</button>
+      <span style="flex:1"></span>
+      <button class="btn" onclick="closeModal('dlg-d3')">关 闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ D4 导出弹窗 ═══════════ -->
+<div class="mask hidden" id="dlg-d4">
+  <div class="modal" style="width:460px">
+    <div class="modal-h">导出合单规则 <span class="dlg-tag">B11→D4</span>
+      <button class="modal-x" onclick="closeModal('dlg-d4')">✕</button></div>
+    <div class="modal-b">
+      <div style="margin-bottom:8px">导出范围：</div>
+      <label class="radio-line"><input type="radio" name="d4-scope" value="sel" checked>当前勾选记录（<b id="d4-cnt">0</b> 条）</label>
+      <label class="radio-line"><input type="radio" name="d4-scope" value="query">当前查询条件（<b id="d4-querycnt">0</b> 条）</label>
+      <label class="radio-line"><input type="radio" name="d4-scope" value="all">全部规则（<b id="d4-allcnt">0</b> 条）</label>
+      <div class="hint" style="margin-top:12px">导出内容含规则表头、适用范围、必要条件与执行参数（三个工作表）</div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-d4')">取 消</button>
+      <button class="btn primary" onclick="doExport()">导 出</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ D5 合单引擎模拟 ═══════════ -->
+<div class="mask hidden" id="dlg-d5" style="padding-top:4vh">
+  <div class="modal" style="width:1180px;max-width:97vw;max-height:92vh;display:flex;flex-direction:column">
+    <div class="modal-h">合单引擎模拟 <span class="dlg-tag">B09→D5</span>
+      <span class="muted" style="font-weight:400;font-size:12px;margin-left:8px">对 20 张演示订单执行 R-OM33~R-OM39（按规则候选状态过滤）：规则命中 → 按所选条件分组 → 排除过滤 → 组内订单数控制</span>
+      <button class="modal-x" onclick="closeModal('dlg-d5')">✕</button></div>
+    <div class="modal-b" style="flex:1;overflow-y:auto">
+      <div class="calc-bar" style="margin-bottom:12px">
+        <span>候选订单池：<b>20</b> 张（按规则候选状态过滤；演示规则默认仅待发布，1 张新建不参与）</span>
+        <span>订单场景：<b>零部件（一期固定）</b></span>
+        <span>基准日：<b class="mono">2026-11-27</b></span>
+        <span style="margin-left:auto"></span>
+        <button class="btn primary sm" onclick="runSim()">▶ 执行模拟</button>
+      </div>
+      <div id="sim-result" class="hidden"></div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeModal('dlg-d5')">关 闭</button></div>
+  </div>
+</div>
+
+<!-- ═══════════ D6 手动执行合单 ═══════════ -->
+<div class="mask hidden" id="dlg-run">
+  <div class="modal" style="width:520px">
+    <div class="modal-h">手动执行合单 <span class="dlg-tag">→D6</span>
+      <button class="modal-x" onclick="closeModal('dlg-run')">✕</button></div>
+    <div class="modal-b">
+      <div class="modal-warn">
+        <div class="warn-ic">!</div>
+        <div>将按当前<b>启用且在有效期内</b>的规则立即执行一次合单，候选订单按各规则「候选订单状态」过滤，且未参与过合单。</div>
+      </div>
+      <div class="hint" style="margin-top:10px">执行过程加锁，同一订单在一次合单中只被合并一次，重复触发不重复合并（R-OM38）；执行结果写入合单监控（PRD-OM-005）</div>
+      <div class="result-box hidden" id="run-result"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-run')">取 消</button>
+      <button class="btn primary" onclick="confirmRun()">确认执行</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 离开确认 ═══════════ -->
+<div class="mask hidden" id="dlg-leave">
+  <div class="modal" style="width:420px">
+    <div class="modal-h">离开确认 <span class="dlg-tag">B13</span>
+      <button class="modal-x" onclick="closeModal('dlg-leave')">✕</button></div>
+    <div class="modal-b"><div class="modal-warn">
+      <div class="warn-ic">!</div><div>存在未保存的修改，确定离开？</div></div></div>
+    <div class="modal-f">
+      <button class="btn primary" onclick="closeModal('dlg-leave')">继续编辑</button>
+      <button class="btn" onclick="leaveConfirm()">确定离开</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================= 工具 ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function now(){ const d=new Date(), p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; }
+function today(){ const d=new Date(), p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
+function stamp(){ const d=new Date(), p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; }
+function toast(msg, type){ type = type || 'info';
+  const d = document.createElement('div'); d.className = 'toast-item toast-' + type; d.textContent = msg;
+  $('#toast').appendChild(d);
+  setTimeout(()=>{ d.style.transition='opacity .3s'; d.style.opacity='0'; setTimeout(()=>d.remove(), 300); }, 2800); }
+function openModal(id){ $('#'+id).classList.remove('hidden'); }
+function closeModal(id){ $('#'+id).classList.add('hidden'); }
+function getRadio(name){ const r = document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : null; }
+function setRadio(name, v){ $$(`input[name="${name}"]`).forEach(r => r.checked = r.value === v); }
+function toggleSec(h){ h.parentElement.classList.toggle('closed'); }
+
+/* ================= 演示主数据 ================= */
+const DEMO_TODAY = '2026-11-27';
+const SCENES = ['零部件','备件','整车','KD','零星领料'];   /* 字典预留：一期仅零部件可用 */
+/* 单据类型取自 PRD-OM-006，仅启用类型可选；排序单/退货单为停用预留（历史规则保留展示） */
+const TYPES  = ['ASN','TWD拉动单','调拨单'];
+const TYPES_RESERVED = ['排序单','退货单'];
+const STATUSES = ['新建','待发布'];
+/* 收货工厂（PRD-MD-013 模拟数据口径） */
+const FACTORIES = ['上海青浦工厂', '苏州园区工厂', '宁波北仑工厂', '广州黄埔工厂', '武汉东西湖工厂', '合肥高新工厂'];
+const SUPPLIERS = {
+  'S-20001': '上海联创供应链有限公司', 'S-20002': '苏州恒远精密制造有限公司',
+  'S-20003': '北京中科华立电子有限公司', 'S-20004': '广州启润零部件有限公司'
+};
+const ADDRESSES = {
+  'AD-80001': '上海青浦工厂', 'AD-80002': '苏州园区收货点', 'AD-80003': '宁波北仑港仓',
+  'AD-80004': '广州黄埔配送中心', 'AD-80006': '武汉东西湖仓', 'AD-80007': '合肥高新收货点'
+};
+const TRANSPORT_TYPES = ['自送','循环取货-专车','循环取货-拼车'];   /* 一期启用；循环配送/分段二期预留（DICT-015 V1.37） */
+
+/* 准入条件（不可逐项关闭） */
+const ACCESS_CONDS = [
+  ['同域', '订单所属域一致', '系统固定'],
+  ['候选订单状态', '仅待发布（新建订单须先审核，直接发布订单不参与）', '系统固定'],
+  ['供应商非空', '每张订单供应商代码非空（空值生成「供应商未匹配」异常）', '系统固定'],
+  ['单据类型适配', '全部订单类型均在规则所选类型集合内', '规则配置'],
+  ['订单场景适配', '订单场景一期固定「零部件」，规则场景恒为零部件', '规则配置'],
+  ['运输类型相同', '组内订单运输类型必须一致；不同运输类型不可同组合并', '系统固定'],
+  ['运输类型范围', '循环取货-专车/拼车的订单不参与 OMS 合单；循环配送-专车/拼车（二期预留）同样不参与', '系统固定'],
+  ['供应商相同', '供应商代码一致；自送一供应商一组，不存在多供应商合单组（V1.28）', '系统固定'],
+  ['要求到货时间相同', '要求到货时间（单一时间点）精确一致；TMS 计划头单点时间的前提（V1.28）', '系统固定'],
+  ['发货地址相同', '地址编码一致；自送计划单一起点（V1.28）', '系统固定'],
+  ['收货地址相同', '地址编码一致；自送计划单一终点（V1.28）', '系统固定']
+];
+
+/* 可选分组条件（勾选即作为分组键，未勾选不参与判定）——V1.28 收敛为 2 项 */
+const COND_DEFS = [
+  { k:'factorySame', label:'收货工厂相同', short:'工厂', def:true, hint:'收货工厂代码一致（R-OM35）' },
+  { k:'urgencySame', label:'紧急度一致', short:'紧急', def:true, hint:'DICT-026 一致（R-OM36）' }
+];
+/* 固定准入条件（V1.28，系统锁定不可关闭；引擎按 true 参与） */
+const FIXED_CONDS = [
+  { k:'supplierSame', label:'供应商相同', short:'供应商', hint:'自送一供应商一组，不存在多供应商合单组（V1.28）' },
+  { k:'arriveSame', label:'要求到货时间相同', short:'到货', hint:'单一时间点精确一致；TMS 计划头单点时间的前提（V1.28）' },
+  { k:'fromSame', label:'发货地址相同', short:'发货', hint:'自送计划单一起点（V1.28）' },
+  { k:'toSame', label:'收货地址相同', short:'收货', hint:'自送计划单一终点（V1.28）' }
+];
+const FIXED_KEYS = FIXED_CONDS.map(c => c.k);
+const ALL_CONDS = [...COND_DEFS, ...FIXED_CONDS];
+const COND_KEYS = COND_DEFS.map(c => c.k);
+const COND_FIELD = { factorySame:'factory', fromSame:'from', toSame:'to', arriveSame:'arriveTime', supplierSame:'supp', urgencySame:'urgency' };
+function defaultConds(){
+  const o = {};
+  COND_DEFS.forEach(c => o[c.k] = c.def);
+  FIXED_CONDS.forEach(c => o[c.k] = true);
+  return o;
+}
+
+/* ================= 模拟规则 ================= */
+let rules = [
+  { id:'MG-60001', desc:'华东零部件干线：ASN 与 TWD拉动单可互相合并，每日 08:00 定时合单', pri:10, enabled:true,
+    scenes:['零部件'], types:['ASN','TWD拉动单'], statuses:['待发布'],
+    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, supplierSame:true, urgencySame:true},
+    slot:2, execMode:'定时执行', execTime:'08:00', maxOrders:20, eff:'2026-11-01', exp:'', referenced:true,
+    creator:'赵策略', updater:'赵策略', createTime:'2026-11-02 09:12:00', updateTime:'2026-11-24 16:05:12' },
+  { id:'MG-60007', desc:'华东干线并行规则：同优先级验证「按规则编码升序」命中原（R-OM33）', pri:10, enabled:true,
+    scenes:['零部件'], types:['ASN'], statuses:['待发布'],
+    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, supplierSame:true, urgencySame:true},
+    slot:2, execMode:'定时执行', execTime:'08:00', maxOrders:25, eff:'2026-11-08', exp:'', referenced:false,
+    creator:'赵策略', updater:'赵策略', createTime:'2026-11-08 10:20:00', updateTime:'2026-11-20 11:32:41' },
+  { id:'MG-60004', desc:'港口出口：调拨单合单，紧急度不限，发布时执行', pri:15, enabled:true,
+    scenes:['零部件'], types:['调拨单'], statuses:['待发布'],
+    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, supplierSame:true, urgencySame:false},
+    slot:4, execMode:'发布时执行', execTime:'', maxOrders:10, eff:'2026-11-10', exp:'', referenced:true,
+    creator:'赵策略', updater:'赵策略', createTime:'2026-11-10 14:00:00', updateTime:'2026-11-26 09:18:22' },
+  { id:'MG-60002', desc:'华南配送：ASN 与调拨单合并，每 30 分钟周期执行，紧急度不限', pri:20, enabled:true,
+    scenes:['零部件'], types:['ASN','调拨单'], statuses:['待发布'],
+    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, supplierSame:true, urgencySame:false},
+    slot:4, execMode:'周期执行', execTime:'30', maxOrders:10, eff:'2026-11-05', exp:'', referenced:true,
+    creator:'赵策略', updater:'赵策略', createTime:'2026-11-05 10:12:33', updateTime:'2026-11-25 18:40:05' },
+  { id:'MG-60003', desc:'调拨单兜底合单：手动触发，5 张上限，允许新建订单', pri:30, enabled:true,
+    scenes:['零部件'], types:['调拨单'], statuses:['待发布'],
+    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, supplierSame:true, urgencySame:true},
+    slot:8, execMode:'手动执行', execTime:'', maxOrders:5, eff:'2026-11-01', exp:'', referenced:false,
+    creator:'赵策略', updater:'赵策略', createTime:'2026-11-01 16:20:18', updateTime:'2026-11-01 16:20:18' },
+  { id:'MG-60005', desc:'自送合单（已被 MG-60002 取代，停用留档）', pri:40, enabled:false,
+    scenes:['零部件'], types:['ASN','调拨单'], statuses:['待发布'],
+    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, supplierSame:true, urgencySame:true},
+    slot:2, execMode:'定时执行', execTime:'09:00', maxOrders:30, eff:'2026-09-01', exp:'', referenced:false,
+    creator:'赵策略', updater:'赵策略', createTime:'2026-09-01 09:00:00', updateTime:'2026-11-12 15:10:00' },
+  { id:'MG-60006', desc:'双十一大促临时合单（已过失效日期）', pri:5, enabled:true,
+    scenes:['零部件'], types:['ASN'], statuses:['待发布'],
+    conds:{factorySame:true, fromSame:true, toSame:true, arriveSame:true, supplierSame:true, urgencySame:false},
+    slot:2, execMode:'定时执行', execTime:'07:00', maxOrders:30, eff:'2026-11-01', exp:'2026-11-20', referenced:true,
+    creator:'赵策略', updater:'赵策略', createTime:'2026-11-01 08:00:00', updateTime:'2026-11-21 09:05:00' }
+];
+
+/* ================= 模拟候选订单 ================= */
+const SIM_ORDERS = [
+  /* A 组：零部件 / 同收货工厂·发货/收货地址·到货时间点（供应商相同为固定准入） */
+  { id:'OM-20261126-0011', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:12.4, wt:2100,
+    status:'待发布', createTime:'2026-11-26 08:10:00' },
+  { id:'OM-20261126-0012', scene:'零部件', type:'TWD拉动单', factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:15.2, wt:2600,
+    status:'待发布', createTime:'2026-11-26 08:20:00' },
+  { id:'OM-20261126-0013', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:16.0, wt:2400,
+    status:'待发布', createTime:'2026-11-26 08:35:00' },
+  { id:'OM-20261126-0014', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:18.5, wt:3000,
+    status:'新建', createTime:'2026-11-26 09:00:00' },
+  { id:'OM-20261126-0015', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'快递', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:9.0, wt:1200,
+    status:'待发布', createTime:'2026-11-26 09:10:00' },
+  { id:'OM-20261126-0016', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'高', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:8.0, wt:1100,
+    status:'待发布', createTime:'2026-11-26 09:15:00' },
+  { id:'OM-20261126-0017', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'是',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:6.0, wt:900,
+    status:'待发布', createTime:'2026-11-26 09:20:00' },
+  { id:'OM-20261126-0018', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'',
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:5.0, wt:700,
+    status:'待发布', createTime:'2026-11-26 09:30:00' },
+  { id:'OM-20261126-0019', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'',         carr:'CY-10001',
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:5.5, wt:800,
+    status:'待发布', createTime:'2026-11-26 09:35:00' },
+  { id:'OM-20261126-0020', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:52.0, wt:20000,
+    status:'待发布', createTime:'2026-11-26 09:40:00' },
+  { id:'OM-20261126-0021', scene:'零部件', type:'ASN',        factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 15:00', vol:10.0, wt:1500,
+    status:'待发布', createTime:'2026-11-26 09:45:00' },
+  { id:'OM-20261126-0028', scene:'零部件', type:'调拨单',      factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:9.0, wt:1300,
+    status:'待发布', createTime:'2026-11-26 10:05:00' },
+  /* B 组：零部件调拨单，规则 MG-60004（紧急度不限；供应商相同为固定准入） */
+  { id:'OM-20261126-0022', scene:'零部件', type:'调拨单', factory:'宁波北仑工厂', supp:'S-20002', carr:'CY-10002',
+    from:'AD-80007', to:'AD-80003', transportType:'自送', tmode:'快递', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 09:00', arriveTime:'2026-11-28 10:00', vol:7.4, wt:1200,
+    status:'待发布', createTime:'2026-11-26 10:12:00' },
+  { id:'OM-20261126-0023', scene:'零部件', type:'调拨单', factory:'宁波北仑工厂', supp:'S-20002', carr:'CY-10002',
+    from:'AD-80007', to:'AD-80003', transportType:'自送', tmode:'快递', urgency:'低', danger:'否',
+    pickTime:'2026-11-27 09:00', arriveTime:'2026-11-28 10:00', vol:6.8, wt:1100,
+    status:'待发布', createTime:'2026-11-26 10:18:00' },
+  /* C 组：零部件调拨单，规则 MG-60004（同供应商可合） */
+  { id:'OM-20261126-0024', scene:'零部件', type:'调拨单', factory:'苏州园区工厂', supp:'S-20003', carr:'CY-10001',
+    from:'AD-80006', to:'AD-80002', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 13:00', arriveTime:'2026-11-29 09:00', vol:20.0, wt:3000,
+    status:'待发布', createTime:'2026-11-26 11:00:00' },
+  { id:'OM-20261126-0025', scene:'零部件', type:'调拨单', factory:'苏州园区工厂', supp:'S-20003', carr:'CY-10001',
+    from:'AD-80006', to:'AD-80002', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 13:00', arriveTime:'2026-11-29 09:00', vol:18.0, wt:2800,
+    status:'待发布', createTime:'2026-11-26 11:05:00' },
+  /* D 组：零部件，组内仅 1 张 */
+  { id:'OM-20261126-0026', scene:'零部件', type:'ASN', factory:'上海青浦工厂', supp:'S-20004', carr:'CY-10002',
+    from:'AD-80004', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'低', danger:'否',
+    pickTime:'2026-11-27 10:00', arriveTime:'2026-11-28 14:00', vol:20.0, wt:3500,
+    status:'待发布', createTime:'2026-11-26 12:10:00' },
+  /* E：零部件调拨单，供应商与 B 组不同，固定准入下单独成组 */
+  { id:'OM-20261126-0027', scene:'零部件', type:'调拨单', factory:'广州黄埔工厂', supp:'S-20004', carr:'CY-10003',
+    from:'AD-80001', to:'AD-80004', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 14:00', arriveTime:'2026-11-29 14:00', vol:25.0, wt:4000,
+    status:'待发布', createTime:'2026-11-26 13:00:00' },
+  /* F：与 A 组同条件但供应商不同，固定准入下单独成组（V1.28 前可关闭合并） */
+  { id:'OM-20261126-0030', scene:'零部件', type:'ASN', factory:'上海青浦工厂', supp:'S-20002', carr:'CY-10002',
+    from:'AD-80003', to:'AD-80001', transportType:'自送', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:7.0, wt:1000,
+    status:'待发布', createTime:'2026-11-26 09:50:00' },
+  /* G：循环取货订单，不参与 OMS 合单（由 TMS 组单） */
+  { id:'OM-20261126-0031', scene:'零部件', type:'ASN', factory:'上海青浦工厂', supp:'S-20001', carr:'CY-10001',
+    from:'AD-80003', to:'AD-80001', transportType:'循环取货-专车', tmode:'公路', urgency:'中', danger:'否',
+    pickTime:'2026-11-27 08:00', arriveTime:'2026-11-28 14:00', vol:11.0, wt:1600,
+    status:'待发布', createTime:'2026-11-26 09:55:00' }
+];
+
+/* ================= 状态 ================= */
+let sel = new Set();
+let pending = [];
+let editingId = null;
+let draft = null;
+let formDirty = false;
+let currentDetailId = null;
+
+/* ================= 界面切换 ================= */
+function switchScreen(k){
+  $$('section[id^="screen-"]').forEach(x => x.classList.add('hidden'));
+  $('#screen-' + k).classList.remove('hidden');
+  $$('.ptab').forEach(t => t.classList.toggle('active', t.dataset.k === k));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ================= P1 列表 ================= */
+function sortedRules(){ return [...rules].sort((a,b) => a.pri - b.pri || a.id.localeCompare(b.id)); }
+function getFiltered(){
+  const q = { code: $('#q-code').value.trim().toLowerCase(), pri: $('#q-pri').value,
+              scene: $('#q-scene').value, type: $('#q-type').value,
+              exec: $('#q-exec').value, enabled: $('#q-enabled').value };
+  return sortedRules().filter(r =>
+    (!q.code || r.id.toLowerCase().includes(q.code)) &&
+    (q.pri === '' || String(r.pri) === q.pri) &&
+    (q.scene === '全部' || r.scenes.includes('全部') || r.scenes.includes(q.scene)) &&
+    (q.type === '全部' || r.types.includes(q.type)) &&
+    (q.exec === '全部' || r.execMode === q.exec) &&
+    (q.enabled === '全部' || (q.enabled === '是') === r.enabled));
+}
+function execBrief(r){
+  if (r.execMode === '定时执行') return `定时 · 每日 ${esc(r.execTime)}`;
+  if (r.execMode === '周期执行') return `周期 · 每 ${esc(r.execTime)} 分钟`;
+  return esc(r.execMode);
+}
+function condSummary(r){
+  const on = COND_KEYS.filter(k => r.conds[k]);
+  const off = COND_KEYS.filter(k => !r.conds[k]);
+  return `<span class="pill">${on.length}/${COND_KEYS.length} 项 · 上限 ${r.maxOrders}</span><div class="hint">${off.length ? '关闭：' + off.map(k => COND_DEFS.find(c => c.k === k).short).join('、') : '全部开启'}</div>`;
+}
+function statusPills(r){
+  return r.statuses.map(s => `<span class="pill">${esc(s)}</span>`).join('');
+}
+function renderList(){
+  const list = getFiltered();
+  $('#p1-tbody').innerHTML = list.map(r => {
+    const expired = r.exp && r.exp < DEMO_TODAY;
+    return `
+    <tr data-id="${esc(r.id)}" class="${sel.has(r.id) ? 'selected' : ''}">
+      <td class="c-check"><input type="checkbox" class="row-check" ${sel.has(r.id) ? 'checked' : ''} onchange="rowSel('${esc(r.id)}', this.checked)"></td>
+      <td class="mono" style="white-space:nowrap"><a class="link" href="javascript:void(0)" onclick="openDetail('${esc(r.id)}')">${esc(r.id)}</a>${!r.enabled ? '<div class="hint bad">停用</div>' : ''}</td>
+      <td style="max-width:300px">${esc(r.desc)}</td>
+      <td class="mono">${r.pri}</td>
+      <td>${r.types.map(t => `<span class="pill">${esc(t)}</span>`).join('<span class="mx">⇄</span>')}</td>
+      <td>${statusPills(r)}</td>
+      <td>${condSummary(r)}</td>
+      <td>${execBrief(r)}</td>
+      <td class="mono" style="white-space:nowrap;font-size:12px">${esc(r.eff)}<br>~ ${r.exp ? esc(r.exp) : '长期'}${expired ? '<div class="hint bad">已过期</div>' : ''}</td>
+      <td class="c-act">
+        <button class="act" onclick="openDetail('${esc(r.id)}')">详情</button><span class="act-sep">|</span>
+        <button class="act" onclick="openForm('edit','${esc(r.id)}')">编辑</button><span class="act-sep">|</span>
+        <button class="act danger" onclick="actDelete('${esc(r.id)}')">删除</button><span class="act-sep">|</span>
+        ${r.enabled
+          ? `<button class="act" onclick="actDisable('${esc(r.id)}')">停用</button>`
+          : `<button class="act" onclick="actEnable('${esc(r.id)}')">启用</button>`}
+      </td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="10" class="empty">无符合条件的规则</td></tr>`;
+  $('#p1-count').textContent = list.length;
+  $('#p1-selcount').textContent = sel.size;
+}
+function rowSel(id, on){ on ? sel.add(id) : sel.delete(id); renderList(); }
+$('#ck-all').addEventListener('change', e => {
+  const list = getFiltered();
+  e.target.checked ? list.forEach(r => sel.add(r.id)) : sel.clear();
+  renderList();
+});
+function resetQuery(){
+  ['q-code','q-pri'].forEach(id => $('#'+id).value = '');
+  ['q-scene','q-type','q-exec','q-enabled'].forEach(id => $('#'+id).selectedIndex = 0);
+  renderList();
+}
+
+/* ================= 工具栏（批量） ================= */
+function tb(k){
+  if (k === 'add') { openForm('new'); return; }
+  if (k === 'sim') { openModal('dlg-d5'); $('#sim-result').classList.add('hidden'); return; }
+  if (k === 'run') { $('#run-result').classList.add('hidden'); openModal('dlg-run'); return; }
+  if (k === 'import') { openModal('dlg-d3'); $('#d3-result').classList.add('hidden'); return; }
+  if (k === 'export') {
+    $('#d4-cnt').textContent = sel.size;
+    $('#d4-querycnt').textContent = getFiltered().length;
+    $('#d4-allcnt').textContent = rules.length;
+    openModal('dlg-d4'); return;
+  }
+  if (sel.size === 0) { toast('请至少勾选 1 条记录', 'warn'); return; }
+  const arr = [...sel].map(id => rules.find(r => r.id === id)).filter(Boolean);
+  if (k === 'delete') {
+    pending = arr.map(r => r.id);
+    $('#d1-msg').innerHTML = `删除后规则不可恢复，确认删除选中的 <b>${arr.length}</b> 条规则？`;
+    openModal('dlg-d1');
+  } else if (k === 'enable') {
+    const bad = arr.filter(r => r.enabled);
+    if (bad.length) { toast(`存在 ${bad.length} 条已启用的规则，无需重复启用`, 'warn'); return; }
+    arr.forEach(r => { r.enabled = true; r.updateTime = now(); r.updater = '赵策略'; });
+    toast(`已启用 ${arr.length} 条规则`, 'success'); sel.clear(); renderList();
+  } else if (k === 'disable') {
+    const bad = arr.filter(r => !r.enabled);
+    if (bad.length) { toast(`存在 ${bad.length} 条已停用的规则，无需重复停用`, 'warn'); return; }
+    pending = arr.map(r => r.id);
+    $('#d2-msg').innerHTML = `停用后规则不再参与合单，确认停用选中的 <b>${arr.length}</b> 条规则？`;
+    openModal('dlg-d2');
+  }
+}
+
+/* ================= 行内操作 ================= */
+function actDelete(id){
+  pending = [id];
+  $('#d1-msg').innerHTML = `删除后规则不可恢复，确认删除规则 <b class="mono">${esc(id)}</b>？`;
+  openModal('dlg-d1');
+}
+function actDisable(id){
+  pending = [id];
+  $('#d2-msg').innerHTML = `停用后规则 <b class="mono">${esc(id)}</b> 不再参与合单，确认停用？`;
+  openModal('dlg-d2');
+}
+function actEnable(id){
+  const r = rules.find(x => x.id === id); if (!r) return;
+  r.enabled = true; r.updateTime = now(); r.updater = '赵策略';
+  toast(`规则 ${id} 已启用`, 'success'); renderList();
+}
+
+/* ================= 确认框 ================= */
+function deleteConfirm(){
+  const arr = pending.map(id => rules.find(r => r.id === id)).filter(Boolean);
+  const refd = arr.filter(r => r.referenced);
+  if (refd.length) { toast(`规则 ${refd[0].id} 已被订单合单引用，不可删除，请使用停用（R-OM32）`, 'error'); closeModal('dlg-d1'); return; }
+  rules = rules.filter(r => !pending.includes(r.id));
+  pending.forEach(id => sel.delete(id));
+  toast(`已删除 ${arr.length} 条规则`, 'success');
+  pending = []; closeModal('dlg-d1'); renderList();
+}
+function disableConfirm(){
+  const arr = pending.map(id => rules.find(r => r.id === id)).filter(Boolean);
+  arr.forEach(r => { r.enabled = false; r.updateTime = now(); r.updater = '赵策略'; });
+  toast(`已停用 ${arr.length} 条规则`, 'success');
+  pending = []; closeModal('dlg-d2'); renderList();
+}
+
+/* ================= 合单引擎模拟（R-OM33~R-OM39） ================= */
+const EXC_LEVEL = { SUPP_MISSING:'警告', RULE_CONFLICT:'警告', EXEC_FAILED:'严重', DOWNSTREAM_FAILED:'严重' };
+function inDate(r){ return (!r.eff || r.eff <= DEMO_TODAY) && (!r.exp || DEMO_TODAY <= r.exp); }
+function ruleFor(o){
+  for (const r of sortedRules()){
+    if (!r.enabled) continue;
+    if (!inDate(r)) continue;
+    if (!(r.scenes.includes('全部') || r.scenes.includes(o.scene))) continue;
+    if (!r.types.includes(o.type)) continue;
+    if (!r.statuses.includes(o.status)) continue;
+    return r;
+  }
+  return null;
+}
+function noRuleWhy(o){
+  const sceneOk = rules.filter(r => r.scenes.includes('全部') || r.scenes.includes(o.scene));
+  const typeOk  = sceneOk.filter(r => r.types.includes(o.type));
+  if (typeOk.length === 0) return `单据类型 ${o.type} 不在任何规则的所选类型集合内（R-OM34）`;
+  const statusOk = typeOk.filter(r => r.statuses.includes(o.status));
+  if (statusOk.length === 0) return `订单状态「${o.status}」不在适配规则的候选订单状态范围内（R-OM34/Q09）`;
+  const live = statusOk.filter(r => r.enabled && inDate(r));
+  if (live.length === 0) {
+    const r = statusOk[0];
+    return `适配规则 ${r.id} ${r.enabled ? '已过期' : '已停用'}，不参与合单（R-OM32）`;
+  }
+  return '无启用且在有效期内的适配规则，保持原单（R-OM33）';
+}
+function isLoopTransport(t){ return /循环取货|循环配送/.test(t || ''); }
+function groupKey(o, r){
+  const c = r.conds;
+  return [
+    r.id,
+    c.factorySame ? o.factory : '',
+    c.fromSame ? o.from : '',
+    c.toSame ? o.to : '',
+    c.arriveSame ? o.arriveTime : '',
+    c.supplierSame ? o.supp : '',
+    o.transportType,
+    c.urgencySame ? o.urgency : ''
+  ].join('|');
+}
+function condValues(o, r){
+  const c = r.conds, p = [];
+  if (c.factorySame) p.push(['收货工厂', o.factory]);
+  if (c.fromSame) p.push(['发货地址', `${o.from} ${ADDRESSES[o.from] || ''}`]);
+  if (c.toSame) p.push(['收货地址', `${o.to} ${ADDRESSES[o.to] || ''}`]);
+  if (c.arriveSame) p.push(['要求到货时间', o.arriveTime]);
+  if (c.supplierSame) p.push(['供应商', `${o.supp} ${SUPPLIERS[o.supp] || ''}`]);
+  p.push(['运输类型', o.transportType]);
+  if (c.urgencySame) p.push(['紧急度', o.urgency]);
+  return p;
+}
+/* 异常去重合并（同码+同对象合并为一条，累计发生次数） */
+function dedupeExc(list){
+  const map = new Map();
+  list.forEach(e => {
+    const k = [e.code, e.objType, e.objNo].join('|');
+    if (map.has(k)) map.get(k).times++;
+    else map.set(k, { ...e, times: 1 });
+  });
+  return [...map.values()];
+}
+function simulate(){
+  const unmerged = [], exceptions = [], buckets = new Map();
+  SIM_ORDERS.forEach(o => {
+    if (!o.supp) {
+      exceptions.push({ code:'SUPP_MISSING', level:EXC_LEVEL.SUPP_MISSING, objType:'订单', objNo:o.id,
+        desc:`订单 ${o.id} 供应商为空，未参与合单` });
+      unmerged.push({ o, why:'供应商为空，不参与合单（R-OM36）' }); return;
+    }
+    if (isLoopTransport(o.transportType)) {
+      unmerged.push({ o, why:`运输类型为「${o.transportType}」，不参与 OMS 合单，由 TMS 组单（R-OM35）` }); return;
+    }
+    const r = ruleFor(o);
+    if (!r) { unmerged.push({ o, why:noRuleWhy(o) }); return; }
+    const k = groupKey(o, r);
+    if (!buckets.has(k)) buckets.set(k, { rule:r, orders:[] });
+    buckets.get(k).orders.push(o);
+  });
+
+  const groups = [];
+  for (const bucket of buckets.values()) {
+    const r = bucket.rule;
+    const sorted = [...bucket.orders].sort((a,b) => a.pickTime.localeCompare(b.pickTime) || a.createTime.localeCompare(b.createTime));
+    const byDanger = new Map();
+    sorted.forEach(o => {
+      if (!byDanger.has(o.danger)) byDanger.set(o.danger, []);
+      byDanger.get(o.danger).push(o);
+    });
+    let primary = null, psize = -1;
+    byDanger.forEach((arr, d) => { if (arr.length > psize) { primary = d; psize = arr.length; } });
+    byDanger.forEach((arr, d) => {
+      if (d !== primary) {
+        arr.forEach(o => unmerged.push({ o, why:`危险品标识不一致（${d} ≠ ${primary}，R-OM36）` }));
+        return;
+      }
+      const take = arr.slice(0, r.maxOrders);
+      const over = arr.slice(r.maxOrders);
+      over.forEach(o => unmerged.push({ o, why:`达到组内订单数上限 ${r.maxOrders} 张，停止合单（R-OM37）` }));
+      if (take.length < 2) {
+        take.forEach(o => unmerged.push({ o, rule:r }));
+        return;
+      }
+      const main = [...take].sort((a,b) => a.createTime.localeCompare(b.createTime))[0];
+      groups.push({ rule:r, members:take, main:main.id, sample:take[0] });
+    });
+  }
+  const groupsByRule = new Map();
+  groups.forEach(g => {
+    if (!groupsByRule.has(g.rule.id)) groupsByRule.set(g.rule.id, []);
+    groupsByRule.get(g.rule.id).push(g);
+  });
+  unmerged.forEach(u => {
+    if (u.why || !u.rule) return;
+    const cands = (groupsByRule.get(u.rule.id) || []).slice().sort((a,b) => b.members.length - a.members.length);
+    if (!cands.length) { u.why = '同组仅 1 张（<2），不合并（R-OM37）'; return; }
+    const g = cands[0];
+    let reason = null;
+    for (const c of ALL_CONDS) {
+      if (!u.rule.conds[c.k]) continue;
+      const f = COND_FIELD[c.k];
+      if (u.o[f] !== g.sample[f]) {
+        reason = `${c.short}不一致（${u.o[f] || '空'} ≠ ${g.sample[f] || '空'}，R-OM35）`;
+        break;
+      }
+    }
+    u.why = reason || '同组仅 1 张（<2），不合并（R-OM37）';
+  });
+  return { groups, unmerged, exceptions: dedupeExc(exceptions), total: SIM_ORDERS.length };
+}
+function runSim(){
+  const res = simulate();
+  const mergedOrders = res.groups.reduce((s,g) => s + g.members.length, 0);
+  const ruleIds = [...new Set(res.groups.map(g => g.rule.id))];
+  const lv = { '严重':'red', '警告':'yellow', '提示':'gray' };
+  let html = `
+    <div class="sim-sum">
+      <span>演示订单 <b>${res.total}</b> 张</span>
+      <span>命中规则 <b>${ruleIds.length ? ruleIds.map(esc).join('、') : '—'}</b></span>
+      <span>生成合单组 <b>${res.groups.length}</b> 组</span>
+      <span>合并订单 <b>${mergedOrders}</b> 张</span>
+      <span>未合并 <b>${res.unmerged.length}</b> 张</span>
+      <span>产生异常 <b>${res.exceptions.length}</b> 条</span>
+    </div>`;
+
+  html += `<div class="sub-h">① 合单组结果<span class="muted" style="font-weight:400;font-size:12px">（主单=组内最早创建订单；发布后 TMS 可拆运输计划/任务，R-OM39）</span></div>`;
+  if (!res.groups.length) {
+    html += `<div class="grp"><div class="grp-sub">本次无满足条件的合单组</div></div>`;
+  }
+  res.groups.forEach((g, i) => {
+    const vals = condValues(g.sample, g.rule);
+    html += `
+      <div class="grp">
+        <div class="grp-h">
+          <span class="gid">G${String(i+1).padStart(2,'0')}</span>
+          <span class="pill">${esc(g.rule.id)}</span>
+          <span>主单 <b class="mono">${esc(g.main)}</b></span>
+          <span class="sum"><span>成员 <b>${g.members.length}</b> 张</span><span class="muted">OMS 不计算装载率</span></span>
+        </div>
+        <div class="grp-sub">
+          <b>分组条件：</b>${vals.map(([k,v]) => `${esc(k)}=${esc(v)}`).join(' · ')}
+        </div>
+        <table class="sub-tb" style="min-width:960px">
+          <thead><tr><th>订单号</th><th>单据类型</th><th>供应商</th><th>运输类型</th><th>紧急度</th><th>危险品</th>
+            <th>要求提货时间</th><th>要求到货时间</th><th>结论</th></tr></thead>
+          <tbody>${g.members.map(o => `
+            <tr>
+              <td class="mono">${esc(o.id)}</td>
+              <td>${esc(o.type)}</td>
+              <td>${esc(o.supp)} ${esc(SUPPLIERS[o.supp] || '')}</td>
+              <td>${esc(o.transportType)}</td>
+              <td>${esc(o.urgency)}</td>
+              <td>${esc(o.danger)}</td>
+              <td class="mono">${esc(o.pickTime)}</td>
+              <td class="mono">${esc(o.arriveTime)}</td>
+              <td>${o.id === g.main ? '<span class="status green">主单</span>' : '<span class="status blue">被合并</span>'}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  });
+
+  html += `<div class="sub-h">② 未合并订单<span class="muted" style="font-weight:400;font-size:12px">（保持原单状态，等待下一轮合单或单独发布）</span></div>
+    <div class="tbl-wrap"><table class="sub-tb stripe" style="min-width:1100px">
+      <thead><tr><th>订单号</th><th>单据类型</th><th>收货工厂</th><th>供应商</th><th>运输类型</th><th>紧急度</th><th>危险品</th><th>未合并原因</th></tr></thead>
+      <tbody>${res.unmerged.map(u => `
+        <tr>
+          <td class="mono">${esc(u.o.id)}</td>
+          <td>${esc(u.o.type)}</td>
+          <td>${esc(u.o.factory)}</td>
+          <td>${u.o.supp ? esc(u.o.supp) + ' ' + esc(SUPPLIERS[u.o.supp] || '') : '<span class="bad">空</span>'}</td>
+          <td>${esc(u.o.transportType)}</td>
+          <td>${esc(u.o.urgency)}</td>
+          <td>${esc(u.o.danger)}</td>
+          <td style="color:var(--sub)">${esc(u.why)}</td>
+        </tr>`).join('') || '<tr><td colspan="8" class="empty">无</td></tr>'}
+      </tbody></table></div>`;
+
+  html += `<div class="sub-h">③ 异常输出<span class="muted" style="font-weight:400;font-size:12px">（写入合单监控 PRD-OM-005；同码+同对象去重合并）</span></div>
+    <div class="tbl-wrap"><table class="sub-tb stripe" style="min-width:820px">
+      <thead><tr><th>异常码</th><th>级别</th><th>对象类型</th><th>对象编号</th><th class="cell-num">发生次数</th><th>异常描述</th></tr></thead>
+      <tbody>${res.exceptions.map(e => `
+        <tr>
+          <td class="mono">${esc(e.code)}</td>
+          <td><span class="status ${lv[e.level]||'gray'}">${esc(e.level)}</span></td>
+          <td>${esc(e.objType)}</td>
+          <td class="mono">${esc(e.objNo)}</td>
+          <td class="mono cell-num">${e.times}</td>
+          <td>${esc(e.desc)}</td>
+        </tr>`).join('') || '<tr><td colspan="6" class="empty">无异常</td></tr>'}
+      </tbody></table></div>
+    <div class="hint" style="margin-top:12px">模拟口径：按优先级升序遍历启用规则，每张订单命中首个适用规则（R-OM33）；固定准入条件（运输类型、供应商、要求到货时间、发货/收货地址）恒参与分组；可选条件（收货工厂、紧急度）按规则勾选，未勾选不参与（R-OM35）；同一订单只被合并一次（R-OM38）。OMS 只合并订单，不计算装载率、不限制车型；发布后 TMS 可按实际运力拆运输计划/任务（V1.23）。</div>`;
+
+  $('#sim-result').innerHTML = html;
+  $('#sim-result').classList.remove('hidden');
+  toast(`模拟完成：${res.groups.length} 组合并 ${mergedOrders} 张，${res.exceptions.length} 条异常`, 'success');
+}
+
+/* ================= P2 表单 ================= */
+function toggleCond(key){
+  if (FIXED_KEYS.includes(key)) return;   /* 固定准入条件不可关闭（V1.28） */
+  draft.conds[key] = !draft.conds[key];
+  const el = $('#sw-' + key);
+  if (el) el.classList.toggle('on', draft.conds[key]);
+  formDirty = true;
+}
+function renderCondSwitches(){
+  COND_DEFS.forEach(c => {
+    const el = $('#sw-' + c.k);
+    if (el) el.classList.toggle('on', !!draft.conds[c.k]);
+  });
+}
+function renderPills(){
+  $('#f-scenes').value = '零部件';
+  const shown = [...TYPES, ...TYPES_RESERVED.filter(t => draft.types.includes(t))];
+  $('#f-types').innerHTML = shown.map(s =>
+    `<label class="mpop-item"><input type="checkbox" value="${esc(s)}" ${draft.types.includes(s) ? 'checked' : ''}
+       onchange="onTypeChk(this)">${esc(s)}</label>`).join('');
+  const arr = draft.types;
+  $('#f-types-btn').textContent = !arr.length ? '请选择 ▾'
+    : (arr.length > 2 ? `已选 ${arr.length} 项` : arr.join('、')) + ' ▾';
+  renderMatrix();
+}
+function onTypeChk(cb){
+  const v = cb.value, arr = draft.types;
+  if (cb.checked) { if (!arr.includes(v)) arr.push(v); }
+  else { const i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); }
+  formDirty = true; renderPills();
+}
+function toggleTypePop(e){
+  e.stopPropagation();
+  const m = e.currentTarget.closest('.mpop');
+  $$('.mpop.open').forEach(x => { if (x !== m) x.classList.remove('open'); });
+  m.classList.toggle('open');
+}
+document.addEventListener('click', e => { if (!e.target.closest('.mpop')) $$('.mpop.open').forEach(x => x.classList.remove('open')); });
+function renderMatrix(){
+  const t = draft.types;
+  $('#f-matrix').innerHTML = !t.length
+    ? '<span class="muted">未选择单据类型（保存时校验必填）</span>'
+    : t.length === 1
+      ? `<span class="pill">${esc(t[0])}</span><span class="muted">单一类型，无互合对象</span>`
+      : t.map(x => `<span class="pill">${esc(x)}</span>`).join('<span class="mx">⇄</span>') +
+        `<span class="muted">所选 ${t.length} 类之间可互相合并（R-OM34）</span>`;
+}
+function renderCondTable(){
+  $('#f-conds').innerHTML = ACCESS_CONDS.map((c, i) => `
+    <tr><td class="mono">${i+1}</td><td>${esc(c[0])}</td><td>${esc(c[1])}</td>
+      <td><span class="status gray">${esc(c[2])}</span></td></tr>`).join('');
+}
+function markDirty(){ formDirty = true; }
+function readStatuses(){ return ['待发布']; }
+function onExecModeChange(){
+  draft.execMode = $('#f-exec-mode').value;
+  const inp = $('#f-exec-time'), lab = $('#f-exec-time-label'), hint = $('#f-exec-time-hint');
+  if (draft.execMode === '定时执行') {
+    inp.disabled = false; inp.placeholder = 'HH:mm';
+    inp.value = /^\d{2}:\d{2}$/.test(draft.execTime) ? draft.execTime : '08:00';
+    lab.innerHTML = '<span class="req">*</span>执行时间';
+    hint.textContent = '每日 HH:mm 触发（R-OM38）';
+  } else if (draft.execMode === '周期执行') {
+    inp.disabled = false; inp.placeholder = '1~1440';
+    inp.value = /^\d+$/.test(draft.execTime) ? draft.execTime : '30';
+    lab.innerHTML = '<span class="req">*</span>执行间隔(分钟)';
+    hint.textContent = '每隔 N 分钟执行一次，1~1440 整数（R-OM38）';
+  } else {
+    inp.disabled = true; inp.value = '—';
+    lab.innerHTML = '执行时间';
+    hint.textContent = '发布时执行 / 手动执行忽略该参数';
+  }
+  draft.execTime = inp.value;
+  formDirty = true;
+}
+
+function openForm(mode, id){
+  const src = mode === 'edit' ? rules.find(r => r.id === id) : null;
+  editingId = mode === 'edit' ? id : null;
+  draft = {
+    desc: src ? src.desc : '', pri: src ? src.pri : 100,
+    scenes: ['零部件'], types: src ? [...src.types] : [],
+    statuses: ['待发布'],
+    conds: src ? { ...src.conds } : defaultConds(),
+    execMode: src ? src.execMode : '定时执行', execTime: src ? String(src.execTime) : '08:00',
+    maxOrders: src ? src.maxOrders : 20
+  };
+  $('#p2-title').textContent = mode === 'edit' ? `编辑合单规则 · ${id}` : '新增合单规则';
+  $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
+  const codeInput = $('#f-code');
+  codeInput.value = src ? src.id : ''; codeInput.disabled = !!src;
+  $('#f-pri').value = draft.pri;
+  $('#f-desc').value = draft.desc;
+  $('#f-eff').value = src ? src.eff : today();
+  $('#f-exp').value = src ? src.exp : '';
+  setRadio('f-enabled', src ? (src.enabled ? '是' : '否') : '是');
+  $('#f-exec-mode').value = draft.execMode;
+  $('#f-max').value = draft.maxOrders;
+  formDirty = false;
+  renderPills(); renderCondTable(); renderCondSwitches(); onExecModeChange();
+  $('#f-access-sec').classList.add('closed');   /* 准入条件每次打开默认折叠 */
+  const mb = $('#dlg-p2 .modal-b'); if (mb) mb.scrollTop = 0;
+  openModal('dlg-p2');
+}
+function cancelForm(){
+  if (formDirty) { openModal('dlg-leave'); return; }
+  closeModal('dlg-p2');
+}
+function leaveConfirm(){ closeModal('dlg-leave'); closeModal('dlg-p2'); }
+
+/* ---------- 保存校验（R-OM32~R-OM38） ---------- */
+function saveForm(){
+  const code = $('#f-code').value.trim(), pri = $('#f-pri').value;
+  if (!code) { toast(editingId ? '规则编码不可修改' : '请输入规则编码', 'error'); return; }
+  if (!editingId && !/^[A-Za-z0-9_-]+$/.test(code)) { toast('规则编码仅允许字母、数字、-、_（R-OM32）', 'error'); return; }
+  if (!editingId && rules.some(r => r.id === code)) { toast('规则编码已存在（R-OM32）', 'error'); return; }
+  const p = Number(pri);
+  if (!Number.isInteger(p) || p < 1 || p > 999) { toast('优先级须为 1~999 的正整数（R-OM33）', 'error'); return; }
+  const eff = $('#f-eff').value, exp = $('#f-exp').value;
+  if (!eff) { toast('请选择生效日期', 'error'); return; }
+  if (exp && exp < eff) { toast('失效日期不可早于生效日期', 'error'); return; }
+  if (!draft.scenes.length) { toast('请选择订单场景', 'error'); return; }
+  if (!draft.types.length) { toast('请至少选择 1 个单据类型（R-OM34）', 'error'); return; }
+  const statuses = ['待发布'];
+  /* 固定准入条件（供应商/到货时间/发货收货地址）恒开启，可选条件允许全部关闭（V1.28） */
+  const execMode = $('#f-exec-mode').value;
+  let execTime = $('#f-exec-time').value.trim();
+  if (execMode === '定时执行') {
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(execTime)) { toast('执行时间须为合法 HH:mm（R-OM38）', 'error'); return; }
+  } else if (execMode === '周期执行') {
+    const n = Number(execTime);
+    if (!Number.isInteger(n) || n < 1 || n > 1440) { toast('周期执行间隔须为 1~1440 分钟（R-OM38）', 'error'); return; }
+  } else { execTime = ''; }
+  const maxOrders = Number($('#f-max').value);
+  if (!Number.isInteger(maxOrders) || maxOrders < 1 || maxOrders > 999) { toast('组内订单数上限须为 1~999 的整数（R-OM37）', 'error'); return; }
+
+  const payload = {
+    desc: $('#f-desc').value.trim(), pri: p, scenes: [...draft.scenes], types: [...draft.types],
+    statuses: [...statuses], conds: { ...draft.conds },
+    execMode, execTime, maxOrders,
+    enabled: getRadio('f-enabled') === '是', eff, exp
+  };
+  if (editingId) {
+    const r = rules.find(x => x.id === editingId);
+    Object.assign(r, payload, { updateTime: now(), updater: '赵策略' });
+    toast(`规则 ${r.id} 保存成功`, 'success');
+  } else {
+    rules.push({ id: code, referenced: false, creator: '赵策略', updater: '赵策略',
+      createTime: now(), updateTime: now(), ...payload });
+    toast(`规则 ${code} 保存成功`, 'success');
+  }
+  formDirty = false; closeModal('dlg-p2'); switchScreen('p1'); renderList();
+}
+
+/* ================= P3 详情 ================= */
+function openDetail(id){
+  const r = rules.find(x => x.id === id); if (!r) return;
+  currentDetailId = id;
+  $('#p3-access-sec').classList.add('closed');   /* 准入条件每次打开默认折叠 */
+  const expired = r.exp && r.exp < DEMO_TODAY;
+  const F = (label, val) => `<div class="detail-field"><span>${label}</span><strong>${val}</strong></div>`;
+  $('#p3-title').textContent = `规则详情 · ${id}`;
+  $('#p3-status').innerHTML = (r.enabled ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') +
+    (expired ? ' <span class="status yellow">已过期</span>' : '');
+  $('#p3-base').innerHTML =
+    F('规则编码', `<span class="mono">${esc(r.id)}</span>`) + F('优先级', `<span class="mono">${r.pri}</span>`) +
+    F('是否启用', r.enabled ? '是' : '否') + F('有效期', `<span class="mono">${esc(r.eff)} ~ ${r.exp ? esc(r.exp) : '长期'}</span>`) +
+    `<div class="detail-field" style="grid-column:1/-1"><span>规则描述</span><strong>${r.desc ? esc(r.desc) : '—'}</strong></div>`;
+  $('#p3-scope').innerHTML =
+    F('订单场景', r.scenes.map(s => `<span class="pill">${esc(s)}</span>`).join('')) +
+    F('单据类型', r.types.map(t => `<span class="pill">${esc(t)}</span>`).join('')) +
+    F('候选订单状态', '<span class="pill">待发布</span>（固定）') +
+    F('组内订单数上限', `<span class="mono">${r.maxOrders}</span> 张`);
+  $('#p3-matrix').innerHTML = r.types.length > 1
+    ? `<b>合并矩阵：</b>` + r.types.map(t => `<span class="pill">${esc(t)}</span>`).join('<span class="mx">⇄</span>') +
+      `<span class="muted">所选 ${r.types.length} 类之间可互相合并；未选中的类型不参与本条规则（R-OM34）</span>`
+    : `<b>合并矩阵：</b><span class="pill">${esc(r.types[0] || '—')}</span><span class="muted">单一类型，无互合对象</span>`;
+  $('#p3-conds').innerHTML = `
+    <thead><tr><th style="width:44px">#</th><th style="width:180px">条件</th><th>判定口径</th><th style="width:110px">类型</th></tr></thead>
+    <tbody>` + ACCESS_CONDS.map((c, i) => `<tr>
+      <td class="mono">${i+1}</td><td>${esc(c[0])}</td><td>${esc(c[1])}</td>
+      <td><span class="status gray">${esc(c[2])}</span></td></tr>`).join('') + `</tbody>`;
+  $('#p3-optional').innerHTML = COND_DEFS.map(c =>
+    `<span class="condtag ${r.conds[c.k] ? '' : 'lock'}">${r.conds[c.k] ? '✓' : '—'} ${esc(c.label)}：${r.conds[c.k] ? '开启' : '关闭'}</span>`
+  ).join('') + FIXED_CONDS.map(c =>
+    `<span class="condtag">✓ ${esc(c.label)}：固定准入（V1.28）</span>`
+  ).join('');
+  $('#p3-exclude').innerHTML =
+    '<span class="condtag ban">✕ 危险品属性冲突</span>' +
+    '<span class="condtag ban">✕ 立即下发订单</span>' +
+    '<span class="condtag ban">✕ 订单已参与过本回合合单</span>';
+  $('#p3-exec').innerHTML =
+    F('自动执行方式', esc(r.execMode)) +
+    F('执行时间', r.execMode === '定时执行' ? `每日 <span class="mono">${esc(r.execTime)}</span>`
+      : r.execMode === '周期执行' ? `每 <span class="mono">${esc(r.execTime)}</span> 分钟`
+      : '—（忽略）') +
+    F('组内订单数上限', `<span class="mono">${esc(r.maxOrders)}</span> 张`) +
+    `<div class="detail-field" style="grid-column:1/-1"><span>下游拆计划/任务</span><strong>OMS 不计算装载率、不限制车型；发布后 TMS 可按实际运力拆运输计划/任务，不拆 OMS 订单（V1.23）</strong></div>`;
+  $('#p3-sys').innerHTML =
+    F('创建人', esc(r.creator)) + F('创建时间', `<span class="mono">${esc(r.createTime)}</span>`) +
+    F('最后更新人', esc(r.updater)) + F('最后更新时间', `<span class="mono">${esc(r.updateTime)}</span>`);
+  switchScreen('p3');
+}
+function p3Edit(){ if (currentDetailId) openForm('edit', currentDetailId); }
+
+/* ================= D6 手动执行合单（R-OM38） ================= */
+function confirmRun(){
+  const batch = 'EX-' + stamp() + '-01';
+  const res = simulate();
+  const merged = res.groups.reduce((s,g) => s + g.members.length, 0);
+  const box = $('#run-result');
+  box.classList.remove('hidden');
+  box.innerHTML = `<b>已提交手动合单任务</b><br>
+    批次号：<span class="mono">${batch}</span> · 操作人：赵策略 · 触发方式：手动执行<br>
+    <span class="hint">正在执行，执行过程加锁，同一订单只被合并一次（R-OM38）…</span>`;
+  toast(`已提交手动合单任务 ${batch}`, 'info');
+  setTimeout(() => {
+    box.innerHTML = `<b>执行完成（模拟）</b><br>
+      演示订单 ${res.total} 张（按规则候选状态过滤）· 生成合单组 ${res.groups.length} 组 · 合并订单 ${merged} 张 · 未合并 ${res.unmerged.length} 张 · 异常 ${res.exceptions.length} 条<br>
+      <span class="hint">OMS 只合并订单，不计算装载率；发布后 TMS 可按实际运力拆运输计划/任务。</span><br>
+      <a class="link" href="PRD-OM-005-合单监控-原型（二期）.html" target="_blank">前往合单监控查看执行记录与异常 →</a>`;
+    toast(`手动合单执行完成：${res.groups.length} 组 / ${merged} 张`, 'success');
+  }, 1200);
+}
+
+/* ================= D3/D4 ================= */
+function doImport(){
+  $('#d3-result').classList.remove('hidden');
+  toast('导入完成：成功 3 条，失败 1 条（失败规则整条不入库）', 'warn');
+}
+function doExport(){
+  const scope = getRadio('d4-scope');
+  const label = scope === 'sel' ? '当前勾选记录' : scope === 'query' ? '当前查询条件' : '全部规则';
+  closeModal('dlg-d4');
+  toast(`已按「${label}」创建导出任务，可在下载中心获取（含 3 个工作表）`, 'success');
+}
+
+/* ================= 顶部页签切换 ================= */
+$$('.ptab').forEach(t => t.addEventListener('click', () => {
+  const k = t.dataset.k;
+  if (k === 'p2') { openForm(editingId ? 'edit' : 'new', editingId || undefined); return; }
+  if (k === 'p3') { openDetail(currentDetailId || 'MG-60001'); return; }
+  switchScreen(k);
+}));
+
+/* ================= 弹窗遮罩点击关闭 ================= */
+$$('.mask').forEach(m => m.addEventListener('click', e => {
+  if (e.target !== m) return;
+  if (m.id === 'dlg-p2') { cancelForm(); return; }
+  m.classList.add('hidden');
+}));
+
+/* ================= 初始化 ================= */
+renderList();
+
+</script>
+
+<script>
+/* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
+(function(){
+  var REL={"PRD-MD-002-承运商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html","PRD-MD-004-供应商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html","PRD-MD-007-地址主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html","PRD-MD-010-区域主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html","PRD-MD-013-工厂主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html","PRD-MD-003-物料主数据-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html","PRD-MD-009-物料供应商地址映射-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html","PRD-MD-012-包装物料关系-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html","PRD-MD-014-托盘主数据-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html","PRD-OM-006-单据类型-原型.html":"../基础资料/PRD-OM-006-单据类型-原型.html","PRD-OM-003-订单流程配置-原型.html":"PRD-OM-003-订单流程配置-原型.html","PRD-OM-004-合单规则-原型（二期）.html":"PRD-OM-004-合单规则-原型（二期）.html","PRD-OM-005-合单监控-原型（二期）.html":"PRD-OM-005-合单监控-原型（二期）.html","PRD-OM-001-零部件订单-原型.html":"../订单中心/PRD-OM-001-零部件订单-原型.html","PRD-OM-007-订单池-原型.html":"../订单中心/PRD-OM-007-订单池-原型.html","PRD-OM-008-订单全链路监控-原型（二期）.html":"../订单中心/PRD-OM-008-订单全链路监控-原型（二期）.html","PRD-APP-001-司机端登录-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html","PRD-APP-002-司机端工作台-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html","PRD-APP-003-司机端运输任务-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html","PRD-APP-004-司机打卡-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-004-司机打卡-原型.html","PRD-APP-005-司机端入厂预约-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-005-司机端入厂预约-原型.html","PRD-TM-006-回单管理-原型.html":"../../03-运输管理TMS/交付回单/PRD-TM-006-回单管理-原型.html","PRD-TM-013-箱标签追溯-原型（二期）.html":"../../03-运输管理TMS/交付回单/PRD-TM-013-箱标签追溯-原型（二期）.html","PRD-TM-014-预约工作台-原型.html":"../../03-运输管理TMS/入厂协同/PRD-TM-014-预约工作台-原型.html","PRD-TM-015-承运商分配规则-原型.html":"../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html","PRD-TM-022-定时任务管理-原型.html":"../../03-运输管理TMS/策略管理/PRD-TM-022-定时任务管理-原型.html","PRD-TM-007-系统参数配置-原型.html":"../../03-运输管理TMS/系统设置/PRD-TM-007-系统参数配置-原型.html","PRD-TM-002-运输计划-原型.html":"../../03-运输管理TMS/计划管理/PRD-TM-002-运输计划-原型.html","PRD-TM-021-运输需求池-原型.html":"../../03-运输管理TMS/计划管理/PRD-TM-021-运输需求池-原型.html","PRD-TM-001-运力池管理-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-001-运力池管理-原型.html","PRD-TM-003-配载管理-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-003-配载管理-原型.html","PRD-TM-004-运输任务-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-004-运输任务-原型.html","PRD-TM-016-运输异常池-原型.html":"../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html","PRD-TM-008-司机主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-008-司机主数据-原型.html","PRD-TM-009-车辆主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-009-车辆主数据-原型.html","PRD-TM-010-路线主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-010-路线主数据-原型.html","PRD-TM-011-月台日历-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-011-月台日历-原型.html","PRD-TM-012-车队主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-012-车队主数据-原型.html","PRD-TM-017-月台主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-017-月台主数据-原型.html","PRD-TM-018-道口主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-018-道口主数据-原型.html","PRD-TM-019-路段库-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-019-路段库-原型.html","PRD-TM-020-供应商组-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-020-供应商组-原型.html","PRD-BM-001-计费规则配置-原型.html":"../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html","PRD-BM-002-结算单-原型.html":"../../04-结算管理BMS/PRD-BM-002-结算单-原型.html"};
+  window.navTo=function(f){
+    if(window.parent&&window.parent!==window){
+      try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}
+      try{ window.parent.postMessage({otwbNav:f},'*'); return; }catch(e){}
+    }
+    if(REL[f]) location.href=REL[f];
+  };
+  document.querySelectorAll('.sb-mod,.sb-group').forEach(function(h){
+    h.addEventListener('click',function(){
+      var body=h.nextElementSibling; if(!body) return;
+      var willCollapse=!body.classList.contains('collapsed');
+      body.classList.toggle('collapsed',willCollapse);
+      h.classList.toggle('open',!willCollapse);
+    });
+  });
+})();
+</script>
+</body>
+</html>

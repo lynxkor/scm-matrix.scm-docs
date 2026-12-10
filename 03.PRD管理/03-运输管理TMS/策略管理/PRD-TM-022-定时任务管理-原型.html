@@ -118,21 +118,102 @@
 
 <div class="app">
   <aside class="sidebar">
-    <div class="sb-brand"><div class="sb-mark">OT</div><strong>OTWB 平台</strong></div>
-    <div class="sb-mod"><span class="arr">▶</span>运输管理 TMS</div>
-    <div class="sb-modbody">
-      <div class="sb-item" onclick="navTo('../PRD-TM-021-运输需求池-原型.html')">运输需求池</div>
-      <div class="sb-item" onclick="navTo('../PRD-TM-002-运输计划-原型.html')">运输计划</div>
-      <div class="sb-item" onclick="navTo('../PRD-TM-003-配载管理-原型.html')">配载</div>
-      <div class="sb-item" onclick="navTo('../PRD-TM-004-运输任务-原型.html')">运输任务</div>
-      <div class="sb-item" onclick="navTo('../PRD-TM-006-回单管理-原型.html')">回单管理</div>
-      <div class="sb-group"><span>▶</span>策略管理</div>
-      <div class="sb-items">
-        <div class="sb-item" onclick="navTo('PRD-TM-015-承运商分配规则-原型.html')">承运商分配规则</div>
-        <div class="sb-item active">定时任务管理</div>
-      </div>
+  <div class="sb-brand"><div class="sb-mark">OT</div><strong>OTWB 平台</strong></div>
+  <div class="sb-mod"><span class="arr">▶</span>基础资料 MDM</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-group"><span class="arr">▶</span>合作伙伴</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-002-承运商主数据-原型.html')">承运商</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-004-供应商主数据-原型.html')">供应商</div>
     </div>
-  </aside>
+    <div class="sb-group"><span class="arr">▶</span>货物与包装</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-003-物料主数据-原型.html')">物料</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-009-物料供应商地址映射-原型.html')">物料供应商地址映射</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-012-包装物料关系-原型.html')">包装物料关系</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-014-托盘主数据-原型.html')">托盘</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>地点与设施</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-007-地址主数据-原型.html')">地址</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-010-区域主数据-原型.html')">区域</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-013-工厂主数据-原型.html')">工厂</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>订单管理 OMS</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-group"><span class="arr">▶</span>订单中心</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-001-零部件订单-原型.html')">零部件订单</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-007-订单池-原型.html')">订单池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-008-订单全链路监控-原型（二期）.html')">全链路监控（二期）</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>基础资料</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-006-单据类型-原型.html')">单据类型</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>策略管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-003-订单流程配置-原型.html')">订单流程配置</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-004-合单规则-原型（二期）.html')">合单规则（二期）</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-005-合单监控-原型（二期）.html')">合单监控（二期）</div>
+    </div>
+  </div>
+  <div class="sb-mod open"><span class="arr">▶</span>运输管理 TMS</div>
+  <div class="sb-modbody">
+    <div class="sb-group"><span class="arr">▶</span>计划管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-021-运输需求池-原型.html')">运输需求池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-002-运输计划-原型.html')">运输计划</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>调度执行</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-003-配载管理-原型.html')">配载工作台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-004-运输任务-原型.html')">运输任务</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>交付回单</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-013-箱标签追溯-原型（二期）.html')">箱标签追溯（二期）</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>运营监控</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-016-运输异常池-原型.html')">运输异常池</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>运输基础资料</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-009-车辆主数据-原型.html')">车辆</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-012-车队主数据-原型.html')">车队</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-020-供应商组-原型.html')">供应商组</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
+      <div class="sb-item" title="原型待建" style="color:var(--muted);cursor:default">运输类型</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-019-路段库-原型.html')">路段库</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-017-月台主数据-原型.html')">月台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-011-月台日历-原型.html')">月台日历</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-018-道口主数据-原型.html')">道口</div>
+    </div>
+    <div class="sb-group open"><span class="arr">▶</span>策略管理</div>
+    <div class="sb-items">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-015-承运商分配规则-原型.html')">承运商分配规则</div>
+      <div class="sb-item nav active" onclick="navTo('PRD-TM-022-定时任务管理-原型.html')">定时任务管理</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>入厂协同</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-014-预约工作台-原型.html')">预约工作台</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>系统设置</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-007-系统参数配置-原型.html')">系统参数配置</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>结算管理 BMS</div>
+  <div class="sb-modbody collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-BM-001-计费规则配置-原型.html')">计费规则配置</div>
+      <div class="sb-item nav" onclick="navTo('PRD-BM-002-结算单-原型.html')">结算单</div>
+  </div>
+</aside>
 
   <main class="main">
     <div class="topbar">
@@ -154,7 +235,7 @@
               <div class="qitem"><div class="qlabel">任务编码</div><input class="txt mono" id="q-code" placeholder="支持模糊匹配"></div>
               <div class="qitem"><div class="qlabel">任务名称</div><input class="txt" id="q-name" placeholder="支持模糊匹配"></div>
               <div class="qitem"><div class="qlabel">业务模块</div>
-                <select class="sel" id="q-module"><option>全部</option><option>运输需求池</option><option>运输计划</option><option>入场协同</option><option>回单管理</option></select></div>
+                <select class="sel" id="q-module"><option>全部</option><option>运输需求池</option><option>运输计划</option><option>入厂协同</option><option>回单管理</option></select></div>
               <div class="qitem"><div class="qlabel">启用状态</div>
                 <select class="sel" id="q-enabled"><option>全部</option><option>启用</option><option>停用</option></select></div>
               <div class="qitem"><div class="qlabel">最近结果</div>
@@ -318,17 +399,18 @@ function openModal(id){ $('#'+id).classList.remove('hidden'); }
 function closeModal(id){ $('#'+id).classList.add('hidden'); }
 function getRadio(name){ const r=document.querySelector(`input[name="${name}"]:checked`); return r?r.value:null; }
 function setRadio(name,v){ $$(`input[name="${name}"]`).forEach(r=>r.checked=r.value===v); }
-function navTo(f){ const m={'PRD-TM-015-承运商分配规则-原型.html':'PRD-TM-015-承运商分配规则-原型.html','../PRD-TM-021-运输需求池-原型.html':'../PRD-TM-021-运输需求池-原型.html','../PRD-TM-002-运输计划-原型.html':'../PRD-TM-002-运输计划-原型.html','../PRD-TM-003-配载管理-原型.html':'../PRD-TM-003-配载管理-原型.html','../PRD-TM-004-运输任务-原型.html':'../PRD-TM-004-运输任务-原型.html','../PRD-TM-006-回单管理-原型.html':'../PRD-TM-006-回单管理-原型.html'}; location.href=m[f]||f; }
+var REL={"PRD-MD-002-承运商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html","PRD-MD-004-供应商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html","PRD-MD-007-地址主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html","PRD-MD-010-区域主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html","PRD-MD-013-工厂主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html","PRD-MD-003-物料主数据-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html","PRD-MD-009-物料供应商地址映射-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html","PRD-MD-012-包装物料关系-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html","PRD-MD-014-托盘主数据-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html","PRD-OM-006-单据类型-原型.html":"../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html","PRD-OM-003-订单流程配置-原型.html":"../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html","PRD-OM-004-合单规则-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型（二期）.html","PRD-OM-005-合单监控-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型（二期）.html","PRD-OM-001-零部件订单-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-001-零部件订单-原型.html","PRD-OM-007-订单池-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-007-订单池-原型.html","PRD-OM-008-订单全链路监控-原型（二期）.html":"../../02-订单管理OMS/订单中心/PRD-OM-008-订单全链路监控-原型（二期）.html","PRD-APP-001-司机端登录-原型.html":"../TMS-APP/PRD-APP-001-司机端登录-原型.html","PRD-APP-002-司机端工作台-原型.html":"../TMS-APP/PRD-APP-002-司机端工作台-原型.html","PRD-APP-003-司机端运输任务-原型.html":"../TMS-APP/PRD-APP-003-司机端运输任务-原型.html","PRD-APP-004-司机打卡-原型.html":"../TMS-APP/PRD-APP-004-司机打卡-原型.html","PRD-APP-005-司机端入厂预约-原型.html":"../TMS-APP/PRD-APP-005-司机端入厂预约-原型.html","PRD-TM-006-回单管理-原型.html":"../交付回单/PRD-TM-006-回单管理-原型.html","PRD-TM-013-箱标签追溯-原型（二期）.html":"../交付回单/PRD-TM-013-箱标签追溯-原型（二期）.html","PRD-TM-014-预约工作台-原型.html":"../入厂协同/PRD-TM-014-预约工作台-原型.html","PRD-TM-015-承运商分配规则-原型.html":"PRD-TM-015-承运商分配规则-原型.html","PRD-TM-022-定时任务管理-原型.html":"PRD-TM-022-定时任务管理-原型.html","PRD-TM-007-系统参数配置-原型.html":"../系统设置/PRD-TM-007-系统参数配置-原型.html","PRD-TM-002-运输计划-原型.html":"../计划管理/PRD-TM-002-运输计划-原型.html","PRD-TM-021-运输需求池-原型.html":"../计划管理/PRD-TM-021-运输需求池-原型.html","PRD-TM-001-运力池管理-原型.html":"../调度执行/PRD-TM-001-运力池管理-原型.html","PRD-TM-003-配载管理-原型.html":"../调度执行/PRD-TM-003-配载管理-原型.html","PRD-TM-004-运输任务-原型.html":"../调度执行/PRD-TM-004-运输任务-原型.html","PRD-TM-016-运输异常池-原型.html":"../运营监控/PRD-TM-016-运输异常池-原型.html","PRD-TM-008-司机主数据-原型.html":"../运输基础资料/PRD-TM-008-司机主数据-原型.html","PRD-TM-009-车辆主数据-原型.html":"../运输基础资料/PRD-TM-009-车辆主数据-原型.html","PRD-TM-010-路线主数据-原型.html":"../运输基础资料/PRD-TM-010-路线主数据-原型.html","PRD-TM-011-月台日历-原型.html":"../运输基础资料/PRD-TM-011-月台日历-原型.html","PRD-TM-012-车队主数据-原型.html":"../运输基础资料/PRD-TM-012-车队主数据-原型.html","PRD-TM-017-月台主数据-原型.html":"../运输基础资料/PRD-TM-017-月台主数据-原型.html","PRD-TM-018-道口主数据-原型.html":"../运输基础资料/PRD-TM-018-道口主数据-原型.html","PRD-TM-019-路段库-原型.html":"../运输基础资料/PRD-TM-019-路段库-原型.html","PRD-TM-020-供应商组-原型.html":"../运输基础资料/PRD-TM-020-供应商组-原型.html","PRD-BM-001-计费规则配置-原型.html":"../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html","PRD-BM-002-结算单-原型.html":"../../04-结算管理BMS/PRD-BM-002-结算单-原型.html"};
+function navTo(f){ if(window.parent&&window.parent!==window){ try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){} try{ window.parent.postMessage({otwbNav:f},'*'); return; }catch(e){} } if(REL[f]) location.href=REL[f]; }
 
 const RESULT_CLS = { '成功':'green','失败':'red','部分成功':'yellow','超时':'red','跳过':'gray','未执行':'gray' };
-const MODULE_CLS = { '运输需求池':'blue','运输计划':'gray','入场协同':'yellow','回单管理':'green' };
+const MODULE_CLS = { '运输需求池':'blue','运输计划':'gray','入厂协同':'yellow','回单管理':'green' };
 
 let tasks = [
   { code:'LOOP_GROUP_DUE', name:'循环取货-拼车到期组单', module:'运输需求池', executor:'TmsLoopGroupDueJob',
     sched:'interval', interval:1, unit:'分钟', cron:'', timeout:30, retry:1, retryGap:5, concurrent:false,
     enabled:true, lastAt:'2026-12-10 10:30:00', lastResult:'成功', running:false,
     params:[['截止提前期 TM_LOOP_GROUP_LEAD_MIN','240 分钟','PRD-TM-007'],['到货组单容差 TM_LOOP_GROUP_WINDOW_MIN','120 分钟','PRD-TM-007']] },
-  { code:'APPT_NO_SHOW', name:'预约爽约判定', module:'入场协同', executor:'TmsApptNoShowJob',
+  { code:'APPT_NO_SHOW', name:'预约爽约判定', module:'入厂协同', executor:'TmsApptNoShowJob',
     sched:'interval', interval:5, unit:'分钟', cron:'', timeout:20, retry:1, retryGap:5, concurrent:false,
     enabled:true, lastAt:'2026-12-10 10:30:00', lastResult:'成功', running:false,
     params:[['爽约判定 TM_APPT_NO_SHOW_MIN','30 分钟','PRD-TM-007']] },

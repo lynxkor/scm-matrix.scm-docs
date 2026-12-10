@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD-TM-013 箱标签追溯 · 高保真交互原型</title>
+<style>
+  :root{
+    --bg:#F8F8F8;--panel:#fff;--ink:#0A0E0A;--sub:#3B3E3B;--muted:#9D9F9D;
+    --line:#E6E6E5;--line-soft:#F8F7F7;--brand:#009100;--brand-hover:#00A800;
+    --brand-weak:#E9FAEB;--brand-edge:#B7E0B9;--red:#B91919;--red-weak:#F8E8E8;
+    --yellow:#C8A12B;--yellow-weak:#FAF6EA;--blue:#2261DD;--blue-weak:#E9EEF9;
+    --orange:#B26B00;--orange-weak:#FFF4E5;
+    --shadow:0 4px 10px rgba(10,14,10,.12);--shadow-lg:0 10px 24px rgba(10,14,10,.15);
+    --radius:8px;--radius-sm:4px;--radius-pill:999px;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{color:var(--sub);background:var(--bg);line-height:1.5;font-size:14px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
+  button,select,textarea,input{font:inherit}button{cursor:pointer}
+  .hidden{display:none!important}.mono{font-family:"SF Mono",Consolas,monospace;font-size:13px;white-space:nowrap}
+  .muted{color:var(--muted)}.req{color:var(--red);margin-right:2px}
+  .proto-bar{position:sticky;top:0;z-index:95;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    min-height:64px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line)}
+  .pb-t{font-size:16px;font-weight:600;color:var(--ink)}
+  .pb-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .ptabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+  .ptab{height:32px;padding:0 12px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--sub);font-size:14px}
+  .ptab:hover{background:var(--line-soft);color:var(--brand)}
+  .ptab.active{background:var(--brand-weak);color:var(--brand);font-weight:600}
+  .wrap{max-width:1480px;margin:0 auto;padding:16px 20px 32px}
+  .page-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .page-title{font-size:18px;font-weight:600;color:var(--ink)}
+  .page-sub{font-size:13px;color:var(--muted)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+  .card-h{min-height:46px;padding:0 16px;border-bottom:1px solid var(--line-soft);font-weight:600;font-size:14px;
+    color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card-b{padding:14px 16px}
+  .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;align-items:end}
+  .fitem{display:flex;flex-direction:column;gap:5px}
+  .flabel{font-size:12px;color:var(--sub)}
+  .fctrl{display:flex;align-items:center;gap:6px}
+  .txt,.sel{height:32px;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;color:var(--sub);padding:0 10px;width:100%}
+  .txt:focus,.sel:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-weak)}
+  .txt.hero{font-family:"SF Mono",Consolas,monospace;font-size:15px;height:38px;border-color:var(--brand-edge);background:#FCFFFC}
+  .btn{height:32px;padding:0 14px;border:1px solid var(--line);border-radius:var(--radius-sm);color:var(--sub);
+    background:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;line-height:1}
+  .btn:hover{border-color:var(--brand);color:var(--brand)}
+  .btn.primary{color:#fff;border-color:var(--brand);background:var(--brand)}
+  .btn.primary:hover{background:var(--brand-hover);border-color:var(--brand-hover);color:#fff}
+  .btn.sm{height:28px;padding:0 10px;font-size:13px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  table{width:100%;border-collapse:collapse;font-size:13px;color:var(--sub)}
+  th,td{padding:10px 10px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:middle}
+  th{color:var(--sub);background:var(--line-soft);font-weight:600;white-space:nowrap;border-bottom:1px solid var(--line)}
+  tbody tr:hover{background:var(--line-soft)}
+  td.empty{text-align:center;color:var(--muted);padding:30px 12px}
+  .link{color:var(--brand);text-decoration:none}.link:hover{text-decoration:underline}
+  .act{border:0;background:none;padding:0;color:var(--brand);font-size:13px;line-height:20px}
+  .act:hover{text-decoration:underline}
+  .c-act{white-space:nowrap;display:flex;gap:10px;flex-wrap:nowrap}
+  .sticky-act thead th:last-child{position:sticky;right:0;z-index:3;background:var(--line-soft);box-shadow:-8px 0 8px -8px rgba(10,14,10,.28)}
+  .sticky-act tbody td:last-child{position:sticky;right:0;z-index:2;background:#fff;box-shadow:-8px 0 8px -8px rgba(10,14,10,.28)}
+  .sticky-act tbody tr:hover td:last-child{background:var(--line-soft)}
+  .tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:var(--radius-pill);font-size:12px;white-space:nowrap}
+  .tag.gray{background:#F1F1F1;color:#666}.tag.yellow{background:var(--yellow-weak);color:#8C6D12}
+  .tag.blue{background:var(--blue-weak);color:var(--blue)}.tag.green{background:var(--brand-weak);color:var(--brand)}
+  .tag.red{background:var(--red-weak);color:var(--red)}.tag.orange{background:var(--orange-weak);color:var(--orange)}
+  .p2-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .p2-head .ttl{font-size:18px;font-weight:600;color:var(--ink);font-family:"SF Mono",Consolas,monospace}
+  .p2-head .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+  .kv{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed #EFEFEF;font-size:13px}
+  .kv:last-child{border-bottom:0}
+  .kv .k{width:120px;flex-shrink:0;color:var(--muted)}
+  .kv .v{color:var(--ink);min-width:0;word-break:break-all}
+  .chain{display:flex;gap:0;flex-wrap:wrap;padding:6px 0 2px}
+  .chnode{position:relative;display:flex;flex-direction:column;align-items:center;min-width:112px;padding:0 6px 10px;flex:0 0 auto}
+  .chnode::after{content:"";position:absolute;top:11px;left:calc(50% + 12px);width:calc(100% - 24px);height:2px;background:var(--line)}
+  .chnode:last-child::after{display:none}
+  .chnode .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);z-index:1}
+  .chnode .nm{font-size:12px;color:var(--sub);margin-top:6px;text-align:center;line-height:1.35}
+  .chnode .tm{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap}
+  .chnode.done .dot{border-color:var(--brand);background:var(--brand);color:#fff}
+  .chnode.done::after{background:var(--brand-edge)}
+  .chnode.current .dot{border-color:var(--blue);background:var(--blue-weak);color:var(--blue);box-shadow:0 0 0 4px var(--blue-weak)}
+  .chnode.pending .dot{border-color:var(--line);background:#fff;color:var(--muted)}
+  .chnode.reverse .dot{border-color:var(--orange);background:var(--orange-weak);color:var(--orange)}
+  .chnode.reverse::after{background:var(--orange-weak)}
+  .chnode.error .dot{border-color:var(--red);background:var(--red-weak);color:var(--red)}
+  .chnode.error::after{background:var(--red-weak)}
+  .chnode .nm b{font-weight:600;color:var(--ink)}
+  .mask{position:fixed;inset:0;z-index:120;background:rgba(10,14,10,.35);display:flex;align-items:flex-start;justify-content:center;padding-top:80px}
+  .modal{width:min(560px,calc(100vw - 32px));background:#fff;border-radius:var(--radius);box-shadow:var(--shadow-lg);overflow:hidden}
+  .modal.wide{width:min(860px,calc(100vw - 32px))}
+  .modal-h{min-height:52px;padding:0 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);font-weight:600;color:var(--ink)}
+  .modal-x{margin-left:auto;border:0;background:none;font-size:18px;color:var(--muted);line-height:1}
+  .modal-b{padding:16px}.modal-f{padding:12px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;background:#FCFCFC}
+  .form-row{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+  .form-row label{font-size:13px;color:var(--sub)}
+  .hint{font-size:12px;color:var(--muted);line-height:1.7}
+  .toast{position:fixed;right:20px;bottom:20px;z-index:200;display:flex;flex-direction:column;gap:8px}
+  .toast .t{background:#0A0E0A;color:#fff;padding:9px 14px;border-radius:6px;font-size:13px;box-shadow:var(--shadow)}
+  .toast .t.ok{background:#1B5E20}.toast .t.err{background:#B91919}
+  .note{font-size:12px;color:var(--muted);line-height:1.7}
+  .warn{font-size:12px;color:#8C6D12;background:var(--yellow-weak);border:1px solid #EFE3C2;border-radius:var(--radius-sm);padding:8px 10px;line-height:1.7}
+  @media(max-width:1100px){.filters{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:720px){.filters,.grid2,.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="proto-bar">
+  <div>
+    <div class="pb-t">PRD-TM-013 箱标签追溯 · 高保真交互原型</div>
+    <div class="pb-sub">运输管理 TMS · 运输管理-运输执行 · V1.1（草稿） · 箱标签号 → OMS 订单 → 运输计划 → 运输任务 → 回单 · 只读聚合、不做扫码核对</div>
+  </div>
+  <div class="ptabs">
+    <button class="ptab active" id="tab-p1" onclick="showTab('p1')">箱标签追溯查询</button>
+    <button class="ptab" id="tab-p2" onclick="showTab('p2')">链路详情</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- ================= P1 查询 ================= -->
+  <section id="screen-p1">
+    <div class="page-head">
+      <div class="page-title">箱标签追溯</div>
+      <div class="page-sub">以箱标签号为主键，一屏查看订单→计划→任务→回单全链路 · 数据实时聚合、只读不落库</div>
+    </div>
+
+    <div class="card">
+      <div class="card-b">
+        <div class="form-row" style="max-width:640px">
+          <label><span class="req">*</span>箱标签号（扫码枪可直接输入后回车）</label>
+          <div class="fctrl">
+            <input class="txt hero" id="q-label" placeholder="如 BL-202612-001-001" onkeydown="if(event.key==='Enter')doQuery()">
+            <button class="btn primary" onclick="doQuery()">查询</button>
+            <button class="btn" onclick="resetQuery()">重置</button>
+          </div>
+        </div>
+        <div class="filters">
+          <div class="fitem"><div class="flabel">OMS订单号</div><input class="txt" id="q-oms" placeholder="模糊匹配"></div>
+          <div class="fitem"><div class="flabel">运输计划号</div><input class="txt" id="q-plan" placeholder="模糊匹配"></div>
+          <div class="fitem"><div class="flabel">运输任务号</div><input class="txt" id="q-task" placeholder="模糊匹配"></div>
+          <div class="fitem"><div class="flabel">回单号</div><input class="txt" id="q-pod" placeholder="模糊匹配"></div>
+          <div class="fitem"><div class="flabel">箱标签状态</div>
+            <select class="sel" id="q-status"><option value="">全部</option><option>未配载</option><option>待提货</option><option>在途</option><option>已签收</option><option>签收异常</option><option>已作废</option></select></div>
+          <div class="fitem"><div class="flabel">签收结果</div>
+            <select class="sel" id="q-result"><option value="">全部</option><option>正常</option><option>异常</option><option>未签收</option></select></div>
+          <div class="fitem"><div class="flabel">最近节点时间（起）</div><input class="txt" id="q-from" type="date"></div>
+          <div class="fitem"><div class="flabel">最近节点时间（止）</div><input class="txt" id="q-to" type="date"></div>
+        </div>
+        <div class="hint" style="margin-top:10px">查询键说明：箱标签号精确匹配；订单号/计划号/任务号/回单号返回其下全部标签；两者可组合。示例标签：BL-202612-001-001（已签收）、BL-202612-002-001（签收异常）、BL-202612-003-001（在途·循环取货）、BL-202612-004-001（自送签收）、BL-202612-005-001（已作废）。</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">追溯结果 <span class="muted" id="p1-count" style="font-weight:400"></span>
+        <span style="flex:1"></span>
+        <button class="btn sm" onclick="refreshAll()">刷新</button>
+        <button class="btn sm" onclick="openExport()">导出</button>
+      </div>
+      <div class="card-b" style="padding:0;overflow:auto">
+        <table class="sticky-act">
+          <thead><tr>
+            <th>箱标签号</th><th>状态</th><th style="min-width:150px">OMS订单 / 行</th><th style="min-width:180px">物料</th>
+            <th>运输计划</th><th>运输任务</th><th>回单</th><th>签收结果</th><th>最近节点</th><th style="min-width:120px">最近节点时间</th><th style="width:120px">操作</th>
+          </tr></thead>
+          <tbody id="p1-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="note">演示数据覆盖：正常签收（BL-202612-001-001）、签收异常并关联异常记录（BL-202612-002-001）、循环取货多停靠点在途（BL-202612-003-001）、自送任务（BL-202612-004-001）、计划取消后已作废（BL-202612-005-001）；分段/循环配送链路为二期预留。各标签的链路形态不同，可对照 PRD-TM-002/004/006 的箱标签子表口径查看。</div>
+  </section>
+
+  <!-- ================= P2 链路详情 ================= -->
+  <section id="screen-p2" class="hidden">
+    <div class="p2-head">
+      <button class="btn" onclick="showTab('p1')">← 返回</button>
+      <span class="ttl" id="p2-title">箱标签链路详情</span>
+      <span id="p2-status"></span>
+      <div class="acts">
+        <button class="btn" onclick="copyLabel()">复制标签号</button>
+        <button class="btn" onclick="toast('演示：按当前链路导出 Excel/PDF')">导出链路</button>
+      </div>
+    </div>
+
+    <div class="warn hidden" id="p2-warn" style="margin-bottom:12px">演示：该箱标签未预置演示数据，以下为按标签号生成的示例链路，单据号与标签号可能不一致；正式环境按实际链路实时聚合。</div>
+    <div class="card"><div class="card-h">箱标签摘要</div><div class="card-b"><div class="grid3" id="p2-summary"></div></div></div>
+    <div class="card"><div class="card-h">链路时间线 <span class="hint" style="font-weight:400">已完成绿色 · 进行中蓝色 · 未到达灰色 · 逆向橙色</span></div><div class="card-b"><div class="chain" id="p2-chain"></div></div></div>
+    <div class="card"><div class="card-h">节点明细 <span class="muted" id="p2-node-count" style="font-weight:400"></span></div>
+      <div class="card-b" style="padding:0;overflow:auto">
+        <table><thead><tr><th>#</th><th>节点</th><th>单据</th><th>单据行 / 停靠点</th><th>状态</th><th>时间</th><th>操作人</th><th>位置</th><th>说明</th><th>操作</th></tr></thead>
+        <tbody id="p2-nodes"></tbody></table>
+      </div>
+    </div>
+    <div class="card"><div class="card-h">关联单据</div>
+      <div class="card-b" style="padding:0;overflow:auto">
+        <table><thead><tr><th>单据类型</th><th>单据号</th><th>行号 / 段 / 停靠点</th><th>单据状态</th><th>关键时间</th><th>是否历史单据</th><th>操作</th></tr></thead>
+        <tbody id="p2-docs"></tbody></table>
+      </div>
+    </div>
+    <div class="card hidden" id="p2-ex-card"><div class="card-h">异常记录 <span class="hint" style="font-weight:400">回单异常，标签命中时高亮</span></div>
+      <div class="card-b" style="padding:0;overflow:auto">
+        <table><thead><tr><th>#</th><th>异常类型</th><th>异常件数</th><th>异常说明</th><th>关联箱标签号</th><th>录入人 / 时间</th></tr></thead>
+        <tbody id="p2-ex"></tbody></table>
+      </div>
+    </div>
+    <div class="note">追溯为只读实时聚合：源单据不可访问时展示已知节点并提示；承运商仅见本承运商任务/回单节点；不缓存链路快照（R-TM112~R-TM114）。</div>
+  </section>
+</div>
+
+<!-- 导出 -->
+<div class="mask hidden" id="dlg-export">
+  <div class="modal">
+    <div class="modal-h">导出 <button class="modal-x" onclick="closeDlg('dlg-export')">✕</button></div>
+    <div class="modal-b">
+      <div class="form-row"><label>导出范围</label>
+        <select class="sel" id="ex-range"><option>当前查询条件结果</option><option>当前页</option></select></div>
+      <div class="hint">导出列与结果列表一致，另附链路节点摘要、关联单据号与异常摘要；文件带操作人与导出时间水印；导出范围不超出当前用户可见数据。</div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-export')">取消</button><button class="btn primary" onclick="doExport()">确认导出</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 模拟数据：箱标签全链路 ================= */
+const NOW='2026-12-01 10:30';
+const LABELS=[
+  {
+    code:'BL-202612-001-001', status:'已签收', oms:'OM-20261127-0012', oln:1, mat:'MAT-10021 前保险杠', pkg:'PKG-001 周转箱', pcs:20, seq:1, source:'WMS·标签打印系统',
+    orderNote:'首箱；随车清单首项', currentDoc:'回单 POD-20261128-0001 · 已签收', lastLoc:'金华金东一厂 · 2 号月台', updated:'2026-11-28 10:23',
+    plan:{id:'TP-20261127-0007', status:'已完成'}, task:{id:'TT-20261128-0101', status:'已签收', plate:'浙A·12345', driver:'王师傅', route:'RT-001 北仑→金东一厂干线'},
+    pod:{id:'POD-20261128-0001', status:'已签收', result:'正常', signBy:'李仓管（金东一厂收货）', signTime:'2026-11-28 10:20'},
+    nodes:[
+      {type:'订单关联',state:'已完成',time:'2026-11-27 16:40',doc:'OMS订单',no:'OM-20261127-0012',line:'行 1',by:'系统·OMS',loc:'—',note:'WMS 回传箱标签并关联订单明细行'},
+      {type:'计划生成',state:'已完成',time:'2026-11-27 18:12',doc:'运输计划',no:'TP-20261127-0007',line:'行 1',by:'系统·TMS',loc:'—',note:'随订单快照带出箱标签（R-TM106）'},
+      {type:'配载任务生成',state:'已完成',time:'2026-11-27 18:40',doc:'运输任务',no:'TT-20261128-0101',line:'任务级',by:'张调度',loc:'—',note:'配载确认，一车一任务；标签归属任务'},
+      {type:'提货',state:'已完成',time:'2026-11-28 08:12',doc:'运输任务',no:'TT-20261128-0101',line:'提货点 · 宁波北仑仓',by:'王师傅（宏图物流）',loc:'宁波北仑仓',note:'提货确认，任务转运输中'},
+      {type:'到达停靠点',state:'已完成',time:'2026-11-28 09:55',doc:'运输任务',no:'TT-20261128-0101',line:'卸货点 · 金华金东一厂',by:'系统·GPS',loc:'金华金东一厂电子围栏',note:'GPS 进入卸货点围栏'},
+      {type:'签收',state:'已完成',time:'2026-11-28 10:20',doc:'回单',no:'POD-20261128-0001',line:'卸货点 · 金华金东一厂',by:'李仓管（金东一厂收货）',loc:'金华金东一厂 · 2 号月台',note:'签收结果正常；标签状态=已签收'},
+      {type:'回单签收',state:'已完成',time:'2026-11-28 10:23',doc:'回单',no:'POD-20261128-0001',line:'—',by:'王操作员',loc:'—',note:'回单附件上传，回单齐备'}
+    ],
+    docs:[
+      {type:'OMS订单',no:'OM-20261127-0012',line:'行 1',status:'已完成',time:'2026-11-27 16:40',history:false},
+      {type:'运输计划',no:'TP-20261127-0007',line:'计划行 1',status:'已完成',time:'2026-11-27 18:12',history:false},
+      {type:'运输任务',no:'TT-20261128-0101',line:'任务级',status:'已签收',time:'2026-11-27 18:40',history:false},
+      {type:'回单',no:'POD-20261128-0001',line:'停靠点 · 金华金东一厂',status:'已签收',time:'2026-11-28 10:20',history:false}
+    ],
+    exceptions:[]
+  },
+  {
+    code:'BL-202612-002-001', status:'签收异常', oms:'OM-20261127-0041', oln:1, mat:'MAT-20011 电驱总成', pkg:'PKG-010 专用料架', pcs:40, seq:1, source:'WMS·标签打印系统',
+    orderNote:'料架左前侧箱体', currentDoc:'回单 POD-20261128-0003 · 签收异常', lastLoc:'金华金东二厂 · 1 号月台', updated:'2026-11-28 11:08',
+    plan:{id:'TP-20261127-0015', status:'已完成'}, task:{id:'TT-20261128-0103', status:'已签收', plate:'浙B·66666', driver:'刘师傅', route:'RT-011 上海西北→金义区域线'},
+    pod:{id:'POD-20261128-0003', status:'签收异常', result:'异常', signBy:'周主管（金东二厂收货）', signTime:'2026-11-28 11:02'},
+    nodes:[
+      {type:'订单关联',state:'已完成',time:'2026-11-27 15:10',doc:'OMS订单',no:'OM-20261127-0041',line:'行 1',by:'系统·OMS',loc:'—',note:'WMS 回传箱标签并关联订单明细行'},
+      {type:'计划生成',state:'已完成',time:'2026-11-27 20:10',doc:'运输计划',no:'TP-20261127-0015',line:'行 1',by:'系统·TMS',loc:'—',note:'随订单快照带出箱标签'},
+      {type:'配载任务生成',state:'已完成',time:'2026-11-27 20:30',doc:'运输任务',no:'TT-20261128-0103',line:'任务级',by:'张调度',loc:'—',note:'配载确认，一车一任务'},
+      {type:'提货',state:'已完成',time:'2026-11-28 08:05',doc:'运输任务',no:'TT-20261128-0103',line:'提货点 · 上海嘉定仓',by:'刘师傅（宏图物流）',loc:'上海嘉定仓',note:'提货确认，任务转运输中'},
+      {type:'到达停靠点',state:'已完成',time:'2026-11-28 10:40',doc:'运输任务',no:'TT-20261128-0103',line:'卸货点 · 金华金东二厂',by:'系统·GPS',loc:'金华金东二厂电子围栏',note:'GPS 进入卸货点围栏'},
+      {type:'签收',state:'异常',time:'2026-11-28 11:02',doc:'回单',no:'POD-20261128-0003',line:'卸货点 · 金华金东二厂',by:'周主管（金东二厂收货）',loc:'金华金东二厂 · 1 号月台',note:'签收结果异常：外包装破损；标签状态=签收异常'},
+      {type:'异常录入',state:'异常',time:'2026-11-28 11:05',doc:'回单',no:'POD-20261128-0003',line:'异常 #1',by:'王操作员',loc:'—',note:'外包装破损 2 箱，已关联箱标签 BL-202612-002-001'}
+    ],
+    docs:[
+      {type:'OMS订单',no:'OM-20261127-0041',line:'行 1',status:'已完成',time:'2026-11-27 15:10',history:false},
+      {type:'运输计划',no:'TP-20261127-0015',line:'计划行 1',status:'已完成',time:'2026-11-27 20:10',history:false},
+      {type:'运输任务',no:'TT-20261128-0103',line:'任务级',status:'已签收',time:'2026-11-27 20:30',history:false},
+      {type:'回单',no:'POD-20261128-0003',line:'停靠点 · 金华金东二厂',status:'签收异常',time:'2026-11-28 11:02',history:false}
+    ],
+    exceptions:[{no:1,type:'外包装破损',pcs:2,desc:'料架左前侧两箱外箱破裂，内件外观完好',labels:'BL-202612-002-001',by:'王操作员',at:'2026-11-28 11:05'}]
+  },
+  {
+    code:'BL-202612-003-001', status:'在途', oms:'OM-20261127-0132', oln:1, mat:'MAT-33101 门内护板', pkg:'PKG-021 塑料围板箱', pcs:40, seq:1, source:'WMS·标签打印系统',
+    orderNote:'宁波华翔取货箱', currentDoc:'运输任务 TT-20261128-0011 · 运输中', lastLoc:'G92 杭州湾环线 K88 附近', updated:'2026-11-28 10:58',
+    plan:{id:'TP-20261127-0018', status:'已发运'}, task:{id:'TT-20261128-0011', status:'运输中', plate:'沪AH66666', driver:'蒋涛', route:'RT-020 金东环线取货（Milk Run）'},
+    pod:{id:'POD-20261128-0011', status:'待签收', result:'', signBy:'', signTime:''},
+    nodes:[
+      {type:'订单关联',state:'已完成',time:'2026-11-27 17:20',doc:'OMS订单',no:'OM-20261127-0132',line:'行 1',by:'系统·OMS',loc:'—',note:'WMS 回传箱标签并关联订单明细行'},
+      {type:'计划生成',state:'已完成',time:'2026-11-27 18:00',doc:'运输计划',no:'TP-20261127-0018',line:'行 1',by:'系统·TMS',loc:'—',note:'循环取货批次，计划 1 段多停靠点'},
+      {type:'配载任务生成',state:'已完成',time:'2026-11-28 06:40',doc:'运输任务',no:'TT-20261128-0011',line:'取货点 2 · 杭州湾·宁波华翔工厂',by:'张调度',loc:'—',note:'标签按订单取货地归属取货停靠点（R-TM108）'},
+      {type:'提货',state:'已完成',time:'2026-11-28 09:08',doc:'运输任务',no:'TT-20261128-0011',line:'取货点 2 · 杭州湾·宁波华翔工厂',by:'蒋涛（宏图物流）',loc:'杭州湾·宁波华翔工厂',note:'停靠点 2 装车 40 件；标签状态=在途'},
+      {type:'到达停靠点',state:'已完成',time:'2026-11-28 10:58',doc:'运输任务',no:'TT-20261128-0011',line:'取货点 3 · 宁波北仑仓',by:'系统·GPS',loc:'宁波北仑仓',note:'继续环线取货（不影响本标签归属）'},
+      {type:'卸货',state:'未到达',time:'—',doc:'运输任务',no:'TT-20261128-0011',line:'卸货点 · 合肥·智造基地一工厂',by:'—',loc:'—',note:'返回工厂后统一卸货'},
+      {type:'签收',state:'未到达',time:'—',doc:'回单',no:'POD-20261128-0011',line:'卸货点 · 合肥·智造基地一工厂',by:'—',loc:'—',note:'待卸货签收'}
+    ],
+    docs:[
+      {type:'OMS订单',no:'OM-20261127-0132',line:'行 1',status:'执行中',time:'2026-11-27 17:20',history:false},
+      {type:'运输计划',no:'TP-20261127-0018',line:'计划行 1',status:'已发运',time:'2026-11-27 18:00',history:false},
+      {type:'运输任务',no:'TT-20261128-0011',line:'取货点 2',status:'运输中',time:'2026-11-28 06:40',history:false},
+      {type:'回单',no:'POD-20261128-0011',line:'卸货点 · 合肥·智造基地一工厂',status:'待签收',time:'—',history:false}
+    ],
+    exceptions:[]
+  },
+  {
+    code:'BL-202612-004-001', status:'已签收', oms:'OM-20261126-0033', oln:1, mat:'MAT-30001 KD散件A', pkg:'PKG-020 纸箱', pcs:100, seq:1, source:'WMS·标签打印系统',
+    orderNote:'自送任务箱', currentDoc:'回单 POD-20261128-0004 · 已签收', lastLoc:'杭州钱塘工厂', updated:'2026-11-28 11:20',
+    plan:{id:'TP-20261126-0003', status:'已完成'}, task:{id:'TT-20261126-0016', status:'已完成', plate:'浙A·88888', driver:'赵师傅', route:'RT-031 金东→钱塘（自送）'},
+    pod:{id:'POD-20261128-0004', status:'已签收', result:'正常', signBy:'钱仓管（钱塘工厂收货）', signTime:'2026-11-28 11:10'},
+    nodes:[
+      {type:'订单关联',state:'已完成',time:'2026-11-26 10:20',doc:'OMS订单',no:'OM-20261126-0033',line:'行 1',by:'系统·OMS',loc:'—',note:'WMS 回传箱标签并关联订单明细行'},
+      {type:'计划生成',state:'已完成',time:'2026-11-26 12:05',doc:'运输计划',no:'TP-20261126-0003',line:'行 1',by:'系统·TMS',loc:'—',note:'自送计划，1 个任务'},
+      {type:'配载任务生成',state:'已完成',time:'2026-11-26 13:10',doc:'运输任务',no:'TT-20261126-0016',line:'任务级',by:'王调度',loc:'—',note:'自送任务生成'},
+      {type:'提货',state:'已完成',time:'2026-11-27 13:10',doc:'运输任务',no:'TT-20261126-0016',line:'取货点 · 金华金东一厂',by:'陈师傅（誉鼎物流）',loc:'金华金东一厂',note:'自送提货；标签状态=在途'},
+      {type:'到达停靠点',state:'已完成',time:'2026-11-28 09:40',doc:'运输任务',no:'TT-20261126-0016',line:'卸货点 · 杭州钱塘工厂',by:'系统·GPS',loc:'杭州钱塘工厂',note:'GPS 进入卸货点围栏'},
+      {type:'签收',state:'已完成',time:'2026-11-28 11:10',doc:'回单',no:'POD-20261128-0004',line:'卸货点 · 杭州钱塘工厂',by:'钱仓管（钱塘工厂收货）',loc:'杭州钱塘工厂',note:'签收结果正常；标签状态=已签收'}
+    ],
+    docs:[
+      {type:'OMS订单',no:'OM-20261126-0033',line:'行 1',status:'已完成',time:'2026-11-26 10:20',history:false},
+      {type:'运输计划',no:'TP-20261126-0003',line:'计划行 1',status:'已完成',time:'2026-11-26 12:05',history:false},
+      {type:'运输任务',no:'TT-20261126-0016',line:'任务级',status:'已完成',time:'2026-11-27 13:10',history:false},
+      {type:'回单',no:'POD-20261128-0004',line:'停靠点 · 杭州钱塘工厂',status:'已签收',time:'2026-11-28 11:10',history:false}
+    ],
+    exceptions:[]
+  },
+  {
+    code:'BL-202612-005-001', status:'已作废', oms:'OM-20261126-0041', oln:1, mat:'MAT-10021 前保险杠', pkg:'PKG-001 周转箱', pcs:30, seq:1, source:'WMS·标签打印系统',
+    orderNote:'计划取消', currentDoc:'运输计划 TP-20261126-0005 · 已取消', lastLoc:'—', updated:'2026-11-26 11:20',
+    plan:{id:'TP-20261126-0005', status:'已取消'}, task:{id:'', status:'', plate:'', driver:'', route:''},
+    pod:{id:'POD', status:'已作废', result:'', signBy:'', signTime:''},
+    nodes:[
+      {type:'订单关联',state:'已完成',time:'2026-11-26 09:30',doc:'OMS订单',no:'OM-20261126-0041',line:'行 1',by:'系统·OMS',loc:'—',note:'WMS 回传箱标签并关联订单明细行'},
+      {type:'计划生成',state:'已完成',time:'2026-11-26 10:05',doc:'运输计划',no:'TP-20261126-0005',line:'行 1',by:'系统·TMS',loc:'—',note:'计划生成，标签状态=未配载'},
+      {type:'计划取消',state:'逆向',time:'2026-11-26 11:20',doc:'运输计划',no:'TP-20261126-0005',line:'—',by:'系统·TMS',loc:'—',note:'OMS 撤销发布；计划取消，标签状态=已作废'}
+    ],
+    docs:[
+      {type:'OMS订单',no:'OM-20261126-0041',line:'行 1',status:'已取消',time:'2026-11-26 09:30',history:false},
+      {type:'运输计划',no:'TP-20261126-0005',line:'计划行 1',status:'已取消',time:'2026-11-26 10:05',history:false}
+    ],
+    exceptions:[]
+  }
+];
+
+/* ================= 工具 ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg,type){
+  const box=$('#toast'),el=document.createElement('div');
+  el.className='t '+(type||'');el.textContent=msg;box.appendChild(el);
+  setTimeout(()=>el.remove(),2600);
+}
+function openDlg(id){$('#'+id).classList.remove('hidden');}
+function closeDlg(id){$('#'+id).classList.add('hidden');}
+function statusTag(s){
+  const m={'未配载':'gray','待提货':'blue','在途':'yellow','已签收':'green','签收异常':'red','已作废':'gray'};
+  return `<span class="tag ${m[s]||'gray'}">${esc(s)}</span>`;
+}
+function resultTag(v){
+  if(!v)return '<span class="muted">未签收</span>';
+  return v==='异常'?'<span class="tag red">异常</span>':'<span class="tag green">正常</span>';
+}
+function docTag(t){
+  const m={'OMS订单':'gray','运输计划':'blue','运输任务':'yellow','回单':'green'};
+  return `<span class="tag ${m[t]||'gray'}">${esc(t)}</span>`;
+}
+function stateTag(s){
+  const m={'已完成':'green','进行中':'blue','异常':'red','未到达':'gray','已撤销':'orange','逆向':'orange'};
+  return `<span class="tag ${m[s]||'gray'}">${esc(s)}</span>`;
+}
+
+/* ================= 查询 ================= */
+let currentCode=null;
+function lastNode(l){
+  const done=l.nodes.filter(n=>n.state!=='未到达');
+  return done.length?done[done.length-1]:null;
+}
+function queryRows(){
+  const q={
+    label:$('#q-label').value.trim(),oms:$('#q-oms').value.trim(),plan:$('#q-plan').value.trim(),
+    task:$('#q-task').value.trim(),pod:$('#q-pod').value.trim(),status:$('#q-status').value,
+    result:$('#q-result').value,from:$('#q-from').value,to:$('#q-to').value
+  };
+  return LABELS.filter(l=>{
+    const last=lastNode(l), d=last&&last.time!=='—'?last.time.slice(0,10):'';
+    return (!q.label||l.code===q.label) &&
+      (!q.oms||l.oms.includes(q.oms)) &&
+      (!q.plan||l.plan.id.includes(q.plan)) &&
+      (!q.task||(l.task.id||'').includes(q.task)) &&
+      (!q.pod||(l.pod.id||'').includes(q.pod)) &&
+      (!q.status||l.status===q.status) &&
+      (!q.result||(q.result==='未签收'?!l.pod.result:l.pod.result===q.result)) &&
+      (!q.from||(d&&d>=q.from)) && (!q.to||(d&&d<=q.to));
+  });
+}
+function doQuery(){
+  const rows=queryRows();
+  renderList(rows);
+  if($('#q-label').value.trim()){
+    if(rows.length===1){openDetail(rows[0].code);return;}
+    if(!rows.length){toast('未找到该箱标签的关联链路，请核对箱标签号或订单是否已发布','err');}
+  }
+}
+function resetQuery(){
+  ['q-label','q-oms','q-plan','q-task','q-pod','q-from','q-to'].forEach(id=>$('#'+id).value='');
+  $('#q-status').value='';$('#q-result').value='';
+  renderList(LABELS);
+}
+function refreshAll(){renderList(queryRows());toast('已重新聚合最新链路','ok');}
+function renderList(rows){
+  rows=rows||queryRows();
+  $('#p1-count').textContent=`（共 ${rows.length} 条）`;
+  const body=$('#p1-body');
+  if(!rows.length){body.innerHTML='<tr><td class="empty" colspan="11">暂无匹配的箱标签链路</td></tr>';return;}
+  body.innerHTML=rows.map(l=>{
+    const last=lastNode(l);
+    return `<tr>
+      <td><a class="link mono" href="javascript:void(0)" onclick="openDetail('${l.code}')">${esc(l.code)}</a></td>
+      <td>${statusTag(l.status)}</td>
+      <td class="mono">${esc(l.oms)}<div class="muted" style="font-size:11px">行 ${l.oln}</div></td>
+      <td>${esc(l.mat)}</td>
+      <td class="mono">${l.plan.id?esc(l.plan.id):'<span class="muted">—</span>'}</td>
+      <td class="mono">${l.task.id?esc(l.task.id):'<span class="muted">—</span>'}</td>
+      <td class="mono">${l.pod.id&&l.pod.status!=='已作废'?esc(l.pod.id):'<span class="muted">—</span>'}</td>
+      <td>${resultTag(l.pod.result)}</td>
+      <td>${last?esc(last.type):'<span class="muted">—</span>'}</td>
+      <td class="mono">${last?esc(last.time):'<span class="muted">—</span>'}</td>
+      <td><div class="c-act"><button class="act" onclick="openDetail('${l.code}')">追溯</button><button class="act" onclick="copyCode('${l.code}')">复制</button></div></td>
+    </tr>`;
+  }).join('');
+}
+function copyCode(code){
+  const done=()=>toast('已复制箱标签号 '+code,'ok');
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(done).catch(done);}else{done();}
+}
+function copyLabel(){if(currentCode)copyCode(currentCode);}
+
+/* ================= 详情 ================= */
+function showTab(t){
+  if(t==='p2'&&!currentCode){toast('请先从结果列表打开一条箱标签链路','err');return;}
+  $('#screen-p1').classList.toggle('hidden',t!=='p1');
+  $('#screen-p2').classList.toggle('hidden',t!=='p2');
+  $('#tab-p1').classList.toggle('active',t==='p1');
+  $('#tab-p2').classList.toggle('active',t==='p2');
+  window.scrollTo(0,0);
+}
+function openDetail(code){
+  const l=LABELS.find(x=>x.code===code); if(!l){toast('未找到该箱标签','err');return;}
+  currentCode=code;showTab('p2');
+  $('#p2-title').textContent=l.code;
+  $('#p2-warn').classList.toggle('hidden',!l.synthetic);
+  $('#p2-status').innerHTML=statusTag(l.status)+' '+resultTag(l.pod.result);
+  $('#p2-summary').innerHTML=
+    kv('箱标签号',`<span class="mono">${esc(l.code)}</span>`)+
+    kv('箱标签状态',statusTag(l.status))+
+    kv('所属OMS订单/行',`<span class="mono">${esc(l.oms)}</span> / ${l.oln}`)+
+    kv('物料编码/名称',esc(l.mat))+
+    kv('包装器具',esc(l.pkg))+
+    kv('行件数',`${l.pcs} 件（标签数量上限）`)+
+    kv('行内标签序号',`第 ${l.seq} 个`)+
+    kv('来源系统',esc(l.source))+
+    kv('当前所在单据',esc(l.currentDoc))+
+    kv('最近位置/停靠点',esc(l.lastLoc))+
+    kv('备注',esc(l.orderNote||'—'))+
+    kv('最近更新时间',`<span class="mono">${esc(l.updated)}</span>`);
+  renderChain(l);
+  renderNodes(l);
+  renderDocs(l);
+  renderExceptions(l);
+}
+function kv(k,v){return `<div class="kv"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`;}
+function renderChain(l){
+  $('#p2-chain').innerHTML=l.nodes.map(n=>{
+    const cls=n.state==='已完成'?'done':n.state==='未到达'?'pending':n.state==='逆向'?'reverse':n.state==='异常'?'error':'current';
+    const icon=n.state==='已完成'?'✓':n.state==='未到达'?'·':n.state==='逆向'?'↺':n.state==='异常'?'!':'●';
+    return `<div class="chnode ${cls}">
+      <div class="dot">${icon}</div>
+      <div class="nm"><b>${esc(n.type)}</b><br>${esc(n.line||'')}</div>
+      <div class="tm">${esc(n.time||'—')}</div>
+    </div>`;
+  }).join('');
+}
+function renderNodes(l){
+  $('#p2-node-count').textContent=`（共 ${l.nodes.length} 个节点）`;
+  $('#p2-nodes').innerHTML=l.nodes.map((n,i)=>`<tr>
+    <td>${i+1}</td>
+    <td>${esc(n.type)}</td>
+    <td>${docTag(n.doc)} <span class="mono">${esc(n.no)}</span></td>
+    <td>${esc(n.line||'—')}</td>
+    <td>${stateTag(n.state)}</td>
+    <td class="mono">${esc(n.time||'—')}</td>
+    <td>${esc(n.by||'—')}</td>
+    <td>${esc(n.loc||'—')}</td>
+    <td>${esc(n.note||'—')}</td>
+    <td><a class="link" href="javascript:void(0)" onclick="jumpDoc('${esc(n.doc)}','${esc(n.no)}')">跳转单据</a></td>
+  </tr>`).join('');
+}
+function renderDocs(l){
+  $('#p2-docs').innerHTML=l.docs.map(d=>`<tr${d.history?' style="opacity:.55"':''}>
+    <td>${docTag(d.type)}</td>
+    <td class="mono">${esc(d.no)}</td>
+    <td>${esc(d.line||'—')}</td>
+    <td>${esc(d.status)}</td>
+    <td class="mono">${esc(d.time||'—')}</td>
+    <td>${d.history?'<span class="tag orange">历史单据</span>':'否'}</td>
+    <td><a class="link" href="javascript:void(0)" onclick="jumpDoc('${esc(d.type)}','${esc(d.no)}')">跳转单据</a></td>
+  </tr>`).join('')||'<tr><td class="empty" colspan="7">无关联单据</td></tr>';
+}
+function renderExceptions(l){
+  const has=l.exceptions&&l.exceptions.length;
+  $('#p2-ex-card').classList.toggle('hidden',!has);
+  if(!has)return;
+  $('#p2-ex').innerHTML=l.exceptions.map(e=>`<tr>
+    <td>${e.no}</td><td><span class="tag red">${esc(e.type)}</span></td><td>${e.pcs}</td>
+    <td>${esc(e.desc)}</td><td class="mono">${esc(e.labels||'—')}</td>
+    <td>${esc(e.by)} / ${esc(e.at)}</td></tr>`).join('');
+}
+function jumpDoc(type,no){
+  if(type==='OMS订单')toast('演示：跳转 PRD-OM-001 订单详情 '+no,'info');
+  else if(type==='运输计划')toast('演示：跳转 PRD-TM-002 运输计划详情 '+no,'info');
+  else if(type==='运输任务')toast('演示：跳转 PRD-TM-004 运输任务详情 '+no,'info');
+  else toast('演示：跳转 PRD-TM-006 回单详情 '+no,'info');
+}
+function openExport(){openDlg('dlg-export');}
+function doExport(){closeDlg('dlg-export');toast('已加入导出队列，完成后在下载中心获取','ok');}
+
+/* ================= 初始化 ================= */
+const param=new URLSearchParams(location.search).get('label');
+if(param){
+  $('#q-label').value=param;
+  let hit=LABELS.find(l=>l.code===param);
+  if(!hit){
+    /* 跨原型演示：未预置的标签按“在途”链路生成示例，保证从计划/任务/回单跳转可体验 */
+    const base=JSON.parse(JSON.stringify(LABELS[2]));
+    base.code=param;
+    base.orderNote='演示：该箱标签未预置，以下为按标签号生成的示例链路';
+    base.currentDoc='演示链路 · 按标签号生成';
+    base.synthetic=true;
+    LABELS.push(base); hit=base;
+    toast('演示：未预置该箱标签，已按标签号生成示例链路','warn');
+  }
+  renderList(LABELS);
+  openDetail(param);
+}else{
+  renderList(LABELS);
+}
+</script>
+</body>
+</html>

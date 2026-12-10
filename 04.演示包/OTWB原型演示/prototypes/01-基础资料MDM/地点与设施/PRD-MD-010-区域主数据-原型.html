@@ -105,7 +105,6 @@
   tbody tr:hover { background: var(--line-soft); }
   table.stripe tbody tr:nth-child(even),
   #p3-addr tbody tr:nth-child(even),
-  #p3-tenant tbody tr:nth-child(even) { background: #FCFBFB; }
   tbody tr.selected, tbody tr.selected:hover { background: var(--brand-weak); }
   .c-check { text-align: center; width: 40px; }
 
@@ -270,7 +269,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-MD-010 区域主数据 · 高保真交互原型</div>
-    <div class="pb-sub">基础资料 MDM · 地点与设施-区域 · V1.3（草稿） · 实现 P1/P2/P3/P9 + D1~D4，按钮 B01~B23（B13/B16 已取消、编号不复用）与规则 R-MD76~R-MD81 以模拟数据实现，可点击体验</div>
+    <div class="pb-sub">基础资料 MDM · 地点与设施-区域 · V1.4（草稿） · 区域粒度到地级市（省份＋地级市），不再逐地址选择 · 实现 P1/P2/P3/P9 + D1~D4，按钮 B01~B23（B13/B16 已取消、编号不复用）与规则 R-MD76~R-MD81 以模拟数据实现，可点击体验</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 区域列表</button>
@@ -307,7 +306,12 @@
   </div>
   <div class="sb-mod"><span class="arr">▶</span>订单管理 OMS</div>
   <div class="sb-modbody collapsed">
-    <div class="sb-item nav" onclick="navTo('PRD-OM-001-零部件订单-原型.html')">零部件订单</div>
+    <div class="sb-group"><span class="arr">▶</span>订单中心</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-001-零部件订单-原型.html')">零部件订单</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-007-订单池-原型.html')">订单池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-008-订单全链路监控-原型（二期）.html')">全链路监控（二期）</div>
+    </div>
     <div class="sb-group"><span class="arr">▶</span>基础资料</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-OM-006-单据类型-原型.html')">单据类型</div>
@@ -315,55 +319,72 @@
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-OM-003-订单流程配置-原型.html')">订单流程配置</div>
-      <div class="sb-item nav" onclick="navTo('PRD-OM-004-合单规则-原型.html')">合单规则</div>
-      <div class="sb-item nav" onclick="navTo('PRD-OM-005-合单监控-原型.html')">合单监控</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-004-合单规则-原型（二期）.html')">合单规则（二期）</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-005-合单监控-原型（二期）.html')">合单监控（二期）</div>
     </div>
   </div>
   <div class="sb-mod"><span class="arr">▶</span>运输管理 TMS</div>
   <div class="sb-modbody collapsed">
-    <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
-    <div class="sb-item nav" onclick="navTo('PRD-TM-002-运输计划-原型.html')">运输计划</div>
-    <div class="sb-item nav" onclick="navTo('PRD-TM-003-配载管理-原型.html')">配载</div>
-    <div class="sb-item nav" onclick="navTo('PRD-TM-004-运输任务-原型.html')">运输任务</div>
-    <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
-    <div class="sb-item nav" onclick="navTo('PRD-TM-007-系统参数配置-原型.html')">系统参数配置</div>
-    <div class="sb-item nav" onclick="navTo('PRD-TM-013-箱标签追溯-原型.html')">箱标签追溯</div>
-    <div class="sb-item nav" onclick="navTo('PRD-TM-016-运输异常池-原型.html')">运输异常池</div>
-    <div class="sb-group"><span class="arr">▶</span>基础资料</div>
+    <div class="sb-group"><span class="arr">▶</span>计划管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-021-运输需求池-原型.html')">运输需求池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-002-运输计划-原型.html')">运输计划</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>调度执行</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-003-配载管理-原型.html')">配载工作台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-004-运输任务-原型.html')">运输任务</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>交付回单</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-013-箱标签追溯-原型（二期）.html')">箱标签追溯（二期）</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>运营监控</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-016-运输异常池-原型.html')">运输异常池</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>运输基础资料</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-009-车辆主数据-原型.html')">车辆</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-017-月台主数据-原型.html')">月台</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-018-道口主数据-原型.html')">道口</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-019-路段库-原型.html')">路段库</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-011-月台日历-原型.html')">月台日历</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-012-车队主数据-原型.html')">车队</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-020-供应商组-原型.html')">供应商组</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
+      <div class="sb-item" title="原型待建" style="color:var(--muted);cursor:default">运输类型</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-019-路段库-原型.html')">路段库</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-017-月台主数据-原型.html')">月台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-011-月台日历-原型.html')">月台日历</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-018-道口主数据-原型.html')">道口</div>
     </div>
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-TM-015-承运商分配规则-原型.html')">承运商分配规则</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-022-定时任务管理-原型.html')">定时任务管理</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>入厂协同</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-014-预约工作台-原型.html')">预约工作台</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>系统设置</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-007-系统参数配置-原型.html')">系统参数配置</div>
     </div>
   </div>
   <div class="sb-mod"><span class="arr">▶</span>结算管理 BMS</div>
   <div class="sb-modbody collapsed">
-    <div class="sb-item nav" onclick="navTo('PRD-BM-001-计费规则配置-原型.html')">计费规则配置</div>
-    <div class="sb-item nav" onclick="navTo('PRD-BM-002-结算单-原型.html')">结算单</div>
+      <div class="sb-item nav" onclick="navTo('PRD-BM-001-计费规则配置-原型.html')">计费规则配置</div>
+      <div class="sb-item nav" onclick="navTo('PRD-BM-002-结算单-原型.html')">结算单</div>
   </div>
-  <div class="sb-mod"><span class="arr">▶</span>移动端 APP</div>
-  <div class="sb-modbody collapsed">
-    <div class="sb-item nav" onclick="navTo('PRD-APP-001-司机端登录-原型.html')">司机端登录</div>
-    <div class="sb-item nav" onclick="navTo('PRD-APP-002-司机端工作台-原型.html')">司机端工作台</div>
-    <div class="sb-item nav" onclick="navTo('PRD-APP-003-司机端运输任务-原型.html')">司机端运输任务</div>
-  </div>
-  </aside>
+</aside>
 
   <!-- ═══════════ 主区域 ═══════════ -->
   <main class="main">
     <div class="topbar">
       <div class="page-head">
         <span class="page-title">区域主数据</span>
-        <span class="page-sub">基础资料 / 地点与设施 / 区域 · 维护区域定义、地址划分与适用租户</span>
+        <span class="page-sub">基础资料 / 地点与设施 / 区域 · 按地级市维护区域覆盖范围（粒度到地级市，不选地址）</span>
       </div>
       <div class="user-chip"><div class="ava">张</div>主数据管理员 · 张三</div>
     </div>
@@ -378,13 +399,8 @@
               <div class="qitem"><div class="qlabel">区域编码</div><input class="txt" id="q-code" placeholder="支持模糊匹配"></div>
               <div class="qitem"><div class="qlabel">区域名称</div><input class="txt" id="q-name" placeholder="支持模糊匹配"></div>
               <div class="qitem"><div class="qlabel">优先级</div><input class="txt" id="q-priority" type="number" min="1" max="999" placeholder="精确匹配"></div>
-              <div class="qitem"><div class="qlabel">包含地址</div><input class="txt" id="q-addr" placeholder="按地址名称模糊匹配"></div>
-              <div class="qitem"><div class="qlabel">适用租户</div>
-                <select class="sel" id="q-tenant"><option>全部</option><option value="T-20001">T-20001</option><option value="T-20002">T-20002</option><option value="T-20003">T-20003（停用）</option><option value="T-20004">T-20004</option></select></div>
-              <div class="qitem"><div class="qlabel">是否启用</div>
-                <select class="sel" id="q-enabled"><option>全部</option><option>是</option><option>否</option></select></div>
-              <div class="qitem"><div class="qlabel">创建时间</div>
-                <div class="qrange"><input class="txt" type="date" id="q-date1" title="开始日期"><span class="muted">~</span><input class="txt" type="date" id="q-date2" title="结束日期"></div></div>
+              <div class="qitem"><div class="qlabel">地级市</div><input class="txt" id="q-addr" placeholder="按地级市模糊匹配"></div>
+              
               <div class="qact">
                 <button class="btn primary" onclick="renderList()">查 询</button>
                 <button class="btn" onclick="resetQuery()">重 置</button>
@@ -409,7 +425,7 @@
             <thead>
               <tr>
                 <th class="c-check"><input type="checkbox" id="ck-all"></th>
-                <th>区域编码</th><th>区域名称</th><th>优先级</th><th>包含地址</th><th>适用租户</th>
+                <th>区域编码</th><th>区域名称</th><th>优先级</th><th>覆盖地级市</th>
                 <th>是否启用</th><th>最后更新时间</th><th style="width:180px">操作</th>
               </tr>
             </thead>
@@ -462,47 +478,26 @@
             </div>
           </div>
 
-          <!-- 分区2 地址列表 -->
+          <!-- 分区2 地级市列表 -->
           <div class="sec">
-            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>地址列表<span class="cnt" id="sec-addr-cnt">0 个</span></div>
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>地级市列表<span class="cnt" id="sec-city-cnt">0 个</span></div>
             <div class="sec-b">
             <div class="sub-tb-bar">
-              <button class="btn sm primary" onclick="addrAdd()">＋ 新增行</button>
-              <button class="btn sm" onclick="addrDel()">删除行</button>
-              <span class="hint">区域包含的地址，引用地址主数据；地址编码支持编码/名称模糊查询后下拉选择；一个地址在一个租户下仅可属于一个区域（R-MD79）</span>
+              <button class="btn sm primary" onclick="cityAdd()">＋ 新增行</button>
+              <button class="btn sm" onclick="cityDel()">删除行</button>
+              <span class="hint">区域覆盖的地级市（省份＋地级市），引用系统行政区划；同一区域内地级市不可重复；一个地级市只能属于一个区域（R-MD79）</span>
             </div>
             <table>
               <thead><tr>
-                <th class="c-check"><input type="checkbox" onchange="toggleAll(this,'#addr-tbody')"></th>
-                <th style="width:44px">序号</th><th style="width:280px">地址编码 *</th><th>地址名称</th>
-                <th>地区</th><th style="width:100px">地址状态</th><th style="width:170px">加入时间</th>
+                <th class="c-check"><input type="checkbox" onchange="toggleAll(this,'#city-tbody')"></th>
+                <th style="width:44px">序号</th><th style="width:180px">省份 *</th><th style="width:220px">地级市 *</th><th style="width:170px">加入时间</th>
               </tr></thead>
-              <tbody id="addr-tbody"></tbody>
+              <tbody id="city-tbody"></tbody>
             </table>
             </div>
           </div>
 
-          <!-- 分区3 适用租户 -->
-          <div class="sec">
-            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>适用租户<span class="cnt" id="sec-tenant-cnt">0 个</span></div>
-            <div class="sec-b">
-            <div class="sub-tb-bar">
-              <button class="btn sm primary" onclick="tenantAdd()">＋ 新增行</button>
-              <button class="btn sm" onclick="tenantDel()">删除行</button>
-              <span class="hint">区域生效的租户范围，至少一个；同一租户不可重复（R-MD78）</span>
-            </div>
-            <table>
-              <thead><tr>
-                <th class="c-check"><input type="checkbox" onchange="toggleAll(this,'#tenant-tbody')"></th>
-                <th style="width:44px">序号</th><th style="width:260px">租户ID *</th><th>租户名称</th>
-                <th style="width:100px">租户状态</th><th style="width:170px">关联时间</th>
-              </tr></thead>
-              <tbody id="tenant-tbody"></tbody>
-            </table>
-            </div>
-          </div>
-
-          </div><!-- /modal-b -->
+</div><!-- /modal-b -->
           <div class="modal-f">
             <button class="btn" onclick="cancelForm()">取 消</button>
             <button class="btn primary" onclick="saveForm()">保 存</button>
@@ -526,13 +521,243 @@
               <div class="dcard-b"><div class="detail-grid" id="p3-base"></div></div>
             </div>
             <div class="dcard">
-              <div class="dcard-t">地址列表</div>
+              <div class="dcard-t">覆盖地级市</div>
               <div class="dcard-b" style="padding:0"><table id="p3-addr"></table></div>
             </div>
-            <div class="dcard">
-              <div class="dcard-t">适用租户</div>
-              <div class="dcard-b" style="padding:0"><table id="p3-tenant"></table></div>
+            
+  </div>
+  <div class="ptabs">
+    <button class="ptab active" data-k="p1">P1 区域列表</button>
+    <button class="ptab" data-k="p2">P2 表单弹窗</button>
+    <button class="ptab" data-k="p3">P3 区域详情</button>
+    <button class="ptab" data-k="p9">P9 按钮关系总览</button>
+  </div>
+</div>
+
+<div class="app">
+  <!-- ═══════════ 左侧菜单 ═══════════ -->
+  <aside class="sidebar">
+  <div class="sb-brand"><div class="sb-mark">OT</div><strong>OTWB 平台</strong></div>
+  <div class="sb-mod open"><span class="arr">▶</span>基础资料 MDM</div>
+  <div class="sb-modbody">
+    <div class="sb-group"><span class="arr">▶</span>合作伙伴</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-002-承运商主数据-原型.html')">承运商</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-004-供应商主数据-原型.html')">供应商</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>货物与包装</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-003-物料主数据-原型.html')">物料</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-009-物料供应商地址映射-原型.html')">物料供应商地址映射</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-012-包装物料关系-原型.html')">包装物料关系</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-014-托盘主数据-原型.html')">托盘</div>
+    </div>
+    <div class="sb-group open"><span class="arr">▶</span>地点与设施</div>
+    <div class="sb-items">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-007-地址主数据-原型.html')">地址</div>
+      <div class="sb-item nav active" onclick="navTo('PRD-MD-010-区域主数据-原型.html')">区域</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-013-工厂主数据-原型.html')">工厂</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>订单管理 OMS</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-item nav" onclick="navTo('PRD-OM-001-零部件订单-原型.html')">零部件订单</div>
+    <div class="sb-group"><span class="arr">▶</span>基础资料</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-006-单据类型-原型.html')">单据类型</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>策略管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-003-订单流程配置-原型.html')">订单流程配置</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-004-合单规则-原型（二期）.html')">合单规则</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-005-合单监控-原型（二期）.html')">合单监控</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>运输管理 TMS</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-002-运输计划-原型.html')">运输计划</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-003-配载管理-原型.html')">配载</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-004-运输任务-原型.html')">运输任务</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-007-系统参数配置-原型.html')">系统参数配置</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-013-箱标签追溯-原型（二期）.html')">箱标签追溯</div>
+    <div class="sb-item nav" onclick="navTo('PRD-TM-016-运输异常池-原型.html')">运输异常池</div>
+    <div class="sb-group"><span class="arr">▶</span>基础资料</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-009-车辆主数据-原型.html')">车辆</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-017-月台主数据-原型.html')">月台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-018-道口主数据-原型.html')">道口</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-019-路段库-原型.html')">路段库</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-011-月台日历-原型.html')">月台日历</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-012-车队主数据-原型.html')">车队</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>策略管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-015-承运商分配规则-原型.html')">承运商分配规则</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>结算管理 BMS</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-item nav" onclick="navTo('PRD-BM-001-计费规则配置-原型.html')">计费规则配置</div>
+    <div class="sb-item nav" onclick="navTo('PRD-BM-002-结算单-原型.html')">结算单</div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>移动端 APP</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-item nav" onclick="navTo('PRD-APP-001-司机端登录-原型.html')">司机端登录</div>
+    <div class="sb-item nav" onclick="navTo('PRD-APP-002-司机端工作台-原型.html')">司机端工作台</div>
+    <div class="sb-item nav" onclick="navTo('PRD-APP-003-司机端运输任务-原型.html')">司机端运输任务</div>
+  </div>
+  </aside>
+
+  <!-- ═══════════ 主区域 ═══════════ -->
+  <main class="main">
+    <div class="topbar">
+      <div class="page-head">
+        <span class="page-title">区域主数据</span>
+        <span class="page-sub">基础资料 / 地点与设施 / 区域 · 按地级市维护区域覆盖范围（粒度到地级市，不选地址）</span>
+      </div>
+      <div class="user-chip"><div class="ava">张</div>主数据管理员 · 张三</div>
+    </div>
+
+    <div class="content">
+
+      <!-- ═══════════ P1 区域列表 ═══════════ -->
+      <section id="screen-p1">
+        <div class="card">
+          <div class="card-b">
+            <div class="qgrid">
+              <div class="qitem"><div class="qlabel">区域编码</div><input class="txt" id="q-code" placeholder="支持模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">区域名称</div><input class="txt" id="q-name" placeholder="支持模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">优先级</div><input class="txt" id="q-priority" type="number" min="1" max="999" placeholder="精确匹配"></div>
+              <div class="qitem"><div class="qlabel">地级市</div><input class="txt" id="q-addr" placeholder="按地级市模糊匹配"></div>
+              
+              <div class="qact">
+                <button class="btn primary" onclick="renderList()">查 询</button>
+                <button class="btn" onclick="resetQuery()">重 置</button>
+              </div>
             </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">区域列表 <span class="muted" style="font-weight:400;font-size:11px">P1 主界面</span></div>
+          <div class="toolbar">
+            <button class="btn primary" onclick="tb('add')">＋ 新增</button>
+            <button class="btn" onclick="tb('delete')">删除</button>
+            <span class="sep"></span>
+            <button class="btn" onclick="tb('enable')">启用</button>
+            <button class="btn" onclick="tb('disable')">停用</button>
+            <span class="sep"></span>
+            <button class="btn" onclick="tb('import')">导入</button>
+            <button class="btn" onclick="tb('export')">导出</button>
+          </div>
+          <table class="stripe">
+            <thead>
+              <tr>
+                <th class="c-check"><input type="checkbox" id="ck-all"></th>
+                <th>区域编码</th><th>区域名称</th><th>优先级</th><th>覆盖地级市</th>
+                <th>是否启用</th><th>最后更新时间</th><th style="width:180px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="p1-tbody"></tbody>
+          </table>
+          <div class="pager">
+            <span>共 <b id="p1-count">0</b> 条</span>
+            <span class="muted">已勾选 <b id="p1-selcount">0</b> 条</span>
+            <select class="sel pg-sel" aria-label="每页条数">
+              <option>10 条/页</option><option>20 条/页</option><option>50 条/页</option>
+            </select>
+            <button class="pg-btn" aria-label="上一页">‹</button>
+            <button class="pg-btn active">1</button>
+            <button class="pg-btn" aria-label="下一页">›</button>
+            <span class="pg-jump">前往 <input class="pg-input" value="1" aria-label="页码"> 页</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════ P2 新增/编辑区域（弹窗表单 · 分区折叠） ═══════════ -->
+      <div class="mask hidden" id="dlg-p2" style="padding-top:60px">
+        <div class="modal lg">
+          <div class="modal-h"><span id="p2-title">新增区域</span>
+            <span class="dlg-tag" id="p2-tag">P2 新增模式</span>
+            <span style="flex:1"></span>
+            <span class="muted" style="font-weight:400;font-size:11px;margin-right:10px">分区纵向展示 · 点击标题栏折叠/展开</span>
+            <button class="modal-x" onclick="cancelForm()">✕</button>
+          </div>
+          <div class="modal-b">
+
+          <!-- 分区1 基本信息 -->
+          <div class="sec">
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>基本信息<span class="cnt">必填：区域编码、区域名称、优先级</span></div>
+            <div class="sec-b">
+            <div class="fgrid">
+              <div class="fitem"><div class="flabel"><span class="req">*</span>区域编码</div>
+                <div class="fctrl"><input class="txt mono" id="f-id" maxlength="30" placeholder="如 AR-30007，仅字母、数字、-、_" oninput="markDirty()">
+                <div class="hint">区域唯一编码，手工录入；域内唯一（R-MD76），保存后不可修改</div></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>区域名称</div>
+                <div class="fctrl"><input class="txt" id="f-name" maxlength="120" placeholder="如 华东一区" oninput="markDirty()"></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>优先级</div>
+                <div class="fctrl"><input class="txt" id="f-priority" type="number" min="1" max="999" value="100" placeholder="正整数 1~999" oninput="markDirty()">
+                <div class="hint">正整数 1~999，数值越小优先级越高；默认 100（R-MD77）</div></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>是否启用</div>
+                <div class="fctrl">
+                  <label class="radio"><input type="radio" name="f-enabled" value="是" checked onchange="markDirty()">是</label>
+                  <label class="radio"><input type="radio" name="f-enabled" value="否" onchange="markDirty()">否</label>
+                  <div class="hint">停用后下游场景不再命中该区域（R-MD80）</div></div></div>
+            </div>
+            </div>
+          </div>
+
+          <!-- 分区2 地级市列表 -->
+          <div class="sec">
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>地级市列表<span class="cnt" id="sec-city-cnt">0 个</span></div>
+            <div class="sec-b">
+            <div class="sub-tb-bar">
+              <button class="btn sm primary" onclick="cityAdd()">＋ 新增行</button>
+              <button class="btn sm" onclick="cityDel()">删除行</button>
+              <span class="hint">区域覆盖的地级市（省份＋地级市），引用系统行政区划；同一区域内地级市不可重复；一个地级市只能属于一个区域（R-MD79）</span>
+            </div>
+            <table>
+              <thead><tr>
+                <th class="c-check"><input type="checkbox" onchange="toggleAll(this,'#city-tbody')"></th>
+                <th style="width:44px">序号</th><th style="width:180px">省份 *</th><th style="width:220px">地级市 *</th><th style="width:170px">加入时间</th>
+              </tr></thead>
+              <tbody id="city-tbody"></tbody>
+            </table>
+            </div>
+          </div>
+
+</div><!-- /modal-b -->
+          <div class="modal-f">
+            <button class="btn" onclick="cancelForm()">取 消</button>
+            <button class="btn primary" onclick="saveForm()">保 存</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ P3 区域详情 ═══════════ -->
+      <section id="screen-p3" class="hidden">
+        <div class="card">
+          <div class="card-h">
+            <span id="p3-title">区域详情</span>
+            <span id="p3-tags"></span>
+            <span style="flex:1"></span>
+            <button class="btn primary sm" onclick="p3Edit()">编 辑</button>
+            <button class="btn sm" onclick="switchScreen('p1')">返 回</button>
+          </div>
+          <div class="card-b">
+            <div class="dcard">
+              <div class="dcard-t">基本信息</div>
+              <div class="dcard-b"><div class="detail-grid" id="p3-base"></div></div>
+            </div>
+            <div class="dcard">
+              <div class="dcard-t">覆盖地级市</div>
+              <div class="dcard-b" style="padding:0"><table id="p3-addr"></table></div>
+            </div>
+            
           </div>
         </div>
       </section>
@@ -578,12 +803,12 @@
               <!-- P2 / P3 -->
               <rect x="720" y="36" width="370" height="78" rx="10" fill="#FAF6EA" stroke="#E0C98F"/>
               <text x="740" y="64" font-size="14" font-weight="800" fill="#0A0E0A">P2 新增/编辑区域（弹窗表单）</text>
-              <text x="740" y="88" font-size="11" fill="#3B3E3B">纵向折叠区：基本信息 / 地址列表 / 适用租户</text>
+              <text x="740" y="88" font-size="11" fill="#3B3E3B">纵向折叠区：基本信息 / 地级市列表</text>
               <text x="1070" y="64" font-size="11" fill="#9D9F9D" text-anchor="end">← 新增 B01 / 行内编辑 B02</text>
 
               <rect x="720" y="132" width="370" height="62" rx="10" fill="#E9FAEB" stroke="#009100"/>
               <text x="740" y="157" font-size="14" font-weight="800" fill="#007400">P3 区域详情（只读页）</text>
-              <text x="740" y="178" font-size="11" fill="#3B3E3B">分组卡片 + 地址列表 + 适用租户</text>
+              <text x="740" y="178" font-size="11" fill="#3B3E3B">分组卡片 + 覆盖地级市</text>
 
               <!-- D1~D4 -->
               <g font-size="13">
@@ -619,16 +844,16 @@
               <rect x="30" y="490" width="1060" height="150" rx="8" fill="#F8F8F8" stroke="#E6E6E5"/>
               <line x1="50" y1="515" x2="88" y2="515" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4"/>
               <text x="96" y="519" font-size="11.5" fill="#3B3E3B">虚线箭头 = 单击按钮后打开目标弹窗/页面（本原型中均可实际点击体验）</text>
-              <text x="50" y="542" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗：P1【启用 B07】；P2【保存 B09 / 取消 B10 / 新增行·删除行 B11·B12（地址列表）/ B14·B15（适用租户）】</text>
+              <text x="50" y="542" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗：P1【启用 B07】；P2【保存 B09 / 取消 B10 / 新增行·删除行 B11·B12（地级市列表）】</text>
               <text x="50" y="561" font-size="11.5" fill="#3B3E3B">P3【编辑 B17 / 返回 B18】；弹窗内【确认 B19/B20】【下载模板 B21】【上传附件 B22】【导出 B23】</text>
               <text x="50" y="580" font-size="11.5" fill="#3B3E3B">P1 列表每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】（图中蓝色）；编辑 B02 与详情 B04 仅行内提供、工具栏不设</text>
-              <text x="50" y="599" font-size="11.5" fill="#3B3E3B">一个地址在一个租户下仅可属于一个区域，下拉选中即为成员、保存时统一校验冲突并拦截（R-MD79）；优先级 1~999、数值越小越高（R-MD77）</text>
-              <text x="50" y="618" font-size="11.5" fill="#3B3E3B">适用租户至少一个，地址与租户须为启用状态（R-MD78）；已被下游业务引用的区域仅可停用、不可删除（R-MD81）</text>
+              <text x="50" y="599" font-size="11.5" fill="#3B3E3B">一个地级市只能属于一个区域，省份/地级市联动选择、保存时统一校验冲突并拦截（R-MD79）；优先级 1~999、数值越小越高（R-MD77）</text>
+              <text x="50" y="618" font-size="11.5" fill="#3B3E3B">已被下游业务引用的区域仅可停用、不可删除（R-MD81）</text>
             </svg>
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用、导入、导出，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2（基本信息 / 地址列表 / 适用租户 三分区，点击标题栏可折叠），地址列表的地址编码输入框支持编码/名称模糊查询，下拉选中后自动填入名称、地区与状态；保存校验：区域编码唯一（R-MD76）、优先级 1~999（R-MD77）、成员启用与适用租户至少一个（R-MD78）、地址-租户-区域唯一（R-MD79）。规则演示数据：AR-30001/AR-30003 已被下游业务引用（删除触发 R-MD81）；编辑 AR-30002 添加地址 AD-80001 会被拦截——该地址在租户 T-20001 下已属于 AR-30001（R-MD79）；编辑 AR-30006（停用）添加租户 T-20002 会被拦截——其地址 AD-80004 在 T-20002 下已属于 AR-30003；AD-80004 同时位于 AR-30003（T-20002）与 AR-30006（T-20004），适用租户无交集故合法（R-MD79）；AR-30004 尚未划分地址，可体验"先建区域、后划地址"。
+          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用、导入、导出，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2（基本信息 / 地级市列表 两分区，点击标题栏可折叠），地级市列表按「省份 → 地级市」联动下拉选择；保存校验：区域编码唯一（R-MD76）、优先级 1~999（R-MD77）、地级市列表校验（R-MD78）、地级市-区域唯一（R-MD79）。规则演示数据：AR-30001/AR-30003 已被下游业务引用（删除触发 R-MD81）；编辑 AR-30002 添加苏州市会被拦截——苏州市已属于 AR-30001（R-MD79）；AR-30004 尚未划分地级市，可体验"先建区域、后划地级市"。
         </div>
       </section>
 
@@ -644,7 +869,7 @@
     <div class="modal-b"><div class="modal-warn">
       <div class="warn-ic red">!</div>
       <div>确认删除选中的 <b id="d1-count">0</b> 条区域记录？<br>
-        <span style="color:var(--muted);font-size:11.5px">区域未被任何下游业务（调度方案/线路规划/计价规则）引用时方可删除，否则仅可停用（R-MD81）；删除为逻辑删除，区域与地址、租户的成员关系随之解除。</span>
+        <span style="color:var(--muted);font-size:11.5px">区域未被任何下游业务（调度方案/线路规划/计价规则）引用时方可删除，否则仅可停用（R-MD81）；删除为逻辑删除，区域与地级市的成员关系随之解除。</span>
         <div id="d1-ids" class="mono" style="margin-top:6px;color:var(--muted)"></div>
       </div></div></div>
     <div class="modal-f">
@@ -662,7 +887,7 @@
     <div class="modal-b"><div class="modal-warn">
       <div class="warn-ic">!</div>
       <div>确认停用选中的 <b id="d2-count">0</b> 条区域记录？<br>
-        <span style="color:var(--muted);font-size:11.5px">停用后调度分配、线路规划、计价规则等下游不再命中该区域，历史单据与既有成员关系不受影响（R-MD80）；其地址-租户占用关系仍保留（R-MD79）。</span>
+        <span style="color:var(--muted);font-size:11.5px">停用后调度分配、线路规划、计价规则等下游不再命中该区域，历史单据与既有成员关系不受影响（R-MD80）；其地级市占用关系仍保留（R-MD79）。</span>
         <div id="d2-ids" class="mono" style="margin-top:6px;color:var(--muted)"></div>
       </div></div></div>
     <div class="modal-f">
@@ -690,7 +915,7 @@
       <div id="d3-result" class="result-box hidden">
         导入完成：成功 <b style="color:var(--brand)">6</b> 行，失败 <b style="color:var(--red)">2</b> 行。
         <a href="javascript:;" onclick="toast('错误明细文件下载中…','info')">下载错误明细</a>
-        <div class="hint">区域编码/名称/优先级必输；编码唯一（R-MD76）；优先级 1~999（R-MD77）；地址与租户须为启用状态（R-MD78）；地址-租户组合唯一，冲突行不入库并输出原因（R-MD79）</div>
+        <div class="hint">区域编码/名称/优先级必输；编码唯一（R-MD76）；优先级 1~999（R-MD77）；地级市列表校验（R-MD78）；地级市唯一，冲突行不入库并输出原因（R-MD79）</div>
       </div>
     </div>
     <div class="modal-f">
@@ -756,50 +981,35 @@ document.addEventListener('click', e => {
   if (!e.target.closest('.combo')) $$('.combo.open').forEach(x => x.classList.remove('open'));
 });
 
-/* ================= 模拟数据：地址主数据（引用 PRD-MD-007） ================= */
-const ADDRESSES = {
-  'AD-80001': { name:'上海青浦工厂',     region:'上海市/市辖区/青浦区',   enabled:true },
-  'AD-80002': { name:'苏州园区收货点',   region:'江苏省/苏州市/工业园区', enabled:true },
-  'AD-80003': { name:'宁波北仑港仓',     region:'浙江省/宁波市/北仑区',   enabled:true },
-  'AD-80004': { name:'广州黄埔配送中心', region:'广东省/广州市/黄埔区',   enabled:true },
-  'AD-80005': { name:'成都双流转运点',   region:'四川省/成都市/双流区',   enabled:false },
-  'AD-80006': { name:'武汉东西湖仓',     region:'湖北省/武汉市/东西湖区', enabled:true },
-  'AD-80007': { name:'合肥高新收货点',   region:'安徽省/合肥市/高新区',   enabled:true },
-  'AD-80008': { name:'深圳南山收货点',   region:'广东省/深圳市/南山区',   enabled:false }
-};
-
-/* ================= 模拟数据：租户（与 PRD-MD-007 一致） ================= */
-const TENANTS = {
-  'T-20001': { name:'华顺协同物流（上海）有限公司', status:'启用' },
-  'T-20002': { name:'启润（香港）贸易有限公司', status:'启用' },
-  'T-20003': { name:'鹏城国际货运（深圳）有限公司', status:'停用' },
-  'T-20004': { name:'蓉城供应链协同平台', status:'启用' }
+/* ================= 模拟数据：系统行政区划（省/地级市） ================= */
+const PROVINCE_CITIES = {
+  '上海市': ['上海市'],
+  '江苏省': ['南京市', '苏州市', '无锡市', '常州市'],
+  '浙江省': ['杭州市', '宁波市', '温州市', '嘉兴市'],
+  '安徽省': ['合肥市', '芜湖市'],
+  '湖北省': ['武汉市', '宜昌市'],
+  '四川省': ['成都市'],
+  '广东省': ['广州市', '深圳市', '佛山市', '东莞市']
 };
 
 /* ================= 模拟数据：区域 ================= */
 /* referenced = 已被下游业务（调度方案/线路规划/计价规则）引用，删除触发 R-MD81 拦截 */
 let areas = [
   { id:'AR-30001', name:'华东一区', priority:10, enabled:true, referenced:true, updateTime:'2026-11-18 14:22:31',
-    addresses:[ { id:'AD-80001', joinedAt:'2026-05-12 09:30:00' },
-                { id:'AD-80002', joinedAt:'2026-05-12 09:32:00' },
-                { id:'AD-80007', joinedAt:'2026-05-12 09:35:00' } ],
-    tenants:[ { id:'T-20001', linkedAt:'2026-05-12 09:28:00' } ] },
+    cities:[ { prov:'江苏省', city:'苏州市', joinedAt:'2026-05-12 09:30:00' },
+             { prov:'上海市', city:'上海市', joinedAt:'2026-05-12 09:32:00' },
+             { prov:'安徽省', city:'合肥市', joinedAt:'2026-05-12 09:35:00' } ] },
   { id:'AR-30002', name:'华东港口区', priority:20, enabled:true, referenced:false, updateTime:'2026-11-16 09:05:12',
-    addresses:[ { id:'AD-80003', joinedAt:'2026-06-02 10:15:00' } ],
-    tenants:[ { id:'T-20001', linkedAt:'2026-06-02 10:12:00' },
-              { id:'T-20004', linkedAt:'2026-06-02 10:14:00' } ] },
+    cities:[ { prov:'浙江省', city:'宁波市', joinedAt:'2026-06-02 10:15:00' } ] },
   { id:'AR-30003', name:'华南配送区', priority:30, enabled:true, referenced:true, updateTime:'2026-11-10 16:44:03',
-    addresses:[ { id:'AD-80004', joinedAt:'2026-07-18 15:40:00' } ],
-    tenants:[ { id:'T-20002', linkedAt:'2026-07-18 15:36:00' } ] },
+    cities:[ { prov:'广东省', city:'广州市', joinedAt:'2026-07-18 15:40:00' },
+             { prov:'广东省', city:'深圳市', joinedAt:'2026-07-18 15:42:00' } ] },
   { id:'AR-30004', name:'西南转运区', priority:40, enabled:true, referenced:false, updateTime:'2026-11-12 10:18:26',
-    addresses:[],
-    tenants:[ { id:'T-20004', linkedAt:'2026-07-22 11:00:00' } ] },
+    cities:[] },
   { id:'AR-30005', name:'华中枢纽区', priority:50, enabled:true, referenced:false, updateTime:'2026-11-17 15:02:57',
-    addresses:[ { id:'AD-80006', joinedAt:'2026-08-05 14:20:00' } ],
-    tenants:[ { id:'T-20001', linkedAt:'2026-08-05 14:16:00' } ] },
+    cities:[ { prov:'湖北省', city:'武汉市', joinedAt:'2026-08-05 14:20:00' } ] },
   { id:'AR-30006', name:'深圳备援区', priority:99, enabled:false, referenced:false, updateTime:'2026-11-05 13:40:19',
-    addresses:[ { id:'AD-80004', joinedAt:'2026-09-01 09:00:00' } ],
-    tenants:[ { id:'T-20004', linkedAt:'2026-09-01 08:58:00' } ] }
+    cities:[ { prov:'广东省', city:'深圳市', joinedAt:'2026-09-01 09:00:00' } ] }
 ];
 
 /* ================= 创建时间（模拟：按更新时间回溯） ================= */
@@ -833,58 +1043,47 @@ function ensureSec(i){
   s.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
-/* ================= R-MD79：地址-租户-区域唯一性校验 =================
-   一个地址在一个租户下，有且只能属于一个区域：
-   对任一“地址 + 租户”组合，除自身外不允许其他区域的
-   地址列表与租户列表同时包含该地址与该租户（不区分区域启用状态）。 */
+/* ================= R-MD79：地级市-区域唯一性校验 =================
+   一个地级市只能属于一个区域：
+   对任一“省份＋地级市”组合，除自身外不允许其他区域的地级市列表包含该地级市（不区分区域启用状态）。 */
 function findConflict(a, selfId){
-  for (const t of a.tenants) {
-    if (!t.id) continue;
-    for (const m of a.addresses) {
-      if (!m.id) continue;
-      const other = areas.find(x => x.id !== selfId
-        && x.tenants.some(y => y.id === t.id)
-        && x.addresses.some(y => y.id === m.id));
-      if (other) return { addr: m.id, tenant: t.id, area: other.id };
-    }
+  for (const m of a.cities) {
+    if (!m.city) continue;
+    const other = areas.find(x => x.id !== selfId
+      && x.cities.some(y => y.prov === m.prov && y.city === m.city));
+    if (other) return { city: m.city, area: other.id };
   }
   return null;
 }
 function conflictMsg(c){
-  return `地址 ${c.addr} 在租户 ${c.tenant} 下已属于区域 ${c.area}，不可重复划分（R-MD79）`;
+  return `地级市 ${c.city} 已属于区域 ${c.area}，不可重复划分（R-MD79）`;
 }
 
 /* ================= P1 列表 ================= */
 function getFiltered(){
   const q = { code: $('#q-code').value.trim().toLowerCase(), name: $('#q-name').value.trim(),
               pr: $('#q-priority').value.trim(), addr: $('#q-addr').value.trim().toLowerCase(),
-              tenant: $('#q-tenant').value, enabled: $('#q-enabled').value,
+              enabled: $('#q-enabled').value,
               d1: $('#q-date1').value, d2: $('#q-date2').value };
   return areas.filter(c => {
-    const addrText = c.addresses.map(m => m.id + ' ' + (ADDRESSES[m.id] ? ADDRESSES[m.id].name : '')).join(' ').toLowerCase();
+    const addrText = c.cities.map(m => m.prov + ' ' + m.city).join(' ').toLowerCase();
     return (!q.code || c.id.toLowerCase().includes(q.code)) &&
       (!q.name || c.name.includes(q.name)) &&
       (!q.pr || String(c.priority) === q.pr) &&
       (!q.addr || addrText.includes(q.addr)) &&
-      (q.tenant === '全部' || c.tenants.some(t => t.id === q.tenant)) &&
       (q.enabled === '全部' || (q.enabled === '是') === c.enabled) &&
       (!q.d1 || c.createdAt.slice(0, 10) >= q.d1) &&
       (!q.d2 || c.createdAt.slice(0, 10) <= q.d2);
   });
 }
-function addrCell(c){
-  if (!c.addresses.length) return '<span class="muted">—</span>';
-  const first = ADDRESSES[c.addresses[0].id];
-  const title = esc(c.addresses.map(m => `${m.id} ${ADDRESSES[m.id] ? ADDRESSES[m.id].name : ''}`).join('\n'));
-  const label = (first ? first.name : c.addresses[0].id) +
-    (c.addresses.length > 1 ? ` 等 ${c.addresses.length} 个` : '');
+function cityCell(c){
+  if (!c.cities.length) return '<span class="muted">—</span>';
+  const first = c.cities[0];
+  const title = esc(c.cities.map(m => `${m.prov} ${m.city}`).join('\n'));
+  const label = `${first.prov} ${first.city}` + (c.cities.length > 1 ? ` 等 ${c.cities.length} 个` : '');
   return `<span title="${title}">${esc(label)}</span>`;
 }
-function tenantCell(c){
-  if (!c.tenants.length) return '<span class="muted">—</span>';
-  const title = esc(c.tenants.map(t => `${t.id} ${TENANTS[t.id] ? TENANTS[t.id].name : ''}（${TENANTS[t.id] ? TENANTS[t.id].status : ''}）`).join('\n'));
-  return `<span class="mono" title="${title}">${esc(c.tenants.map(t => t.id).join('、'))}</span>`;
-}
+
 function renderList(){
   if ($('#q-date1').value && $('#q-date2').value && $('#q-date1').value > $('#q-date2').value)
     toast('创建时间止日期需不早于起日期', 'error');
@@ -897,8 +1096,8 @@ function renderList(){
       <td class="mono">${esc(c.id)}</td>
       <td>${esc(c.name)}</td>
       <td class="mono">${esc(c.priority)}</td>
-      <td>${addrCell(c)}</td>
-      <td>${tenantCell(c)}</td>
+      <td>${cityCell(c)}</td>
+      
       <td>${c.enabled ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
       <td class="muted mono">${esc(c.updateTime)}</td>
       <td class="c-act">
@@ -914,7 +1113,6 @@ function renderList(){
 }
 function resetQuery(){
   ['q-code','q-name','q-priority','q-addr','q-date1','q-date2'].forEach(id => $('#'+id).value = '');
-  $('#q-tenant').value = '全部'; $('#q-enabled').value = '全部'; renderList();
 }
 $('#ck-all').addEventListener('change', function(){
   const list = getFiltered();
@@ -997,110 +1195,41 @@ function doExport(){
   toast(`已按【${label}】范围生成 Excel 文件并开始下载`, 'success');
 }
 
-/* ================= P2 表单：地址列表子表（地址编码支持模糊查询） ================= */
-function addrDisplay(code){
-  return code ? `${code} ${ADDRESSES[code] ? ADDRESSES[code].name : ''}`.trim() : '';
+/* ================= P2 表单：地级市子表（省份→地级市联动） ================= */
+function provinceOptions(selected){
+  return '<option value="">请选择省份</option>' + Object.keys(PROVINCE_CITIES)
+    .map(p => `<option value="${p}" ${p === selected ? 'selected' : ''}>${esc(p)}</option>`).join('');
 }
-function addrSelect(i, selected){
-  return `<div class="combo" id="addr-combo-${i}">
-    <input class="txt" id="addr-input-${i}" autocomplete="off" value="${esc(addrDisplay(selected))}"
-      placeholder="输入编码/名称模糊查询" oninput="onAddrInput(${i})" onfocus="onAddrInput(${i})">
-    <div class="combo-panel" id="addr-panel-${i}"></div>
-  </div>`;
+function cityOptions(prov, selected){
+  const list = PROVINCE_CITIES[prov] || [];
+  return '<option value="">请选择地级市</option>' + list
+    .map(c => `<option value="${c}" ${c === selected ? 'selected' : ''}>${esc(c)}</option>`).join('');
 }
-function setAddrCells(i){
-  const info = ADDRESSES[draft.addresses[i].id];
-  const set = (suffix, html) => { const el = $(`#addr-${suffix}-${i}`); if (el) el.innerHTML = html; };
-  set('name', info ? esc(info.name) : '<span class="muted">未选择</span>');
-  set('region', info ? esc(info.region) : '—');
-  set('status', info ? (info.enabled ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') : '—');
+function onCityProv(i, v){
+  draft.cities[i].prov = v; draft.cities[i].city = ''; draft.cities[i].joinedAt = '';
+  formDirty = true; renderCities();
 }
-function onAddrInput(i){
-  const input = $(`#addr-input-${i}`);
-  const val = input.value;
-  const m = draft.addresses[i];
-  const display = addrDisplay(m.id);
-  const isSelected = !!m.id && val === display;
-  if (!isSelected) { m.id = ''; m.joinedAt = ''; }
-  const q = (isSelected ? '' : val.trim()).toLowerCase();
-  const list = Object.keys(ADDRESSES).filter(code => {
-    const a = ADDRESSES[code];
-    return a.enabled && (!q || code.toLowerCase().includes(q) || a.name.toLowerCase().includes(q));
-  });
-  $(`#addr-panel-${i}`).innerHTML = list.length
-    ? list.map(code => `<div class="combo-item" onclick="pickAddr(${i},'${code}')"><span class="mono">${code}</span>${esc(ADDRESSES[code].name)}</div>`).join('')
-    : `<div class="combo-empty">未找到匹配的启用地址</div>`;
-  $(`#addr-combo-${i}`).classList.add('open');
-  setAddrCells(i);
+function onCityName(i, v){
+  draft.cities[i].city = v; draft.cities[i].joinedAt = '';
   formDirty = true;
 }
-function pickAddr(i, code){
-  draft.addresses[i].id = code;
-  draft.addresses[i].joinedAt = '';
-  formDirty = true;
-  renderAddrs();
-  toast(`已选择地址 ${code} ${ADDRESSES[code] ? ADDRESSES[code].name : ''}`, 'success');
-}
-function renderAddrs(){
-  const cnt = $('#sec-addr-cnt');
-  if (cnt) cnt.textContent = draft.addresses.length + ' 个';
-  $('#addr-tbody').innerHTML = draft.addresses.map((m, i) => {
-    const info = ADDRESSES[m.id];
-    return `<tr>
+function renderCities(){
+  const cnt = $('#sec-city-cnt');
+  if (cnt) cnt.textContent = draft.cities.length + ' 个';
+  $('#city-tbody').innerHTML = draft.cities.map((m, i) => `<tr>
       <td class="c-check"><input type="checkbox" class="row-check"></td>
       <td class="mono">${i + 1}</td>
-      <td>${addrSelect(i, m.id)}</td>
-      <td id="addr-name-${i}">${info ? esc(info.name) : '<span class="muted">未选择</span>'}</td>
-      <td id="addr-region-${i}">${info ? esc(info.region) : '—'}</td>
-      <td id="addr-status-${i}">${info ? (info.enabled ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') : '—'}</td>
+      <td><select class="sel" onchange="onCityProv(${i}, this.value)">${provinceOptions(m.prov)}</select></td>
+      <td><select class="sel" onchange="onCityName(${i}, this.value)">${cityOptions(m.prov, m.city)}</select></td>
       <td class="muted mono">${m.joinedAt ? esc(m.joinedAt) : '—'}</td>
-    </tr>`;
-  }).join('') || `<tr><td colspan="7" class="empty">暂无地址，点击【新增行】输入编码或名称模糊查询选择地址；区域可先建后划</td></tr>`;
+    </tr>`).join('') || `<tr><td colspan="5" class="empty">暂无地级市，点击【新增行】选择省份与地级市；区域可先建后划</td></tr>`;
 }
-function addrAdd(){ draft.addresses.push({ id:'', joinedAt:'' }); formDirty = true; renderAddrs(); }
-function addrDel(){
-  const idx = $$('#addr-tbody .row-check').map((c, i) => c.checked ? i : -1).filter(i => i >= 0);
-  if (!idx.length) { toast('请先勾选要删除的地址行', 'error'); return; }
-  idx.sort((a, b) => b - a).forEach(i => draft.addresses.splice(i, 1));
-  formDirty = true; renderAddrs();
-}
-
-/* ================= P2 表单：适用租户子表 ================= */
-function tenantSelect(i, selected){
-  const enabled = Object.keys(TENANTS).filter(k => TENANTS[k].status === '启用');
-  let opts = '<option value="">请选择租户</option>' + enabled.map(code =>
-    `<option value="${code}" ${code === selected ? 'selected' : ''}>${code} ${esc(TENANTS[code].name)}</option>`).join('');
-  if (selected && TENANTS[selected] && TENANTS[selected].status !== '启用') {
-    opts = `<option value="${selected}" selected>${selected} ${esc(TENANTS[selected].name)}（停用）</option>` + opts;
-  }
-  return `<select class="sel" onchange="onTenantId(${i}, this.value)">${opts}</select>`;
-}
-function renderTenants(){
-  const cnt = $('#sec-tenant-cnt');
-  if (cnt) cnt.textContent = draft.tenants.length + ' 个';
-  $('#tenant-tbody').innerHTML = draft.tenants.map((t, i) => {
-    const info = TENANTS[t.id];
-    return `<tr>
-      <td class="c-check"><input type="checkbox" class="row-check"></td>
-      <td class="mono">${i + 1}</td>
-      <td>${tenantSelect(i, t.id)}</td>
-      <td>${info ? esc(info.name) : '<span class="muted">未匹配</span>'}</td>
-      <td>${info ? (info.status === '启用' ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') : '—'}</td>
-      <td class="muted mono">${t.linkedAt ? esc(t.linkedAt) : '—'}</td>
-    </tr>`;
-  }).join('') || `<tr><td colspan="6" class="empty">暂无适用租户，点击【新增行】选择租户；至少维护一个</td></tr>`;
-}
-function onTenantId(i, v){
-  draft.tenants[i].id = v;
-  draft.tenants[i].linkedAt = '';
-  formDirty = true; renderTenants();
-}
-function tenantAdd(){ draft.tenants.push({ id:'', linkedAt:'' }); formDirty = true; renderTenants(); }
-function tenantDel(){
-  const idx = $$('#tenant-tbody .row-check').map((c, i) => c.checked ? i : -1).filter(i => i >= 0);
-  if (!idx.length) { toast('请先勾选要删除的租户行', 'error'); return; }
-  idx.sort((a, b) => b - a).forEach(i => draft.tenants.splice(i, 1));
-  formDirty = true; renderTenants();
+function cityAdd(){ draft.cities.push({ prov:'', city:'', joinedAt:'' }); formDirty = true; renderCities(); }
+function cityDel(){
+  const idx = $$('#city-tbody .row-check').map((c, i) => c.checked ? i : -1).filter(i => i >= 0);
+  if (!idx.length) { toast('请先勾选要删除的地级市行', 'error'); return; }
+  idx.sort((a, b) => b - a).forEach(i => draft.cities.splice(i, 1));
+  formDirty = true; renderCities();
 }
 
 /* ================= P2 表单 ================= */
@@ -1109,12 +1238,11 @@ function openForm(mode, id){
   editingId = mode === 'edit' ? id : null;
   const src = mode === 'edit' ? areas.find(c => c.id === id) : null;
   draft = src ? JSON.parse(JSON.stringify(src))
-              : { id:'', name:'', priority:100, enabled:true, addresses:[], tenants:[], referenced:false };
+              : { id:'', name:'', priority:100, enabled:true, cities:[], referenced:false };
   $('#p2-title').textContent = mode === 'edit' ? `编辑区域 · ${draft.id}` : '新增区域';
   $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
   $('#f-id').disabled = mode === 'edit';
   fillForm();
-  renderAddrs(); renderTenants();
   $$('#dlg-p2 .sec').forEach(s => s.classList.remove('closed'));
   const mb = $('#dlg-p2 .modal-b'); if (mb) mb.scrollTop = 0;
   formDirty = false; openModal('dlg-p2');
@@ -1132,23 +1260,14 @@ function saveForm(){
   if (!editingId && areas.some(c => c.id === id)) { ensureSec(0); toast('区域编码已存在（R-MD76）', 'error'); return; }
   if (!name) { ensureSec(0); $('#f-name').focus(); toast('请填写区域名称', 'error'); return; }
   if (!/^[1-9]\d{0,2}$/.test(pr) || +pr < 1 || +pr > 999) { ensureSec(0); $('#f-priority').focus(); toast('优先级须为 1~999 的正整数（R-MD77）', 'error'); return; }
-  const aids = draft.addresses.map(m => (m.id || '').trim());
-  if (aids.some(v => !v)) { ensureSec(1); toast('地址不能为空，请选择或删除该行', 'error'); return; }
-  const badAddr = aids.filter(v => !ADDRESSES[v] || !ADDRESSES[v].enabled);
-  if (badAddr.length) { ensureSec(1); toast(`地址 ${badAddr.join('、')} 不存在或未启用，不可选择（R-MD78）`, 'error'); return; }
-  if (new Set(aids).size !== aids.length) { ensureSec(1); toast('地址列表中不可重复（R-MD79）', 'error'); return; }
-  const tids = draft.tenants.map(t => (t.id || '').trim());
-  if (!tids.length) { ensureSec(2); toast('适用租户不能为空，至少维护一个租户（R-MD78）', 'error'); return; }
-  if (tids.some(v => !v)) { ensureSec(2); toast('租户不能为空，请选择或删除该行', 'error'); return; }
-  const badTen = tids.filter(v => !TENANTS[v] || TENANTS[v].status !== '启用');
-  if (badTen.length) { ensureSec(2); toast(`租户 ${badTen.join('、')} 不存在或未启用，不可选择（R-MD78）`, 'error'); return; }
-  if (new Set(tids).size !== tids.length) { ensureSec(2); toast('同一租户不可重复（R-MD78）', 'error'); return; }
+  const cities = draft.cities.map(m => ({ prov:(m.prov || '').trim(), city:(m.city || '').trim() }));
+  if (cities.some(m => !m.prov || !m.city)) { ensureSec(1); toast('地级市不能为空，请选择省份与地级市或删除该行（R-MD78）', 'error'); return; }
+  if (new Set(cities.map(m => m.prov + '/' + m.city)).size !== cities.length) { ensureSec(1); toast('地级市列表中不可重复（R-MD78）', 'error'); return; }
   const conflict = findConflict(draft, editingId);
   if (conflict) { toast(conflictMsg(conflict), 'error'); return; }
   draft.id = id; draft.name = name; draft.priority = Number(pr);
   draft.enabled = getRadio('f-enabled') === '是';
-  draft.addresses.forEach((m, i) => { m.id = aids[i]; if (!m.joinedAt) m.joinedAt = now(); });
-  draft.tenants.forEach((t, i) => { t.id = tids[i]; if (!t.linkedAt) t.linkedAt = now(); });
+  draft.cities.forEach((m, i) => { m.prov = cities[i].prov; m.city = cities[i].city; if (!m.joinedAt) m.joinedAt = now(); });
   draft.updateTime = now(); if (!draft.createdAt) draft.createdAt = now();
   if (editingId) { const i = areas.findIndex(c => c.id === editingId); draft.referenced = areas[i].referenced; areas[i] = draft; }
   else { draft.referenced = false; areas.push(draft); }
@@ -1169,27 +1288,17 @@ function openDetail(id){
   $('#p3-title').textContent = `区域详情 · ${c.id} ${c.name}`;
   $('#p3-tags').innerHTML =
     (c.enabled ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') +
-    `<span class="status blue">包含 ${c.addresses.length} 个地址</span>` +
-    `<span class="status yellow">适用 ${c.tenants.length} 个租户</span>` +
+    `<span class="status blue">覆盖 ${c.cities.length} 个地级市</span>` +
     (c.referenced ? ' <span class="status yellow">已被下游业务引用</span>' : '');
   $('#p3-base').innerHTML = [
     ['区域编码', `<span class="mono">${esc(c.id)}</span>`], ['区域名称', esc(c.name)],
     ['优先级', `<span class="mono">${esc(c.priority)}</span>`], ['是否启用', c.enabled ? '是' : '否'],
     ['创建时间', `<span class="mono">${esc(c.createdAt)}</span>`], ['最后更新时间', `<span class="mono">${esc(c.updateTime)}</span>`]
   ].map(([k, v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
-  $('#p3-addr').innerHTML = `<thead><tr><th style="width:140px">地址编码</th><th>地址名称</th><th>地区</th><th style="width:100px">地址状态</th><th style="width:170px">加入时间</th></tr></thead><tbody>` +
-    (c.addresses.map(m => { const info = ADDRESSES[m.id];
-      return `<tr><td class="mono">${esc(m.id)}</td><td>${info ? esc(info.name) : '—'}</td><td>${info ? esc(info.region) : '—'}</td>
-        <td>${info ? (info.enabled ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') : '—'}</td>
-        <td class="muted mono">${m.joinedAt ? esc(m.joinedAt) : '—'}</td></tr>`; }).join('') ||
-      `<tr><td colspan="5" class="empty">暂未划分地址</td></tr>`) + `</tbody>`;
-  $('#p3-tenant').innerHTML = `<thead><tr><th style="width:140px">租户ID</th><th>租户名称</th><th style="width:100px">租户状态</th><th style="width:170px">关联时间</th></tr></thead><tbody>` +
-    (c.tenants.map(t => {
-      const info = TENANTS[t.id];
-      return `<tr><td class="mono">${esc(t.id)}</td><td>${info ? esc(info.name) : '—'}</td>
-        <td>${info ? (info.status === '启用' ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') : '—'}</td>
-        <td class="muted mono">${t.linkedAt ? esc(t.linkedAt) : '—'}</td></tr>`;
-    }).join('') || `<tr><td colspan="4" class="empty">未维护适用租户</td></tr>`) + `</tbody>`;
+  $('#p3-addr').innerHTML = `<thead><tr><th style="width:180px">省份</th><th>地级市</th><th style="width:170px">加入时间</th></tr></thead><tbody>` +
+    (c.cities.map(m => `<tr><td>${esc(m.prov)}</td><td>${esc(m.city)}</td>
+        <td class="muted mono">${m.joinedAt ? esc(m.joinedAt) : '—'}</td></tr>`).join('') ||
+      `<tr><td colspan="3" class="empty">暂未覆盖地级市</td></tr>`) + `</tbody>`;
   switchScreen('p3');
 }
 function p3Edit(){ if (currentDetailId) openForm('edit', currentDetailId); }
@@ -1217,7 +1326,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-TM-018-道口主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-018-道口主数据-原型.html", "PRD-TM-019-路段库-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-019-路段库-原型.html", "PRD-OM-001-零部件订单-原型.html": "../../02-订单管理OMS/PRD-OM-001-零部件订单-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-OM-006-单据类型-原型.html": "../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-002-承运商主数据-原型.html": "../合作伙伴/PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "../合作伙伴/PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "PRD-MD-007-地址主数据-原型.html", "PRD-TM-017-月台主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-017-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
+  var REL={"PRD-MD-002-承运商主数据-原型.html":"../合作伙伴/PRD-MD-002-承运商主数据-原型.html","PRD-MD-004-供应商主数据-原型.html":"../合作伙伴/PRD-MD-004-供应商主数据-原型.html","PRD-MD-007-地址主数据-原型.html":"PRD-MD-007-地址主数据-原型.html","PRD-MD-010-区域主数据-原型.html":"PRD-MD-010-区域主数据-原型.html","PRD-MD-013-工厂主数据-原型.html":"PRD-MD-013-工厂主数据-原型.html","PRD-MD-003-物料主数据-原型.html":"../货物与包装/PRD-MD-003-物料主数据-原型.html","PRD-MD-009-物料供应商地址映射-原型.html":"../货物与包装/PRD-MD-009-物料供应商地址映射-原型.html","PRD-MD-012-包装物料关系-原型.html":"../货物与包装/PRD-MD-012-包装物料关系-原型.html","PRD-MD-014-托盘主数据-原型.html":"../货物与包装/PRD-MD-014-托盘主数据-原型.html","PRD-OM-006-单据类型-原型.html":"../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html","PRD-OM-003-订单流程配置-原型.html":"../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html","PRD-OM-004-合单规则-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型（二期）.html","PRD-OM-005-合单监控-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型（二期）.html","PRD-OM-001-零部件订单-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-001-零部件订单-原型.html","PRD-OM-007-订单池-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-007-订单池-原型.html","PRD-OM-008-订单全链路监控-原型（二期）.html":"../../02-订单管理OMS/订单中心/PRD-OM-008-订单全链路监控-原型（二期）.html","PRD-APP-001-司机端登录-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html","PRD-APP-002-司机端工作台-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html","PRD-APP-003-司机端运输任务-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html","PRD-APP-004-司机打卡-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-004-司机打卡-原型.html","PRD-APP-005-司机端入厂预约-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-005-司机端入厂预约-原型.html","PRD-TM-006-回单管理-原型.html":"../../03-运输管理TMS/交付回单/PRD-TM-006-回单管理-原型.html","PRD-TM-013-箱标签追溯-原型（二期）.html":"../../03-运输管理TMS/交付回单/PRD-TM-013-箱标签追溯-原型（二期）.html","PRD-TM-014-预约工作台-原型.html":"../../03-运输管理TMS/入厂协同/PRD-TM-014-预约工作台-原型.html","PRD-TM-015-承运商分配规则-原型.html":"../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html","PRD-TM-022-定时任务管理-原型.html":"../../03-运输管理TMS/策略管理/PRD-TM-022-定时任务管理-原型.html","PRD-TM-007-系统参数配置-原型.html":"../../03-运输管理TMS/系统设置/PRD-TM-007-系统参数配置-原型.html","PRD-TM-002-运输计划-原型.html":"../../03-运输管理TMS/计划管理/PRD-TM-002-运输计划-原型.html","PRD-TM-021-运输需求池-原型.html":"../../03-运输管理TMS/计划管理/PRD-TM-021-运输需求池-原型.html","PRD-TM-001-运力池管理-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-001-运力池管理-原型.html","PRD-TM-003-配载管理-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-003-配载管理-原型.html","PRD-TM-004-运输任务-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-004-运输任务-原型.html","PRD-TM-016-运输异常池-原型.html":"../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html","PRD-TM-008-司机主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-008-司机主数据-原型.html","PRD-TM-009-车辆主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-009-车辆主数据-原型.html","PRD-TM-010-路线主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-010-路线主数据-原型.html","PRD-TM-011-月台日历-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-011-月台日历-原型.html","PRD-TM-012-车队主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-012-车队主数据-原型.html","PRD-TM-017-月台主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-017-月台主数据-原型.html","PRD-TM-018-道口主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-018-道口主数据-原型.html","PRD-TM-019-路段库-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-019-路段库-原型.html","PRD-TM-020-供应商组-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-020-供应商组-原型.html","PRD-BM-001-计费规则配置-原型.html":"../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html","PRD-BM-002-结算单-原型.html":"../../04-结算管理BMS/PRD-BM-002-结算单-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD-TM-006 回单管理 · 高保真交互原型</title>
+<style>
+  :root{
+    --bg:#F8F8F8;--panel:#fff;--ink:#0A0E0A;--sub:#3B3E3B;--muted:#9D9F9D;
+    --line:#E6E6E5;--line-soft:#F8F7F7;--brand:#009100;--brand-hover:#00A800;
+    --brand-weak:#E9FAEB;--brand-edge:#B7E0B9;--red:#B91919;--red-weak:#F8E8E8;
+    --yellow:#C8A12B;--yellow-weak:#FAF6EA;--blue:#2261DD;--blue-weak:#E9EEF9;
+    --shadow:0 4px 10px rgba(10,14,10,.12);--shadow-lg:0 10px 24px rgba(10,14,10,.15);
+    --radius:8px;--radius-sm:4px;--radius-pill:999px;--t-fast:.15s ease;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{color:var(--sub);background:var(--bg);line-height:1.5;font-size:14px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
+  button,select,textarea,input{font:inherit}button{cursor:pointer}
+  .hidden{display:none!important}.mono{font-family:"SF Mono",Consolas,monospace;font-size:13px;white-space:nowrap}
+  .muted{color:var(--muted)}.req{color:var(--red);margin-right:2px}
+  .proto-bar{position:sticky;top:0;z-index:95;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    min-height:64px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line)}
+  .pb-t{font-size:16px;font-weight:600;color:var(--ink)}
+  .pb-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .ptabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+  .ptab{height:32px;padding:0 12px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--sub);font-size:14px}
+  .ptab:hover{background:var(--line-soft);color:var(--brand)}
+  .ptab.active{background:var(--brand-weak);color:var(--brand);font-weight:600}
+  .demo-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 20px;background:#FCFCF7;
+    border-bottom:1px solid var(--line);font-size:12px;color:var(--sub)}
+  .demo-bar select{height:28px;border:1px solid var(--line);border-radius:var(--radius-sm);padding:0 8px;background:#fff;color:var(--sub)}
+  .wrap{max-width:1720px;margin:0 auto;padding:16px 20px 32px}
+  .page-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .page-title{font-size:18px;font-weight:600;color:var(--ink)}
+  .page-sub{font-size:13px;color:var(--muted)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+  .card-h{min-height:46px;padding:0 16px;border-bottom:1px solid var(--line-soft);font-weight:600;font-size:14px;
+    color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card-b{padding:14px 16px}
+  .stat-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:11px 14px;cursor:pointer;transition:var(--t-fast)}
+  .stat:hover{border-color:var(--brand-edge)}
+  .stat.active{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-weak)}
+  .stat .l{font-size:12px;color:var(--muted)}
+  .stat .n{font-size:22px;font-weight:600;color:var(--ink);margin-top:2px}
+  .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;align-items:end}
+  .fitem{display:flex;flex-direction:column;gap:5px}
+  .flabel{font-size:12px;color:var(--sub)}
+  .fctrl{display:flex;align-items:center;gap:6px}
+  .txt,.sel{height:32px;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;color:var(--sub);padding:0 10px;width:100%}
+  .txt:focus,.sel:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-weak)}
+  .btn{height:32px;padding:0 14px;border:1px solid var(--line);border-radius:var(--radius-sm);color:var(--sub);
+    background:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;line-height:1}
+  .btn:hover{border-color:var(--brand);color:var(--brand)}
+  .btn.primary{color:#fff;border-color:var(--brand);background:var(--brand)}
+  .btn.primary:hover{background:var(--brand-hover);border-color:var(--brand-hover);color:#fff}
+  .btn.sm{height:28px;padding:0 10px;font-size:13px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.primary:disabled{background:#C6D9C6;border-color:#C6D9C6;color:#fff;opacity:1}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  table{width:100%;border-collapse:collapse;font-size:13px;color:var(--sub)}
+  th,td{padding:10px 10px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:middle}
+  th{color:var(--sub);background:var(--line-soft);font-weight:600;white-space:nowrap;border-bottom:1px solid var(--line)}
+  tbody tr:hover{background:var(--line-soft)}
+  td.empty{text-align:center;color:var(--muted);padding:30px 12px}
+  .link{color:var(--brand);text-decoration:none}.link:hover{text-decoration:underline}
+  .act{border:0;background:none;padding:0;color:var(--brand);font-size:13px;line-height:20px}
+  .act:hover{text-decoration:underline}.act:disabled{color:var(--muted);cursor:not-allowed;text-decoration:none}
+  .c-act{white-space:nowrap;display:flex;gap:10px;flex-wrap:nowrap}
+  .sticky-act thead th:last-child{position:sticky;right:0;z-index:3;background:var(--line-soft);box-shadow:-8px 0 8px -8px rgba(10,14,10,.28)}
+  .sticky-act tbody td:last-child{position:sticky;right:0;z-index:2;background:#fff;box-shadow:-8px 0 8px -8px rgba(10,14,10,.28)}
+  .sticky-act tbody tr:hover td:last-child{background:var(--line-soft)}
+  .tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:var(--radius-pill);font-size:12px;white-space:nowrap}
+  .tag.gray{background:#F1F1F1;color:#666}.tag.yellow{background:var(--yellow-weak);color:#8C6D12}
+  .tag.blue{background:var(--blue-weak);color:var(--blue)}.tag.green{background:var(--brand-weak);color:var(--brand)}
+  .tag.red{background:var(--red-weak);color:var(--red)}.tag.dark{background:#E8F5E9;color:#1B5E20}
+  .ellip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .p2-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .p2-head .ttl{font-size:18px;font-weight:600;color:var(--ink)}
+  .p2-head .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}
+  .kv{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed #EFEFEF;font-size:13px}
+  .kv:last-child{border-bottom:0}
+  .kv .k{width:126px;flex-shrink:0;color:var(--muted)}
+  .kv .v{color:var(--ink);min-width:0;word-break:break-all}
+  .inner-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);padding:0 12px;background:#fff;flex-wrap:wrap}
+  .itab{height:42px;padding:0 14px;border:0;background:none;color:var(--sub);font-size:14px;border-bottom:2px solid transparent}
+  .itab:hover{color:var(--brand)}
+  .itab.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  .mask{position:fixed;inset:0;z-index:120;background:rgba(10,14,10,.35);display:flex;align-items:flex-start;justify-content:center;padding-top:72px}
+  .modal{width:min(560px,calc(100vw - 32px));background:#fff;border-radius:var(--radius);box-shadow:var(--shadow-lg);overflow:hidden}
+  .modal.wide{width:min(880px,calc(100vw - 32px))}
+  .modal-h{min-height:52px;padding:0 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);font-weight:600;color:var(--ink)}
+  .modal-x{margin-left:auto;border:0;background:none;font-size:18px;color:var(--muted);line-height:1}
+  .modal-b{padding:16px;max-height:68vh;overflow:auto}.modal-f{padding:12px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;background:#FCFCFC}
+  .form-row{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+  .form-row label{font-size:13px;color:var(--sub)}
+  textarea.txt{height:76px;padding:8px 10px;resize:vertical}
+  .hint{font-size:12px;color:var(--muted);line-height:1.7}
+  .warn{font-size:12px;color:#8C6D12;background:var(--yellow-weak);border:1px solid #EFE3C2;border-radius:var(--radius-sm);padding:8px 10px;line-height:1.7}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .toast{position:fixed;right:20px;bottom:20px;z-index:200;display:flex;flex-direction:column;gap:8px}
+  .toast .t{background:#0A0E0A;color:#fff;padding:9px 14px;border-radius:6px;font-size:13px;box-shadow:var(--shadow)}
+  .toast .t.ok{background:#1B5E20}.toast .t.err{background:#B91919}
+  .note{font-size:12px;color:var(--muted);line-height:1.7}
+  .pager{display:flex;align-items:center;gap:8px;justify-content:flex-end;padding:10px 16px;border-top:1px solid var(--line-soft);font-size:12px;color:var(--muted)}
+  .timeline{list-style:none}
+  .timeline li{position:relative;padding:0 0 14px 18px;border-left:1px dashed var(--line);margin-left:6px}
+  .timeline li:last-child{border-left-color:transparent;padding-bottom:0}
+  .timeline li::before{content:"";position:absolute;left:-4px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--brand-edge)}
+  .timeline li.hl::before{background:var(--brand);box-shadow:0 0 0 3px var(--brand-weak)}
+  .timeline b{font-weight:600;color:var(--ink);font-size:13px}
+  .timeline .meta{font-size:12px;color:var(--muted);margin-top:2px}
+  .upzone{border:1px dashed var(--line);border-radius:var(--radius);padding:14px;text-align:center;background:var(--line-soft);font-size:13px;color:var(--muted);margin-bottom:12px}
+  .att-thumb{width:32px;height:32px;border-radius:4px;background:var(--line-soft);border:1px solid var(--line);
+    display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);margin-right:8px}
+  .filelist{font-size:12px;color:var(--sub);margin-top:6px}
+  .filelist .f{display:flex;gap:8px;align-items:center;padding:3px 0}
+  @media(max-width:1100px){.filters{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:repeat(2,1fr)}.stat-row{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:720px){.filters,.grid2,.grid3{grid-template-columns:1fr}.stat-row{grid-template-columns:repeat(2,1fr)}.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div style="background:#FAF6EA;border-bottom:1px solid #EFE3BF;color:#8C6D12;padding:10px 16px;font-size:13px">回单由 <b>WMS 收货回传</b> 生成，<b>正常回传直接签收</b>（无需人工）；回单生成后向 OMS 发 <b>E-TM-23</b>，订单由「待回单」置「已完成」；仅“回传异常/超期”补录或“已撤销”重签。</div>
+<div class="proto-bar">
+  <div>
+    <div class="pb-t">PRD-TM-006 回单管理 · 高保真交互原型</div>
+    <div class="pb-sub">运输管理 TMS · 运输管理-运输执行（回单管理） · V1.4（草稿） · 箱标签核对与追溯 · 模拟数据</div>
+  </div>
+  <div class="ptabs">
+    <button class="ptab active" id="tab-p1" onclick="showTab('p1')">回单列表</button>
+    <button class="ptab" id="tab-p2" onclick="showTab('p2')">回单详情</button>
+  </div>
+</div>
+
+<div class="demo-bar">
+  <b>演示控制台</b>
+  <span>当前角色</span>
+  <select id="role" onchange="switchRole(this.value)">
+    <option value="sched">物流运营部 · 调度员（张调度）</option>
+    <option value="carrier">承运商操作员（宏图物流 · 王操作员）</option>
+    <option value="fin">财务 / BMS（结算员 · 李）</option>
+    <option value="base">基地物流部（李主管 · 只读）</option>
+  </select>
+  <span id="role-hint"></span>
+</div>
+
+<div class="wrap">
+  <!-- -->
+  <section id="screen-p1">
+    <div class="page-head">
+      <div class="page-title">回单列表</div>
+      <div class="page-sub">回单随运输任务生成 · 签收后作为结算运费依据 · 一张回单可关联多张计划/订单</div>
+    </div>
+
+    <div class="stat-row" id="stats"></div>
+
+    <div class="card">
+      <div class="card-b filters">
+        <div class="fitem"><div class="flabel">回单号</div><input class="txt" id="q-id" placeholder="模糊匹配"></div>
+        <div class="fitem"><div class="flabel">运输任务号</div><input class="txt" id="q-task" placeholder="模糊匹配"></div>
+        <div class="fitem"><div class="flabel">车牌号</div><input class="txt" id="q-plate" placeholder="模糊匹配"></div>
+        <div class="fitem"><div class="flabel">关联订单号</div><input class="txt" id="q-oms" placeholder="模糊匹配"></div>
+        <div class="fitem"><div class="flabel">关联计划号</div><input class="txt" id="q-plan" placeholder="模糊匹配"></div>
+        <div class="fitem"><div class="flabel">签收状态</div>
+          <select class="sel" id="q-status"><option value="">全部</option><option>回传异常</option><option>已签收</option><option>签收异常</option><option>已撤销</option><option>已作废</option></select>
+        </div>
+        <div class="fitem"><div class="flabel">签收结果</div>
+          <select class="sel" id="q-result"><option value="">全部</option><option>正常</option><option>异常</option></select>
+        </div>
+        <div class="fitem"><div class="flabel">结算状态</div>
+          <select class="sel" id="q-settle"><option value="">全部</option><option>未结算</option><option>已结算</option></select>
+        </div>
+        <div class="fitem"><div class="flabel">签收人</div><input class="txt" id="q-signer" placeholder="模糊匹配"></div>
+        <div class="fitem"><div class="flabel">签收日期（起）</div><input class="txt" id="q-date-from" type="date"></div>
+        <div class="fitem"><div class="flabel">签收日期（止）</div><input class="txt" id="q-date-to" type="date"></div>
+        <div class="fitem"><div class="flabel">承运商</div><input class="txt" id="q-carr" placeholder="代码/名称"></div>
+        <div class="fitem"><div class="flabel">发货地址</div><input class="txt" id="q-fromplace" placeholder="模糊匹配"></div>
+        <div class="fitem"><div class="flabel">收货地址</div><input class="txt" id="q-toplace" placeholder="模糊匹配"></div>
+        <div class="fitem"><div class="flabel">是否回单齐备</div>
+          <select class="sel" id="q-ready"><option value="">全部</option><option value="是">齐备</option><option value="否">未齐备</option></select>
+        </div>
+        <div class="fitem"><div class="flabel">箱标签号</div><input class="txt" id="q-label" placeholder="扫码/输入，精确匹配"></div>
+        <div class="fitem"><div class="flabel">&nbsp;</div>
+          <div class="fctrl"><button class="btn primary" onclick="renderList()">查询</button><button class="btn" onclick="resetQuery()">重置</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">回单 <span class="muted" id="p1-count" style="font-weight:400"></span>
+        <span style="flex:1"></span>
+        <button class="btn sm" id="btn-refresh" onclick="renderAll()">刷新</button>
+        <button class="btn sm" id="btn-export" onclick="openExport()">导出</button>
+      </div>
+      <div class="card-b" style="padding:0;overflow:auto">
+        <table class="sticky-act">
+          <thead><tr>
+            <th>回单号</th><th>签收状态</th><th>运输任务号</th><th>车牌号 / 司机</th><th>承运商</th>
+            <th style="min-width:130px">关联单据</th><th style="min-width:190px">发货地址 → 收货地址</th><th style="min-width:130px">运输里程</th>
+            <th style="min-width:120px">签收日期 / 时间</th><th>签收人</th><th>异常件数</th><th>箱标签</th><th>异常标签</th><th>附件</th><th>结算状态</th><th style="width:240px">操作</th>
+          </tr></thead>
+          <tbody id="p1-body"></tbody>
+        </table>
+      </div>
+      <div class="pager"><span id="pager-text"></span></div>
+    </div>
+
+    <div class="note">
+      演示数据覆盖全部签收状态：POD-…0001 已签收（2 计划 / 3 订单，里程取路线标准里程）、POD-…0002 回传异常（可补录，含异常校验）、POD-…0003 签收异常（2 条异常记录）、POD-…0004 已签收且已结算且任务已结案（锁定撤销/异常/附件增删）、POD-…0005 已撤销（可凭原回单号重新签收）、POD-…0006 已作废（任务取消）、POD-…0008/0009 属誉鼎物流（切换角色为承运商操作员验证数据权限）。<br>
+      规则演示：① 签收——签收时间须 ≥ 实际到货时间且 ≤ 当前时间，签收结果=异常时异常类型/件数/说明必填且件数合计不得超过签收件数；② 撤销签收——已结算或任务已结案时按钮置灰并提示"该回单已结算，不可撤销签收"；撤销后任务回运输中、车辆不回占、沿用原回单号可重新签收；③ 异常录入——异常记录只增不删，累计件数受限；④ 附件——最多 9 个、单个 ≤10MB、仅 jpg/png/pdf，已结算仅可预览下载；⑤ 里程——按"路线标准里程→轨迹里程→人工录入"取值并标识来源，取不到标「待补」、由调度【里程修正】；Q13 计费口径未定，原型只演示取数与来源标识，不涉及计费规则。<br>
+      ⑥ 箱标签（V1.4）：P1 可按箱标签号反查回单；关联订单明细展示每行箱标签数，新增「箱标签核对」子表按停靠点展示标签状态/签收结果/异常归属；签收弹窗展示本停靠点箱标签数；异常录入可选填关联箱标签号（须属于本回单）；【追溯】跳转 PRD-TM-013 箱标签追溯原型；一期不做扫码核对。
+    </div>
+  </section>
+
+  <!-- -->
+  <section id="screen-p2" class="hidden">
+    <div class="p2-head">
+      <span class="ttl mono" id="p2-title">回单详情</span>
+      <span id="p2-tags"></span>
+      <div class="acts">
+        <button class="btn primary" id="p2-sign-btn" onclick="openSign()">签收</button>
+        <button class="btn" id="p2-revoke-btn" onclick="openRevoke()">撤销签收</button>
+        <button class="btn" id="p2-except-btn" onclick="openExcept()">异常录入</button>
+        <button class="btn" id="p2-att-btn" onclick="openAttach()">附件</button>
+        <button class="btn" id="p2-mile-btn" onclick="openMileage()">里程修正</button>
+        <button class="btn" onclick="showTab('p1')">返回</button>
+      </div>
+    </div>
+
+    <div class="card"><div class="card-b" id="p2-strip"></div></div>
+
+    <div class="card">
+      <div class="inner-tabs">
+        <button class="itab active" id="itab-info" onclick="p2tab('info')">回单信息</button>
+        <button class="itab" id="itab-docs" onclick="p2tab('docs')">关联单据</button>
+        <button class="itab" id="itab-att" onclick="p2tab('att')">附件 <span class="muted" id="itab-att-n"></span></button>
+        <button class="itab" id="itab-log" onclick="p2tab('log')">操作日志</button>
+      </div>
+      <div class="card-b" id="pane-info"></div>
+      <div class="card-b hidden" id="pane-docs" style="padding:0"></div>
+      <div class="card-b hidden" id="pane-att"></div>
+      <div class="card-b hidden" id="pane-log"></div>
+    </div>
+  </section>
+</div>
+
+<!-- 签收 -->
+<div class="mask hidden" id="dlg-sign">
+  <div class="modal">
+    <div class="modal-h">签收 <span class="muted mono" id="d1-id" style="font-weight:400"></span>
+      <button class="modal-x" onclick="closeDlg('dlg-sign')">✕</button></div>
+    <div class="modal-b">
+      <div class="grid2" id="d1-readonly"></div>
+      <div class="row2">
+        <div class="form-row"><label><span class="req">*</span>实际到货时间</label><input class="txt" id="d1-arrive" type="datetime-local"></div>
+        <div class="form-row"><label><span class="req">*</span>签收时间</label><input class="txt" id="d1-sign" type="datetime-local"></div>
+      </div>
+      <div class="row2">
+        <div class="form-row"><label><span class="req">*</span>签收人</label><input class="txt" id="d1-signer" maxlength="60"></div>
+        <div class="form-row"><label>签收人电话</label><input class="txt" id="d1-phone" maxlength="30" placeholder="选填"></div>
+      </div>
+      <div class="form-row"><label><span class="req">*</span>签收结果</label>
+        <select class="sel" id="d1-result" onchange="toggleD1Except()"><option>正常</option><option>异常</option></select></div>
+      <div id="d1-except" class="hidden">
+        <div class="row2">
+          <div class="form-row"><label><span class="req">*</span>异常类型</label>
+            <select class="sel" id="d1-etype"></select></div>
+          <div class="form-row"><label><span class="req">*</span>异常件数</label><input class="txt" id="d1-epcs" type="number" min="1" step="1"></div>
+        </div>
+        <div class="form-row"><label><span class="req">*</span>异常说明</label><textarea class="txt" id="d1-edesc" maxlength="200" placeholder="必填，≤200 字；明细见异常记录"></textarea></div>
+        <div class="form-row"><label>责任方（初判）</label>
+          <select class="sel" id="d1-eresp"><option>待定</option><option>承运商</option><option>收货方</option><option>发货方</option></select></div>
+      </div>
+      <div class="form-row"><label>回单影像</label>
+        <div class="fctrl"><input type="file" id="d1-file" multiple accept=".jpg,.jpeg,.png,.pdf" class="hidden" onchange="pickD1Files(this)">
+          <button class="btn sm" onclick="document.getElementById('d1-file').click()">选择文件</button>
+          <span class="hint">最多 9 个、单个 ≤10MB、jpg/png/pdf；非必传</span></div>
+        <div class="filelist" id="d1-files"></div>
+      </div>
+      <div class="form-row"><label>签收备注</label><input class="txt" id="d1-remark" maxlength="200" placeholder="选填"></div>
+      <div class="hint">与运输任务【签收确认】共用同一实现。确认后回单→已签收（异常→签收异常）、任务→已签收、车辆→空闲，并发布「回单签收」事件供 BMS。</div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-sign')">取消</button>
+      <button class="btn primary" onclick="saveSign()">确认签收</button></div>
+  </div>
+</div>
+
+<!-- 撤销签收 -->
+<div class="mask hidden" id="dlg-revoke">
+  <div class="modal">
+    <div class="modal-h">撤销签收 <span class="muted mono" id="d2-id" style="font-weight:400"></span>
+      <button class="modal-x" onclick="closeDlg('dlg-revoke')">✕</button></div>
+    <div class="modal-b">
+      <div id="d2-orig"></div>
+      <div class="warn">撤销后：任务回「运输中」、关联计划与 OMS 订单状态回退、可凭原回单号重新签收；车辆已回空闲，不随撤销回占；原签收信息、异常记录与附件全部保留，并发布「回单撤销」事件供 BMS 冲销。</div>
+      <div class="form-row" style="margin-top:12px"><label><span class="req">*</span>撤销原因</label>
+        <textarea class="txt" id="d2-reason" maxlength="200" placeholder="必填，≤200 字；记录操作人、时间与原因"></textarea></div>
+      <div class="hint">仅任务已签收（未结案）且回单未结算可撤销；已结算须联系结算员冲销（Q10）。</div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-revoke')">取消</button>
+      <button class="btn primary" onclick="saveRevoke()">确认撤销</button></div>
+  </div>
+</div>
+
+<!-- 异常录入 -->
+<div class="mask hidden" id="dlg-except">
+  <div class="modal">
+    <div class="modal-h">签收异常录入 <span class="muted mono" id="d3-id" style="font-weight:400"></span>
+      <button class="modal-x" onclick="closeDlg('dlg-except')">✕</button></div>
+    <div class="modal-b">
+      <div id="d3-info"></div>
+      <div class="row2">
+        <div class="form-row"><label><span class="req">*</span>异常类型</label>
+          <select class="sel" id="d3-type"></select></div>
+        <div class="form-row"><label><span class="req">*</span>异常件数</label><input class="txt" id="d3-pcs" type="number" min="1" step="1"></div>
+      </div>
+      <div class="form-row"><label><span class="req">*</span>异常说明</label><textarea class="txt" id="d3-desc" maxlength="200" placeholder="必填，≤200 字"></textarea></div>
+      <div class="form-row"><label>关联箱标签号（选填）</label><input class="txt" id="d3-label" placeholder="须属于本回单，多个以分号分隔"><div class="hint">用于异常箱级归属；一期不做扫码核对（R-TM110）</div></div>
+      <div class="row2">
+        <div class="form-row"><label>责任方（初判）</label>
+          <select class="sel" id="d3-resp"><option>待定</option><option>承运商</option><option>收货方</option><option>发货方</option></select></div>
+        <div class="form-row"><label>异常凭证</label>
+          <div class="fctrl"><input type="file" id="d3-file" multiple accept=".jpg,.jpeg,.png,.pdf" class="hidden" onchange="pickD3Files(this)">
+            <button class="btn sm" onclick="document.getElementById('d3-file').click()">选择文件</button></div></div>
+      </div>
+      <div class="filelist" id="d3-files"></div>
+      <div class="hint">异常记录只增不删、提交后只读；货差单生成与定责索赔由货差管理另册承接（Q12）。</div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-except')">取消</button>
+      <button class="btn primary" onclick="saveExcept()">保存异常</button></div>
+  </div>
+</div>
+
+<!-- 附件管理 -->
+<div class="mask hidden" id="dlg-att">
+  <div class="modal wide">
+    <div class="modal-h">附件管理 <span class="muted mono" id="d4-id" style="font-weight:400"></span>
+      <button class="modal-x" onclick="closeDlg('dlg-att')">✕</button></div>
+    <div class="modal-b" style="padding:0">
+      <div style="padding:14px 16px 0">
+        <div class="upzone" id="d4-upzone">
+          <div>回单原件、异常凭证集中管理 · 最多 9 个、单个 ≤10MB、jpg/png/pdf</div>
+          <div style="margin-top:8px">
+            <input type="file" id="att-file" multiple accept=".jpg,.jpeg,.png,.pdf" class="hidden" onchange="uploadAtt(this)">
+            <button class="btn sm" id="d4-upload-btn" onclick="document.getElementById('att-file').click()">上传附件</button>
+          </div>
+        </div>
+        <div class="hint" id="d4-tip" style="margin-bottom:8px"></div>
+      </div>
+      <table><thead><tr><th>#</th><th>文件名</th><th>类型</th><th>大小</th><th>来源</th><th>上传人 / 时间</th><th style="width:170px">操作</th></tr></thead>
+        <tbody id="d4-body"></tbody></table>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-att')">关闭</button></div>
+  </div>
+</div>
+
+<!-- 导出 -->
+<div class="mask hidden" id="dlg-export">
+  <div class="modal">
+    <div class="modal-h">导出回单 <button class="modal-x" onclick="closeDlg('dlg-export')">✕</button></div>
+    <div class="modal-b">
+      <div class="form-row"><label><span class="req">*</span>导出范围</label>
+        <select class="sel" id="d5-scope"><option>当前查询条件结果</option><option>当前页勾选（演示取全部）</option></select></div>
+      <div class="form-row"><label>导出格式</label><select class="sel" id="d5-fmt"><option>Excel（.xlsx）</option></select></div>
+      <div class="hint">异步导出至下载中心获取；导出列与列表一致，另附关联计划号、订单号、异常件数、里程来源、结算单号，文件含操作人与导出时间水印。</div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-export')">取消</button>
+      <button class="btn primary" onclick="saveExport()">确认导出</button></div>
+  </div>
+</div>
+
+<!-- 里程修正 -->
+<div class="mask hidden" id="dlg-mile">
+  <div class="modal">
+    <div class="modal-h">里程修正 <span class="muted mono" id="d6-id" style="font-weight:400"></span>
+      <button class="modal-x" onclick="closeDlg('dlg-mile')">✕</button></div>
+    <div class="modal-b">
+      <div class="grid2" id="d6-info"></div>
+      <div class="form-row"><label><span class="req">*</span>修正后里程（km）</label>
+        <input class="txt" id="d6-value" type="number" min="0" step="0.1" placeholder="≥0，保留 1 位小数"></div>
+      <div class="form-row"><label><span class="req">*</span>修正原因</label>
+        <textarea class="txt" id="d6-reason" maxlength="200" placeholder="必填，≤200 字"></textarea></div>
+      <div class="warn">修正后「里程来源」置为人工录入并留痕；Q13（里程按路线还是轨迹计费）尚未确定，本操作仅维护 TMS 侧取数值，不替代 BMS 费率合同的计费口径。</div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-mile')">取消</button>
+      <button class="btn primary" onclick="saveMileage()">确认修正</button></div>
+  </div>
+</div>
+
+<!-- 预览 -->
+<div class="mask hidden" id="dlg-prev">
+  <div class="modal">
+    <div class="modal-h">附件预览 <button class="modal-x" onclick="closeDlg('dlg-prev')">✕</button></div>
+    <div class="modal-b">
+      <div class="mono" id="prev-name" style="margin-bottom:10px"></div>
+      <div style="height:260px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);background:var(--line-soft)">
+        演示：图片 / PDF 在浏览器内在线预览
+      </div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-prev')">关闭</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ========== 演示数据（模拟，非真实业务数据） ========== */
+const NOW='2026-11-28 15:30';
+const NOW_LOCAL='2026-11-28T15:30';
+const ME={sched:'张调度',carrier:'王操作员',fin:'李结算',base:'李主管'};
+const MY_CARRIER='宏图物流';
+const EX_TYPES=['外包装破损','货物短少','货物多交','货物错发','拒收','其他']; // DICT-033
+let role='sched';
+let currentId=null;
+let d1Files=[],d3Files=[];
+
+let records=[
+  {
+    id:'POD-20261128-0001', task:'TT-20261128-0101', plate:'浙A·12345', driver:'王师傅', carrier:'宏图物流',
+    status:'已签收', result:'正常', taskStatus:'已签收',
+    from:'宁波北仑仓', to:'金华金东一厂', fromCode:'ADDR-10021', toCode:'ADDR-20015',
+    route:'RT-001 北仑→金东一厂干线', mileage:186.0, mileSrc:'路线标准里程', mRoute:186.0, mTrack:188.4,
+    settle:'未结算', settleNo:'', arriveTime:'2026-11-28 09:55', signTime:'2026-11-28 10:20',
+    signBy:'李仓管（金东一厂收货）', signPhone:'138-0000-1234', signCount:1, revokeCount:0, revokeReason:'', remark:'',
+    plans:[{id:'TP-20261127-0007', oms:'OM-20261127-0012', status:'已完成', ps:'2026-11-28 08:00 ~ 10:00', ds:'2026-11-28 14:00 ~ 16:00', pcs:60}],
+    orders:[
+      {oms:'OM-20261127-0012', oln:1, plan:'TP-20261127-0007', line:1, mat:'MAT-10021 前保险杠', danger:'否', pkg:'PKG-001 周转箱', pcs:20, vol:7.6, gw:550, exPcs:0},
+      {oms:'OM-20261127-0013', oln:1, plan:'TP-20261127-0007', line:2, mat:'MAT-10035 后视镜', danger:'否', pkg:'PKG-002 纸箱', pcs:20, vol:7.0, gw:475, exPcs:0},
+      {oms:'OM-20261127-0014', oln:1, plan:'TP-20261127-0007', line:3, mat:'MAT-10042 车灯', danger:'否', pkg:'PKG-003 料架', pcs:20, vol:8.2, gw:575, exPcs:0}
+    ],
+    exceptions:[],
+    atts:[
+      {name:'回单原件-金东一厂-20261128.pdf', type:'回单原件', size:'1.8MB', src:'WMS回传', by:'王操作员', at:'2026-11-28 10:22'},
+      {name:'签收现场-01.jpg', type:'回单原件', size:'860KB', src:'WMS回传', by:'王操作员', at:'2026-11-28 10:22'},
+      {name:'签收现场-02.jpg', type:'回单原件', size:'912KB', src:'WMS回传', by:'王操作员', at:'2026-11-28 10:23'}
+    ],
+    logs:[
+      {t:'回单创建（随运输任务生成）', m:'2026-11-27 18:40 · 系统 · 配载确认生成任务 TT-20261128-0101', hl:false},
+      {t:'到达卸货点', m:'2026-11-28 09:55 · GPS识别 · 金华金东一厂电子围栏', hl:false},
+      {t:'签收完成', m:'2026-11-28 10:20 · 王操作员 · 签收人李仓管；签收结果正常', hl:false},
+      {t:'附件上传', m:'2026-11-28 10:23 · 王操作员 · 3 个附件，回单齐备=是', hl:true}
+    ]
+  },
+  {
+    id:'POD-20261128-0002', task:'TT-20261128-0102', plate:'浙G·33333', driver:'陈师傅', carrier:'宏图物流',
+    status:'回传异常', result:'', taskStatus:'已签收',
+    from:'金华金东一厂', to:'杭州钱塘工厂', fromCode:'ADDR-20015', toCode:'ADDR-30022',
+    route:'RT-003 金东→钱塘调拨线', mileage:128.5, mileSrc:'轨迹里程', mRoute:126.0, mTrack:128.5,
+    settle:'未结算', settleNo:'', arriveTime:'2026-11-28 14:40', signTime:'',
+    signBy:'', signPhone:'', signCount:0, revokeCount:0, revokeReason:'', remark:'',
+    plans:[{id:'TP-20261127-0011', oms:'OM-20261127-0033', status:'已发运', ps:'2026-11-28 08:00 ~ 10:00', ds:'2026-11-28 14:00 ~ 17:00', pcs:100}],
+    orders:[
+      {oms:'OM-20261127-0033', oln:1, plan:'TP-20261127-0011', line:1, mat:'MAT-30001 KD散件A', danger:'否', pkg:'PKG-020 纸箱', pcs:60, vol:19.2, gw:1560, exPcs:0},
+      {oms:'OM-20261127-0034', oln:1, plan:'TP-20261127-0011', line:2, mat:'MAT-30002 KD散件B', danger:'否', pkg:'PKG-020 纸箱', pcs:40, vol:13.0, gw:1040, exPcs:0}
+    ],
+    exceptions:[],
+    atts:[],
+    logs:[
+      {t:'回单创建（随运输任务生成）', m:'2026-11-27 19:05 · 系统 · 配载确认生成任务 TT-20261128-0102', hl:false},
+      {t:'提货发车', m:'2026-11-28 08:12 · 陈师傅 · 提货确认', hl:false},
+      {t:'到达卸货点', m:'2026-11-28 14:40 · GPS识别 · 杭州钱塘工厂电子围栏', hl:true}
+    ]
+  },
+  {
+    id:'POD-20261128-0003', task:'TT-20261128-0103', plate:'浙B·66666', driver:'刘师傅', carrier:'宏图物流',
+    status:'签收异常', result:'异常', taskStatus:'已签收',
+    from:'上海嘉定仓', to:'金华金东二厂', fromCode:'ADDR-11008', toCode:'ADDR-20031',
+    route:'RT-011 上海西北→金义区域线', mileage:312.0, mileSrc:'路线标准里程', mRoute:312.0, mTrack:315.6,
+    settle:'未结算', settleNo:'', arriveTime:'2026-11-28 10:40', signTime:'2026-11-28 11:02',
+    signBy:'周主管（金东二厂收货）', signPhone:'139-0000-5678', signCount:1, revokeCount:0, revokeReason:'', remark:'外箱破损 2 箱、短少 1 箱，已拍照留证',
+    plans:[{id:'TP-20261127-0015', oms:'OM-20261127-0041', status:'已完成', ps:'2026-11-28 06:00 ~ 08:00', ds:'2026-11-28 15:00 ~ 17:00', pcs:60}],
+    orders:[
+      {oms:'OM-20261127-0041', oln:1, plan:'TP-20261127-0015', line:1, mat:'MAT-20011 电驱总成', danger:'否', pkg:'PKG-010 专用料架', pcs:40, vol:14.2, gw:1050, exPcs:2},
+      {oms:'OM-20261127-0042', oln:1, plan:'TP-20261127-0015', line:2, mat:'MAT-20012 电机控制器', danger:'否', pkg:'PKG-011 纸箱', pcs:20, vol:6.8, gw:430, exPcs:1}
+    ],
+    exceptions:[
+      {no:1, type:'外包装破损', pcs:2, desc:'料架左前侧两箱外箱破裂，内件外观完好', resp:'承运商', by:'王操作员', at:'2026-11-28 11:05', state:'待处理'},
+      {no:2, type:'货物短少', pcs:1, desc:'清单 60 箱，实收 59 箱，缺 1 箱控制器', resp:'待定', by:'王操作员', at:'2026-11-28 11:08', state:'待处理'}
+    ],
+    atts:[
+      {name:'回单原件-金东二厂-20261128.pdf', type:'回单原件', size:'2.1MB', src:'WMS回传', by:'王操作员', at:'2026-11-28 11:06'},
+      {name:'异常现场-破损.jpg', type:'异常凭证', size:'734KB', src:'异常录入', by:'王操作员', at:'2026-11-28 11:08'}
+    ],
+    logs:[
+      {t:'回单创建（随运输任务生成）', m:'2026-11-27 20:10 · 系统 · 配载确认生成任务 TT-20261128-0103', hl:false},
+      {t:'到达卸货点', m:'2026-11-28 10:40 · GPS识别 · 金华金东二厂电子围栏', hl:false},
+      {t:'签收完成（异常）', m:'2026-11-28 11:02 · 王操作员 · 签收人周主管；结果异常', hl:false},
+      {t:'异常录入', m:'2026-11-28 11:05 · 王操作员 · 外包装破损 2 件', hl:false},
+      {t:'异常录入', m:'2026-11-28 11:08 · 王操作员 · 货物短少 1 件', hl:true}
+    ]
+  },
+  {
+    id:'POD-20261127-0004', task:'TT-20261127-0015', plate:'浙A·88888', driver:'赵师傅', carrier:'誉鼎物流',
+    status:'已签收', result:'正常', taskStatus:'已完成',
+    from:'杭州萧山仓', to:'金华备件仓', fromCode:'ADDR-12007', toCode:'ADDR-20088',
+    route:'RT-004 萧山→金华备件线', mileage:210.0, mileSrc:'路线标准里程', mRoute:210.0, mTrack:209.2,
+    settle:'已结算', settleNo:'BX-20261128-0031', arriveTime:'2026-11-27 14:50', signTime:'2026-11-27 15:10',
+    signBy:'备件仓沈', signPhone:'137-0000-9900', signCount:1, revokeCount:0, revokeReason:'', remark:'',
+    plans:[{id:'TP-20261126-0004', oms:'OM-20261125-0088', status:'已完成', ps:'2026-11-27 07:00 ~ 09:00', ds:'2026-11-27 13:00 ~ 15:00', pcs:50}],
+    orders:[{oms:'OM-20261125-0088', oln:1, plan:'TP-20261126-0004', line:1, mat:'MAT-40008 螺旋弹簧', danger:'否', pkg:'PKG-030 编织袋', pcs:50, vol:12.5, gw:900, exPcs:0}],
+    exceptions:[],
+    atts:[
+      {name:'回单原件-备件仓-20261127.pdf', type:'回单原件', size:'1.5MB', src:'WMS回传', by:'赵师傅', at:'2026-11-27 15:12'},
+      {name:'签收现场.jpg', type:'回单原件', size:'690KB', src:'WMS回传', by:'赵师傅', at:'2026-11-27 15:13'}
+    ],
+    logs:[
+      {t:'回单创建（随运输任务生成）', m:'2026-11-26 07:30 · 系统 · 配载确认生成任务 TT-20261127-0015', hl:false},
+      {t:'签收完成', m:'2026-11-27 15:10 · 赵师傅 · 签收人沈；结果正常', hl:false},
+      {t:'任务结案', m:'2026-11-27 15:40 · 李调度 · 任务已完成', hl:false},
+      {t:'结算回写', m:'2026-11-28 09:20 · BMS · 凭证 BX-20261128-0031，结算状态=已结算', hl:true}
+    ]
+  },
+  {
+    id:'POD-20261127-0005', task:'TT-20261127-0018', plate:'浙A·12345', driver:'王师傅', carrier:'宏图物流',
+    status:'已撤销', result:'', taskStatus:'运输中',
+    from:'宁波北仑仓', to:'金华金东一厂', fromCode:'ADDR-10021', toCode:'ADDR-20015',
+    route:'', mileage:null, mileSrc:'未取值', mRoute:null, mTrack:null,
+    settle:'未结算', settleNo:'', arriveTime:'2026-11-27 08:50', signTime:'2026-11-27 09:10',
+    signBy:'李仓管（金东一厂收货）', signPhone:'138-0000-1234', signCount:1, revokeCount:1,
+    revokeReason:'签收日期录入错误，实际签收为 11-27 09:10，需更正后重新签收', remark:'',
+    plans:[{id:'TP-20261126-0008', oms:'OM-20261126-0061', status:'已发运', ps:'2026-11-27 07:00 ~ 09:00', ds:'2026-11-27 14:00 ~ 16:00', pcs:40}],
+    orders:[{oms:'OM-20261126-0061', oln:1, plan:'TP-20261126-0008', line:1, mat:'MAT-10021 前保险杠', danger:'否', pkg:'PKG-001 周转箱', pcs:40, vol:15.2, gw:1100, exPcs:0}],
+    exceptions:[],
+    atts:[{name:'回单原件-金东一厂-20261127.pdf', type:'回单原件', size:'1.7MB', src:'WMS回传', by:'王操作员', at:'2026-11-27 09:12'}],
+    logs:[
+      {t:'回单创建（随运输任务生成）', m:'2026-11-26 18:10 · 系统 · 配载确认生成任务 TT-20261127-0018', hl:false},
+      {t:'签收完成', m:'2026-11-27 09:10 · 王操作员 · 签收人李仓管', hl:false},
+      {t:'撤销签收', m:'2026-11-27 09:35 · 张调度 · 原因：签收日期录入错误；任务回运输中', hl:true}
+    ]
+  },
+  {
+    id:'POD-20261127-0006', task:'TT-20261127-0021', plate:'浙G·33333', driver:'陈师傅', carrier:'宏图物流',
+    status:'已作废', result:'', taskStatus:'已取消',
+    from:'杭州萧山仓', to:'金华金东二厂', fromCode:'ADDR-12007', toCode:'ADDR-20031',
+    route:'RT-004 萧山→金华备件线', mileage:196.0, mileSrc:'路线标准里程', mRoute:196.0, mTrack:null,
+    settle:'未结算', settleNo:'', arriveTime:'', signTime:'',
+    signBy:'', signPhone:'', signCount:0, revokeCount:0, revokeReason:'', remark:'',
+    plans:[{id:'TP-20261126-0021', oms:'OM-20261126-0077', status:'部分配载', ps:'2026-11-27 10:00 ~ 12:00', ds:'2026-11-27 16:00 ~ 18:00', pcs:30}],
+    orders:[{oms:'OM-20261126-0077', oln:1, plan:'TP-20261126-0021', line:1, mat:'MAT-40008 螺旋弹簧', danger:'否', pkg:'PKG-030 编织袋', pcs:30, vol:7.5, gw:540, exPcs:0}],
+    exceptions:[],atts:[],
+    logs:[
+      {t:'回单创建（随运输任务生成）', m:'2026-11-26 20:00 · 系统', hl:false},
+      {t:'回单作废', m:'2026-11-27 08:15 · 系统 · 配载工作台取消配载，任务已取消', hl:true}
+    ]
+  },
+  {
+    id:'POD-20261128-0008', task:'TT-20261128-0120', plate:'浙B·55555', driver:'赵师傅', carrier:'誉鼎物流',
+    status:'回传异常', result:'', taskStatus:'已签收',
+    from:'上海嘉定仓', to:'金华金东二厂', fromCode:'ADDR-11008', toCode:'ADDR-20031',
+    route:'RT-011 上海西北→金义区域线', mileage:310.0, mileSrc:'路线标准里程', mRoute:310.0, mTrack:null,
+    settle:'未结算', settleNo:'', arriveTime:'2026-11-28 13:10', signTime:'',
+    signBy:'', signPhone:'', signCount:0, revokeCount:0, revokeReason:'', remark:'',
+    plans:[{id:'TP-20261127-0022', oms:'OM-20261127-0055', status:'已发运', ps:'2026-11-28 06:00 ~ 08:00', ds:'2026-11-28 13:00 ~ 15:00', pcs:70}],
+    orders:[{oms:'OM-20261127-0055', oln:1, plan:'TP-20261127-0022', line:1, mat:'MAT-20011 电驱总成', danger:'否', pkg:'PKG-010 专用料架', pcs:70, vol:24.5, gw:1840, exPcs:0}],
+    exceptions:[],atts:[],
+    logs:[
+      {t:'回单创建（随运输任务生成）', m:'2026-11-27 20:30 · 系统', hl:false},
+      {t:'到达卸货点', m:'2026-11-28 13:10 · GPS识别 · 金华金东二厂电子围栏', hl:true}
+    ]
+  },
+  {
+    id:'POD-20261128-0009', task:'TT-20261128-0125', plate:'浙A·88888', driver:'赵师傅', carrier:'誉鼎物流',
+    status:'已签收', result:'正常', taskStatus:'已签收',
+    from:'杭州萧山仓', to:'金华备件仓', fromCode:'ADDR-12007', toCode:'ADDR-20088',
+    route:'RT-004 萧山→金华备件线', mileage:212.0, mileSrc:'轨迹里程', mRoute:210.0, mTrack:212.0,
+    settle:'未结算', settleNo:'', arriveTime:'2026-11-28 09:30', signTime:'2026-11-28 09:48',
+    signBy:'备件仓沈', signPhone:'137-0000-9900', signCount:1, revokeCount:0, revokeReason:'', remark:'',
+    plans:[{id:'TP-20261127-0028', oms:'OM-20261127-0090', status:'已完成', ps:'2026-11-28 07:00 ~ 09:00', ds:'2026-11-28 12:00 ~ 14:00', pcs:45}],
+    orders:[{oms:'OM-20261127-0090', oln:1, plan:'TP-20261127-0028', line:1, mat:'MAT-40008 螺旋弹簧', danger:'否', pkg:'PKG-030 编织袋', pcs:45, vol:11.2, gw:810, exPcs:0}],
+    exceptions:[],
+    atts:[{name:'回单原件-备件仓-20261128.pdf', type:'回单原件', size:'1.4MB', src:'WMS回传', by:'赵师傅', at:'2026-11-28 09:50'}],
+    logs:[
+      {t:'回单创建（随运输任务生成）', m:'2026-11-27 21:00 · 系统', hl:false},
+      {t:'签收完成', m:'2026-11-28 09:48 · 赵师傅 · 签收人沈；结果正常', hl:true}
+    ]
+  }
+];
+
+/* ========== 权限与取数 ========== */
+/* ===== V1.4：箱标签继承（模拟，回单侧只读） ===== */
+records.forEach(r=>{
+  r.orders.forEach(o=>{
+    const n=Math.min(Number(o.pcs)||0,6); // 演示：每行最多生成 6 个标签
+    o.labels=Array.from({length:n},(_,i)=>({
+      code:`BL-${o.oms.replace(/[^0-9]/g,'').slice(-6)}-${String(o.oln).padStart(2,'0')}-${String(i+1).padStart(3,'0')}`,
+      ex:i<(Number(o.exPcs)||0),
+      note:i===0?'首箱':''
+    }));
+  });
+});
+const labelsOf=r=>r.orders.flatMap(o=>(o.labels||[]).map(x=>({...x,o})));
+const labelCount=r=>labelsOf(r).length;
+const exLabelCount=r=>{
+  const set=new Set(labelsOf(r).filter(x=>x.ex).map(x=>x.code));
+  (r.exceptions||[]).forEach(e=>(e.labels||[]).forEach(c=>set.add(c)));
+  return set.size;
+};
+function labelStatusFor(r){
+  if(r.status==='已作废')return '已作废';
+  if(r.status==='待签收'||r.status==='已撤销')return '在途';
+  return r.result==='异常'?'签收异常':'已签收';
+}
+function labelSignFor(r,x){
+  if(['已签收','签收异常'].includes(r.status))return x.ex?'异常':'正常';
+  return '未签收';
+}
+function ledgerStatusTag(s){
+  const m={'在途':'yellow','已签收':'green','签收异常':'red','已作废':'gray'};
+  return `<span class="tag ${m[s]||'gray'}">${esc(s)}</span>`;
+}
+function labelTrace(code){
+  return `<a class="link" href="PRD-TM-013-箱标签追溯-原型（二期）.html?label=${encodeURIComponent(code)}" target="_blank">追溯</a>`;
+}
+
+function scoped(){ return role==='carrier' ? records.filter(r=>r.carrier===MY_CARRIER) : records.slice(); }
+function own(r){ return role!=='carrier' || r.carrier===MY_CARRIER; }
+function isOps(){ return role==='sched'||role==='carrier'; }
+function canSign(r){ return isOps()&&own(r)&&((r.status==='回传异常'&&r.taskStatus==='已签收')||(r.status==='已撤销'&&r.taskStatus==='运输中')); }
+function canRevoke(r){ return isOps()&&own(r)&&['已签收','签收异常'].includes(r.status)&&r.taskStatus==='已签收'&&r.settle==='未结算'; }
+function canExcept(r){ return isOps()&&own(r)&&['已签收','签收异常'].includes(r.status)&&r.settle==='未结算'; }
+function canUpload(r){ return isOps()&&own(r)&&['已签收','签收异常'].includes(r.status)&&r.settle==='未结算'; }
+function canMileage(r){ return role==='sched'&&r.settle==='未结算'&&r.status!=='已作废'; }
+function canExport(){ return role!=='fin'; }
+function signedPcs(r){ return r.orders.reduce((s,o)=>s+o.pcs,0); }
+function exPcs(r){ return r.exceptions.reduce((s,e)=>s+e.pcs,0); }
+function cur(){ return records.find(r=>r.id===currentId); }
+
+/* ========== 通用 ========== */
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function statusTag(s){
+  const map={'待签收':'gray','已签收':'green','签收异常':'red','已撤销':'yellow','已作废':'gray','回传异常':'red'};
+  return `<span class="tag ${map[s]||'gray'}">${esc(s)}</span>`;
+}
+function resultTag(v){
+  if(!v) return '<span class="muted">—</span>';
+  return `<span class="tag ${v==='异常'?'red':'green'}">${esc(v)}</span>`;
+}
+function settleTag(v){
+  return `<span class="tag ${v==='已结算'?'blue':'gray'}">${esc(v)}</span>`;
+}
+function srcTag(v){
+  const map={'路线标准里程':'green','轨迹里程':'blue','人工录入':'yellow','未取值':'gray'};
+  return `<span class="tag ${map[v]||'gray'}">${esc(v)}</span>`;
+}
+function kv(k,v){return `<div class="kv"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`;}
+function toast(msg,type){
+  const box=document.getElementById('toast');
+  const el=document.createElement('div'); el.className='t '+(type||''); el.textContent=msg;
+  box.appendChild(el); setTimeout(()=>el.remove(),2800);
+}
+function openDlg(id){document.getElementById(id).classList.remove('hidden');}
+function closeDlg(id){document.getElementById(id).classList.add('hidden');}
+function showTab(t){
+  if(t==='p2'&&!currentId){toast('请先从列表打开一张回单','err');return;}
+  document.getElementById('screen-p1').classList.toggle('hidden',t!=='p1');
+  document.getElementById('screen-p2').classList.toggle('hidden',t!=='p2');
+  document.getElementById('tab-p1').classList.toggle('active',t==='p1');
+  document.getElementById('tab-p2').classList.toggle('active',t==='p2');
+}
+function p2tab(t){
+  ['info','docs','att','log'].forEach(k=>{
+    document.getElementById('pane-'+k).classList.toggle('hidden',k!==t);
+    document.getElementById('itab-'+k).classList.toggle('active',k===t);
+  });
+}
+
+/* ========== 列表 ========== */
+function renderStats(){
+  const base=scoped();
+  const keys=['总计','待签收','回传异常','已签收','签收异常','已撤销','已作废'];
+  const active=document.getElementById('q-status').value||'总计';
+  document.getElementById('stats').innerHTML=keys.map(k=>{
+    const n=k==='总计'?base.length:base.filter(r=>r.status===k).length;
+    return `<div class="stat ${active===k?'active':''}" onclick="pickStat('${k}')">
+      <div class="l">${k}</div><div class="n">${n}</div></div>`;
+  }).join('');
+}
+function pickStat(k){
+  document.getElementById('q-status').value=(k==='总计'?'':k);
+  renderList();
+}
+function mileageCell(r){
+  if(r.mileage==null) return '<span class="tag yellow" title="未取到值，不阻断签收，可由调度修正">待补</span>';
+  return `<div class="mono">${r.mileage.toFixed(1)} km</div><div class="muted" style="font-size:11px">${esc(r.mileSrc)}</div>`;
+}
+function renderList(){
+  renderStats();
+  const q={
+    id:val('q-id'),task:val('q-task'),plate:val('q-plate'),oms:val('q-oms'),plan:val('q-plan'),
+    status:val('q-status'),result:val('q-result'),settle:val('q-settle'),signer:val('q-signer'),
+    from:val('q-date-from'),to:val('q-date-to'),carr:val('q-carr'),
+    fromPlace:val('q-fromplace'),toPlace:val('q-toplace'),ready:val('q-ready'),label:val('q-label')
+  };
+  const rows=scoped().filter(r=>{
+    const signDate=r.signTime?r.signTime.slice(0,10):'';
+    return (!q.id||r.id.includes(q.id)) &&
+      (!q.task||r.task.includes(q.task)) &&
+      (!q.plate||r.plate.includes(q.plate)) &&
+      (!q.oms||r.orders.some(o=>o.oms.includes(q.oms))) &&
+      (!q.plan||r.plans.some(p=>p.id.includes(q.plan))) &&
+      (!q.status||r.status===q.status) &&
+      (!q.result||r.result===q.result) &&
+      (!q.settle||r.settle===q.settle) &&
+      (!q.signer||(r.signBy||'').includes(q.signer)) &&
+      (!q.from||(signDate&&signDate>=q.from)) &&
+      (!q.to||(signDate&&signDate<=q.to)) &&
+      (!q.carr||r.carrier.includes(q.carr)) &&
+      (!q.fromPlace||r.from.includes(q.fromPlace)) &&
+      (!q.toPlace||r.to.includes(q.toPlace)) &&
+      (!q.ready||(q.ready==='是'?r.atts.length>0:r.atts.length===0)) &&
+      (!q.label||r.orders.some(o=>(o.labels||[]).some(x=>x.code===q.label)));
+  });
+  document.getElementById('p1-count').textContent=`（共 ${rows.length} 条）`;
+  document.getElementById('pager-text').textContent=`共 ${rows.length} 条 · 每页 10 条 · 第 1/1 页`;
+  const body=document.getElementById('p1-body');
+  if(!rows.length){body.innerHTML='<tr><td class="empty" colspan="16">暂无匹配的回单</td></tr>';return;}
+  body.innerHTML=rows.map(r=>{
+    const signDate=r.signTime?r.signTime.slice(0,10):'';
+    const signClock=r.signTime?r.signTime.slice(11,16):'';
+    return `<tr>
+      <td><a class="link mono" href="javascript:void(0)" onclick="openDetail('${r.id}')">${esc(r.id)}</a></td>
+      <td>${statusTag(r.status)}${r.result?`<div style="margin-top:3px">${resultTag(r.result)}</div>`:''}</td>
+      <td class="mono">${esc(r.task)}</td>
+      <td>${esc(r.plate)}<div class="muted" style="font-size:11px">${esc(r.driver)}</div></td>
+      <td style="white-space:nowrap">${esc(r.carrier)}</td>
+      <td class="muted" style="font-size:12px">${r.plans.length} 计划 / ${r.orders.length} 订单</td>
+      <td><div class="ellip" style="max-width:185px" title="${esc(r.from)} → ${esc(r.to)}">${esc(r.from)} → ${esc(r.to)}</div></td>
+      <td>${mileageCell(r)}</td>
+      <td>${signDate?`${esc(signDate)}<div class="muted" style="font-size:11px">${esc(signClock)}</div>`:'<span class="muted">—</span>'}</td>
+      <td>${r.signBy?esc(r.signBy.split('（')[0]):'<span class="muted">—</span>'}</td>
+      <td>${r.exceptions.length?`<span class="tag red">${exPcs(r)} 件</span>`:'<span class="muted">—</span>'}</td>
+      <td>${labelCount(r)?`<span class="mono">${labelCount(r)}</span> 个`:'<span class="muted">—</span>'}</td>
+      <td>${exLabelCount(r)?`<span class="tag red">${exLabelCount(r)}</span>`:'<span class="muted">—</span>'}</td>
+      <td>${r.atts.length?`<span class="tag green">${r.atts.length} 个</span>`:'<span class="tag yellow" title="回单未上传">未上传</span>'}</td>
+      <td>${settleTag(r.settle)}${r.taskStatus==='已完成'?'<div class="muted" style="font-size:11px;margin-top:2px">任务已结案</div>':''}</td>
+      <td><div class="c-act">
+        <button class="act" onclick="openDetail('${r.id}')">详情</button>
+        <button class="act" onclick="openSign('${r.id}')" ${canSign(r)?'':'disabled'} title="${canSign(r)?'补录/重签':'仅回传异常或已撤销可人工处理'}">补录/重签</button>
+        <button class="act" onclick="openRevoke('${r.id}')" ${canRevoke(r)?'':'disabled'} title="${canRevoke(r)?'撤销签收':r.settle==='已结算'?'该回单已结算，不可撤销签收':'仅已签收/签收异常、任务已签收未结案且未结算可撤销'}">撤销</button>
+        <button class="act" onclick="openExcept('${r.id}')" ${canExcept(r)?'':'disabled'} title="${canExcept(r)?'签收异常录入':r.settle==='已结算'?'该回单已结算，不可录入异常':'仅已签收/签收异常且未结算可录入'}">异常</button>
+        <button class="act" onclick="openAttach('${r.id}')">附件</button>
+        <button class="act" onclick="openMileage('${r.id}')" ${canMileage(r)?'':'disabled'} title="${role!=='sched'?'仅调度可修正里程':r.settle==='已结算'?'该回单已结算，不可修正里程':'里程修正'}">里程</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+function val(id){const el=document.getElementById(id);return el?el.value.trim():'';}
+function resetQuery(){
+  ['q-id','q-task','q-plate','q-oms','q-plan','q-status','q-result','q-settle','q-signer','q-date-from','q-date-to','q-carr','q-fromplace','q-toplace','q-ready','q-label']
+    .forEach(id=>document.getElementById(id).value='');
+  renderList();
+}
+function renderAll(){renderList();if(currentId&&!document.getElementById('screen-p2').classList.contains('hidden'))openDetail(currentId);}
+function switchRole(v){
+  role=v;
+  document.getElementById('role-hint').innerHTML=(
+    v==='sched'?'· 可见全部承运商，可代承运商签收/撤销/异常，可修正里程':
+    v==='carrier'?'· 仅见宏图物流回单，无【里程修正】':
+    v==='fin'?'· 只读，可下载附件，不可导出/签收/撤销': '· 只读，可按基地范围查看与导出'
+  );
+  document.getElementById('btn-export').disabled=!canExport();
+  renderList();
+  if(currentId&&!document.getElementById('screen-p2').classList.contains('hidden'))openDetail(currentId);
+}
+
+/* ========== 详情 ========== */
+function openDetail(id){
+  currentId=id;
+  const r=cur(); if(!r){toast('无数据权限或回单不存在','err');return;}
+  if(!own(r)){toast('无数据权限','err');return;}
+  document.getElementById('p2-title').textContent=r.id;
+  document.getElementById('p2-tags').innerHTML=
+    statusTag(r.status)+' '+resultTag(r.result)+' '+settleTag(r.settle)+
+    (r.taskStatus==='已完成'?' <span class="tag dark">任务已结案</span>':'')+
+    (r.atts.length?'':' <span class="tag yellow">回单未上传</span>');
+  document.getElementById('p2-strip').innerHTML=`<div class="grid3">
+    ${kv('运输任务号',`<a class="link mono" href="javascript:void(0)" onclick="toast('演示：跳转 PRD-TM-004 运输任务详情')">${esc(r.task)}</a>`)}
+    ${kv('车牌号 / 司机',`${esc(r.plate)} / ${esc(r.driver)}`)}
+    ${kv('承运商',esc(r.carrier))}
+    ${kv('签收人',r.signBy?esc(r.signBy):'<span class="muted">未签收</span>')}
+    ${kv('签收次数 / 撤销次数',`${r.signCount} / ${r.revokeCount}`)}
+    ${kv('结算状态',settleTag(r.settle)+(r.settleNo?` <span class="muted mono" style="font-size:12px">${esc(r.settleNo)}</span>`:''))}
+  </div>`;
+
+  /* 回单信息 */
+  document.getElementById('pane-info').innerHTML=`
+    <div class="grid3" style="margin-bottom:6px">
+      ${kv('回单号',`<span class="mono">${esc(r.id)}</span>`)}
+      ${kv('签收状态',statusTag(r.status))}
+      ${kv('签收结果',resultTag(r.result))}
+      ${kv('签收时间',r.signTime?esc(r.signTime):'<span class="muted">—</span>')}
+      ${kv('签收日期',r.signTime?esc(r.signTime.slice(0,10)):'<span class="muted">—</span>')}
+      ${kv('实际到货时间',r.arriveTime?esc(r.arriveTime):'<span class="muted">—</span>')}
+      ${kv('签收人',r.signBy?esc(r.signBy):'<span class="muted">—</span>')}
+      ${kv('签收人电话',r.signPhone?esc(r.signPhone):'<span class="muted">—</span>')}
+      ${kv('最近撤销原因',r.revokeReason?esc(r.revokeReason):'<span class="muted">—</span>')}
+    </div>
+    <div class="grid3" style="margin-bottom:6px">
+      ${kv('发货地址',esc(r.from))}
+      ${kv('收货地址',esc(r.to))}
+      ${kv('发货/收货地址编码',`<span class="mono" style="font-size:12px">${esc(r.fromCode)} / ${esc(r.toCode)}</span>`)}
+      ${kv('路线',r.route?esc(r.route):'<span class="muted">未匹配</span>')}
+      ${kv('运输里程',r.mileage==null?'<span class="tag yellow">待补</span>':`<span class="mono">${r.mileage.toFixed(1)} km</span>`)}
+      ${kv('里程来源',srcTag(r.mileSrc))}
+      ${kv('附件数 / 齐备',`${r.atts.length} 个 / ${r.atts.length?'是':'否'}`)}
+      ${kv('备注',r.remark?esc(r.remark):'<span class="muted">—</span>')}
+      ${kv('创建人 / 创建时间',`${esc(r.logs[0].m.split(' · ')[1]||'系统')} / ${esc(r.logs[0].m.split(' · ')[0])}`)}
+    </div>
+    <div class="card-h" style="padding:8px 0;border-bottom:1px solid var(--line-soft);background:none">
+      异常记录 <span class="muted" style="font-weight:400">只增不删 · 货差处置由货差管理承接</span></div>
+    <div style="overflow:auto;margin-top:8px">
+      <table><thead><tr><th>#</th><th>异常类型</th><th>异常件数</th><th>异常说明</th><th>责任方</th><th>录入人 / 时间</th><th>处理状态</th></tr></thead>
+      <tbody>${r.exceptions.length?r.exceptions.map(e=>`<tr>
+        <td>${e.no}</td><td><span class="tag red">${esc(e.type)}</span></td><td>${e.pcs}</td>
+        <td>${esc(e.desc)}</td><td>${esc(e.resp)}</td><td>${esc(e.by)} / ${esc(e.at)}</td>
+        <td><span class="tag gray">${esc(e.state)}</span></td></tr>`).join('')
+        :'<tr><td class="empty" colspan="7">无签收异常</td></tr>'}</tbody></table>
+    </div>`;
+
+  /* 关联单据 */
+  document.getElementById('pane-docs').innerHTML=`
+    <div class="card-h" style="border-bottom:1px solid var(--line-soft)">关联订单明细
+      <span class="muted" style="font-weight:400">以配载明细为唯一来源（3.2.5）</span></div>
+    <div style="overflow:auto">
+      <table><thead><tr><th>OMS订单号</th><th>行号</th><th>运输计划号</th><th>计划行</th><th>物料</th><th>危险品</th>
+        <th>包装</th><th>配载件数</th><th>体积(m³)</th><th>毛重(kg)</th><th>箱标签</th><th>异常件数</th></tr></thead>
+      <tbody>${r.orders.map(o=>`<tr>
+        <td><a class="link mono" href="javascript:void(0)" onclick="toast('演示：跳转 OMS 订单 ${esc(o.oms)}')">${esc(o.oms)}</a></td>
+        <td>${o.oln}</td>
+        <td><a class="link mono" href="javascript:void(0)" onclick="toast('演示：跳转运输计划 ${esc(o.plan)}')">${esc(o.plan)}</a></td>
+        <td>${o.line}</td><td>${esc(o.mat)}</td>
+        <td>${o.danger==='是'?'<span class="tag red">是</span>':'否'}</td>
+        <td>${esc(o.pkg)}</td><td>${o.pcs}</td><td>${o.vol.toFixed(1)}</td><td>${o.gw}</td>
+        <td>${(o.labels||[]).length?`<span class="mono">${o.labels.length}</span> 个`:'<span class="muted">—</span>'}</td>
+        <td>${o.exPcs?`<span class="tag red">${o.exPcs}</span>`:'0'}</td></tr>`).join('')}</tbody></table>
+    </div>
+    <div class="card-h" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line-soft)">箱标签核对
+      <span class="muted" style="font-weight:400">只读继承任务箱标签 · 签收结果随停靠点回写 · 一期不做扫码核对（R-TM110）</span></div>
+    <div style="overflow:auto">
+      <table><thead><tr><th>箱标签号</th><th>所属停靠点</th><th>运输计划/行</th><th>OMS订单/行</th><th>物料</th><th>标签状态</th><th>签收结果</th><th>异常记录</th><th>备注</th><th>操作</th></tr></thead>
+      <tbody>${labelsOf(r).length?labelsOf(r).map(x=>`<tr>
+        <td class="mono">${esc(x.code)}</td>
+        <td>任务级</td>
+        <td class="mono">${esc(x.o.plan)} / ${x.o.line}</td>
+        <td class="mono">${esc(x.o.oms)} / ${x.o.oln}</td>
+        <td>${esc(x.o.mat)}</td>
+        <td>${ledgerStatusTag(labelStatusFor(r))}</td>
+        <td>${labelSignFor(r,x)==='异常'?'<span class="tag red">异常</span>':labelSignFor(r,x)==='正常'?'<span class="tag green">正常</span>':'<span class="muted">未签收</span>'}</td>
+        <td>${x.ex?`<span class="tag red">关联异常</span>`:'<span class="muted">—</span>'}</td>
+        <td>${esc(x.note||'—')}</td>
+        <td>${labelTrace(x.code)}</td></tr>`).join('')
+        :'<tr><td class="empty" colspan="10">关联订单未关联箱标签</td></tr>'}</tbody></table>
+    </div>
+    <div class="card-h" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line-soft)">关联运输计划</div>
+    <div style="overflow:auto">
+      <table><thead><tr><th>运输计划号</th><th>主单OMS订单号</th><th>计划状态</th><th>计划提货时间</th><th>计划到货时间</th><th>本次任务配载件数</th></tr></thead>
+      <tbody>${r.plans.map(p=>`<tr>
+        <td><a class="link mono" href="javascript:void(0)" onclick="toast('演示：跳转运输计划 ${esc(p.id)}')">${esc(p.id)}</a></td>
+        <td class="mono">${esc(p.oms)}</td><td>${statusTag(p.status)}</td>
+        <td>${esc(p.ps)}</td><td>${esc(p.ds)}</td><td>${p.pcs}</td></tr>`).join('')}</tbody></table>
+    </div>`;
+
+  /* 附件 */
+  renderAttPane(r);
+  /* 日志 */
+  document.getElementById('pane-log').innerHTML=`<ul class="timeline">${r.logs.map(l=>
+    `<li class="${l.hl?'hl':''}"><b>${esc(l.t)}</b><div class="meta">${esc(l.m)}</div></li>`).join('')}</ul>
+    <div class="note" style="margin-top:6px">操作日志只读、不可删除，保留≥3 年（N02）。</div>`;
+
+  /* 按钮态 */
+  const setBtn=(id,ok,title)=>{
+    const b=document.getElementById(id); b.disabled=!ok; b.title=title||'';
+  };
+  setBtn('p2-sign-btn',canSign(r),canSign(r)?'补录/重签':'仅回传异常或已撤销可人工处理');
+  setBtn('p2-revoke-btn',canRevoke(r),canRevoke(r)?'撤销签收':r.settle==='已结算'?'该回单已结算，不可撤销签收':'仅任务已签收未结案且回单未结算可撤销');
+  setBtn('p2-except-btn',canExcept(r),canExcept(r)?'签收异常录入':'仅已签收/签收异常且未结算可录入');
+  setBtn('p2-mile-btn',canMileage(r),role!=='sched'?'仅调度可修正里程':r.settle==='已结算'?'该回单已结算，不可修正里程':'里程修正');
+  p2tab('info');
+  showTab('p2');
+}
+function renderAttPane(r){
+  const canUp=canUpload(r);
+  document.getElementById('itab-att-n').textContent=`(${r.atts.length})`;
+  document.getElementById('pane-att').innerHTML=`
+    ${canUp?`<div class="upzone">
+      <div>回单原件、异常凭证集中管理 · 最多 9 个、单个 ≤10MB、jpg/png/pdf</div>
+      <div style="margin-top:8px"><input type="file" id="att-file2" multiple accept=".jpg,.jpeg,.png,.pdf" class="hidden" onchange="uploadAtt(this)">
+        <button class="btn sm" onclick="document.getElementById('att-file2').click()">上传附件</button></div>
+    </div>`:`<div class="hint" style="margin-bottom:10px">${r.settle==='已结算'?'该回单已结算，附件仅可预览/下载，不可上传或删除':'当前状态不可上传附件（仅已签收/签收异常且未结算可上传）'}</div>`}
+    <div style="overflow:auto"><table><thead><tr><th>#</th><th>文件名</th><th>类型</th><th>大小</th><th>来源</th><th>上传人/时间</th><th style="width:170px">操作</th></tr></thead>
+    <tbody>${r.atts.length?r.atts.map((a,i)=>{
+      const del=canUp&&(role==='sched'||a.by===ME[role]);
+      return `<tr><td>${i+1}</td>
+        <td><span class="att-thumb">${/\.pdf$/i.test(a.name)?'PDF':'IMG'}</span>${esc(a.name)}</td>
+        <td>${esc(a.type)}</td><td>${esc(a.size)}</td><td>${esc(a.src)}</td><td>${esc(a.by)} / ${esc(a.at)}</td>
+        <td><div class="c-act">
+          <button class="act" onclick="previewAtt('${esc(a.name)}')">预览</button>
+          <button class="act" onclick="toast('演示：开始下载 ${esc(a.name)}')">下载</button>
+          <button class="act" onclick="delAtt(${i})" ${del?'':'disabled'} title="${del?'删除并留痕':'无删除权限或已结算'}">删除</button>
+        </div></td></tr>`;}).join('')
+      :'<tr><td class="empty" colspan="7">暂无附件（回单未上传）</td></tr>'}</tbody></table></div>`;
+}
+
+/* ========== 签收 ========== */
+function openSign(id){
+  if(id) currentId=id;
+  const r=cur(); if(!r) return;
+  if(!canSign(r)){toast(r.settle==='已结算'?'该回单已结算':'回单当前状态不可签收','err');return;}
+  d1Files=[];
+  document.getElementById('d1-id').textContent=r.id;
+  document.getElementById('d1-readonly').innerHTML=
+    kv('运输任务号',`<span class="mono">${esc(r.task)}</span>`)+
+    kv('车牌号 / 司机',`${esc(r.plate)} / ${esc(r.driver)}`)+
+    kv('签收件数',`${signedPcs(r)} 件（${r.orders.length} 个订单行）`)+
+    kv('箱标签数',`${labelCount(r)} 个（异常标签 ${exLabelCount(r)} 个；只读，不做扫码核对）`)+
+    kv('已录异常件数',`${exPcs(r)} 件`);
+  document.getElementById('d1-arrive').value=(r.arriveTime||NOW).replace(' ','T');
+  document.getElementById('d1-sign').value=NOW_LOCAL;
+  document.getElementById('d1-signer').value=r.driver;
+  document.getElementById('d1-phone').value='';
+  document.getElementById('d1-result').value='正常';
+  document.getElementById('d1-etype').innerHTML=EX_TYPES.map(t=>`<option>${t}</option>`).join('');
+  document.getElementById('d1-epcs').value='';
+  document.getElementById('d1-edesc').value='';
+  document.getElementById('d1-eresp').value='待定';
+  document.getElementById('d1-remark').value='';
+  document.getElementById('d1-files').innerHTML='';
+  toggleD1Except();
+  openDlg('dlg-sign');
+}
+function toggleD1Except(){
+  document.getElementById('d1-except').classList.toggle('hidden',document.getElementById('d1-result').value!=='异常');
+}
+function pickD1Files(input){
+  Array.from(input.files||[]).forEach(f=>{
+    if(d1Files.length>=9){toast('附件最多 9 个、单个不超过 10MB','err');return;}
+    if(f.size>10*1024*1024){toast(`「${f.name}」超过 10MB，已忽略`,'err');return;}
+    if(!/\.(jpe?g|png|pdf)$/i.test(f.name)){toast('仅支持 jpg/png/pdf','err');return;}
+    d1Files.push({name:f.name,size:(f.size/1024/1024).toFixed(1)+'MB'});
+  });
+  input.value='';
+  document.getElementById('d1-files').innerHTML=d1Files.length?d1Files.map((f,i)=>
+    `<div class="f">· ${esc(f.name)} <span class="muted">${f.size}</span>
+     <button class="act" onclick="d1Files.splice(${i},1);pickD1Refresh()">移除</button></div>`).join(''):'';
+}
+function pickD1Refresh(){
+  document.getElementById('d1-files').innerHTML=d1Files.map((f,i)=>
+    `<div class="f">· ${esc(f.name)} <span class="muted">${f.size}</span>
+     <button class="act" onclick="d1Files.splice(${i},1);pickD1Refresh()">移除</button></div>`).join('');
+}
+function saveSign(){
+  const r=cur(); if(!r) return;
+  if(!canSign(r)){toast('回单当前状态不可签收','err');return;}
+  const arrive=document.getElementById('d1-arrive').value.replace('T',' ');
+  const sign=document.getElementById('d1-sign').value.replace('T',' ');
+  const signer=document.getElementById('d1-signer').value.trim();
+  const phone=document.getElementById('d1-phone').value.trim();
+  const result=document.getElementById('d1-result').value;
+  if(!arrive){toast('请填写实际到货时间','err');return;}
+  if(!sign){toast('请填写签收时间','err');return;}
+  if(arrive>NOW){toast('实际到货时间不得晚于当前时间','err');return;}
+  if(sign>NOW){toast('签收时间不得晚于当前时间','err');return;}
+  if(sign<arrive){toast('签收时间不得早于实际到货时间','err');return;}
+  if(!signer){toast('请填写签收人','err');return;}
+  let ex=null;
+  if(result==='异常'){
+    const type=document.getElementById('d1-etype').value;
+    const pcs=parseInt(document.getElementById('d1-epcs').value,10);
+    const desc=document.getElementById('d1-edesc').value.trim();
+    const resp=document.getElementById('d1-eresp').value;
+    if(!type){toast('请选择异常类型','err');return;}
+    if(!pcs||pcs<1){toast('异常件数须 ≥1','err');return;}
+    if(exPcs(r)+pcs>signedPcs(r)){toast('异常件数合计不得超过签收件数','err');return;}
+    if(!desc){toast('请填写异常说明','err');return;}
+    ex={type,pcs,desc,resp};
+  }
+  r.arriveTime=arrive; r.signTime=sign; r.signBy=signer; r.signPhone=phone;
+  r.result=result; r.status=result==='异常'?'签收异常':'已签收';
+  r.taskStatus='已签收'; r.signCount++;
+  r.remark=document.getElementById('d1-remark').value.trim()||r.remark;
+  if(ex){
+    r.exceptions.push({no:r.exceptions.length+1,type:ex.type,pcs:ex.pcs,desc:ex.desc,resp:ex.resp,
+      by:ME[role],at:sign,state:'待处理'});
+  }
+  d1Files.forEach(f=>r.atts.push({name:f.name,type:'回单原件',size:f.size,src:'WMS回传',by:ME[role],at:sign}));
+  r.logs.push({t:'签收完成'+(ex?'（异常）':''),m:`${sign} · ${ME[role]} · 签收人 ${signer}；结果 ${result}`,hl:true});
+  if(ex) r.logs.push({t:'异常录入',m:`${sign} · ${ME[role]} · ${ex.type} ${ex.pcs} 件`,hl:true});
+  if(d1Files.length) r.logs.push({t:'附件上传',m:`${sign} · ${ME[role]} · ${d1Files.length} 个附件`,hl:true});
+  r.logs.forEach(l=>l.hl=false); r.logs[r.logs.length-1].hl=true;
+  closeDlg('dlg-sign');
+  toast(`签收成功：任务→已签收、车辆→空闲；已发布「回单签收」事件`,'ok');
+  renderList(); openDetail(r.id);
+}
+
+/* ========== 撤销 ========== */
+function openRevoke(id){
+  if(id) currentId=id;
+  const r=cur(); if(!r) return;
+  if(r.settle==='已结算'){toast('该回单已结算，不可撤销签收，请联系结算员冲销','err');return;}
+  if(r.taskStatus==='已完成'){toast('任务已结案，不可撤销签收','err');return;}
+  if(!canRevoke(r)){toast('当前状态不可撤销签收','err');return;}
+  document.getElementById('d2-id').textContent=r.id;
+  document.getElementById('d2-orig').innerHTML=
+    kv('运输任务号',`<span class="mono">${esc(r.task)}</span>`)+
+    kv('原签收时间',esc(r.signTime||'—'))+
+    kv('原签收人',esc(r.signBy||'—'))+
+    kv('原签收结果',resultTag(r.result));
+  document.getElementById('d2-reason').value='';
+  openDlg('dlg-revoke');
+}
+function saveRevoke(){
+  const r=cur(); if(!r) return;
+  if(r.settle==='已结算'){toast('该回单已结算，不可撤销签收','err');return;}
+  const reason=document.getElementById('d2-reason').value.trim();
+  if(!reason){toast('请填写撤销原因','err');return;}
+  r.status='已撤销'; r.revokeCount++; r.revokeReason=reason;
+  r.result=''; r.taskStatus='运输中'; r.settle='未结算';
+  r.plans.forEach(p=>{ if(p.status==='已完成') p.status='已发运'; });
+  r.logs.push({t:'撤销签收',m:`${NOW} · ${ME[role]} · 原因：${reason}；任务回运输中、计划/OMS 状态回退、车辆不回占`,hl:true});
+  r.logs.forEach(l=>l.hl=false); r.logs[r.logs.length-1].hl=true;
+  closeDlg('dlg-revoke');
+  toast('已撤销签收：任务回运输中，可凭原回单号重新签收','ok');
+  renderList(); openDetail(r.id);
+}
+
+/* ========== 异常录入 ========== */
+function openExcept(id){
+  if(id) currentId=id;
+  const r=cur(); if(!r) return;
+  if(r.settle==='已结算'){toast('该回单已结算，不可录入异常','err');return;}
+  if(!canExcept(r)){toast('仅已签收/签收异常且未结算可录入异常','err');return;}
+  d3Files=[];
+  document.getElementById('d3-id').textContent=r.id;
+  const left=signedPcs(r)-exPcs(r);
+  document.getElementById('d3-info').innerHTML=
+    kv('运输任务号',`<span class="mono">${esc(r.task)}</span>`)+
+    kv('签收件数 / 已录异常',`${signedPcs(r)} 件 / ${exPcs(r)} 件`) +
+    kv('可录异常件数上限',`${left} 件`);
+  document.getElementById('d3-type').innerHTML=EX_TYPES.map(t=>`<option>${t}</option>`).join('');
+  document.getElementById('d3-pcs').value='';
+  document.getElementById('d3-pcs').max=left;
+  document.getElementById('d3-desc').value='';
+  document.getElementById('d3-label').value='';
+  document.getElementById('d3-resp').value='待定';
+  document.getElementById('d3-files').innerHTML='';
+  openDlg('dlg-except');
+}
+function pickD3Files(input){
+  Array.from(input.files||[]).forEach(f=>{
+    if(d3Files.length>=5){toast('异常凭证最多 5 个','err');return;}
+    if(f.size>10*1024*1024){toast(`「${f.name}」超过 10MB，已忽略`,'err');return;}
+    if(!/\.(jpe?g|png|pdf)$/i.test(f.name)){toast('仅支持 jpg/png/pdf','err');return;}
+    d3Files.push({name:f.name,size:(f.size/1024/1024).toFixed(1)+'MB'});
+  });
+  input.value='';
+  document.getElementById('d3-files').innerHTML=d3Files.map(f=>
+    `<div class="f">· ${esc(f.name)} <span class="muted">${f.size}</span></div>`).join('');
+}
+function saveExcept(){
+  const r=cur(); if(!r) return;
+  const type=document.getElementById('d3-type').value;
+  const pcs=parseInt(document.getElementById('d3-pcs').value,10);
+  const desc=document.getElementById('d3-desc').value.trim();
+  const resp=document.getElementById('d3-resp').value;
+  const labels=document.getElementById('d3-label').value.split(/[;；,，\s]+/).filter(Boolean);
+  if(!pcs||pcs<1){toast('异常件数须 ≥1','err');return;}
+  if(exPcs(r)+pcs>signedPcs(r)){toast('异常件数合计不得超过签收件数','err');return;}
+  if(!desc){toast('请填写异常说明','err');return;}
+  const allCodes=labelsOf(r).map(x=>x.code);
+  const bad=labels.find(c=>!allCodes.includes(c));
+  if(bad){toast(`箱标签 ${bad} 不属于该回单`,'err');return;}
+  r.exceptions.push({no:r.exceptions.length+1,type,pcs,desc,resp,labels,by:ME[role],at:NOW,state:'待处理'});
+  d3Files.forEach(f=>r.atts.push({name:f.name,type:'异常凭证',size:f.size,src:'异常录入',by:ME[role],at:NOW}));
+  if(r.status==='已签收'){r.status='签收异常';r.result='异常';}
+  r.logs.push({t:'异常录入',m:`${NOW} · ${ME[role]} · ${type} ${pcs} 件；回单置签收异常`,hl:true});
+  r.logs.forEach(l=>l.hl=false); r.logs[r.logs.length-1].hl=true;
+  closeDlg('dlg-except');
+  toast('异常已记录（只增不删）；货差单由货差管理承接','ok');
+  renderList(); openDetail(r.id);
+}
+
+/* ========== 附件 ========== */
+function openAttach(id){
+  if(id) currentId=id;
+  const r=cur(); if(!r) return;
+  document.getElementById('d4-id').textContent=r.id;
+  const canUp=canUpload(r);
+  document.getElementById('d4-upload-btn').disabled=!canUp;
+  document.getElementById('d4-upzone').style.opacity=canUp?'1':'.55';
+  document.getElementById('d4-tip').textContent=r.settle==='已结算'
+    ?'已结算：附件仅可预览/下载，不可上传或删除。'
+    :canUp?'上传后附件数≥1 即回单齐备=是；删除需二次确认并留痕。':'当前状态不可上传附件。';
+  renderD4(r);
+  openDlg('dlg-att');
+}
+function renderD4(r){
+  const canUp=canUpload(r);
+  document.getElementById('d4-body').innerHTML=r.atts.length?r.atts.map((a,i)=>{
+    const del=canUp&&(role==='sched'||a.by===ME[role]);
+    return `<tr><td>${i+1}</td>
+      <td><span class="att-thumb">${/\.pdf$/i.test(a.name)?'PDF':'IMG'}</span>${esc(a.name)}</td>
+      <td>${esc(a.type)}</td><td>${esc(a.size)}</td><td>${esc(a.src)}</td><td>${esc(a.by)} / ${esc(a.at)}</td>
+      <td><div class="c-act">
+        <button class="act" onclick="previewAtt('${esc(a.name)}')">预览</button>
+        <button class="act" onclick="toast('演示：开始下载 ${esc(a.name)}')">下载</button>
+        <button class="act" onclick="delAtt(${i})" ${del?'':'disabled'} title="${del?'删除并留痕':'无删除权限或已结算'}">删除</button>
+      </div></td></tr>`;}).join('')
+    :'<tr><td class="empty" colspan="7">暂无附件（回单未上传）</td></tr>';
+}
+function uploadAtt(input){
+  const r=cur(); if(!r) return;
+  if(!canUpload(r)){toast('该回单已结算，不可修改附件','err');input.value='';return;}
+  let added=0;
+  const picked=(input.files||[]).length;
+  Array.from(input.files||[]).forEach(f=>{
+    if(r.atts.length>=9){toast('附件最多 9 个、单个不超过 10MB','err');return;}
+    if(f.size>10*1024*1024){toast(`「${f.name}」超过 10MB，已忽略`,'err');return;}
+    if(!/\.(jpe?g|png|pdf)$/i.test(f.name)){toast(`「${f.name}」格式不支持，仅支持 jpg/png/pdf`,'err');return;}
+    r.atts.push({name:f.name,type:'回单原件',size:(f.size/1024/1024).toFixed(1)+'MB',src:'事后补传',by:ME[role],at:NOW});
+    r.logs.push({t:'附件上传',m:`${NOW} · ${ME[role]} · ${f.name}（事后补传）`,hl:true});
+    added++;
+  });
+  input.value='';
+  renderD4(r); renderAttPane(r); renderList();
+  if(added) toast(`附件已更新：${r.atts.length} 个，回单齐备=${r.atts.length?'是':'否'}`,'ok');
+  else if(!picked) toast('未选择文件','err');
+}
+function delAtt(i){
+  const r=cur(); if(!r) return;
+  if(r.settle==='已结算'){toast('该回单已结算，不可修改附件','err');return;}
+  const a=r.atts[i]; if(!a) return;
+  if(!(role==='sched'||a.by===ME[role])){toast('无删除权限（仅上传人或调度可删）','err');return;}
+  if(!window.confirm(`确认删除附件「${a.name}」？删除将留痕。`)) return;
+  r.atts.splice(i,1);
+  r.logs.push({t:'附件删除',m:`${NOW} · ${ME[role]} · ${a.name}（留痕）`,hl:true});
+  r.logs.forEach(l=>l.hl=false); r.logs[r.logs.length-1].hl=true;
+  renderD4(r); renderAttPane(r); renderList();
+  toast('附件已删除并留痕','ok');
+}
+function previewAtt(name){
+  document.getElementById('prev-name').textContent=name;
+  openDlg('dlg-prev');
+}
+
+/* ========== 里程 ========== */
+function openMileage(id){
+  if(id) currentId=id;
+  const r=cur(); if(!r) return;
+  if(role!=='sched'){toast('无里程修正权限（仅调度）','err');return;}
+  if(r.status==='已作废'){toast('回单已作废，不可修正里程','err');return;}
+  if(r.settle==='已结算'){toast('该回单已结算，不可修正里程','err');return;}
+  document.getElementById('d6-id').textContent=r.id;
+  document.getElementById('d6-info').innerHTML=
+    kv('当前运输里程',r.mileage==null?'<span class="tag yellow">待补</span>':`<span class="mono">${r.mileage.toFixed(1)} km</span>`)+
+    kv('当前里程来源',srcTag(r.mileSrc))+
+    kv('路线标准里程（参考）',r.mRoute==null?'<span class="muted">—（未匹配路线）</span>':`<span class="mono">${r.mRoute.toFixed(1)} km</span>`)+
+    kv('轨迹里程（参考）',r.mTrack==null?'<span class="muted">—（无完整轨迹）</span>':`<span class="mono">${r.mTrack.toFixed(1)} km</span>`);
+  document.getElementById('d6-value').value=r.mileage==null?'':r.mileage.toFixed(1);
+  document.getElementById('d6-reason').value='';
+  openDlg('dlg-mile');
+}
+function saveMileage(){
+  const r=cur(); if(!r) return;
+  const v=parseFloat(document.getElementById('d6-value').value);
+  const reason=document.getElementById('d6-reason').value.trim();
+  if(isNaN(v)||v<0){toast('运输里程不得为负数，且须填写数值','err');return;}
+  if(!reason){toast('请填写里程修正原因','err');return;}
+  const old=r.mileage==null?'待补':`${r.mileage.toFixed(1)} km`;
+  r.mileage=Math.round(v*10)/10; r.mileSrc='人工录入';
+  r.logs.push({t:'里程修正',m:`${NOW} · ${ME[role]} · ${old} → ${r.mileage.toFixed(1)} km；来源→人工录入；原因：${reason}`,hl:true});
+  r.logs.forEach(l=>l.hl=false); r.logs[r.logs.length-1].hl=true;
+  closeDlg('dlg-mile');
+  toast('里程已修正并留痕；计费口径待 Q13 确定','ok');
+  renderList(); openDetail(r.id);
+}
+
+/* ========== 导出 ========== */
+function openExport(){
+  if(!canExport()){toast('无导出权限','err');return;}
+  openDlg('dlg-export');
+}
+function saveExport(){
+  closeDlg('dlg-export');
+  toast('已提交异步导出，请到下载中心获取','ok');
+}
+
+/* ========== 初始化 ========== */
+document.getElementById('btn-export').disabled=!canExport();
+switchRole('sched');
+</script>
+<script>
+(function(){ try{
+  document.querySelectorAll('button').forEach(function(b){
+    var t=(b.getAttribute('onclick')||'');
+    if(t.indexOf('att-file')>=0 || (b.textContent||'').indexOf('上传附件')>=0){ b.style.display='none'; }
+  });
+}catch(e){} })();
+</script>
+</body>
+</html>

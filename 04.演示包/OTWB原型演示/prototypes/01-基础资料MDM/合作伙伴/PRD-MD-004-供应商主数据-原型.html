@@ -104,7 +104,6 @@
   tbody tr { transition: background var(--t-fast); }
   tbody tr:hover { background: var(--line-soft); }
   table.stripe tbody tr:nth-child(even),
-  #p3-tenant tbody tr:nth-child(even) { background: #FCFBFB; }
   tbody tr.selected, tbody tr.selected:hover { background: var(--brand-weak); }
   .c-check { text-align: center; width: 40px; }
 
@@ -328,7 +327,12 @@
   </div>
   <div class="sb-mod"><span class="arr">▶</span>订单管理 OMS</div>
   <div class="sb-modbody collapsed">
-    <div class="sb-item nav" onclick="navTo('PRD-OM-001-零部件订单-原型.html')">零部件订单</div>
+    <div class="sb-group"><span class="arr">▶</span>订单中心</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-001-零部件订单-原型.html')">零部件订单</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-007-订单池-原型.html')">订单池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-008-订单全链路监控-原型（二期）.html')">全链路监控（二期）</div>
+    </div>
     <div class="sb-group"><span class="arr">▶</span>基础资料</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-OM-006-单据类型-原型.html')">单据类型</div>
@@ -336,55 +340,72 @@
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-OM-003-订单流程配置-原型.html')">订单流程配置</div>
-      <div class="sb-item nav" onclick="navTo('PRD-OM-004-合单规则-原型.html')">合单规则</div>
-      <div class="sb-item nav" onclick="navTo('PRD-OM-005-合单监控-原型.html')">合单监控</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-004-合单规则-原型（二期）.html')">合单规则（二期）</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-005-合单监控-原型（二期）.html')">合单监控（二期）</div>
     </div>
   </div>
   <div class="sb-mod"><span class="arr">▶</span>运输管理 TMS</div>
   <div class="sb-modbody collapsed">
-    <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
-    <div class="sb-item nav" onclick="navTo('PRD-TM-002-运输计划-原型.html')">运输计划</div>
-    <div class="sb-item nav" onclick="navTo('PRD-TM-003-配载管理-原型.html')">配载</div>
-    <div class="sb-item nav" onclick="navTo('PRD-TM-004-运输任务-原型.html')">运输任务</div>
-    <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
-    <div class="sb-item nav" onclick="navTo('PRD-TM-007-系统参数配置-原型.html')">系统参数配置</div>
-    <div class="sb-item nav" onclick="navTo('PRD-TM-013-箱标签追溯-原型.html')">箱标签追溯</div>
-    <div class="sb-item nav" onclick="navTo('PRD-TM-016-运输异常池-原型.html')">运输异常池</div>
-    <div class="sb-group"><span class="arr">▶</span>基础资料</div>
+    <div class="sb-group"><span class="arr">▶</span>计划管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-021-运输需求池-原型.html')">运输需求池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-002-运输计划-原型.html')">运输计划</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>调度执行</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-003-配载管理-原型.html')">配载工作台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-004-运输任务-原型.html')">运输任务</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>交付回单</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-013-箱标签追溯-原型（二期）.html')">箱标签追溯（二期）</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>运营监控</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-016-运输异常池-原型.html')">运输异常池</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>运输基础资料</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-009-车辆主数据-原型.html')">车辆</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-017-月台主数据-原型.html')">月台</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-018-道口主数据-原型.html')">道口</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-019-路段库-原型.html')">路段库</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-011-月台日历-原型.html')">月台日历</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-012-车队主数据-原型.html')">车队</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-020-供应商组-原型.html')">供应商组</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
+      <div class="sb-item" title="原型待建" style="color:var(--muted);cursor:default">运输类型</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-019-路段库-原型.html')">路段库</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-017-月台主数据-原型.html')">月台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-011-月台日历-原型.html')">月台日历</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-018-道口主数据-原型.html')">道口</div>
     </div>
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-TM-015-承运商分配规则-原型.html')">承运商分配规则</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-022-定时任务管理-原型.html')">定时任务管理</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>入厂协同</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-014-预约工作台-原型.html')">预约工作台</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>系统设置</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-007-系统参数配置-原型.html')">系统参数配置</div>
     </div>
   </div>
   <div class="sb-mod"><span class="arr">▶</span>结算管理 BMS</div>
   <div class="sb-modbody collapsed">
-    <div class="sb-item nav" onclick="navTo('PRD-BM-001-计费规则配置-原型.html')">计费规则配置</div>
-    <div class="sb-item nav" onclick="navTo('PRD-BM-002-结算单-原型.html')">结算单</div>
+      <div class="sb-item nav" onclick="navTo('PRD-BM-001-计费规则配置-原型.html')">计费规则配置</div>
+      <div class="sb-item nav" onclick="navTo('PRD-BM-002-结算单-原型.html')">结算单</div>
   </div>
-  <div class="sb-mod"><span class="arr">▶</span>移动端 APP</div>
-  <div class="sb-modbody collapsed">
-    <div class="sb-item nav" onclick="navTo('PRD-APP-001-司机端登录-原型.html')">司机端登录</div>
-    <div class="sb-item nav" onclick="navTo('PRD-APP-002-司机端工作台-原型.html')">司机端工作台</div>
-    <div class="sb-item nav" onclick="navTo('PRD-APP-003-司机端运输任务-原型.html')">司机端运输任务</div>
-  </div>
-  </aside>
+</aside>
 
   <!-- ═══════════ 主区域 ═══════════ -->
   <main class="main">
     <div class="topbar">
       <div class="page-head">
         <span class="page-title">供应商主数据</span>
-        <span class="page-sub">基础资料 / 合作伙伴 / 供应商 · 维护供应商档案、地址列表、联系方式与授权租户</span>
+        <span class="page-sub">基础资料 / 合作伙伴 / 供应商 · 维护供应商档案、地址列表与联系方式</span>
       </div>
       <div class="user-chip"><div class="ava">张</div>主数据管理员 · 张三</div>
     </div>
@@ -516,28 +537,7 @@
             </div>
           </div>
 
-          <!-- 分区4 授权租户 -->
-          <div class="sec">
-            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>授权租户<span class="cnt" id="sec-tenant-cnt">0 个</span></div>
-            <div class="sec-b">
-            <div class="sub-tb-bar">
-              <button class="btn sm primary" onclick="tenantAdd()">＋ 新增行</button>
-              <button class="btn sm" onclick="tenantDel()">删除行</button>
-              <button class="btn sm" onclick="linkTenants()">关 联</button>
-              <span class="hint">一个供应商可关联多个协同租户，同一租户不可重复（R-MD38）</span>
-            </div>
-            <table>
-              <thead><tr>
-                <th class="c-check"><input type="checkbox" onchange="toggleAll(this,'#tenant-tbody')"></th>
-                <th style="width:44px">序号</th><th style="width:190px">租户ID *</th><th>租户名称</th>
-                <th style="width:100px">租户状态</th><th style="width:170px">关联时间</th>
-              </tr></thead>
-              <tbody id="tenant-tbody"></tbody>
-            </table>
-            </div>
-          </div>
-
-          </div><!-- /modal-b -->
+</div><!-- /modal-b -->
           <div class="modal-f">
             <button class="btn" onclick="cancelForm()">取 消</button>
             <button class="btn primary" onclick="saveForm()">保 存</button>
@@ -567,10 +567,6 @@
             <div class="dcard">
               <div class="dcard-t">联系方式</div>
               <div class="dcard-b"><div class="detail-grid" id="p3-contact"></div></div>
-            </div>
-            <div class="dcard">
-              <div class="dcard-t">授权租户</div>
-              <div class="dcard-b" style="padding:0"><table id="p3-tenant"></table></div>
             </div>
           </div>
         </div>
@@ -616,7 +612,7 @@
               <!-- P2 / P3 -->
               <rect x="720" y="36" width="370" height="78" rx="10" fill="#FAF6EA" stroke="#E0C98F"/>
               <text x="740" y="64" font-size="14" font-weight="800" fill="#0A0E0A">P2 新增/编辑供应商（弹窗表单）</text>
-              <text x="740" y="88" font-size="11" fill="#3B3E3B">纵向折叠区：基本信息 / 地址列表 / 联系方式 / 授权租户</text>
+              <text x="740" y="88" font-size="11" fill="#3B3E3B">纵向折叠区：基本信息 / 地址列表 / 联系方式</text>
               <text x="1070" y="64" font-size="11" fill="#9D9F9D" text-anchor="end">← 新增 B01 / 行内编辑 B02</text>
 
               <rect x="720" y="132" width="370" height="62" rx="10" fill="#E9FAEB" stroke="#009100"/>
@@ -657,14 +653,14 @@
               <rect x="30" y="520" width="1060" height="100" rx="8" fill="#F8F8F8" stroke="#E6E6E5"/>
               <line x1="50" y1="545" x2="88" y2="545" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4"/>
               <text x="96" y="549" font-size="11.5" fill="#3B3E3B">虚线箭头 = 单击按钮后打开目标弹窗/页面（本原型中均可实际点击体验）</text>
-              <text x="50" y="570" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗的按钮：P1【行内启用 B07】；P2【保存 B10 / 取消 B11 / 地址列表 新增行·删除行 B23·B24 / 授权租户新增行·删除行·关联 B12~B14】</text>
+              <text x="50" y="570" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗的按钮：P1【行内启用 B07】；P2【保存 B10 / 取消 B11 / 地址列表 新增行·删除行 B23·B24】</text>
               <text x="50" y="588" font-size="11.5" fill="#3B3E3B">P3【编辑 B15 / 返回 B16】；弹窗内【确认 B17/B18】【下载模板 B19】【上传附件 B20】【导出 B21】</text>
               <text x="50" y="606" font-size="11.5" fill="#3B3E3B">P1 列表每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】；编辑 B02、详情 B04 与启用/停用 B07·B08 仅行内提供、工具栏不设；删除 B03 工具栏批量与行内单条双入口</text>
             </svg>
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情、启用/停用仅行内提供，工具栏不设）；工具栏提供新增、删除（批量）、导入、导出，删除需勾选记录后执行。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），保存校验依据 R-MD36（供应商编码唯一）；【详情】进入 P3 详情页。规则演示数据：S-30001/S-30003/S-30005/S-30007 已被业务单据引用（删除时触发 R-MD39）；S-30004 已授权 2 个租户，重复关联同一租户触发 R-MD38。地址列表演示数据：地址取自地址主数据（PRD-MD-007），地址输入框输入「上海」「园区」「AD-80002」等关键字可体验模糊搜索（仅列出启用地址），未从下拉选择直接保存将被拦截；S-30002 已关联 2 个地址；S-30006 已关联地址 AD-80005（成都双流转运点）为停用状态——已有关联保留展示、新关联不可选（R-MD75）；新增多行选择同一地址保存时触发"同一地址不可重复关联"校验。
+          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情、启用/停用仅行内提供，工具栏不设）；工具栏提供新增、删除（批量）、导入、导出，删除需勾选记录后执行。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），保存校验依据 R-MD36（供应商编码唯一）；【详情】进入 P3 详情页。规则演示数据：S-30001/S-30003/S-30005/S-30007 已被业务单据引用（删除时触发 R-MD39）。地址列表演示数据：地址取自地址主数据（PRD-MD-007），地址输入框输入「上海」「园区」「AD-80002」等关键字可体验模糊搜索（仅列出启用地址），未从下拉选择直接保存将被拦截；S-30002 已关联 2 个地址；S-30006 已关联地址 AD-80005（成都双流转运点）为停用状态——已有关联保留展示、新关联不可选（R-MD75）；新增多行选择同一地址保存时触发"同一地址不可重复关联"校验。
         </div>
       </section>
 
@@ -790,12 +786,6 @@ function setRadio(name, v){ $$(`input[name="${name}"]`).forEach(r => r.checked =
 function toggleAll(src, tbodySel){ $$(tbodySel + ' .row-check').forEach(c => c.checked = src.checked); }
 
 /* ================= 模拟数据 ================= */
-const TENANTS = {
-  'T-20001': { name:'华顺协同物流（上海）有限公司', admin:'李协同', status:'启用' },
-  'T-20002': { name:'启润（香港）贸易有限公司', admin:'黄启润', status:'启用' },
-  'T-20003': { name:'鹏城国际货运（深圳）有限公司', admin:'赵鹏城', status:'停用' },
-  'T-20004': { name:'蓉城供应链协同平台', admin:'周蓉', status:'启用' }
-};
 
 /* 地址主数据（引用 PRD-MD-007，编码/名称/地区/详细地址/状态与其模拟数据一致） */
 const ADDRESSES = {
@@ -811,37 +801,28 @@ const ADDRESSES = {
 let suppliers = [
   { id:'S-30001', name:'宁波海通精密部件有限公司', shortName:'海通精密', desc:'精密金属部件供应商，月均到货约 40 车。',
     enabled:true, referenced:true, addresses:[ {id:'AD-80003'} ],
-    contact:'王海通', phone:'0574-88123456', email:'wanght@haitong-nb.cn', updateTime:'2026-11-18 14:22:31',
-    tenants:[ { id:'T-20001', linkedAt:'2026-03-12 10:20:00' } ] },
+    contact:'王海通', phone:'0574-88123456', email:'wanght@haitong-nb.cn', updateTime:'2026-11-18 14:22:31' },
   { id:'S-30002', name:'上海申达电子科技有限公司', shortName:'申达电子', desc:'',
     enabled:true, referenced:false, addresses:[ {id:'AD-80001'}, {id:'AD-80002'} ],
-    contact:'李申达', phone:'13816662210', email:'lishenda@shenda-sh.com', updateTime:'2026-11-16 09:05:12',
-    tenants:[] },
+    contact:'李申达', phone:'13816662210', email:'lishenda@shenda-sh.com', updateTime:'2026-11-16 09:05:12' },
   { id:'S-30003', name:'东莞精工模具有限公司', shortName:'精工模具', desc:'注塑模具与工装供应商，到货需提前一天预约。',
     enabled:true, referenced:true, addresses:[ {id:'AD-80004'} ],
-    contact:'赵精工', phone:'0769-88991122', email:'', updateTime:'2026-11-10 16:44:03',
-    tenants:[] },
+    contact:'赵精工', phone:'0769-88991122', email:'', updateTime:'2026-11-10 16:44:03' },
   { id:'S-30004', name:'苏州华成金属材料有限公司', shortName:'华成金属', desc:'有色金属板材供应商。',
     enabled:true, referenced:false, addresses:[ {id:'AD-80002'} ],
-    contact:'孙华成', phone:'13915227788', email:'sunhc@huacheng-metal.com', updateTime:'2026-11-19 11:30:45',
-    tenants:[ { id:'T-20002', linkedAt:'2026-05-08 09:12:33' },
-              { id:'T-20004', linkedAt:'2026-09-21 16:40:10' } ] },
+    contact:'孙华成', phone:'13915227788', email:'sunhc@huacheng-metal.com', updateTime:'2026-11-19 11:30:45' },
   { id:'S-30005', name:'广州锐迅包装材料有限公司', shortName:'锐迅包装', desc:'',
     enabled:false, referenced:true, addresses:[ {id:'AD-80004'} ],
-    contact:'周锐迅', phone:'020-82213344', email:'zhourx@ruixun-pack.cn', updateTime:'2026-11-12 10:18:26',
-    tenants:[] },
+    contact:'周锐迅', phone:'020-82213344', email:'zhourx@ruixun-pack.cn', updateTime:'2026-11-12 10:18:26' },
   { id:'S-30006', name:'成都川力机械制造有限公司', shortName:'川力机械', desc:'非标机械加工件供应商。',
     enabled:true, referenced:false, addresses:[ {id:'AD-80005'} ],
-    contact:'吴川力', phone:'028-67559911', email:'', updateTime:'2026-11-17 15:02:57',
-    tenants:[] },
+    contact:'吴川力', phone:'028-67559911', email:'', updateTime:'2026-11-17 15:02:57' },
   { id:'S-30007', name:'武汉长丰汽车零部件有限公司', shortName:'长丰零部件', desc:'汽车零部件核心供应商，到货需预约。',
     enabled:true, referenced:true, addresses:[ {id:'AD-80006'} ],
-    contact:'郑长丰', phone:'13277996650', email:'zhengcf@changfeng-ap.com', updateTime:'2026-11-20 09:55:33',
-    tenants:[ { id:'T-20004', linkedAt:'2026-08-14 11:26:07' } ] },
+    contact:'郑长丰', phone:'13277996650', email:'zhengcf@changfeng-ap.com', updateTime:'2026-11-20 09:55:33' },
   { id:'S-30008', name:'合肥新越智能装备有限公司', shortName:'新越智能', desc:'',
     enabled:false, referenced:false, addresses:[ {id:'AD-80007'} ],
-    contact:'冯新越', phone:'0551-65568890', email:'fengxy@xinyue-eq.com', updateTime:'2026-11-05 13:40:19',
-    tenants:[] }
+    contact:'冯新越', phone:'0551-65568890', email:'fengxy@xinyue-eq.com', updateTime:'2026-11-05 13:40:19' }
 ];
 
 /* ================= 创建时间（模拟：按更新时间回溯，供"创建时间"查询条件使用） ================= */
@@ -995,11 +976,10 @@ function openForm(mode, id){
   const src = mode === 'edit' ? suppliers.find(c => c.id === id) : null;
   draft = src ? JSON.parse(JSON.stringify(src))
               : { id:'', name:'', shortName:'', desc:'', enabled:true, addresses:[],
-                  contact:'', phone:'', email:'', tenants:[] };
+                  contact:'', phone:'', email:'' };
   $('#p2-title').textContent = mode === 'edit' ? `编辑供应商 · ${draft.id}` : '新增供应商';
   $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
   $('#f-id').disabled = mode === 'edit';
-  fillForm(); renderAddr(); renderTenants();
   $$('#dlg-p2 .sec').forEach(s => s.classList.remove('closed'));
   const mb = $('#dlg-p2 .modal-b'); if (mb) mb.scrollTop = 0;
   formDirty = false; openModal('dlg-p2');
@@ -1024,18 +1004,12 @@ function saveForm(){
   if (new Set(aids).size !== aids.length) { ensureSec(1); toast('同一地址不可重复关联（R-MD75）', 'error'); return; }
   if (phone && !(/^(1[3-9]\d{9}|\d{3,4}-\d{7,8})$/.test(phone))) { ensureSec(2); toast('联系电话格式不正确（11位手机号或 区号-座机号）', 'error'); return; }
   if (email && !(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) { ensureSec(2); toast('电子邮箱格式不正确', 'error'); return; }
-  const tids = draft.tenants.map(t => (t.id || '').trim());
-  if (tids.some(v => !v)) { ensureSec(3); toast('租户ID不能为空，请填写或删除该行', 'error'); return; }
-  const unknown = tids.filter(v => !TENANTS[v] || TENANTS[v].status !== '启用');
-  if (unknown.length) { ensureSec(3); toast(`租户 ${unknown.join('、')} 不存在或未启用，不可关联（R-MD38）`, 'error'); return; }
-  if (new Set(tids).size !== tids.length) { ensureSec(3); toast('同一租户不可重复关联（R-MD38）', 'error'); return; }
   draft.id = id; draft.name = name;
   draft.shortName = $('#f-short').value.trim();
   draft.desc = $('#f-desc').value.trim();
   draft.contact = $('#f-contact').value.trim();
   draft.phone = phone; draft.email = email;
   draft.enabled = getRadio('f-enabled') === '是';
-  draft.tenants.forEach((t, i) => { t.id = tids[i]; if (!t.linkedAt) t.linkedAt = now(); });
   draft.updateTime = now(); if (!draft.createdAt) draft.createdAt = now();
   if (editingId) { const i = suppliers.findIndex(c => c.id === editingId); draft.referenced = suppliers[i].referenced; suppliers[i] = draft; }
   else { draft.referenced = false; suppliers.push(draft); }
@@ -1162,48 +1136,6 @@ function addrDel(){
   formDirty = true; renderAddr();
 }
 
-/* ---- P2 分区4：授权租户（B12/B13/B14，R-MD38） ---- */
-function renderTenants(){
-  const cnt = $('#sec-tenant-cnt');
-  if (cnt) cnt.textContent = draft.tenants.length + ' 个';
-  $('#tenant-tbody').innerHTML = draft.tenants.map((t, i) => {
-    const info = TENANTS[t.id];
-    return `<tr>
-      <td class="c-check"><input type="checkbox" class="row-check"></td>
-      <td class="mono">${i + 1}</td>
-      <td><input class="txt mono" value="${esc(t.id)}" maxlength="30" placeholder="如 T-20001" onchange="onTenantId(${i}, this.value)"></td>
-      <td>${info ? esc(info.name) : '<span class="muted">未匹配</span>'}</td>
-      <td>${info ? (info.status === '启用' ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') : '—'}</td>
-      <td class="muted mono">${t.linkedAt ? esc(t.linkedAt) : '待关联'}</td>
-    </tr>`;
-  }).join('') || `<tr><td colspan="6" class="empty">暂无授权租户，点击【新增行】填写租户ID后点击【关联】</td></tr>`;
-}
-function onTenantId(i, v){
-  draft.tenants[i].id = v.trim();
-  draft.tenants[i].linkedAt = '';
-  formDirty = true; renderTenants();
-}
-function tenantAdd(){ draft.tenants.push({ id:'', linkedAt:'' }); formDirty = true; renderTenants(); }
-function tenantDel(){
-  const idx = $$('#tenant-tbody .row-check').map((c, i) => c.checked ? i : -1).filter(i => i >= 0);
-  if (!idx.length) { toast('请先勾选要删除的授权租户行', 'error'); return; }
-  idx.sort((a, b) => b - a).forEach(i => draft.tenants.splice(i, 1));
-  formDirty = true; renderTenants();
-}
-function linkTenants(){
-  if (!draft.tenants.length) { toast('请先【新增行】填写租户ID', 'error'); return; }
-  const ids = draft.tenants.map(t => (t.id || '').trim());
-  if (ids.some(v => !v)) { toast('请填写完整的租户ID后再关联', 'error'); return; }
-  const unknown = ids.filter(v => !TENANTS[v]);
-  if (unknown.length) { toast(`租户 ${unknown.join('、')} 不存在，请检查租户ID`, 'error'); return; }
-  const disabled = ids.filter(v => TENANTS[v].status !== '启用');
-  if (disabled.length) { toast(`租户 ${disabled.join('、')} 未启用，不可关联`, 'error'); return; }
-  if (new Set(ids).size !== ids.length) { toast('同一租户不可重复关联（R-MD38）', 'error'); return; }
-  draft.tenants.forEach((t, i) => { t.id = ids[i]; if (!t.linkedAt) t.linkedAt = now(); });
-  formDirty = true; renderTenants();
-  toast(`关联成功，该供应商已授权 ${draft.tenants.length} 个协同租户`, 'success');
-}
-
 /* ================= P3 供应商详情（B15/B16） ================= */
 function openDetail(id){
   currentDetailId = id;
@@ -1229,13 +1161,6 @@ function openDetail(id){
     ['联系电话', c.phone ? `<span class="mono">${esc(c.phone)}</span>` : '—'],
     ['电子邮箱', c.email ? `<span class="mono">${esc(c.email)}</span>` : '—']
   ].map(([k, v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
-  $('#p3-tenant').innerHTML = `<thead><tr><th>租户ID</th><th>租户名称</th><th style="width:100px">租户状态</th><th style="width:170px">关联时间</th></tr></thead><tbody>` +
-    (c.tenants.map(t => {
-      const info = TENANTS[t.id];
-      return `<tr><td class="mono">${esc(t.id)}</td><td>${info ? esc(info.name) : '—'}</td>
-        <td>${info ? (info.status === '启用' ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') : '—'}</td>
-        <td class="muted mono">${t.linkedAt ? esc(t.linkedAt) : '—'}</td></tr>`;
-    }).join('') || `<tr><td colspan="4" class="empty">未关联授权租户</td></tr>`) + `</tbody>`;
   switchScreen('p3');
 }
 function p3Edit(){ if (currentDetailId) openForm('edit', currentDetailId); }
@@ -1263,7 +1188,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-TM-018-道口主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-018-道口主数据-原型.html", "PRD-TM-019-路段库-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-019-路段库-原型.html", "PRD-OM-001-零部件订单-原型.html": "../../02-订单管理OMS/PRD-OM-001-零部件订单-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-OM-006-单据类型-原型.html": "../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-002-承运商主数据-原型.html": "PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-TM-017-月台主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-017-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
+  var REL={"PRD-MD-002-承运商主数据-原型.html":"PRD-MD-002-承运商主数据-原型.html","PRD-MD-004-供应商主数据-原型.html":"PRD-MD-004-供应商主数据-原型.html","PRD-MD-007-地址主数据-原型.html":"../地点与设施/PRD-MD-007-地址主数据-原型.html","PRD-MD-010-区域主数据-原型.html":"../地点与设施/PRD-MD-010-区域主数据-原型.html","PRD-MD-013-工厂主数据-原型.html":"../地点与设施/PRD-MD-013-工厂主数据-原型.html","PRD-MD-003-物料主数据-原型.html":"../货物与包装/PRD-MD-003-物料主数据-原型.html","PRD-MD-009-物料供应商地址映射-原型.html":"../货物与包装/PRD-MD-009-物料供应商地址映射-原型.html","PRD-MD-012-包装物料关系-原型.html":"../货物与包装/PRD-MD-012-包装物料关系-原型.html","PRD-MD-014-托盘主数据-原型.html":"../货物与包装/PRD-MD-014-托盘主数据-原型.html","PRD-OM-006-单据类型-原型.html":"../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html","PRD-OM-003-订单流程配置-原型.html":"../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html","PRD-OM-004-合单规则-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型（二期）.html","PRD-OM-005-合单监控-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型（二期）.html","PRD-OM-001-零部件订单-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-001-零部件订单-原型.html","PRD-OM-007-订单池-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-007-订单池-原型.html","PRD-OM-008-订单全链路监控-原型（二期）.html":"../../02-订单管理OMS/订单中心/PRD-OM-008-订单全链路监控-原型（二期）.html","PRD-APP-001-司机端登录-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html","PRD-APP-002-司机端工作台-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html","PRD-APP-003-司机端运输任务-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html","PRD-APP-004-司机打卡-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-004-司机打卡-原型.html","PRD-APP-005-司机端入厂预约-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-005-司机端入厂预约-原型.html","PRD-TM-006-回单管理-原型.html":"../../03-运输管理TMS/交付回单/PRD-TM-006-回单管理-原型.html","PRD-TM-013-箱标签追溯-原型（二期）.html":"../../03-运输管理TMS/交付回单/PRD-TM-013-箱标签追溯-原型（二期）.html","PRD-TM-014-预约工作台-原型.html":"../../03-运输管理TMS/入厂协同/PRD-TM-014-预约工作台-原型.html","PRD-TM-015-承运商分配规则-原型.html":"../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html","PRD-TM-022-定时任务管理-原型.html":"../../03-运输管理TMS/策略管理/PRD-TM-022-定时任务管理-原型.html","PRD-TM-007-系统参数配置-原型.html":"../../03-运输管理TMS/系统设置/PRD-TM-007-系统参数配置-原型.html","PRD-TM-002-运输计划-原型.html":"../../03-运输管理TMS/计划管理/PRD-TM-002-运输计划-原型.html","PRD-TM-021-运输需求池-原型.html":"../../03-运输管理TMS/计划管理/PRD-TM-021-运输需求池-原型.html","PRD-TM-001-运力池管理-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-001-运力池管理-原型.html","PRD-TM-003-配载管理-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-003-配载管理-原型.html","PRD-TM-004-运输任务-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-004-运输任务-原型.html","PRD-TM-016-运输异常池-原型.html":"../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html","PRD-TM-008-司机主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-008-司机主数据-原型.html","PRD-TM-009-车辆主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-009-车辆主数据-原型.html","PRD-TM-010-路线主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-010-路线主数据-原型.html","PRD-TM-011-月台日历-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-011-月台日历-原型.html","PRD-TM-012-车队主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-012-车队主数据-原型.html","PRD-TM-017-月台主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-017-月台主数据-原型.html","PRD-TM-018-道口主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-018-道口主数据-原型.html","PRD-TM-019-路段库-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-019-路段库-原型.html","PRD-TM-020-供应商组-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-020-供应商组-原型.html","PRD-BM-001-计费规则配置-原型.html":"../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html","PRD-BM-002-结算单-原型.html":"../../04-结算管理BMS/PRD-BM-002-结算单-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

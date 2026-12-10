@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD-TM-019 路段库 · 高保真交互原型</title>
+<style>
+  /* ============================================================
+     设计令牌 — 对齐 lcdesign-web（LC Design）视觉基线
+     主色 #009100 · 正文 14px · 表头 #F8F7F7 · 圆角 4/8px
+     ============================================================ */
+  :root {
+    --bg: #F8F8F8; --panel: #FFFFFF; --sidebar-bg: #FFFFFF;
+    --ink: #0A0E0A; --sub: #3B3E3B; --muted: #9D9F9D;
+    --line: #E6E6E5; --line-soft: #F8F7F7;
+    --brand: #009100; --brand-hover: #00A800; --brand-dark: #007400;
+    --brand-weak: #E9FAEB; --brand-edge: #B7E0B9;
+    --red: #B91919; --red-weak: #F8E8E8;
+    --yellow: #C8A12B; --yellow-weak: #FAF6EA;
+    --blue: #2261DD; --blue-weak: #E9EEF9;
+    --shadow: 0 4px 10px rgba(10, 14, 10, .12);
+    --shadow-lg: 0 10px 24px rgba(10, 14, 10, .15);
+    --radius: 8px; --radius-sm: 4px; --radius-pill: 999px;
+    --t-fast: .15s ease;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { color: var(--sub); background: var(--bg); line-height: 1.5;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+         font-size: 14px; }
+  button, select, textarea, input { font: inherit; }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+  .mono { font-family: "SF Mono", Consolas, monospace; font-size: 13px; }
+  .muted { color: var(--muted); }
+
+  /* ===== 原型导航条 ===== */
+  .proto-bar { position: sticky; top: 0; z-index: 95; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+               min-height: 64px; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+  .proto-bar .pb-t { font-size: 16px; font-weight: 600; color: var(--ink); }
+  .proto-bar .pb-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .ptabs { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+  .ptab { height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-sm); background: transparent;
+          color: var(--sub); font-size: 14px; transition: all var(--t-fast); }
+  .ptab:hover { background: var(--line-soft); color: var(--brand); }
+  .ptab.active { background: var(--brand-weak); color: var(--brand); font-weight: 600; }
+
+  /* ===== 平台框架 ===== */
+  .app { display: flex; min-height: calc(100vh - 64px); }
+  .sidebar { width: 200px; flex-shrink: 0; background: var(--sidebar-bg); border-right: 1px solid var(--line);
+             padding: 12px 8px; position: sticky; top: 64px; height: calc(100vh - 64px); overflow-y: auto; }
+  .sb-brand { display: flex; gap: 8px; align-items: center; height: 40px; padding: 0 8px 8px; }
+  .sb-mark { width: 28px; height: 28px; border-radius: var(--radius-sm); display: grid; place-items: center;
+             color: #fff; font-weight: 600; font-size: 12px; background: var(--brand); }
+  .sb-brand strong { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .sb-group { color: var(--muted); font-size: 12px; padding: 8px 8px 2px; }
+  .sb-item { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px;
+             border-radius: var(--radius-sm); font-size: 14px; color: var(--sub); transition: all var(--t-fast); }
+  .sb-item:hover { background: var(--line-soft); color: var(--brand); }
+  .sb-item.active { background: var(--brand-weak); color: var(--brand); font-weight: 500; }
+  .sb-group { display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+              user-select: none; border-radius: var(--radius-sm); }
+  .sb-group:hover { color: var(--brand); }
+  .sb-group .arr { font-size: 10px; color: var(--muted); transition: transform var(--t-fast); }
+  .sb-group.open .arr { transform: rotate(90deg); }
+  .sb-groupwrap.collapsed { display: none; }
+  .sb-item.nav { cursor: pointer; }
+  .sb-item.nav:hover { color: var(--brand); background: var(--line-soft); }
+  .sb-item.nav.active { background: var(--brand-weak); color: var(--brand); font-weight: 500; }
+
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { min-height: 56px; background: #fff; border-bottom: 1px solid var(--line);
+            display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 16px;
+            position: sticky; top: 64px; z-index: 90; }
+  .page-head { display: flex; align-items: baseline; gap: 16px; min-width: 0; flex-wrap: wrap; }
+  .page-title { font-size: 16px; font-weight: 500; color: var(--ink); }
+  .page-sub { font-size: 14px; color: var(--sub); }
+  .user-chip { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--sub); }
+  .user-chip .ava { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+                    color: #fff; font-size: 12px; font-weight: 600; background: var(--brand); }
+  .content { flex: 1; padding: 16px 16px 24px; min-width: 0; }
+
+  /* ===== 卡片 ===== */
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
+  .card-h { min-height: 48px; padding: 0 16px; border-bottom: 1px solid var(--line-soft); font-weight: 600; font-size: 14px;
+            color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-b { padding: 16px; }
+
+  /* ===== 按钮 ===== */
+  .btn { height: 32px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+         color: var(--sub); background: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+         font-size: 14px; line-height: 1; transition: all var(--t-fast); }
+  .btn:hover { border-color: var(--brand); color: var(--brand); }
+  .btn:focus-visible { outline: 2px solid var(--brand-weak); outline-offset: 1px; }
+  .btn.primary { color: #fff; border-color: var(--brand); background: var(--brand); }
+  .btn.primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); color: #fff; }
+  .btn.danger { color: #fff; border-color: var(--red); background: var(--red); }
+  .btn.danger:hover { opacity: .9; color: #fff; }
+  .btn.sm { height: 28px; padding: 0 10px; font-size: 13px; }
+
+  /* ===== 表格 ===== */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--sub); }
+  th, td { padding: 12px; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: middle; }
+  th { color: var(--sub); background: var(--line-soft); font-weight: 600; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  tbody tr { transition: background var(--t-fast); }
+  tbody tr:hover { background: var(--line-soft); }
+  table.stripe tbody tr:nth-child(even) { background: #FCFBFB; }
+  tbody tr.selected, tbody tr.selected:hover { background: var(--brand-weak); }
+  tbody tr.expired td { color: var(--muted); }
+  .c-check { text-align: center; width: 40px; }
+
+  /* ===== 行内操作列 ===== */
+  .c-act { white-space: nowrap; }
+  .act { border: 0; background: none; padding: 0; height: auto; font-size: 13px; line-height: 20px;
+         color: var(--brand); text-decoration: none; transition: color var(--t-fast); }
+  .act:hover { color: var(--brand-hover); text-decoration: underline; }
+  .act:focus-visible { outline: 2px solid var(--brand-weak); outline-offset: 2px; border-radius: 2px; }
+  .act.danger { color: var(--red); }
+  .act.danger:hover { color: #D32020; text-decoration: underline; }
+  .act-sep { color: var(--line); margin: 0 6px; font-size: 12px; }
+  td.empty { text-align: center; color: var(--muted); padding: 32px 12px; }
+
+  /* ===== 标签 ===== */
+  .status { display: inline-flex; align-items: center; gap: 4px; height: 22px; border-radius: var(--radius-sm);
+            padding: 0 10px; border: 1px solid transparent; font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .status.green { color: var(--brand); background: var(--brand-weak); border-color: var(--brand-edge); }
+  .status.gray { color: var(--sub); background: var(--line-soft); border-color: var(--line); }
+  .status.blue { color: var(--blue); background: var(--blue-weak); border-color: #D6E0F5; }
+  .status.yellow { color: #8C6D12; background: var(--yellow-weak); border-color: #EFE3BF; }
+  .status.red { color: var(--red); background: var(--red-weak); border-color: #F0D0D0; }
+
+  /* ===== 查询区 ===== */
+  .qgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 24px; }
+  .qitem { display: flex; align-items: center; gap: 8px; }
+  .qlabel { width: 96px; text-align: right; font-size: 14px; color: var(--sub); flex-shrink: 0; }
+  .qact { display: flex; gap: 8px; align-items: center; justify-content: flex-start; }
+  .qrange { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+  .qrange .txt { min-width: 0; }
+
+  /* ===== 输入控件 ===== */
+  .txt, .sel { width: 100%; height: 32px; padding: 0 12px; border: 1px solid var(--line);
+               border-radius: var(--radius-sm); font-size: 14px; color: var(--sub); background: #fff; outline: none;
+               transition: border-color var(--t-fast); }
+  .txt::placeholder, .ta::placeholder { color: var(--muted); }
+  .txt:focus, .sel:focus, .ta:focus { border-color: var(--brand); }
+  .txt:disabled, .sel:disabled { background: var(--bg); color: var(--muted); cursor: not-allowed; }
+  .txt[readonly] { background: var(--line-soft); }
+  .ta { width: 100%; min-height: 72px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+        font-size: 14px; color: var(--sub); background: #fff; outline: none; resize: vertical; transition: border-color var(--t-fast); }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); margin: 0; }
+  .wk { display: inline-flex; align-items: center; gap: 3px; margin-right: 8px; font-size: 12px; white-space: nowrap; cursor: pointer; }
+
+  /* ===== 工具栏 / 分页 ===== */
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line-soft); }
+  .toolbar .sep { width: 1px; height: 16px; background: var(--line); margin: 0 4px; }
+  .pager { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 12px 16px;
+           color: var(--sub); font-size: 14px; flex-wrap: wrap; }
+  .pager b { color: var(--ink); font-weight: 600; }
+  .pg-btn { min-width: 24px; height: 24px; padding: 0 6px; border: 1px solid var(--line); background: #fff; border-radius: var(--radius-sm);
+            font-size: 13px; color: var(--sub); }
+  .pg-btn:hover { border-color: var(--brand); color: var(--brand); }
+  .pg-btn.active { border-color: var(--brand); color: var(--brand); font-weight: 600; }
+  .pg-sel { height: 28px; width: auto; padding: 0 8px; font-size: 13px; }
+  .pg-jump { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  .pg-input { width: 44px; height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+              text-align: center; color: var(--sub); background: #fff; outline: none; }
+  .pg-input:focus { border-color: var(--brand); }
+
+  /* ===== P2 表单弹窗 ===== */
+  .modal.lg { width: 900px; max-width: 96vw; max-height: 88vh; display: flex; flex-direction: column; }
+  .modal.lg .modal-b { flex: 1; overflow-y: auto; padding: 16px; }
+  .sec { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; background: #fff; overflow: hidden; }
+  .sec-h { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; background: var(--line-soft);
+           font-weight: 600; font-size: 14px; color: var(--ink); cursor: pointer; user-select: none; transition: background var(--t-fast); }
+  .sec-h:hover { background: var(--brand-weak); }
+  .sec-h .arrow { font-size: 10px; color: var(--brand); transition: transform var(--t-fast); display: inline-block; }
+  .sec.closed .arrow { transform: rotate(-90deg); }
+  .sec-h .cnt { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 400; }
+  .sec-b { padding: 16px; border-top: 1px solid var(--line-soft); }
+  .sec.closed .sec-b { display: none; }
+  .fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+  .fitem { display: flex; align-items: flex-start; }
+  .flabel { width: 112px; text-align: right; padding-right: 12px; color: var(--sub); font-size: 14px;
+            flex-shrink: 0; line-height: 32px; }
+  .flabel .req { color: var(--red); margin-right: 4px; }
+  .fctrl { flex: 1; min-width: 0; }
+  .span2 { grid-column: 1 / -1; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+  .radio { display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; line-height: 32px; cursor: pointer; font-size: 14px; color: var(--sub); }
+  .form-f { min-height: 56px; padding: 0 16px; border-top: 1px solid var(--line); display: flex; align-items: center;
+            justify-content: flex-end; gap: 8px; background: #fff; }
+  .unit-row { display: flex; gap: 8px; }
+  .unit-row .txt { flex: 1; }
+  .unit-row .sel { width: 96px; flex-shrink: 0; }
+
+  /* ===== P3 详情页 ===== */
+  .dcard { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
+  .dcard-t { min-height: 44px; padding: 0 16px; background: var(--line-soft); border-bottom: 1px solid var(--line-soft);
+             font-weight: 600; font-size: 14px; color: var(--ink); display: flex; gap: 8px; align-items: center; }
+  .dcard-b { padding: 16px; }
+  .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .detail-field { padding: 12px; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); background: #FCFBFB; }
+  .detail-field span { display: block; color: var(--muted); font-size: 12px; }
+  .detail-field strong { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--ink); word-break: break-all; }
+  .seg-flow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px; border: 1px dashed var(--line);
+              border-radius: var(--radius-sm); background: #FCFBFB; margin-bottom: 12px; font-size: 14px; }
+  .seg-node { padding: 6px 12px; border-radius: var(--radius-sm); background: #fff; border: 1px solid var(--line); font-weight: 600; color: var(--ink); }
+  .seg-arrow { color: var(--brand); font-weight: 700; }
+  .seg-metric { color: var(--sub); font-size: 13px; }
+  .seg-metric b { color: var(--ink); }
+
+  /* ===== 弹窗 ===== */
+  .mask { position: fixed; inset: 0; background: rgba(10, 14, 10, .4); display: flex; align-items: flex-start;
+          justify-content: center; padding-top: 8vh; z-index: 100; }
+  .modal { width: 500px; max-width: 92vw; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-lg);
+           animation: pop .18s ease; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } }
+  .modal-h { min-height: 52px; padding: 0 20px; font-weight: 600; font-size: 16px; color: var(--ink);
+             border-bottom: 1px solid var(--line-soft); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .dlg-tag { font-size: 12px; font-weight: 500; font-family: "SF Mono", Consolas, monospace;
+             background: var(--brand-weak); color: var(--brand); border-radius: var(--radius-sm); padding: 2px 8px; }
+  .modal-x { border: 0; background: none; color: var(--muted); font-size: 16px; line-height: 1; }
+  .modal-x:hover { color: var(--ink); }
+  .modal-b { padding: 20px; font-size: 14px; color: var(--sub); line-height: 1.6; }
+  .modal-f { min-height: 56px; padding: 0 20px; border-top: 1px solid var(--line-soft); display: flex;
+             align-items: center; justify-content: flex-end; gap: 8px; }
+  .modal-warn { display: flex; gap: 12px; align-items: flex-start; }
+  .warn-ic { width: 26px; height: 26px; border-radius: 50%; background: var(--yellow-weak); color: var(--yellow);
+             font-weight: 600; display: grid; place-items: center; flex-shrink: 0; font-size: 14px; }
+  .warn-ic.red { background: var(--red-weak); color: var(--red); }
+
+  /* ===== Toast ===== */
+  #toast { position: fixed; left: 50%; top: 80px; transform: translateX(-50%); z-index: 300;
+           display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .toast-item { padding: 10px 16px; border-radius: var(--radius-sm); color: #fff; font-size: 14px;
+                box-shadow: var(--shadow); animation: tin .2s ease; max-width: 80vw; }
+  @keyframes tin { from { opacity: 0; transform: translateY(-8px); } }
+  .toast-info { background: var(--sub); }
+  .toast-success { background: var(--brand); }
+  .toast-error { background: var(--red); }
+  .toast-warn { background: var(--yellow); }
+
+  /* ===== P9 关系图 ===== */
+  .p9-svg { width: 100%; height: auto; display: block; min-width: 900px; }
+  .p9-wrap { overflow-x: auto; }
+  .note-strip { border: 1px solid var(--brand-edge); background: #F6FBF6; border-radius: var(--radius);
+                padding: 12px 16px; font-size: 14px; color: var(--sub); line-height: 1.6; }
+
+  /* ===== 侧栏三级导航（模块→组→项，可折叠＋可跳转；演示导航） ===== */
+  .sb-mod { display:flex; align-items:center; gap:6px; padding:8px; margin-top:6px; font-size:13px; font-weight:600;
+            color:var(--ink); cursor:pointer; user-select:none; border-radius:var(--radius-sm); }
+  .sb-mod:hover { background:var(--line-soft); color:var(--brand); }
+  .sb-mod .arr, .sb-group .arr { font-size:9px; display:inline-block; transition:transform .15s ease; color:var(--muted); }
+  .sb-mod.open .arr, .sb-group.open .arr { transform:rotate(90deg); }
+  .sb-modbody.collapsed, .sb-items.collapsed { display:none; }
+  .sb-group { display:flex; align-items:center; gap:6px; cursor:pointer; user-select:none; }
+  .sb-group:hover { color:var(--brand); }
+  .sb-item { min-height:30px; font-size:13.5px; }
+  .sb-item.nav { cursor:pointer; }
+  .sb-item.nav:hover { background:var(--line-soft); color:var(--brand); }
+</style>
+</head>
+
+<body>
+
+<div class="proto-bar">
+  <div>
+    <div class="pb-t">PRD-TM-019 路段库 · 高保真交互原型</div>
+    <div class="pb-sub">运输管理 TMS · 基础资料-路段库 · V1.10（草稿） · 距离按经纬度自动计算（时速可改） · 实现 P1/P2/P3/P9 + D1~D4，按钮 B01~B18（B13 已废止）与规则 R-MD123~R-MD128、R-MD131、R-MD140~R-MD142 以模拟数据实现，可点击体验</div>
+  </div>
+  <div class="ptabs">
+    <button class="ptab active" data-k="p1">P1 路段库列表</button>
+    <button class="ptab" data-k="p2">P2 表单弹窗</button>
+    <button class="ptab" data-k="p3">P3 路段详情</button>
+    <button class="ptab" data-k="p9">P9 按钮关系总览</button>
+  </div>
+</div>
+
+<div class="app">
+<aside class="sidebar">
+  <div class="sb-brand"><div class="sb-mark">OT</div><strong>OTWB 平台</strong></div>
+  <div class="sb-mod"><span class="arr">▶</span>基础资料 MDM</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-group"><span class="arr">▶</span>合作伙伴</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-002-承运商主数据-原型.html')">承运商</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-004-供应商主数据-原型.html')">供应商</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>货物与包装</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-003-物料主数据-原型.html')">物料</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-009-物料供应商地址映射-原型.html')">物料供应商地址映射</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-012-包装物料关系-原型.html')">包装物料关系</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-014-托盘主数据-原型.html')">托盘</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>地点与设施</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-007-地址主数据-原型.html')">地址</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-010-区域主数据-原型.html')">区域</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-013-工厂主数据-原型.html')">工厂</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>订单管理 OMS</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-group"><span class="arr">▶</span>订单中心</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-001-零部件订单-原型.html')">零部件订单</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-007-订单池-原型.html')">订单池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-008-订单全链路监控-原型（二期）.html')">全链路监控（二期）</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>基础资料</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-006-单据类型-原型.html')">单据类型</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>策略管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-003-订单流程配置-原型.html')">订单流程配置</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-004-合单规则-原型（二期）.html')">合单规则（二期）</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-005-合单监控-原型（二期）.html')">合单监控（二期）</div>
+    </div>
+  </div>
+  <div class="sb-mod open"><span class="arr">▶</span>运输管理 TMS</div>
+  <div class="sb-modbody">
+    <div class="sb-group"><span class="arr">▶</span>计划管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-021-运输需求池-原型.html')">运输需求池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-002-运输计划-原型.html')">运输计划</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>调度执行</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-003-配载管理-原型.html')">配载工作台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-004-运输任务-原型.html')">运输任务</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>交付回单</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-013-箱标签追溯-原型（二期）.html')">箱标签追溯（二期）</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>运营监控</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-016-运输异常池-原型.html')">运输异常池</div>
+    </div>
+    <div class="sb-group open"><span class="arr">▶</span>运输基础资料</div>
+    <div class="sb-items">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-009-车辆主数据-原型.html')">车辆</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-012-车队主数据-原型.html')">车队</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-020-供应商组-原型.html')">供应商组</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
+      <div class="sb-item" title="原型待建" style="color:var(--muted);cursor:default">运输类型</div>
+      <div class="sb-item nav active" onclick="navTo('PRD-TM-019-路段库-原型.html')">路段库</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-017-月台主数据-原型.html')">月台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-011-月台日历-原型.html')">月台日历</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-018-道口主数据-原型.html')">道口</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>策略管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-015-承运商分配规则-原型.html')">承运商分配规则</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-022-定时任务管理-原型.html')">定时任务管理</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>入厂协同</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-014-预约工作台-原型.html')">预约工作台</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>系统设置</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-007-系统参数配置-原型.html')">系统参数配置</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>结算管理 BMS</div>
+  <div class="sb-modbody collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-BM-001-计费规则配置-原型.html')">计费规则配置</div>
+      <div class="sb-item nav" onclick="navTo('PRD-BM-002-结算单-原型.html')">结算单</div>
+  </div>
+</aside>
+  <main class="main">
+    <div class="topbar">
+      <div class="page-head">
+        <span class="page-title">路段库</span>
+        <span class="page-sub">运输管理 / 基础资料 / 路段库 · 维护点对点路段的距离与标准时长</span>
+      </div>
+      <div class="user-chip"><div class="ava">张</div>主数据管理员 · 张三</div>
+    </div>
+
+    <div class="content">
+
+      <!-- ═══════════ P1 路段库列表 ═══════════ -->
+      <section id="screen-p1">
+        <div class="card">
+          <div class="card-b">
+            <div class="qgrid">
+              <div class="qitem"><div class="qlabel">路段编码</div><input class="txt" id="q-code" placeholder="支持模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">路段名称</div><input class="txt" id="q-name" placeholder="支持模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">起点</div><input class="txt" id="q-origin" placeholder="起点地址名称/编码"></div>
+              <div class="qitem"><div class="qlabel">终点</div><input class="txt" id="q-dest" placeholder="终点地址名称/编码"></div>
+              <div class="qitem"><div class="qlabel">运输方式</div>
+                <select class="sel" id="q-mode"><option>全部</option><option>公路</option><option>快递</option><option>铁路</option><option>水运</option><option>航空</option><option>多式联运</option><option>自提</option></select></div>
+              <div class="qitem"><div class="qlabel">是否启用</div>
+                <select class="sel" id="q-enabled"><option>全部</option><option>是</option><option>否</option></select></div>
+              <div class="qitem"><div class="qlabel">创建时间</div>
+                <div class="qrange"><input class="txt" type="date" id="q-date1" title="开始日期"><span class="muted">~</span><input class="txt" type="date" id="q-date2" title="结束日期"></div></div>
+              <div class="qact" style="margin-top:8px">
+                <button class="btn primary" onclick="renderList()">查 询</button>
+                <button class="btn" onclick="resetQuery()">重 置</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">路段库列表 <span class="muted" style="font-weight:400;font-size:11px">P1 主界面</span></div>
+          <div class="toolbar">
+            <button class="btn primary" onclick="tb('add')">＋ 新增</button>
+            <button class="btn" onclick="tb('delete')">删除</button>
+            <span class="sep"></span>
+            <button class="btn" onclick="tb('enable')">启用</button>
+            <button class="btn" onclick="tb('disable')">停用</button>
+            <span class="sep"></span>
+            <button class="btn" onclick="openUpdateSeg()">更新路段</button>
+          </div>
+          <table class="stripe">
+            <thead>
+              <tr>
+                <th class="c-check"><input type="checkbox" id="ck-all"></th>
+                <th>路段编码</th><th>路段名称</th><th>运输方式</th><th>起点</th><th>终点</th>
+                <th>距离</th><th>时速</th><th>标准时长</th><th>有效期</th>
+                <th>是否启用</th><th>最后更新时间</th><th style="width:180px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="p1-tbody"></tbody>
+          </table>
+          <div class="pager">
+            <span>共 <b id="p1-count">0</b> 条</span>
+            <span class="muted">已勾选 <b id="p1-selcount">0</b> 条</span>
+            <select class="sel pg-sel" aria-label="每页条数">
+              <option>10 条/页</option><option>20 条/页</option><option>50 条/页</option>
+            </select>
+            <button class="pg-btn" aria-label="上一页">‹</button>
+            <button class="pg-btn active">1</button>
+            <button class="pg-btn" aria-label="下一页">›</button>
+            <span class="pg-jump">前往 <input class="pg-input" value="1" aria-label="页码"> 页</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════ P2 新增/编辑路段 ═══════════ -->
+      <div class="mask hidden" id="dlg-p2" style="padding-top:60px">
+        <div class="modal lg">
+          <div class="modal-h"><span id="p2-title">新增路段</span>
+            <span class="dlg-tag" id="p2-tag">P2 新增模式</span>
+            <span style="flex:1"></span>
+            <span class="muted" style="font-weight:400;font-size:11px;margin-right:10px">起点/终点引用地址主数据，选择后带出地区</span>
+            <button class="modal-x" onclick="cancelForm()">✕</button>
+          </div>
+          <div class="modal-b">
+
+          <!-- 分区1 基本信息 -->
+          <div class="sec">
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>基本信息<span class="cnt">必填：路段编码、路段名称、运输方式、起点、终点</span></div>
+            <div class="sec-b">
+            <div class="fgrid">
+              <div class="fitem"><div class="flabel"><span class="req">*</span>路段编码</div>
+                <div class="fctrl"><input class="txt mono" id="f-id" maxlength="30" placeholder="仅字母、数字、-、_" oninput="markDirty()">
+                <div class="hint">路段唯一编码（R-MD123），保存后不可修改</div></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>路段名称</div>
+                <div class="fctrl"><input class="txt" id="f-name" maxlength="120" placeholder="默认按“起点-终点”带出，可修改" oninput="onNameInput()"></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>运输方式</div>
+                <div class="fctrl"><select class="sel" id="f-mode" onchange="onPairChange()">
+                  <option>公路</option><option>快递</option><option>铁路</option><option>水运</option><option>航空</option><option>多式联运</option><option>自提</option></select>
+                <div class="hint">同一物理路径不同运输方式须分别维护路段（数据字典 DICT-014）</div></div></div>
+              <div class="fitem"><div class="flabel">路段方向</div>
+                <div class="fctrl"><input class="txt" readonly value="有向段：起点 → 终点（返程须另行维护）">
+                <div class="hint">A→B 与 B→A 距离/时长可不同（R-MD124）</div></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>起点</div>
+                <div class="fctrl"><select class="sel" id="f-origin" onchange="onPairChange()"></select>
+                <div class="hint">引用地址主数据（PRD-MD-007），仅可选择启用地址（R-MD124）</div></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>终点</div>
+                <div class="fctrl"><select class="sel" id="f-dest" onchange="onPairChange()"></select>
+                <div class="hint">不可与起点为同一地址（R-MD124）</div></div></div>
+              <div class="fitem"><div class="flabel">起点地区</div>
+                <div class="fctrl"><input class="txt" id="f-origin-region" readonly placeholder="选择起点后自动带出"></div></div>
+              <div class="fitem"><div class="flabel">终点地区</div>
+                <div class="fctrl"><input class="txt" id="f-dest-region" readonly placeholder="选择终点后自动带出"></div></div>
+            </div>
+            </div>
+          </div>
+
+          <!-- 分区2 度量与有效期 -->
+          <div class="sec">
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>度量与有效期<span class="cnt">必填：时速、生效日期；距离/标准时长自动计算</span></div>
+            <div class="sec-b">
+            <div class="fgrid">
+              <div class="fitem"><div class="flabel">距离</div>
+                <div class="fctrl"><div class="unit-row">
+                  <input class="txt" id="f-dist" readonly placeholder="按起点/终点经纬度自动计算">
+                  <select class="sel" id="f-dist-unit" disabled><option>千米</option></select>
+                </div><div class="hint">系统按起点/终点经纬度球面距离自动计算，只读（R-MD125）</div></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>时速</div>
+                <div class="fctrl"><div class="unit-row">
+                  <input class="txt" id="f-speed" type="number" min="1" step="0.01" value="30" oninput="recalcForm();markDirty()">
+                  <span class="muted" style="line-height:32px;white-space:nowrap">km/h</span>
+                </div><div class="hint">默认 30；高速路段填 60；业务可修改（R-MD125）</div></div></div>
+              <div class="fitem"><div class="flabel">标准时长</div>
+                <div class="fctrl"><div class="unit-row">
+                  <input class="txt" id="f-dur" readonly placeholder="距离 ÷ 时速 自动计算">
+                  <select class="sel" id="f-dur-unit" disabled><option>小时</option></select>
+                </div><div class="hint">标准时长 = 距离 ÷ 时速，只读（R-MD125）</div></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>生效日期</div>
+                <div class="fctrl"><input class="txt" type="date" id="f-start" onchange="markDirty()">
+                <div class="hint">默认当天；同一“起点＋终点＋运输方式”有效期不得重叠（R-MD126）</div></div></div>
+              <div class="fitem"><div class="flabel">失效日期</div>
+                <div class="fctrl"><input class="txt" type="date" id="f-end" onchange="markDirty()">
+                <div class="hint">为空表示长期有效；须不早于生效日期（R-MD126）</div></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>是否启用</div>
+                <div class="fctrl">
+                  <label class="radio"><input type="radio" name="f-enabled" value="是" checked onchange="markDirty()">是</label>
+                  <label class="radio"><input type="radio" name="f-enabled" value="否" onchange="markDirty()">否</label>
+                  <div class="hint">停用后不参与下游计算与计费（R-MD127）</div></div></div>
+              <div class="fitem span2"><div class="flabel">备注</div>
+                <div class="fctrl"><textarea class="ta" id="f-note" maxlength="500" placeholder="如：G2 高速扩建期间绕行口径、测算依据等" oninput="markDirty()"></textarea></div></div>
+            </div>
+            </div>
+          </div>
+
+          </div><!-- /modal-b -->
+          <div class="modal-f">
+            <button class="btn" onclick="cancelForm()">取 消</button>
+            <button class="btn primary" onclick="saveForm()">保 存</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ P3 路段详情 ═══════════ -->
+      <section id="screen-p3" class="hidden">
+        <div class="card">
+          <div class="card-h">
+            <span id="p3-title">路段详情</span>
+            <span id="p3-tags"></span>
+            <span style="flex:1"></span>
+            <button class="btn primary sm" onclick="p3Edit()">编 辑</button>
+            <button class="btn sm" onclick="switchScreen('p1')">返 回</button>
+          </div>
+          <div class="card-b">
+            <div class="dcard">
+              <div class="dcard-t">路段基本信息</div>
+              <div class="dcard-b">
+                <div class="seg-flow" id="p3-flow"></div>
+                <div class="detail-grid" id="p3-base"></div>
+              </div>
+            </div>
+            <div class="dcard">
+              <div class="dcard-t">版本明细 <span class="muted" style="font-weight:400;font-size:11px">同一“起点＋终点＋运输方式”下的全部有效期记录</span></div>
+              <div class="dcard-b" style="padding:0">
+                <table>
+                  <thead><tr><th>路段编码</th><th>有效期</th><th>距离</th><th>标准时长</th><th>是否启用</th><th>生效状态</th><th>最后更新时间</th></tr></thead>
+                  <tbody id="p3-versions"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════ P9 按钮—弹窗关系总览 ═══════════ -->
+      <section id="screen-p9" class="hidden">
+        <div class="card">
+          <div class="card-h">P9 按钮—弹窗/页面跳转关系总览
+            <span class="muted" style="font-weight:400;font-size:11px">对应 3.1.1 按钮—弹窗/页面映射表</span></div>
+          <div class="card-b p9-wrap">
+            <svg class="p9-svg" viewBox="0 0 1120 560" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+              <defs>
+                <marker id="ah" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+                  <path d="M0,0 L9,4.5 L0,9 z" fill="#009100"/>
+                </marker>
+              </defs>
+
+              <rect x="30" y="60" width="330" height="380" rx="10" fill="#ffffff" stroke="#E6E6E5"/>
+              <text x="50" y="92" font-size="15" font-weight="800" fill="#0A0E0A">P1 路段库列表（主界面）</text>
+              <text x="50" y="112" font-size="11" fill="#9D9F9D">查询条件区 + 工具栏 + 列表（含行内操作列）+ 分页</text>
+              <line x1="30" y1="126" x2="360" y2="126" stroke="#F8F7F7"/>
+
+              <text x="50" y="148" font-size="11" fill="#9D9F9D">工具栏</text>
+              <g font-size="12" text-anchor="middle">
+                <rect x="50" y="156" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="173" fill="#007400" font-weight="700">新增 B01</text>
+                <rect x="50" y="186" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="203" fill="#007400" font-weight="700">删除 B03</text>
+                <rect x="50" y="216" width="118" height="26" rx="5" fill="#F8F8F8" stroke="#E6E6E5"/><text x="109" y="233" fill="#9D9F9D" font-weight="700">启用 B05</text>
+                <rect x="50" y="246" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="263" fill="#007400" font-weight="700">停用 B06</text>
+                <rect x="50" y="276" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="293" fill="#007400" font-weight="700">更新路段 B14</text>
+              </g>
+
+              <text x="50" y="340" font-size="11" fill="#9D9F9D">列表行内操作列（每行）</text>
+              <g text-anchor="middle">
+                <rect x="50" y="348" width="118" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="109" y="365" font-size="12" fill="#2261DD" font-weight="700">详情 B04</text>
+                <rect x="180" y="348" width="118" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="239" y="365" font-size="12" fill="#2261DD" font-weight="700">编辑 B02</text>
+                <rect x="50" y="378" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="395" font-size="12" fill="#007400" font-weight="700">删除 B03</text>
+                <rect x="180" y="378" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="239" y="395" font-size="11" fill="#007400" font-weight="700">停用/启用 B05·B06</text>
+              </g>
+
+              <rect x="720" y="36" width="370" height="86" rx="10" fill="#FAF6EA" stroke="#E0C98F"/>
+              <text x="740" y="64" font-size="14" font-weight="800" fill="#0A0E0A">P2 新增/编辑路段（弹窗表单）</text>
+              <text x="740" y="84" font-size="11" fill="#3B3E3B">基本信息：路段编码/名称/运输方式/起点/终点</text>
+              <text x="740" y="102" font-size="11" fill="#3B3E3B">度量与有效期：距离/单位/标准时长/单位/有效期/启用</text>
+              <text x="1070" y="64" font-size="11" fill="#9D9F9D" text-anchor="end">← 新增 B01 / 行内编辑 B02</text>
+
+              <rect x="720" y="152" width="370" height="62" rx="10" fill="#E9FAEB" stroke="#009100"/>
+              <text x="740" y="177" font-size="14" font-weight="800" fill="#007400">P3 路段详情（只读页）</text>
+              <text x="740" y="198" font-size="11" fill="#3B3E3B">基本信息 + 度量与有效期 + 版本明细</text>
+
+              <g font-size="13">
+                <rect x="720" y="240" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
+                <text x="740" y="269" font-weight="800" fill="#0A0E0A">D1 删除确认框</text>
+                <rect x="720" y="306" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
+                <text x="740" y="335" font-weight="800" fill="#0A0E0A">D2 停用确认框</text>
+                <rect x="720" y="366" width="370" height="72" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
+                <text x="740" y="393" font-weight="800" fill="#0A0E0A">D3 更新路段弹窗</text>
+                <text x="740" y="413" font-size="11" fill="#3B3E3B">按工厂 / 按供应商组 批量测算距离与标准时长</text>
+              </g>
+              <g font-size="11" fill="#9D9F9D" text-anchor="end">
+                <text x="1070" y="269">← 删除 B03（工具栏/行内）</text>
+                <text x="1070" y="335">← 停用 B06（工具栏/行内）</text>
+              </g>
+
+              <g fill="none" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)">
+                <path d="M168 169 C 430 169, 470 70, 714 70"/>
+                <path d="M168 199 C 430 199, 470 275, 714 275"/>
+                <path d="M168 259 C 430 259, 470 330, 714 330"/>
+                <path d="M168 361 C 430 361, 470 183, 714 183"/>
+                <path d="M298 361 C 450 361, 470 90, 714 90"/>
+                <path d="M168 391 C 430 391, 470 275, 714 275"/>
+                <path d="M298 391 C 450 391, 470 335, 714 335"/>
+                <path d="M298 289 C 470 289, 470 397, 714 397"/>
+              </g>
+
+              <rect x="30" y="470" width="1060" height="70" rx="8" fill="#F8F8F8" stroke="#E6E6E5"/>
+              <text x="50" y="498" font-size="11.5" fill="#3B3E3B">虚线箭头 = 单击按钮后打开目标弹窗/页面（本原型中均可实际点击体验）</text>
+              <text x="50" y="520" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗：P1【启用 B05】；P2【保存 B07 / 取消 B08】；P3【编辑 B09 / 返回 B10】；弹窗内【确认 B11/B12】；【更新路段 B14】打开 D3，弹窗内【开始测算 B15 / 保存路段 B16】；命中已维护路段时 B16 打开 D4 覆盖确认（默认否；B17 确定 / B18 取消）</text>
+            </svg>
+          </div>
+        </div>
+        <div class="note-strip">
+          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，工具栏提供新增、删除、启用、停用、更新路段，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2：选择起点/终点后，距离由经纬度自动算出（只读），填写时速（默认 30、高速 60）后标准时长=距离÷时速自动带出；保存校验：编码唯一（R-MD123）、起终点须启用且不可相同（R-MD124）、时速大于 0、坐标缺失不可保存（R-MD125）、有效期止≥起且同起终点同方式不得重叠（R-MD126）。
+          <br><b>更新路段：</b>点【更新路段】打开 D3，选择“按工厂”（全部供应商取货地址→工厂）或“按供应商组”（组内供应商取货地址两两之间，含往返；供应商组可选「全部」刷新所有启用组并跨组去重），填写车辆时速与有效期后【开始测算】预览；【保存路段】时缺失路段由系统自动新增，命中已维护路段则弹出 D4 覆盖确认（默认“否”），选“否”仅新增缺失路段、选“是”同时覆盖已有路段（R-MD140~R-MD142）。
+          <br><b>规则演示数据：</b>SEG-002（2026-01-01~2026-06-30，已过期）与 SEG-003（2026-07-01 起长期）为同一段“嘉定仓→金东二厂”的新旧版本；SEG-001/SEG-002/SEG-006 已被计费规则引用（删除触发 R-MD128）；SEG-014 为停用状态；SEG-011 为 SEG-001 的反向段；SEG-012 为同路径铁路段（时速 40 演示业务修改）。
+        </div>
+      </section>
+
+    </div><!-- /content -->
+  </main>
+</div><!-- /app -->
+
+<!-- ═══════════ D1 删除确认框 ═══════════ -->
+<div class="mask hidden" id="dlg-d1">
+  <div class="modal">
+    <div class="modal-h">删除确认 <span class="dlg-tag">D1 · B11</span>
+      <button class="modal-x" onclick="closeModal('dlg-d1')">✕</button></div>
+    <div class="modal-b"><div class="modal-warn">
+      <div class="warn-ic red">!</div>
+      <div>确认删除选中的 <b id="d1-count">0</b> 条路段记录？<br>
+        <span style="color:var(--muted);font-size:11.5px">路段未被运输任务、计费凭证等下游引用时方可删除，否则仅可停用（R-MD128）；删除为逻辑删除，保留档案供历史追溯。</span>
+        <div id="d1-ids" class="mono" style="margin-top:6px;color:var(--muted)"></div>
+      </div></div></div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-d1')">取消</button>
+      <button class="btn danger" onclick="doDelete()">确 认</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ D2 停用确认框 ═══════════ -->
+<div class="mask hidden" id="dlg-d2">
+  <div class="modal">
+    <div class="modal-h">停用确认 <span class="dlg-tag">D2 · B12</span>
+      <button class="modal-x" onclick="closeModal('dlg-d2')">✕</button></div>
+    <div class="modal-b"><div class="modal-warn">
+      <div class="warn-ic">!</div>
+      <div>确认停用选中的 <b id="d2-count">0</b> 条路段记录？<br>
+        <span style="color:var(--muted);font-size:11.5px">停用后路段不参与下游里程/时长计算与按里程计费，历史单据的快照不受影响（R-MD127）。</span>
+        <div id="d2-ids" class="mono" style="margin-top:6px;color:var(--muted)"></div>
+      </div></div></div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-d2')">取消</button>
+      <button class="btn primary" onclick="doDisable()">确 认</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ D3 更新路段（B14） ═══════════ -->
+<div class="mask hidden" id="dlg-d3" style="padding-top:50px">
+  <div class="modal lg" style="width:980px">
+    <div class="modal-h">更新路段 <span class="dlg-tag">D3 · B14</span>
+      <span style="flex:1"></span>
+      <button class="modal-x" onclick="closeModal('dlg-d3')">✕</button></div>
+    <div class="modal-b">
+
+      <!-- 计算设置 -->
+      <div class="sec">
+        <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>计算设置<span class="cnt">选择计算范围与时速</span></div>
+        <div class="sec-b">
+        <div class="fgrid">
+          <div class="fitem span2"><div class="flabel"><span class="req">*</span>计算方式</div>
+            <div class="fctrl">
+              <label class="radio"><input type="radio" name="upd-mode" value="factory" checked onchange="onUpdateModeChange()">按工厂：所有供应商 → 工厂</label>
+              <label class="radio"><input type="radio" name="upd-mode" value="group" onchange="onUpdateModeChange()">按供应商组：组内供应商两两之间</label>
+              <div class="hint">按工厂取全部供应商取货地址到所选工厂的距离（正式取 PRD-MD-009 该工厂有效映射）；按供应商组取组内供应商取货地址之间的往返距离（引用 PRD-TM-020 供应商清单；选「全部」时刷新所有启用组）</div></div></div>
+
+          <div class="fitem" id="upd-factory-item"><div class="flabel"><span class="req">*</span>工厂</div>
+            <div class="fctrl"><select class="sel" id="upd-factory" onchange="onUpdSettingChange()"></select>
+            <div class="hint">仅列出地址分类=工厂的启用地址；计算方向为 供应商取货地址 → 工厂</div></div></div>
+
+          <div class="fitem hidden" id="upd-group-item"><div class="flabel"><span class="req">*</span>供应商组</div>
+            <div class="fctrl"><select class="sel" id="upd-group" onchange="onUpdSettingChange()"></select>
+            <div class="hint">仅列出启用供应商组；可选择「全部」一次性刷新所有启用组；计算组内供应商取货地址两两之间的往返路段（跨组重复的起终点对去重）</div></div></div>
+
+          <div class="fitem"><div class="flabel"><span class="req">*</span>运输方式</div>
+            <div class="fctrl"><select class="sel" id="upd-transport" onchange="onUpdSettingChange()">
+              <option>公路</option><option>快递</option><option>铁路</option><option>水运</option><option>航空</option><option>多式联运</option><option>自提</option></select>
+            <div class="hint">同一路径不同运输方式分别生成/更新路段（DICT-014）</div></div></div>
+
+          <div class="fitem"><div class="flabel"><span class="req">*</span>车辆时速</div>
+            <div class="fctrl"><input class="txt" id="upd-speed" type="number" min="0.01" step="0.01" value="30" oninput="onUpdSettingChange()">
+            <div class="hint">km/h，默认 30、高速填 60；标准时长 = 距离 ÷ 时速（小时）</div></div></div>
+
+          <div class="fitem"><div class="flabel"><span class="req">*</span>生效日期</div>
+            <div class="fctrl"><input class="txt" id="upd-start" type="date" onchange="onUpdSettingChange()"></div></div>
+          <div class="fitem"><div class="flabel">失效日期</div>
+            <div class="fctrl"><input class="txt" id="upd-end" type="date" onchange="onUpdSettingChange()">
+            <div class="hint">为空表示长期有效；已有路段更新时保留原有效期，仅在新增时使用</div></div></div>
+        </div>
+        </div>
+      </div>
+
+      <!-- 测算结果 -->
+      <div class="sec">
+        <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>测算结果<span class="cnt" id="upd-summary">尚未测算</span></div>
+        <div class="sec-b">
+          <div class="hint" style="margin:0 0 8px">点击【开始测算】生成预览；绿色“自动新增”为库中缺失的路段，保存时由系统直接新增；蓝色“待确认覆盖”为已有路段，保存时弹出覆盖确认（默认“否”，选“否”不改已有路段）。</div>
+          <div class="tbl-scroll">
+          <table class="stripe" style="min-width:860px">
+            <thead><tr>
+              <th style="width:50px">序号</th><th>起点</th><th>终点</th>
+              <th style="width:110px">距离</th><th style="width:120px">标准时长</th><th style="width:130px">处理</th>
+            </tr></thead>
+            <tbody id="upd-tbody"><tr><td colspan="6" class="empty">请选择计算方式并点击【开始测算】</td></tr></tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-d3')">取消</button>
+      <button class="btn" onclick="previewUpdateSeg()">开始测算</button>
+      <button class="btn primary" onclick="saveUpdateSeg()">保存路段</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ D4 覆盖确认（B16→D4） ═══════════ -->
+<div class="mask hidden" id="dlg-d4">
+  <div class="modal" style="width:540px">
+    <div class="modal-h">覆盖确认 <span class="dlg-tag">D4 · B16</span>
+      <button class="modal-x" onclick="closeModal('dlg-d4')">✕</button></div>
+    <div class="modal-b">
+      <div class="modal-warn">
+        <div class="warn-ic">!</div>
+        <div>本次测算命中 <b id="d4-count">0</b> 条已维护路段（同起点＋终点＋运输方式）。是否覆盖其距离、时速与标准时长？</div>
+      </div>
+      <div style="margin-top:14px">
+        <label class="radio" style="display:block;margin-bottom:8px"><input type="radio" name="d4-ow" value="no" checked> <b>否</b>（默认）：仅新增缺失路段，已有路段保持不变</label>
+        <label class="radio" style="display:block"><input type="radio" name="d4-ow" value="yes"> <b>是</b>：新增缺失路段，并用本次测算值覆盖已有路段</label>
+      </div>
+      <div class="hint" style="margin-top:10px">覆盖仅刷新距离、时速、标准时长与更新时间；保留原编码、名称、运输方式、有效期与启用状态（R-MD142）。</div>
+    </div>
+    <div class="modal-f">
+      <button class="btn primary" onclick="confirmOverwrite()">确 定</button>
+      <button class="btn" onclick="closeModal('dlg-d4')">取 消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 离开确认（B08） ═══════════ -->
+<div class="mask hidden" id="dlg-leave">
+  <div class="modal" style="width:420px">
+    <div class="modal-h">离开确认 <span class="dlg-tag">B08</span>
+      <button class="modal-x" onclick="closeModal('dlg-leave')">✕</button></div>
+    <div class="modal-b"><div class="modal-warn">
+      <div class="warn-ic">!</div><div id="leave-msg">存在未保存的修改，确定离开？</div></div></div>
+    <div class="modal-f">
+      <button class="btn primary" onclick="closeModal('dlg-leave')">继续编辑</button>
+      <button class="btn" onclick="leaveConfirm()">确定离开</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================= 工具 ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function now(){ const d=new Date(), p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; }
+function today(){ const d=new Date(), p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
+function toast(msg, type){ type = type || 'info';
+  const d = document.createElement('div'); d.className = 'toast-item toast-' + type; d.textContent = msg;
+  $('#toast').appendChild(d);
+  setTimeout(()=>{ d.style.transition='opacity .3s'; d.style.opacity='0'; setTimeout(()=>d.remove(), 300); }, 2800); }
+function openModal(id){ $('#'+id).classList.remove('hidden'); }
+function closeModal(id){ $('#'+id).classList.add('hidden'); }
+function getRadio(name){ const r = document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : null; }
+function setRadio(name, v){ $$(`input[name="${name}"]`).forEach(r => r.checked = r.value === v); }
+function toggleAll(src, tbodySel){ $$(tbodySel + ' .row-check').forEach(c => c.checked = src.checked); }
+
+/* ================= 模拟数据：地址（引用 PRD-MD-007，与路线主数据演示口径一致） ================= */
+const ADDRESSES = {
+  'AD-80001': { name:'上海·安亭零部件园',   region:'上海市/嘉定区', enabled:true, lat:31.29, lng:121.16 },
+  'AD-80002': { name:'宁波北仑仓',           region:'浙江省/宁波市/北仑区', enabled:true, lat:29.90, lng:121.84 },
+  'AD-80003': { name:'金华金东一厂',         region:'浙江省/金华市/金东区', enabled:true, lat:29.10, lng:119.72 },
+  'AD-80004': { name:'金华金东二厂',         region:'浙江省/金华市/金东区', enabled:true, lat:29.12, lng:119.75 },
+  'AD-80005': { name:'杭州萧山仓',           region:'浙江省/杭州市/萧山区', enabled:true, lat:30.18, lng:120.30 },
+  'AD-80006': { name:'金华备件仓',           region:'浙江省/金华市/金东区', enabled:true, lat:29.08, lng:119.65 },
+  'AD-80007': { name:'合肥·智造基地一工厂',  region:'安徽省/合肥市/经开区', enabled:true, lat:31.78, lng:117.19 },
+  'AD-80008': { name:'南京·智造基地二工厂',  region:'江苏省/南京市/江宁区', enabled:true, lat:31.95, lng:118.84 },
+  'AD-80009': { name:'昆山·配送中心',        region:'江苏省/苏州市/昆山市', enabled:true, lat:31.39, lng:120.98 },
+  'AD-80010': { name:'杭州湾·宁波华翔工厂',  region:'浙江省/宁波市/慈溪市', enabled:true, lat:30.17, lng:121.25 },
+  'AD-80011': { name:'杭州钱塘工厂',         region:'浙江省/杭州市/钱塘区', enabled:true, lat:30.31, lng:120.50 },
+  'AD-80012': { name:'上海·嘉定枢纽',        region:'上海市/嘉定区', enabled:true, lat:31.38, lng:121.25 },
+  'AD-80013': { name:'苏州园区仓',           region:'江苏省/苏州市/工业园区', enabled:true, lat:31.32, lng:120.72 },
+  'AD-80014': { name:'上海嘉定仓',           region:'上海市/嘉定区', enabled:true, lat:31.36, lng:121.22 }
+};
+
+/* ================= 模拟数据：供应商取货地址 / 供应商组（引用 PRD-MD-009 / PRD-TM-020） ================= */
+const FACTORY_CODES = ['AD-80001','AD-80003','AD-80004','AD-80007','AD-80008','AD-80010','AD-80011'];
+const SUPPLIERS = {
+  'S-30001': { name:'宁波海通精密部件有限公司', pickup:'AD-80002' },
+  'S-30002': { name:'上海申达电子科技有限公司', pickup:'AD-80009' },
+  'S-30003': { name:'东莞精工模具有限公司',     pickup:'AD-80004' },
+  'S-30004': { name:'苏州华成金属材料有限公司', pickup:'AD-80013' },
+  'S-30005': { name:'广州锐迅包装材料有限公司', pickup:'AD-80005' },
+  'S-30006': { name:'成都川力机械制造有限公司', pickup:'AD-80006' },
+  'S-30007': { name:'武汉长丰汽车零部件有限公司', pickup:'AD-80010' }
+};
+const SUPPLIER_GROUPS = {
+  'SG-001': { name:'金东一厂供应商组', factory:'AD-80003', enabled:true, suppliers:['S-30001','S-30003','S-30007'] },
+  'SG-002': { name:'安亭拼车供应商组', factory:'AD-80001', enabled:true, suppliers:['S-30002','S-30004'] },
+  'SG-003': { name:'金东二厂供应商组', factory:'AD-80004', enabled:true, suppliers:['S-30003','S-30005','S-30006'] },
+  'SG-004': { name:'合肥试运行供应商组', factory:'AD-80007', enabled:false, suppliers:['S-30001','S-30007'] }
+};
+
+/* ================= 模拟数据：路段（路段库） ================= */
+/* referenced = 已被下游业务（运输任务里程/计费凭证）引用，删除触发拦截 */
+let segments = [
+  { id:'SEG-001', name:'北仑仓-金东一厂',     mode:'公路', origin:'AD-80002', dest:'AD-80003', dist:0, distUnit:'千米', speed:60, dur:0, durUnit:'小时', startDate:'2026-01-01', endDate:'',           enabled:true,  referenced:true,  note:'', updateTime:'2026-11-18 14:22:31' },
+  { id:'SEG-002', name:'嘉定仓-金东二厂（2026上半年）', mode:'公路', origin:'AD-80014', dest:'AD-80004', dist:0, distUnit:'千米', speed:60, dur:0, durUnit:'小时', startDate:'2026-01-01', endDate:'2026-06-30', enabled:true,  referenced:true,  note:'G60 施工绕行口径', updateTime:'2026-06-30 10:00:00' },
+  { id:'SEG-003', name:'嘉定仓-金东二厂',     mode:'公路', origin:'AD-80014', dest:'AD-80004', dist:0, distUnit:'千米', speed:60, dur:0, durUnit:'小时', startDate:'2026-07-01', endDate:'',           enabled:true,  referenced:false, note:'G60 施工结束，恢复常规口径', updateTime:'2026-07-01 09:12:40' },
+  { id:'SEG-004', name:'金东一厂-钱塘工厂',   mode:'公路', origin:'AD-80003', dest:'AD-80011', dist:0, distUnit:'千米', speed:30, dur:0, durUnit:'小时', startDate:'2026-01-01', endDate:'',           enabled:true,  referenced:false, note:'', updateTime:'2026-10-12 16:05:22' },
+  { id:'SEG-005', name:'萧山仓-金华备件仓',   mode:'公路', origin:'AD-80005', dest:'AD-80006', dist:0, distUnit:'千米', speed:30, dur:0, durUnit:'小时', startDate:'2026-03-01', endDate:'',           enabled:true,  referenced:false, note:'', updateTime:'2026-09-20 11:30:00' },
+  { id:'SEG-006', name:'安亭-合肥一厂',       mode:'公路', origin:'AD-80001', dest:'AD-80007', dist:0, distUnit:'千米', speed:60, dur:0, durUnit:'小时', startDate:'2026-01-01', endDate:'',           enabled:true,  referenced:true,  note:'', updateTime:'2026-11-05 09:41:18' },
+  { id:'SEG-007', name:'安亭-南京二厂',       mode:'公路', origin:'AD-80001', dest:'AD-80008', dist:0, distUnit:'千米', speed:60, dur:0, durUnit:'小时', startDate:'2026-01-01', endDate:'',           enabled:true,  referenced:false, note:'', updateTime:'2026-11-06 15:20:05' },
+  { id:'SEG-008', name:'昆山-合肥一厂',       mode:'公路', origin:'AD-80009', dest:'AD-80007', dist:0, distUnit:'千米', speed:60, dur:0, durUnit:'小时', startDate:'2026-01-01', endDate:'',           enabled:true,  referenced:false, note:'', updateTime:'2026-11-07 10:08:33' },
+  { id:'SEG-009', name:'杭州湾-合肥一厂',     mode:'公路', origin:'AD-80010', dest:'AD-80007', dist:0, distUnit:'千米', speed:60, dur:0, durUnit:'小时', startDate:'2026-01-01', endDate:'',           enabled:true,  referenced:false, note:'', updateTime:'2026-11-08 14:55:10' },
+  { id:'SEG-010', name:'苏州园区-金东一厂',   mode:'公路', origin:'AD-80013', dest:'AD-80003', dist:0, distUnit:'千米', speed:60, dur:0, durUnit:'小时', startDate:'2026-01-01', endDate:'',           enabled:true,  referenced:false, note:'', updateTime:'2026-11-09 09:00:44' },
+  { id:'SEG-011', name:'金东一厂-北仑仓（返程）', mode:'公路', origin:'AD-80003', dest:'AD-80002', dist:0, distUnit:'千米', speed:60, dur:0, durUnit:'小时', startDate:'2026-01-01', endDate:'',         enabled:true,  referenced:false, note:'返程按反向段单独维护（有向段）', updateTime:'2026-11-18 14:30:00' },
+  { id:'SEG-012', name:'北仑仓-金东一厂（铁路）', mode:'铁路', origin:'AD-80002', dest:'AD-80003', dist:0, distUnit:'千米', speed:40, dur:0, durUnit:'小时', startDate:'2026-05-01', endDate:'',         enabled:true,  referenced:false, note:'同一路径按铁路方式单列；时速按业务修改为 40', updateTime:'2026-11-19 10:15:00' },
+  { id:'SEG-013', name:'合肥一厂-安亭（快递）', mode:'快递', origin:'AD-80007', dest:'AD-80001', dist:0, distUnit:'千米', speed:30, dur:0, durUnit:'小时', startDate:'2026-02-01', endDate:'',           enabled:true,  referenced:false, note:'快递时效含揽收与派送', updateTime:'2026-11-20 16:40:00' },
+  { id:'SEG-014', name:'金华备件仓-钱塘工厂', mode:'公路', origin:'AD-80006', dest:'AD-80011', dist:0, distUnit:'千米', speed:30, dur:0, durUnit:'小时', startDate:'2026-01-01', endDate:'',           enabled:false, referenced:false, note:'线路调整，停用待清理', updateTime:'2026-11-02 13:12:00' },
+  { id:'SEG-015', name:'安亭-嘉定枢纽（厂内短驳）', mode:'公路', origin:'AD-80001', dest:'AD-80012', dist:0, distUnit:'千米', speed:30, dur:0, durUnit:'小时', startDate:'2026-04-01', endDate:'',     enabled:true,  referenced:false, note:'短距离路段，按 km/h 自动测算', updateTime:'2026-11-21 11:11:11' }
+];
+/* ================= 距离测算：经纬度 → 球面距离 → 标准时长 ================= */
+const R_EARTH = 6371.0088;
+function coordOf(code){ const a = ADDRESSES[code]; return (a && a.lat != null && a.lng != null) ? [a.lat, a.lng] : null; }
+function distanceKm(a, b){
+  const rad = d => d * Math.PI / 180;
+  const dLat = rad(b[0] - a[0]), dLng = rad(b[1] - a[1]);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(dLng / 2) ** 2;
+  return 2 * R_EARTH * Math.asin(Math.sqrt(h));
+}
+function calcMetrics(origin, dest, speed){
+  const A = coordOf(origin), B = coordOf(dest);
+  if (!A || !B || !(Number(speed) > 0)) return null;
+  const d = distanceKm(A, B);
+  return { dist: Math.round(d * 100) / 100, dur: Math.round(d / Number(speed) * 100) / 100 };
+}
+const CREATED_BACK_DAYS = [186, 145, 120, 99, 74, 168, 160, 155, 150, 140, 10, 9, 8, 40, 30];
+segments.forEach((g, i) => {
+  const d = new Date(g.updateTime.replace(/-/g, '/'));
+  d.setDate(d.getDate() - CREATED_BACK_DAYS[i]);
+  const p = n => String(n).padStart(2, '0');
+  g.createdAt = `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} 09:00:00`;
+  if (!g.speed) g.speed = 30;
+  g.distUnit = '千米'; g.durUnit = '小时';
+  const m = calcMetrics(g.origin, g.dest, g.speed);
+  if (m) { g.dist = m.dist; g.dur = m.dur; }
+});
+const addrName = code => (ADDRESSES[code] ? ADDRESSES[code].name : '—');
+const addrRegion = code => (ADDRESSES[code] ? ADDRESSES[code].region : '—');
+
+/* 路段生效状态：现行 / 待生效 / 已过期 / 停用 */
+function segState(g){
+  const t = today();
+  if (!g.enabled) return { key:'disabled', label:'停用', cls:'gray' };
+  if (g.startDate && t < g.startDate) return { key:'future', label:'待生效', cls:'blue' };
+  if (g.endDate && t > g.endDate) return { key:'expired', label:'已过期', cls:'gray' };
+  return { key:'active', label:'现行', cls:'green' };
+}
+const isExpired = g => segState(g).key === 'expired';
+const rangeText = g => `${g.startDate} ~ ${g.endDate || '长期'}`;
+const fmtNum = n => Number(n).toFixed(2);
+
+/* ================= 状态 ================= */
+let sel = new Set();
+let pending = [];
+let editingId = null;
+let updState = null;   /* 更新路段弹窗状态 */
+let draft = null;
+let formDirty = false;
+let nameAuto = true;
+let currentDetailId = null;
+
+/* ================= 界面切换 ================= */
+function switchScreen(k){
+  $$('section[id^="screen-"]').forEach(x => x.classList.add('hidden'));
+  $('#screen-' + k).classList.remove('hidden');
+  $$('.ptab').forEach(t => t.classList.toggle('active', t.dataset.k === k));
+}
+function toggleSec(h){ h.parentElement.classList.toggle('closed'); }
+function ensureSec(i){
+  const s = $$('#dlg-p2 .sec')[i];
+  if (!s) return;
+  s.classList.remove('closed');
+  s.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/* ================= P1 列表 ================= */
+function matchAddr(g, q, side){
+  if (!q) return true;
+  const code = side === 'origin' ? g.origin : g.dest;
+  const nm = addrName(code);
+  return code.toLowerCase().includes(q.toLowerCase()) || nm.includes(q);
+}
+function getFiltered(){
+  const q = { code: $('#q-code').value.trim().toLowerCase(), name: $('#q-name').value.trim(),
+              origin: $('#q-origin').value.trim(), dest: $('#q-dest').value.trim(),
+              mode: $('#q-mode').value,
+              enabled: $('#q-enabled').value, d1: $('#q-date1').value, d2: $('#q-date2').value };
+  return segments.filter(g =>
+      (!q.code || g.id.toLowerCase().includes(q.code)) &&
+      (!q.name || g.name.includes(q.name)) &&
+      matchAddr(g, q.origin, 'origin') &&
+      matchAddr(g, q.dest, 'dest') &&
+      (q.mode === '全部' || q.mode === g.mode) &&
+      (q.enabled === '全部' || (q.enabled === '是') === g.enabled) &&
+      (!q.d1 || g.createdAt.slice(0, 10) >= q.d1) &&
+      (!q.d2 || g.createdAt.slice(0, 10) <= q.d2));
+}
+function renderList(){
+  if ($('#q-date1').value && $('#q-date2').value && $('#q-date1').value > $('#q-date2').value)
+    toast('创建时间止日期需不早于起日期', 'error');
+  const list = getFiltered();
+  $('#p1-count').textContent = list.length;
+  $('#p1-selcount').textContent = sel.size;
+  $('#p1-tbody').innerHTML = list.map(g => {
+    const st = segState(g);
+    const expTag = st.key === 'expired' ? ' <span class="status gray">已过期</span>'
+                : st.key === 'future' ? ' <span class="status blue">待生效</span>' : '';
+    return `
+    <tr data-id="${esc(g.id)}" class="${sel.has(g.id) ? 'selected' : ''}${st.key === 'expired' ? ' expired' : ''}">
+      <td class="c-check"><input type="checkbox" ${sel.has(g.id) ? 'checked' : ''}></td>
+      <td class="mono">${esc(g.id)}</td>
+      <td>${esc(g.name)}</td>
+      <td>${esc(g.mode)}</td>
+      <td>${esc(g.origin)} ${esc(addrName(g.origin))}</td>
+      <td>${esc(g.dest)} ${esc(addrName(g.dest))}</td>
+      <td class="mono">${fmtNum(g.dist)} ${esc(g.distUnit)}</td>
+      <td class="mono">${esc(g.speed)}</td>
+      <td class="mono">${fmtNum(g.dur)} ${esc(g.durUnit)}</td>
+      <td class="mono">${esc(rangeText(g))}${expTag}</td>
+      <td>${g.enabled ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
+      <td class="muted mono">${esc(g.updateTime)}</td>
+      <td class="c-act">
+        <button class="act" onclick="event.stopPropagation();rowAct('view','${esc(g.id)}')">详情</button><span class="act-sep">|</span><button class="act" onclick="event.stopPropagation();rowAct('edit','${esc(g.id)}')">编辑</button><span class="act-sep">|</span><button class="act danger" onclick="event.stopPropagation();rowAct('delete','${esc(g.id)}')">删除</button><span class="act-sep">|</span>${g.enabled
+          ? `<button class="act" onclick="event.stopPropagation();rowAct('disable','${esc(g.id)}')">停用</button>`
+          : `<button class="act" onclick="event.stopPropagation();rowAct('enable','${esc(g.id)}')">启用</button>`}
+      </td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="13" class="empty">未查询到符合条件的路段记录</td></tr>`;
+  $$('#p1-tbody tr[data-id]').forEach(tr =>
+    tr.addEventListener('click', () => { const id = tr.dataset.id;
+      sel.has(id) ? sel.delete(id) : sel.add(id); renderList(); }));
+  $('#ck-all').checked = list.length > 0 && list.every(g => sel.has(g.id));
+}
+function resetQuery(){
+  ['q-code','q-name','q-origin','q-dest','q-date1','q-date2'].forEach(id => $('#'+id).value = '');
+  $('#q-mode').value = '全部'; $('#q-enabled').value = '全部'; renderList();
+}
+$('#ck-all').addEventListener('change', function(){
+  const list = getFiltered();
+  if (this.checked) list.forEach(g => sel.add(g.id)); else list.forEach(g => sel.delete(g.id));
+  renderList();
+});
+
+/* ================= P1 工具栏 ================= */
+function tb(action){
+  const arr = [...sel].map(id => segments.find(g => g.id === id)).filter(Boolean);
+  if (action === 'add') { openForm('new'); return; }
+  if (!arr.length) { toast('请先勾选路段记录', 'error'); return; }
+  const ids = arr.map(g => g.id).join('、');
+  switch (action) {
+    case 'delete':
+      pending = arr.map(g => g.id);
+      $('#d1-count').textContent = arr.length; $('#d1-ids').textContent = ids; openModal('dlg-d1'); break;
+    case 'disable': {
+      const ok = arr.filter(g => g.enabled);
+      if (!ok.length) { toast('请勾选"是否启用=是"的路段记录', 'error'); return; }
+      pending = ok.map(g => g.id);
+      $('#d2-count').textContent = ok.length; $('#d2-ids').textContent = ok.map(g => g.id).join('、');
+      openModal('dlg-d2'); break; }
+    case 'enable': {
+      const ok = arr.filter(g => !g.enabled);
+      if (!ok.length) { toast('请勾选"是否启用=否"的路段记录', 'error'); return; }
+      ok.forEach(g => g.enabled = true); renderList();
+      toast(`已启用 ${ok.length} 条路段记录`, 'success'); break; }
+  }
+}
+/* ================= 更新路段（批量测算） ================= */
+function openUpdateSeg(){
+  updState = { mode:'factory', factory:'', group:'', transport:'公路', speed:30,
+               startDate:today(), endDate:'', rows:[] };
+  const fsel = $('#upd-factory');
+  fsel.innerHTML = '<option value="">请选择工厂</option>' + FACTORY_CODES
+    .filter(c => ADDRESSES[c] && ADDRESSES[c].enabled)
+    .map(c => `<option value="${c}">${c} ${esc(addrName(c))}</option>`).join('');
+  const gsel = $('#upd-group');
+  gsel.innerHTML = '<option value="">请选择供应商组</option>'
+    + '<option value="__ALL__">全部（所有启用供应商组）</option>'
+    + Object.keys(SUPPLIER_GROUPS)
+      .filter(k => SUPPLIER_GROUPS[k].enabled)
+      .map(k => `<option value="${k}">${k} ${esc(SUPPLIER_GROUPS[k].name)}</option>`).join('');
+  $('#upd-transport').value = '公路';
+  $('#upd-speed').value = 30;
+  $('#upd-start').value = today();
+  $('#upd-end').value = '';
+  setRadio('upd-mode', 'factory');
+  fsel.value = ''; gsel.value = '';
+  updState.factory = ''; updState.group = '';
+  resetUpdPreview('尚未测算');
+  onUpdateModeChange();
+  openModal('dlg-d3');
+}
+function onUpdateModeChange(){
+  updState.mode = getRadio('upd-mode') || 'factory';
+  $('#upd-factory-item').classList.toggle('hidden', updState.mode !== 'factory');
+  $('#upd-group-item').classList.toggle('hidden', updState.mode !== 'group');
+  updState.rows = [];
+  resetUpdPreview('尚未测算');
+}
+function onUpdSettingChange(){
+  if (!updState) return;
+  updState.factory = $('#upd-factory').value;
+  updState.group = $('#upd-group').value;
+  updState.transport = $('#upd-transport').value;
+  updState.speed = $('#upd-speed').value;
+  updState.startDate = $('#upd-start').value;
+  updState.endDate = $('#upd-end').value;
+  updState.rows = [];
+  resetUpdPreview('设置已变更，请重新测算');
+}
+function resetUpdPreview(text){
+  $('#upd-summary').textContent = text;
+  $('#upd-tbody').innerHTML = `<tr><td colspan="6" class="empty">${esc(text)}</td></tr>`;
+}
+function findExistingSeg(origin, dest, mode){
+  const list = segments.filter(g => g.origin === origin && g.dest === dest && g.mode === mode);
+  if (!list.length) return null;
+  const t = today();
+  return list.find(g => (!g.startDate || g.startDate <= t) && (!g.endDate || g.endDate >= t))
+      || list.slice().sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || '')))[0];
+}
+function previewUpdateSeg(){
+  const mode = getRadio('upd-mode') || 'factory';
+  const factory = $('#upd-factory').value;
+  const groupId = $('#upd-group').value;
+  const transport = $('#upd-transport').value;
+  const speed = Number($('#upd-speed').value);
+  const startDate = $('#upd-start').value;
+  const endDate = $('#upd-end').value;
+  if (mode === 'factory' && !factory) { toast('请选择工厂', 'error'); return; }
+  if (mode === 'group' && !groupId) { toast('请选择供应商组', 'error'); return; }
+  if (!(speed > 0)) { toast('车辆时速须大于 0', 'error'); return; }
+  if (!startDate) { toast('请选择生效日期', 'error'); return; }
+  if (endDate && endDate < startDate) { toast('失效日期须不早于生效日期', 'error'); return; }
+
+  const pairs = [];
+  const seen = new Set();
+  const addPair = (origin, dest) => {
+    if (!origin || !dest || seen.has(origin + '|' + dest)) return;
+    seen.add(origin + '|' + dest);
+    pairs.push({ origin, dest });
+  };
+  if (mode === 'factory') {
+    Object.keys(SUPPLIERS).forEach(code => addPair(SUPPLIERS[code].pickup, factory));
+  } else {
+    /* 选择“全部”时遍历所有启用供应商组；跨组重复的起终点对只生成一次 */
+    const groupIds = groupId === '__ALL__'
+      ? Object.keys(SUPPLIER_GROUPS).filter(k => SUPPLIER_GROUPS[k].enabled)
+      : [groupId];
+    groupIds.forEach(gid => {
+      const group = SUPPLIER_GROUPS[gid];
+      if (!group || !group.enabled) return;
+      const list = (group.suppliers || []).map(code => SUPPLIERS[code]).filter(Boolean);
+      list.forEach(a => list.forEach(b => { if (a !== b) addPair(a.pickup, b.pickup); }));
+    });
+  }
+
+  const rows = pairs.map(p => {
+    const m = calcMetrics(p.origin, p.dest, speed);
+    if (p.origin === p.dest) {
+      return { origin:p.origin, dest:p.dest, action:'跳过', reason:'起点与终点相同' };
+    }
+    if (!m) {
+      return { origin:p.origin, dest:p.dest, action:'跳过', reason:'地址缺经纬度或时速非法' };
+    }
+    const existing = findExistingSeg(p.origin, p.dest, transport);
+    return { origin:p.origin, dest:p.dest, dist:m.dist, dur:m.dur,
+             action: existing ? '更新' : '新增', existingId: existing ? existing.id : '' };
+  });
+  updState = { mode, factory, group:groupId, transport, speed, startDate, endDate, rows };
+  renderUpdPreview();
+  if (!rows.length) toast('当前范围未生成可测算的供应商地址对', 'warn');
+}
+function renderUpdPreview(){
+  const rows = updState ? updState.rows : [];
+  const add = rows.filter(r => r.action === '新增').length;
+  const upd = rows.filter(r => r.action === '更新').length;
+  const skip = rows.filter(r => r.action === '跳过').length;
+  $('#upd-summary').textContent = rows.length
+    ? `自动新增 ${add} 条、待确认覆盖 ${upd} 条，跳过 ${skip} 条`
+    : '尚未测算';
+  const label = code => `${code} ${addrName(code)}`;
+  $('#upd-tbody').innerHTML = rows.map((r, i) => {
+    const badge = r.action === '新增' ? '<span class="status green">自动新增</span>'
+      : r.action === '更新' ? '<span class="status blue">待确认覆盖</span>'
+      : `<span class="status gray">跳过</span> <span class="muted" style="font-size:12px">${esc(r.reason || '')}</span>`;
+    return `<tr>
+      <td class="mono">${i + 1}</td>
+      <td>${esc(label(r.origin))}</td>
+      <td>${esc(label(r.dest))}</td>
+      <td class="mono">${r.action === '跳过' ? '—' : fmtNum(r.dist) + ' 千米'}</td>
+      <td class="mono">${r.action === '跳过' ? '—' : fmtNum(r.dur) + ' 小时'}</td>
+      <td>${badge}</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="6" class="empty">当前范围未生成可测算的供应商地址对</td></tr>`;
+}
+function nextSegCode(){
+  let max = 0;
+  segments.forEach(g => { const m = /^SEG-(\d+)$/.exec(g.id); if (m) max = Math.max(max, Number(m[1])); });
+  let n = max + 1, code;
+  do { code = 'SEG-' + String(n).padStart(3, '0'); n++; } while (segments.some(g => g.id === code));
+  return code;
+}
+function saveUpdateSeg(){
+  if (!updState || !updState.rows.length) { toast('请先点击【开始测算】生成预览', 'error'); return; }
+  const add = updState.rows.filter(r => r.action === '新增').length;
+  const upd = updState.rows.filter(r => r.action === '更新').length;
+  if (!add && !upd) { toast('当前范围无可新增或覆盖的路段', 'error'); return; }
+  if (upd > 0) {
+    /* 命中已维护路段：弹出 D4 覆盖确认，默认“否” */
+    $('#d4-count').textContent = upd;
+    setRadio('d4-ow', 'no');
+    openModal('dlg-d4');
+    return;
+  }
+  applyUpdateSeg(false);
+}
+function confirmOverwrite(){
+  const overwrite = getRadio('d4-ow') === 'yes';
+  closeModal('dlg-d4');
+  applyUpdateSeg(overwrite);
+}
+function applyUpdateSeg(overwrite){
+  if (!updState) return;
+  let added = 0, updated = 0;
+  updState.rows.forEach(r => {
+    if (r.action === '跳过') return;
+    if (r.existingId) {
+      if (!overwrite) return;          /* 默认“否”：已有路段保持不变 */
+      const g = segments.find(x => x.id === r.existingId);
+      if (g) {
+        g.dist = r.dist; g.dur = r.dur; g.speed = Number(updState.speed);
+        g.distUnit = '千米'; g.durUnit = '小时'; g.updateTime = now();
+        updated++;
+      }
+    } else {
+      segments.push({
+        id: nextSegCode(), name: `${addrName(r.origin)}-${addrName(r.dest)}`,
+        mode: updState.transport, origin: r.origin, dest: r.dest,
+        dist: r.dist, distUnit: '千米', speed: Number(updState.speed), dur: r.dur, durUnit: '小时',
+        startDate: updState.startDate, endDate: updState.endDate,
+        enabled: true, referenced: false, note: '由【更新路段】批量测算生成',
+        updateTime: now(), createdAt: now()
+      });
+      added++;
+    }
+  });
+  closeModal('dlg-d3');
+  updState = null;
+  renderList();
+  if (!added && !updated) toast('已有路段未覆盖，本次未写入新路段', 'info');
+  else toast(`已保存路段（新增 ${added}、覆盖 ${updated}）`, 'success');
+}
+
+function rowAct(action, id){
+  const g = segments.find(x => x.id === id); if (!g) return;
+  switch (action) {
+    case 'view': openDetail(id); break;
+    case 'edit': openForm('edit', id); break;
+    case 'delete':
+      pending = [id];
+      $('#d1-count').textContent = 1; $('#d1-ids').textContent = id; openModal('dlg-d1'); break;
+    case 'disable':
+      pending = [id];
+      $('#d2-count').textContent = 1; $('#d2-ids').textContent = id; openModal('dlg-d2'); break;
+    case 'enable':
+      g.enabled = true; renderList();
+      toast(`已启用路段 ${id}`, 'success'); break;
+  }
+}
+
+/* ================= 弹窗动作 ================= */
+function doDelete(){
+  const arr = pending.map(id => segments.find(g => g.id === id)).filter(Boolean);
+  const bad = arr.filter(g => g.referenced);
+  closeModal('dlg-d1'); pending = [];
+  if (bad.length) { toast(`路段 ${bad.map(g => g.id).join('、')} 已被下游业务引用，不可删除，请使用停用（R-MD128）`, 'error'); return; }
+  segments = segments.filter(g => !arr.some(x => x.id === g.id));
+  arr.forEach(g => sel.delete(g.id));
+  renderList();
+  toast(`已删除 ${arr.length} 条路段记录（逻辑删除，保留档案供历史追溯）`, 'success');
+}
+function doDisable(){
+  const arr = pending.map(id => segments.find(g => g.id === id)).filter(Boolean);
+  arr.forEach(g => g.enabled = false);
+  closeModal('dlg-d2'); pending = []; renderList();
+  toast(`已停用 ${arr.length} 条路段记录`, 'success');
+}
+
+/* ================= P2 表单 ================= */
+function markDirty(){ formDirty = true; }
+function onNameInput(){ formDirty = true; nameAuto = false; }
+function renderAddrOptions(){
+  const originCur = draft.origin || '', destCur = draft.dest || '';
+  const opts = cur => Object.keys(ADDRESSES).filter(k => ADDRESSES[k].enabled)
+    .map(code => `<option value="${code}" ${code === cur ? 'selected' : ''}>${code} ${esc(ADDRESSES[code].name)}</option>`).join('');
+  let o = '<option value="">请选择起点</option>' + opts(originCur);
+  let d = '<option value="">请选择终点</option>' + opts(destCur);
+  if (originCur && ADDRESSES[originCur] && !ADDRESSES[originCur].enabled)
+    o = `<option value="${originCur}" selected>${originCur} ${esc(ADDRESSES[originCur].name)}（已停用）</option>` + o;
+  if (destCur && ADDRESSES[destCur] && !ADDRESSES[destCur].enabled)
+    d = `<option value="${destCur}" selected>${destCur} ${esc(ADDRESSES[destCur].name)}（已停用）</option>` + d;
+  $('#f-origin').innerHTML = o;
+  $('#f-dest').innerHTML = d;
+}
+function updateRegionInfo(){
+  const o = $('#f-origin').value, d = $('#f-dest').value;
+  $('#f-origin-region').value = o ? addrRegion(o) : '';
+  $('#f-dest-region').value = d ? addrRegion(d) : '';
+}
+function autoName(){
+  const o = $('#f-origin').value, d = $('#f-dest').value;
+  if (!nameAuto) return;
+  if (o && d) $('#f-name').value = `${addrName(o)}-${addrName(d)}`;
+}
+function onPairChange(){
+  draft.origin = $('#f-origin').value;
+  draft.dest = $('#f-dest').value;
+  updateRegionInfo();
+  autoName();
+  recalcForm();
+  markDirty();
+}
+function openForm(mode, id){
+  editingId = mode === 'edit' ? id : null;
+  const src = mode === 'edit' ? segments.find(g => g.id === id) : null;
+  draft = src ? JSON.parse(JSON.stringify(src))
+              : { id:'', name:'', mode:'公路', origin:'', dest:'', dist:'', distUnit:'千米', speed:30,
+                  dur:'', durUnit:'小时', startDate: today(), endDate:'', enabled:true, referenced:false, note:'' };
+  nameAuto = !src || !src.name || src.name === `${addrName(src.origin)}-${addrName(src.dest)}`;
+  $('#p2-title').textContent = mode === 'edit' ? `编辑路段 · ${draft.id}` : '新增路段';
+  $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
+  $('#f-id').disabled = mode === 'edit';
+  fillForm();
+  renderAddrOptions();
+  updateRegionInfo();
+  recalcForm();
+  $$('#dlg-p2 .sec').forEach(s => s.classList.remove('closed'));
+  const mb = $('#dlg-p2 .modal-b'); if (mb) mb.scrollTop = 0;
+  formDirty = false; openModal('dlg-p2');
+}
+function fillForm(){
+  $('#f-id').value = draft.id; $('#f-name').value = draft.name;
+  $('#f-mode').value = draft.mode;
+  $('#f-speed').value = draft.speed || 30;
+  recalcForm();
+  $('#f-start').value = draft.startDate; $('#f-end').value = draft.endDate;
+  $('#f-note').value = draft.note;
+  setRadio('f-enabled', draft.enabled ? '是' : '否');
+}
+/* 表单实时测算：起点/终点 + 时速 → 距离、标准时长（只读展示） */
+function recalcForm(){
+  const m = calcMetrics($('#f-origin').value, $('#f-dest').value, $('#f-speed').value);
+  $('#f-dist').value = m ? m.dist.toFixed(2) : '';
+  $('#f-dur').value  = m ? m.dur.toFixed(2) : '';
+}
+
+/* 有效期重叠：同一 起点+终点+运输方式 的不同记录区间不得相交（R-MD126） */
+function overlapWith(id, origin, dest, mode, start, end){
+  const e1 = end || '9999-12-31';
+  return segments.find(g => g.id !== id && g.origin === origin && g.dest === dest && g.mode === mode &&
+    g.startDate <= e1 && start <= (g.endDate || '9999-12-31'));
+}
+function saveForm(){
+  const id = $('#f-id').value.trim(), name = $('#f-name').value.trim();
+  const mode = $('#f-mode').value;
+  const origin = $('#f-origin').value, dest = $('#f-dest').value;
+  const speedRaw = $('#f-speed').value.trim();
+  const start = $('#f-start').value, end = $('#f-end').value;
+  if (!id) { ensureSec(0); $('#f-id').focus(); toast('请填写路段编码', 'error'); return; }
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) { ensureSec(0); toast('路段编码仅允许字母、数字、-、_', 'error'); return; }
+  if (!editingId && segments.some(g => g.id === id)) { ensureSec(0); toast('路段编码已存在（R-MD123）', 'error'); return; }
+  if (!name) { ensureSec(0); $('#f-name').focus(); toast('请填写路段名称', 'error'); return; }
+  if (!origin) { ensureSec(0); toast('请选择起点（R-MD124）', 'error'); return; }
+  if (!dest) { ensureSec(0); toast('请选择终点（R-MD124）', 'error'); return; }
+  if (origin === dest) { ensureSec(0); toast('终点不可与起点为同一地址（R-MD124）', 'error'); return; }
+  const orig = editingId ? segments.find(g => g.id === editingId) : null;
+  if ((!orig || orig.origin !== origin) && ADDRESSES[origin] && !ADDRESSES[origin].enabled) {
+    ensureSec(0); toast('起点地址未启用，不可选择（R-MD124）', 'error'); return; }
+  if ((!orig || orig.dest !== dest) && ADDRESSES[dest] && !ADDRESSES[dest].enabled) {
+    ensureSec(0); toast('终点地址未启用，不可选择（R-MD124）', 'error'); return; }
+  const numRe = /^\d+(\.\d{1,2})?$/;
+  if (!numRe.test(speedRaw) || Number(speedRaw) <= 0) { ensureSec(1); toast('时速须为大于 0 的数值，最多两位小数（R-MD125）', 'error'); return; }
+  const metrics = calcMetrics(origin, dest, speedRaw);
+  if (!metrics) { ensureSec(1); toast('起点或终点地址缺少经纬度，无法计算距离，请先在地址主数据维护（R-MD125）', 'error'); return; }
+  if (!start) { ensureSec(1); toast('请选择生效日期（R-MD126）', 'error'); return; }
+  if (end && end < start) { ensureSec(1); toast('失效日期须不早于生效日期（R-MD126）', 'error'); return; }
+  const ov = overlapWith(editingId, origin, dest, mode, start, end);
+  if (ov) { ensureSec(1); toast(`有效期与路段 ${ov.id}（${rangeText(ov)}）重叠：同一“起点＋终点＋运输方式”的有效期不得重叠（R-MD126）`, 'error'); return; }
+  draft.id = id; draft.name = name; draft.mode = mode;
+  draft.origin = origin; draft.dest = dest;
+  draft.speed = Number(speedRaw);
+  draft.dist = metrics.dist; draft.distUnit = '千米';
+  draft.dur = metrics.dur; draft.durUnit = '小时';
+  draft.startDate = start; draft.endDate = end;
+  draft.note = $('#f-note').value.trim();
+  draft.enabled = getRadio('f-enabled') === '是';
+  draft.updateTime = now(); if (!draft.createdAt) draft.createdAt = now();
+  if (editingId) { const i = segments.findIndex(g => g.id === editingId); draft.referenced = segments[i].referenced; segments[i] = draft; }
+  else { draft.referenced = false; segments.push(draft); }
+  closeModal('dlg-p2'); sel.clear(); renderList(); editingId = null; formDirty = false;
+  if (!$('#screen-p3').classList.contains('hidden') && currentDetailId) openDetail(currentDetailId);
+  toast('保存成功', 'success');
+}
+function cancelForm(){
+  if (formDirty) openModal('dlg-leave');
+  else { editingId = null; closeModal('dlg-p2'); }
+}
+function leaveConfirm(){ closeModal('dlg-leave'); closeModal('dlg-p2'); editingId = null; formDirty = false; }
+
+/* ================= P3 详情 ================= */
+function openDetail(id){
+  currentDetailId = id;
+  const g = segments.find(x => x.id === id); if (!g) return;
+  const st = segState(g);
+  $('#p3-title').textContent = `路段详情 · ${g.id} ${g.name}`;
+  $('#p3-tags').innerHTML =
+    (g.enabled ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') +
+    ` <span class="status ${st.cls}">${st.label}</span>` +
+    (g.referenced ? ' <span class="status yellow">已被下游引用</span>' : '');
+  $('#p3-flow').innerHTML =
+    `<span class="seg-node">${esc(addrName(g.origin))}</span>
+     <span class="seg-arrow">→</span>
+     <span class="seg-metric">${esc(g.mode)} · <b>${fmtNum(g.dist)} ${esc(g.distUnit)}</b> · 时速 <b>${esc(g.speed)} km/h</b> · <b>${fmtNum(g.dur)} ${esc(g.durUnit)}</b></span>
+     <span class="seg-arrow">→</span>
+     <span class="seg-node">${esc(addrName(g.dest))}</span>`;
+  $('#p3-base').innerHTML = [
+    ['路段编码', `<span class="mono">${esc(g.id)}</span>`],
+    ['路段名称', esc(g.name)],
+    ['运输方式', esc(g.mode)],
+    ['路段方向', `有向段：${esc(g.origin)} → ${esc(g.dest)}`],
+    ['起点', `${esc(g.origin)} ${esc(addrName(g.origin))}`],
+    ['起点地区', esc(addrRegion(g.origin))],
+    ['终点', `${esc(g.dest)} ${esc(addrName(g.dest))}`],
+    ['终点地区', esc(addrRegion(g.dest))],
+    ['距离', `<span class="mono">${fmtNum(g.dist)} ${esc(g.distUnit)}</span> <span class="muted">（经纬度自动计算）</span>`],
+    ['时速', `<span class="mono">${esc(g.speed)} km/h</span>`],
+    ['标准时长', `<span class="mono">${fmtNum(g.dur)} ${esc(g.durUnit)}</span> <span class="muted">（距离 ÷ 时速）</span>`],
+    ['有效期', `<span class="mono">${esc(rangeText(g))}</span>`],
+    ['是否启用', g.enabled ? '是' : '否'],
+    ['归属信息', `创建人：张三 · 创建时间：${esc(g.createdAt)}`],
+    ['最后更新时间', `<span class="mono">${esc(g.updateTime)}</span>`],
+    ['备注', esc(g.note || '—')]
+  ].map(([k, v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
+
+  const versions = segments.filter(x => x.origin === g.origin && x.dest === g.dest && x.mode === g.mode)
+    .sort((a, b) => (a.startDate < b.startDate ? 1 : -1));
+  $('#p3-versions').innerHTML = versions.map(x => {
+    const s = segState(x);
+    return `<tr class="${s.key === 'expired' ? 'expired' : ''}">
+      <td class="mono">${esc(x.id)}${x.id === g.id ? ' <span class="status blue">当前</span>' : ''}</td>
+      <td class="mono">${esc(rangeText(x))}</td>
+      <td class="mono">${fmtNum(x.dist)} ${esc(x.distUnit)}</td>
+      <td class="mono">${fmtNum(x.dur)} ${esc(x.durUnit)}</td>
+      <td>${x.enabled ? '是' : '否'}</td>
+      <td><span class="status ${s.cls}">${s.label}</span></td>
+      <td class="muted mono">${esc(x.updateTime)}</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="7" class="empty">暂无版本记录</td></tr>`;
+  switchScreen('p3');
+}
+function p3Edit(){ if (currentDetailId) openForm('edit', currentDetailId); }
+
+/* ================= 顶部页签切换 ================= */
+$$('.ptab').forEach(t => t.addEventListener('click', () => {
+  const k = t.dataset.k;
+  if (k === 'p2') { openForm(editingId ? 'edit' : 'new', editingId || undefined); return; }
+  if (k === 'p3') {
+    const id = currentDetailId || (segments[0] && segments[0].id);
+    if (!id) { toast('暂无路段记录，请先新增', 'warn'); return; }
+    openDetail(id); return;
+  }
+  switchScreen(k);
+}));
+
+/* ================= 弹窗遮罩点击关闭 ================= */
+$$('.mask').forEach(m => m.addEventListener('click', e => {
+  if (e.target !== m) return;
+  if (m.id === 'dlg-p2') { cancelForm(); return; }
+  m.classList.add('hidden');
+}));
+
+/* ================= 初始化 ================= */
+renderList();
+</script>
+
+<script>
+/* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
+(function(){
+  var REL={"PRD-MD-002-承运商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html","PRD-MD-004-供应商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html","PRD-MD-007-地址主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html","PRD-MD-010-区域主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html","PRD-MD-013-工厂主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html","PRD-MD-003-物料主数据-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html","PRD-MD-009-物料供应商地址映射-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html","PRD-MD-012-包装物料关系-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html","PRD-MD-014-托盘主数据-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html","PRD-OM-006-单据类型-原型.html":"../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html","PRD-OM-003-订单流程配置-原型.html":"../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html","PRD-OM-004-合单规则-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型（二期）.html","PRD-OM-005-合单监控-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型（二期）.html","PRD-OM-001-零部件订单-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-001-零部件订单-原型.html","PRD-OM-007-订单池-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-007-订单池-原型.html","PRD-OM-008-订单全链路监控-原型（二期）.html":"../../02-订单管理OMS/订单中心/PRD-OM-008-订单全链路监控-原型（二期）.html","PRD-APP-001-司机端登录-原型.html":"../TMS-APP/PRD-APP-001-司机端登录-原型.html","PRD-APP-002-司机端工作台-原型.html":"../TMS-APP/PRD-APP-002-司机端工作台-原型.html","PRD-APP-003-司机端运输任务-原型.html":"../TMS-APP/PRD-APP-003-司机端运输任务-原型.html","PRD-APP-004-司机打卡-原型.html":"../TMS-APP/PRD-APP-004-司机打卡-原型.html","PRD-APP-005-司机端入厂预约-原型.html":"../TMS-APP/PRD-APP-005-司机端入厂预约-原型.html","PRD-TM-006-回单管理-原型.html":"../交付回单/PRD-TM-006-回单管理-原型.html","PRD-TM-013-箱标签追溯-原型（二期）.html":"../交付回单/PRD-TM-013-箱标签追溯-原型（二期）.html","PRD-TM-014-预约工作台-原型.html":"../入厂协同/PRD-TM-014-预约工作台-原型.html","PRD-TM-015-承运商分配规则-原型.html":"../策略管理/PRD-TM-015-承运商分配规则-原型.html","PRD-TM-022-定时任务管理-原型.html":"../策略管理/PRD-TM-022-定时任务管理-原型.html","PRD-TM-007-系统参数配置-原型.html":"../系统设置/PRD-TM-007-系统参数配置-原型.html","PRD-TM-002-运输计划-原型.html":"../计划管理/PRD-TM-002-运输计划-原型.html","PRD-TM-021-运输需求池-原型.html":"../计划管理/PRD-TM-021-运输需求池-原型.html","PRD-TM-001-运力池管理-原型.html":"../调度执行/PRD-TM-001-运力池管理-原型.html","PRD-TM-003-配载管理-原型.html":"../调度执行/PRD-TM-003-配载管理-原型.html","PRD-TM-004-运输任务-原型.html":"../调度执行/PRD-TM-004-运输任务-原型.html","PRD-TM-016-运输异常池-原型.html":"../运营监控/PRD-TM-016-运输异常池-原型.html","PRD-TM-008-司机主数据-原型.html":"PRD-TM-008-司机主数据-原型.html","PRD-TM-009-车辆主数据-原型.html":"PRD-TM-009-车辆主数据-原型.html","PRD-TM-010-路线主数据-原型.html":"PRD-TM-010-路线主数据-原型.html","PRD-TM-011-月台日历-原型.html":"PRD-TM-011-月台日历-原型.html","PRD-TM-012-车队主数据-原型.html":"PRD-TM-012-车队主数据-原型.html","PRD-TM-017-月台主数据-原型.html":"PRD-TM-017-月台主数据-原型.html","PRD-TM-018-道口主数据-原型.html":"PRD-TM-018-道口主数据-原型.html","PRD-TM-019-路段库-原型.html":"PRD-TM-019-路段库-原型.html","PRD-TM-020-供应商组-原型.html":"PRD-TM-020-供应商组-原型.html","PRD-BM-001-计费规则配置-原型.html":"../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html","PRD-BM-002-结算单-原型.html":"../../04-结算管理BMS/PRD-BM-002-结算单-原型.html"};
+  window.navTo=function(f){
+    if(window.parent&&window.parent!==window){
+      try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}
+      try{ window.parent.postMessage({otwbNav:f},'*'); return; }catch(e){}
+    }
+    if(REL[f]) location.href=REL[f];
+  };
+  document.querySelectorAll('.sb-mod,.sb-group').forEach(function(h){
+    h.addEventListener('click',function(){
+      var body=h.nextElementSibling; if(!body) return;
+      var willCollapse=!body.classList.contains('collapsed');
+      body.classList.toggle('collapsed',willCollapse);
+      h.classList.toggle('open',!willCollapse);
+    });
+  });
+})();
+</script>
+</body>
+</html>

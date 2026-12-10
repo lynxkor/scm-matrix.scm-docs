@@ -106,7 +106,7 @@
     <button class="nav-back" onclick="back()">‹</button>
     <div>
       <div class="nav-title" id="nav-title">入厂预约</div>
-      <div class="nav-sub" id="nav-sub">查看预约、入场指引与到场</div>
+      <div class="nav-sub" id="nav-sub">查看预约、入厂指引与到场</div>
     </div>
   </div>
 
@@ -122,7 +122,7 @@
     <div class="hero" id="p2-hero"></div>
     <div class="card"><div class="card-t">预约信息</div><div class="card-b" id="p2-info"></div></div>
     <div class="card"><div class="card-t">关联运输任务</div><div class="card-b" id="p2-tasks"></div></div>
-    <div class="card"><div class="card-t">入场指引</div><div class="card-b" id="p2-guide"></div></div>
+    <div class="card"><div class="card-t">入厂指引</div><div class="card-b" id="p2-guide"></div></div>
     <div class="card"><div class="card-t">到场记录</div><div class="card-b" id="p2-arrive"></div></div>
     <div class="warn" id="p2-warn" style="margin-bottom:10px"></div>
   </div>
@@ -171,10 +171,10 @@ const NOW='2026-12-01 12:50';
 let currentId=null;
 
 let APTS=[
-  {id:'APT-20261201-0001',status:'已预约',factory:'上海青浦工厂',dock:'1号卸货月台',date:'2026-12-01',start:'13:00',end:'13:30',op:'卸货',plate:'沪AD12345',driver:'张建国',carrier:'宏图物流',tasks:['TT-20261129-0005'],pcs:120,vol:24.5,wt:1800,eta:'12:50',arrive:'',arriveSource:'',address:'上海市青浦区华新镇华志路 88 号',guidance:['青浦工厂入场指引.pdf','厂区路线图.png']},
-  {id:'APT-20261201-0002',status:'已到场',factory:'上海青浦工厂',dock:'1号卸货月台',date:'2026-12-01',start:'12:00',end:'12:30',op:'卸货',plate:'沪AG33333',driver:'李师傅',carrier:'金开运输',tasks:['TT-20261129-0015'],pcs:40,vol:9,wt:600,eta:'11:50',arrive:'2026-12-01 12:05',arriveSource:'任务到达',address:'上海市青浦区华新镇华志路 88 号',guidance:['青浦工厂入场指引.pdf']},
-  {id:'APT-20261201-0003',status:'已爽约',factory:'上海青浦工厂',dock:'2号卸货月台',date:'2026-12-01',start:'11:00',end:'11:30',op:'卸货',plate:'沪AF22222',driver:'张建国',carrier:'宏图物流',tasks:['TT-20261129-0005'],pcs:60,vol:14,wt:900,eta:'10:50',arrive:'',arriveSource:'',address:'上海市青浦区华新镇华志路 88 号',guidance:['青浦工厂入场指引.pdf']},
-  {id:'APT-20261130-0004',status:'已完成',factory:'合肥·智造基地一工厂',dock:'A区卸货月台',date:'2026-11-30',start:'09:00',end:'09:30',op:'卸货',plate:'沪AE11111',driver:'吴刚',carrier:'宏图物流',tasks:['TT-20261129-0008'],pcs:80,vol:16,wt:1200,eta:'08:45',arrive:'2026-11-30 09:05',arriveSource:'司机打卡',address:'安徽省合肥市经开区智造大道 1 号',guidance:['合肥一厂入场地图.pdf']}
+  {id:'APT-20261201-0001',status:'已预约',factory:'上海青浦工厂',dock:'1号卸货月台',date:'2026-12-01',start:'13:00',end:'13:30',op:'卸货',plate:'沪AD12345',driver:'张建国',carrier:'宏图物流',tasks:['TT-20261129-0005'],pcs:120,vol:24.5,wt:1800,eta:'12:50',arrive:'',arriveSource:'',address:'上海市青浦区华新镇华志路 88 号',guidance:['青浦工厂入厂指引.pdf','厂区路线图.png']},
+  {id:'APT-20261201-0002',status:'已到场',factory:'上海青浦工厂',dock:'1号卸货月台',date:'2026-12-01',start:'12:00',end:'12:30',op:'卸货',plate:'沪AG33333',driver:'李师傅',carrier:'金开运输',tasks:['TT-20261129-0015'],pcs:40,vol:9,wt:600,eta:'11:50',arrive:'2026-12-01 12:05',arriveSource:'任务到达',address:'上海市青浦区华新镇华志路 88 号',guidance:['青浦工厂入厂指引.pdf']},
+  {id:'APT-20261201-0003',status:'已爽约',factory:'上海青浦工厂',dock:'2号卸货月台',date:'2026-12-01',start:'11:00',end:'11:30',op:'卸货',plate:'沪AF22222',driver:'张建国',carrier:'宏图物流',tasks:['TT-20261129-0005'],pcs:60,vol:14,wt:900,eta:'10:50',arrive:'',arriveSource:'',address:'上海市青浦区华新镇华志路 88 号',guidance:['青浦工厂入厂指引.pdf']},
+  {id:'APT-20261130-0004',status:'已完成',factory:'合肥·智造基地一工厂',dock:'A区卸货月台',date:'2026-11-30',start:'09:00',end:'09:30',op:'卸货',plate:'沪AE11111',driver:'吴刚',carrier:'宏图物流',tasks:['TT-20261129-0008'],pcs:80,vol:16,wt:1200,eta:'08:45',arrive:'2026-11-30 09:05',arriveSource:'司机打卡',address:'安徽省合肥市经开区智造大道 1 号',guidance:['合肥一厂入厂地图.pdf']}
 ];
 
 function statusTag(s){
@@ -192,7 +192,7 @@ function renderSummary(){
   const counts={ '已预约':0,'已到场':0,'已爽约':0,'已完成':0 };
   APTS.forEach(a=>{if(counts[a.status]!=null)counts[a.status]++;});
   $('#summary').innerHTML=`
-    <div class="sum"><div class="n" style="color:var(--blue)">${counts['已预约']}</div><div class="l">待入场</div></div>
+    <div class="sum"><div class="n" style="color:var(--blue)">${counts['已预约']}</div><div class="l">待入厂</div></div>
     <div class="sum"><div class="n" style="color:var(--brand)">${counts['已到场']}</div><div class="l">已到场</div></div>
     <div class="sum"><div class="n" style="color:var(--red)">${counts['已爽约']}</div><div class="l">已爽约</div></div>
     <div class="sum"><div class="n" style="color:var(--muted)">${counts['已完成']}</div><div class="l">已完成</div></div>`;
@@ -237,7 +237,7 @@ function openDetail(id){
   }else if(a.status==='已爽约'){
     warn.classList.remove('hidden');warn.textContent='预约已爽约；请联系调度在预约工作台恢复或重新预约。';
   }else if(a.status==='已取消'){
-    warn.classList.remove('hidden');warn.textContent='预约已取消；如需入场请联系调度重新预约。';
+    warn.classList.remove('hidden');warn.textContent='预约已取消；如需入厂请联系调度重新预约。';
   }else{warn.classList.add('hidden');}
   renderActs(a);
   $('#actbar').classList.remove('hidden');
@@ -253,7 +253,7 @@ function renderActs(a){
 }
 function back(){
   currentId=null;$('#screen-p2').classList.add('hidden');$('#screen-p1').classList.remove('hidden');
-  $('#nav-title').textContent='入厂预约';$('#nav-sub').textContent='查看预约、入场指引与到场';
+  $('#nav-title').textContent='入厂预约';$('#nav-sub').textContent='查看预约、入厂指引与到场';
   $('#actbar').classList.add('hidden');
   renderList();
 }
@@ -272,7 +272,7 @@ function doCheckin(){
 }
 function autoCheckin(){
   const a=APTS.find(x=>x.status==='已预约');
-  if(!a){toast('暂无待入场预约');return;}
+  if(!a){toast('暂无待入厂预约');return;}
   a.status='已到场';a.arrive=NOW;a.arriveSource='任务到达';
   openResult(true,'自动到场成功',`预约 <b>${esc(a.id)}</b> 已自动置「已到场」<br>到场时间：${esc(NOW)} · 来源：任务到达（工厂电子围栏）<br>演示：真实环境由任务到达节点/司机打卡定位在围栏内触发。`);
   renderList();

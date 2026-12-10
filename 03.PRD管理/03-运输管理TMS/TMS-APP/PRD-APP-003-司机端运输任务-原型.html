@@ -452,7 +452,7 @@ function loadTask(id){
       +'<div class="p-qty"><b>'+p.qty+'</b><span>件</span></div></div>'}).join('')
     +'</div>'
     +(APPTS[t.id]
-      ?'<div class="card"><div class="card-t">入厂预约<span class="sub">入场时段与月台（PRD-APP-005）</span></div>'
+      ?'<div class="card"><div class="card-t">入厂预约<span class="sub">入厂时段与月台（PRD-APP-005）</span></div>'
         +'<div class="plan-row"><div><div class="p-no">'+APPTS[t.id].factory+' · '+APPTS[t.id].dock+'</div>'
         +'<div class="p-sub mono">'+APPTS[t.id].date+' '+APPTS[t.id].start+'~'+APPTS[t.id].end+' · '+APPTS[t.id].status+'</div></div>'
         +'<div class="p-qty"><button class="btn-scan" style="width:auto;height:28px;padding:0 10px" onclick="location.href=\'PRD-APP-005-司机端入厂预约-原型.html?task='+t.id+'\'">查看</button></div></div>'

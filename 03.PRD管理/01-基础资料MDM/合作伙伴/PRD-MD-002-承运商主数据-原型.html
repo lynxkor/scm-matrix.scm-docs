@@ -281,7 +281,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-MD-002 承运商主数据 · 高保真交互原型</div>
-    <div class="pb-sub">基础资料 MDM · 合作伙伴-承运商 · V1.5（草稿） · 依据 3.1 原型规划实现 P1/P2/P3/P9 + D1/D2，按钮 B01~B16 与业务规则 R-MD18~R-MD24 可交互体验 · 授权租户支持多租户子表 · 承运商类型默认车队（DICT-003）</div>
+    <div class="pb-sub">基础资料 MDM · 合作伙伴-承运商 · V1.6（草稿） · 依据 3.1 原型规划实现 P1/P2/P3/P9 + D1/D2，按钮 B01~B16 与业务规则 R-MD18~R-MD24 可交互体验 · 承运商类型默认车队（DICT-003）</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 承运商列表</button>
@@ -318,7 +318,12 @@
   </div>
   <div class="sb-mod"><span class="arr">▶</span>订单管理 OMS</div>
   <div class="sb-modbody collapsed">
-    <div class="sb-item nav" onclick="navTo('PRD-OM-001-零部件订单-原型.html')">零部件订单</div>
+    <div class="sb-group"><span class="arr">▶</span>订单中心</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-001-零部件订单-原型.html')">零部件订单</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-007-订单池-原型.html')">订单池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-008-订单全链路监控-原型（二期）.html')">全链路监控（二期）</div>
+    </div>
     <div class="sb-group"><span class="arr">▶</span>基础资料</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-OM-006-单据类型-原型.html')">单据类型</div>
@@ -326,48 +331,65 @@
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-OM-003-订单流程配置-原型.html')">订单流程配置</div>
-      <div class="sb-item nav" onclick="navTo('PRD-OM-004-合单规则-原型.html')">合单规则</div>
-      <div class="sb-item nav" onclick="navTo('PRD-OM-005-合单监控-原型.html')">合单监控</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-004-合单规则-原型（二期）.html')">合单规则（二期）</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-005-合单监控-原型（二期）.html')">合单监控（二期）</div>
     </div>
   </div>
   <div class="sb-mod"><span class="arr">▶</span>运输管理 TMS</div>
   <div class="sb-modbody collapsed">
-    <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
-    <div class="sb-item nav" onclick="navTo('PRD-TM-002-运输计划-原型.html')">运输计划</div>
-    <div class="sb-item nav" onclick="navTo('PRD-TM-003-配载管理-原型.html')">配载</div>
-    <div class="sb-item nav" onclick="navTo('PRD-TM-004-运输任务-原型.html')">运输任务</div>
-    <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
-    <div class="sb-item nav" onclick="navTo('PRD-TM-007-系统参数配置-原型.html')">系统参数配置</div>
-    <div class="sb-item nav" onclick="navTo('PRD-TM-013-箱标签追溯-原型.html')">箱标签追溯</div>
-    <div class="sb-item nav" onclick="navTo('PRD-TM-016-运输异常池-原型.html')">运输异常池</div>
-    <div class="sb-group"><span class="arr">▶</span>基础资料</div>
+    <div class="sb-group"><span class="arr">▶</span>计划管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-021-运输需求池-原型.html')">运输需求池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-002-运输计划-原型.html')">运输计划</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>调度执行</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-003-配载管理-原型.html')">配载工作台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-004-运输任务-原型.html')">运输任务</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>交付回单</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-013-箱标签追溯-原型（二期）.html')">箱标签追溯（二期）</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>运营监控</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-016-运输异常池-原型.html')">运输异常池</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>运输基础资料</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-009-车辆主数据-原型.html')">车辆</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-017-月台主数据-原型.html')">月台</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-018-道口主数据-原型.html')">道口</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-019-路段库-原型.html')">路段库</div>
-      <div class="sb-item nav" onclick="navTo('PRD-TM-011-月台日历-原型.html')">月台日历</div>
       <div class="sb-item nav" onclick="navTo('PRD-TM-012-车队主数据-原型.html')">车队</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-020-供应商组-原型.html')">供应商组</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
+      <div class="sb-item" title="原型待建" style="color:var(--muted);cursor:default">运输类型</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-019-路段库-原型.html')">路段库</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-017-月台主数据-原型.html')">月台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-011-月台日历-原型.html')">月台日历</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-018-道口主数据-原型.html')">道口</div>
     </div>
     <div class="sb-group"><span class="arr">▶</span>策略管理</div>
     <div class="sb-items collapsed">
       <div class="sb-item nav" onclick="navTo('PRD-TM-015-承运商分配规则-原型.html')">承运商分配规则</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-022-定时任务管理-原型.html')">定时任务管理</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>入厂协同</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-014-预约工作台-原型.html')">预约工作台</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>系统设置</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-007-系统参数配置-原型.html')">系统参数配置</div>
     </div>
   </div>
   <div class="sb-mod"><span class="arr">▶</span>结算管理 BMS</div>
   <div class="sb-modbody collapsed">
-    <div class="sb-item nav" onclick="navTo('PRD-BM-001-计费规则配置-原型.html')">计费规则配置</div>
-    <div class="sb-item nav" onclick="navTo('PRD-BM-002-结算单-原型.html')">结算单</div>
+      <div class="sb-item nav" onclick="navTo('PRD-BM-001-计费规则配置-原型.html')">计费规则配置</div>
+      <div class="sb-item nav" onclick="navTo('PRD-BM-002-结算单-原型.html')">结算单</div>
   </div>
-  <div class="sb-mod"><span class="arr">▶</span>移动端 APP</div>
-  <div class="sb-modbody collapsed">
-    <div class="sb-item nav" onclick="navTo('PRD-APP-001-司机端登录-原型.html')">司机端登录</div>
-    <div class="sb-item nav" onclick="navTo('PRD-APP-002-司机端工作台-原型.html')">司机端工作台</div>
-    <div class="sb-item nav" onclick="navTo('PRD-APP-003-司机端运输任务-原型.html')">司机端运输任务</div>
-  </div>
-  </aside>
+</aside>
 
   <!-- ═══════════ 主区域 ═══════════ -->
   <main class="main">
@@ -416,7 +438,7 @@
               <tr>
                 <th class="c-check"><input type="checkbox" id="ck-all"></th>
                 <th>承运商编码</th><th>承运商名称</th><th>承运商简称</th><th>承运商类型</th><th>是否启用</th>
-                <th>结算方式</th><th>授权租户</th><th>最后更新时间</th><th style="width:180px">操作</th>
+                <th>结算方式</th><th>最后更新时间</th><th style="width:180px">操作</th>
               </tr>
             </thead>
             <tbody id="p1-tbody"></tbody>
@@ -521,27 +543,6 @@
             </div>
           </div>
 
-          <!-- 分区5 授权租户 -->
-          <div class="sec">
-            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>授权租户<span class="cnt" id="sec-tenant-cnt">0 个</span></div>
-            <div class="sec-b">
-            <div class="sub-tb-bar">
-              <button class="btn sm primary" onclick="tenantAdd()">＋ 新增行</button>
-              <button class="btn sm" onclick="tenantDel()">删除行</button>
-              <button class="btn sm" onclick="linkTenants()">关 联</button>
-              <span class="hint">一个承运商可关联多个协同租户，同一租户不可重复（R-MD21）</span>
-            </div>
-            <table>
-              <thead><tr>
-                <th class="c-check"><input type="checkbox" onchange="$$('#tenant-tbody .row-check').forEach(c=>c.checked=this.checked)"></th>
-                <th style="width:44px">序号</th><th style="width:190px">租户ID *</th><th>租户名称</th>
-                <th style="width:100px">租户状态</th><th style="width:170px">关联时间</th>
-              </tr></thead>
-              <tbody id="tenant-tbody"></tbody>
-            </table>
-            </div>
-          </div>
-
           </div><!-- /modal-b -->
           <div class="modal-f">
             <button class="btn" onclick="cancelForm()">取 消</button>
@@ -575,10 +576,6 @@
             <div class="dcard">
               <div class="dcard-t">合同附件</div>
               <div class="dcard-b" style="padding:0"><table id="p3-att"></table></div>
-            </div>
-            <div class="dcard">
-              <div class="dcard-t">授权租户</div>
-              <div class="dcard-b" id="p3-tenant"></div>
             </div>
           </div>
         </div>
@@ -625,7 +622,6 @@
               <text x="740" y="64" font-size="14" font-weight="800" fill="#1f2329">P2 新增/编辑承运商（弹窗表单）</text>
               <text x="740" y="88" font-size="11" fill="#646a73">分区：基本信息 / 结算信息 / 集成快递接口配置</text>
               <text x="740" y="106" font-size="11" fill="#646a73">合同附件（上传 B05 / 下载 B06 / 删除 B07）</text>
-              <text x="740" y="124" font-size="11" fill="#646a73">授权租户子表（新增行 B15 / 删除行 B16 / 关联 B10）</text>
               <text x="740" y="142" font-size="11" fill="#646a73">集成快递接口配置仅承运商类型=快递时显示</text>
               <text x="1070" y="64" font-size="11" fill="#8f959e" text-anchor="end">← 新增 B01 / 行内编辑 B02</text>
 
@@ -663,7 +659,7 @@
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏仅保留新增、删除。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），分区顺序为基本信息 / 结算信息 / 集成快递接口配置 / 合同附件 / 授权租户；合同附件在编辑模式下通过【上传附件】直接上传、行内【下载】/【删除】；承运商类型取字典 DICT-003（现行启用值：车队/快递），新增默认「车队」，选择"快递"时显示【集成快递接口配置】分区（R-MD20），保存校验依据 R-MD18（承运商编码唯一）；【详情】进入 P3 详情页。规则演示数据：CY-10001/CY-10002/CY-10004/CY-10005/CY-10008 已被业务单据引用（删除时触发 R-MD23）；CY-10001 已授权 T-20001、T-20002 两个租户（多租户演示），CY-10005 已授权 T-20002，租户 T-20003 为停用状态（关联时触发 R-MD21 提示）；可新增行重复关联 T-20001 体验重复校验；CY-10001/CY-10006 已维护快递接口（扩展参数 JSON 校验演示 R-MD20）；CY-10002/CY-10005/CY-10007（专线）、CY-10004（个体）为字典停用类型存量数据——列表原样展示，查询与表单下拉不提供，编辑时以「（停用）」选项保留历史值。
+          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏仅保留新增、删除。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），分区顺序为基本信息 / 结算信息 / 集成快递接口配置 / 合同附件；合同附件在编辑模式下通过【上传附件】直接上传、行内【下载】/【删除】；承运商类型取字典 DICT-003（现行启用值：车队/快递），新增默认「车队」，选择"快递"时显示【集成快递接口配置】分区（R-MD20），保存校验依据 R-MD18（承运商编码唯一）；【详情】进入 P3 详情页。规则演示数据：CY-10001/CY-10002/CY-10004/CY-10005/CY-10008 已被业务单据引用（删除时触发 R-MD23）；CY-10001/CY-10006 已维护快递接口（扩展参数 JSON 校验演示 R-MD20）；CY-10002/CY-10005/CY-10007（专线）、CY-10004（个体）为字典停用类型存量数据——列表原样展示，查询与表单下拉不提供，编辑时以「（停用）」选项保留历史值。
         </div>
       </section>
 
@@ -740,59 +736,46 @@ function getRadio(name){ const r = document.querySelector(`input[name="${name}"]
 function setRadio(name, v){ $$(`input[name="${name}"]`).forEach(r => r.checked = r.value === v); }
 
 /* ================= 模拟数据（V1.1 字段结构） ================= */
-const TENANTS = {
-  'T-20001': { name:'华顺协同物流（上海）有限公司', admin:'李协同', status:'启用' },
-  'T-20002': { name:'鹏城国际货运（深圳）有限公司', admin:'赵鹏城', status:'启用' },
-  'T-20003': { name:'京津冀协同供应链有限公司', admin:'孙冀北', status:'停用' }
-};
 let carriers = [
   { code:'CY-10001', name:'华通快运（华东）', short:'华通快运', type:'快递', enabled:true,
     desc:'快递路由对接承运商，覆盖华东全境，支持电子面单与路由回传',
     bank:'中国工商银行上海市青浦支行', account:'1001187809200085617', settleMethod:'月结',
-    tenants:[{id:'T-20001', linkedAt:'2026-11-10 09:00:00'},{id:'T-20002', linkedAt:'2026-11-18 14:20:00'}],
     express:{ apiType:'华通快递', extParams:'{"customer":"HT2026","secret":"******","dailyPush":"Y"}' },
     attachments:[{name:'CY-10001(运输合同2026).pdf', by:'张三', time:'2026-03-12 10:02:11'},
                  {name:'CY-10001(道路运输经营许可证).pdf', by:'张三', time:'2026-03-12 10:05:46'}],
     referenced:true, createdDate:'2026-03-12', updateTime:'2026-11-18 14:22:31' },
   { code:'CY-10002', name:'恒邦物流（苏州）', short:'恒邦物流', type:'专线', enabled:true,
     desc:'苏州至全国干线专线，主力零担承运商',
-    bank:'中国银行苏州工业园区支行', account:'4563901009217782345', settleMethod:'月结',
-    tenants:[], express:null,
+    bank:'中国银行苏州工业园区支行', account:'4563901009217782345', settleMethod:'月结', express:null,
     attachments:[{name:'CY-10002+运输合同.pdf', by:'李四', time:'2026-04-02 09:18:27'}],
     referenced:true, createdDate:'2026-04-02', updateTime:'2026-11-16 09:05:12' },
   { code:'CY-10003', name:'顺达车队（成都）', short:'顺达车队', type:'车队', enabled:true,
     desc:'成都市内配送车队，自有车辆 12 台',
-    bank:'', account:'', settleMethod:'月结',
-    tenants:[], express:null, attachments:[],
+    bank:'', account:'', settleMethod:'月结', express:null, attachments:[],
     referenced:false, createdDate:'2026-06-18', updateTime:'2026-11-12 10:18:26' },
   { code:'CY-10004', name:'王建国（个体司机）', short:'王建国', type:'个体', enabled:false,
     desc:'临时运力，暂停合作',
-    bank:'', account:'', settleMethod:'票结',
-    tenants:[], express:null, attachments:[],
+    bank:'', account:'', settleMethod:'票结', express:null, attachments:[],
     referenced:true, createdDate:'2026-01-25', updateTime:'2026-11-05 13:40:19' },
   { code:'CY-10005', name:'万川物流（深圳）', short:'万川物流', type:'专线', enabled:true,
     desc:'华南干线主力承运商，回单结算',
-    bank:'招商银行深圳宝安支行', account:'755926801210801', settleMethod:'月结',
-    tenants:[{id:'T-20002', linkedAt:'2026-11-12 10:30:00'}], express:null,
+    bank:'招商银行深圳宝安支行', account:'755926801210801', settleMethod:'月结', express:null,
     attachments:[{name:'CY-10005(运输合同2026).pdf', by:'张三', time:'2025-12-08 15:31:02'},
                  {name:'CY-10005(道路运输经营许可证).pdf', by:'张三', time:'2025-12-08 15:33:40'},
                  {name:'CY-10005+保险单.pdf', by:'李四', time:'2026-02-14 11:20:58'}],
     referenced:true, createdDate:'2025-12-08', updateTime:'2026-11-19 11:30:45' },
   { code:'CY-10006', name:'驿达速递', short:'驿达', type:'快递', enabled:true,
     desc:'同城即时配送快递',
-    bank:'中国建设银行上海闵行支行', account:'31001542100050019668', settleMethod:'月结',
-    tenants:[], express:{ apiType:'驿达开放平台', extParams:'{"appKey":"YD-8888","version":"v2"}' },
+    bank:'中国建设银行上海闵行支行', account:'31001542100050019668', settleMethod:'月结', express:{ apiType:'驿达开放平台', extParams:'{"appKey":"YD-8888","version":"v2"}' },
     attachments:[],
     referenced:false, createdDate:'2026-05-30', updateTime:'2026-11-17 15:02:57' },
   { code:'CY-10007', name:'华宇专线（武汉）', short:'华宇专线', type:'专线', enabled:false,
     desc:'服务质量问题暂停合作',
-    bank:'', account:'', settleMethod:'季结',
-    tenants:[], express:null, attachments:[],
+    bank:'', account:'', settleMethod:'季结', express:null, attachments:[],
     referenced:false, createdDate:'2026-02-11', updateTime:'2026-10-28 16:44:03' },
   { code:'CY-10008', name:'京翼快递（华北）', short:'京翼快递', type:'快递', enabled:true,
     desc:'华北区域快递，京津冀次日达；快递接口未接入',
-    bank:'中国农业银行北京经济技术开发区支行', account:'11223301040019988', settleMethod:'月结',
-    tenants:[], express:{ apiType:'无', extParams:'' },
+    bank:'中国农业银行北京经济技术开发区支行', account:'11223301040019988', settleMethod:'月结', express:{ apiType:'无', extParams:'' },
     attachments:[],
     referenced:true, createdDate:'2026-03-25', updateTime:'2026-11-20 09:55:33' }
 ];
@@ -844,12 +827,11 @@ function renderList(){
       <td>${esc(c.type)}</td>
       <td>${c.enabled ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
       <td>${esc(c.settleMethod)}</td>
-      <td class="mono">${c.tenants && c.tenants.length ? esc(c.tenants.map(t => t.id).join('、')) : '—'}</td>
       <td class="muted mono">${esc(c.updateTime)}</td>
       <td class="c-act">
         <button class="act" onclick="event.stopPropagation();rowAct('view','${esc(c.code)}')">详情</button><span class="act-sep">|</span><button class="act" onclick="event.stopPropagation();rowAct('edit','${esc(c.code)}')">编辑</button><span class="act-sep">|</span><button class="act danger" onclick="event.stopPropagation();rowAct('delete','${esc(c.code)}')">删除</button>
       </td>
-    </tr>`).join('') || `<tr><td colspan="10" class="empty">未查询到符合条件的承运商记录</td></tr>`;
+    </tr>`).join('') || `<tr><td colspan="9" class="empty">未查询到符合条件的承运商记录</td></tr>`;
   $$('#p1-tbody tr[data-code]').forEach(tr =>
     tr.addEventListener('click', () => { const code = tr.dataset.code;
       sel.has(code) ? sel.delete(code) : sel.add(code); renderList(); }));
@@ -945,13 +927,13 @@ function openForm(mode, code){
   const src = mode === 'edit' ? carriers.find(c => c.code === code) : null;
   draft = src ? JSON.parse(JSON.stringify(src))
               : { code:'', name:'', short:'', desc:'', type:'车队', enabled:true,
-                  bank:'', account:'', settleMethod:'月结', tenants:[],
+                  bank:'', account:'', settleMethod:'月结',
                   express:{ apiType:'无', extParams:'' },
                   attachments:[], referenced:false, createdDate:today() };
   $('#p2-title').textContent = mode === 'edit' ? `编辑承运商 · ${draft.code}` : '新增承运商';
   $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
   $('#f-code').disabled = mode === 'edit';
-  fillForm(); renderTenants(); renderAtt();
+  fillForm(); renderAtt();
   $$('#dlg-p2 .sec').forEach(s => s.classList.remove('closed'));
   toggleExpress();
   const mb = $('#dlg-p2 .modal-b'); if (mb) mb.scrollTop = 0;
@@ -1009,48 +991,6 @@ function cancelForm(){
 }
 function leaveConfirm(){ closeModal('dlg-leave'); closeModal('dlg-p2'); editingCode = null; formDirty = false; }
 
-/* ---- P2 分区5：授权租户（B10/B15/B16，R-MD21）—— 多租户子表 ---- */
-function renderTenants(){
-  const cnt = $('#sec-tenant-cnt');
-  if (cnt) cnt.textContent = draft.tenants.length + ' 个';
-  $('#tenant-tbody').innerHTML = draft.tenants.map((t, i) => {
-    const info = TENANTS[t.id];
-    return `<tr>
-      <td class="c-check"><input type="checkbox" class="row-check"></td>
-      <td class="mono">${i + 1}</td>
-      <td><input class="txt mono" value="${esc(t.id)}" maxlength="30" placeholder="如 T-20001" onchange="onTenantId(${i}, this.value)"></td>
-      <td>${info ? esc(info.name) : '<span class="muted">未匹配</span>'}</td>
-      <td>${info ? (info.status === '启用' ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') : '—'}</td>
-      <td class="muted mono">${t.linkedAt ? esc(t.linkedAt) : '待关联'}</td>
-    </tr>`;
-  }).join('') || `<tr><td colspan="6" class="empty">暂无授权租户，点击【新增行】填写租户ID后点击【关联】</td></tr>`;
-}
-function onTenantId(i, v){
-  draft.tenants[i].id = v.trim();
-  draft.tenants[i].linkedAt = '';
-  formDirty = true; renderTenants();
-}
-function tenantAdd(){ draft.tenants.push({ id:'', linkedAt:'' }); formDirty = true; renderTenants(); }
-function tenantDel(){
-  const idx = $$('#tenant-tbody .row-check').map((c, i) => c.checked ? i : -1).filter(i => i >= 0);
-  if (!idx.length) { toast('请先勾选要删除的授权租户行', 'error'); return; }
-  idx.sort((a, b) => b - a).forEach(i => draft.tenants.splice(i, 1));
-  formDirty = true; renderTenants();
-}
-function linkTenants(){
-  if (!draft.tenants.length) { toast('请先【新增行】填写租户ID', 'error'); return; }
-  const ids = draft.tenants.map(t => (t.id || '').trim());
-  if (ids.some(v => !v)) { toast('请填写完整的租户ID后再关联', 'error'); return; }
-  const unknown = ids.filter(v => !TENANTS[v]);
-  if (unknown.length) { toast(`租户 ${unknown.join('、')} 不存在，请检查租户ID`, 'error'); return; }
-  const disabled = ids.filter(v => TENANTS[v].status !== '启用');
-  if (disabled.length) { toast(`租户 ${disabled.join('、')} 未启用，不可关联`, 'error'); return; }
-  if (new Set(ids).size !== ids.length) { toast('同一租户不可重复关联（R-MD21）', 'error'); return; }
-  draft.tenants.forEach((t, i) => { t.id = ids[i]; if (!t.linkedAt) t.linkedAt = now(); });
-  formDirty = true; renderTenants();
-  toast(`关联成功，该承运商已授权 ${draft.tenants.length} 个协同租户`, 'success');
-}
-
 /* ---- P2 分区4：合同附件（B05 上传 / B06 下载 / B07 删除，B14 确认） ---- */
 function renderAtt(){
   const cnt = $('#sec-att-cnt');
@@ -1092,17 +1032,6 @@ function openDetail(code){
     ['接口类型', esc(ex.apiType), 'R-MD20'],
     ['扩展参数', ex.extParams ? `<span class="mono" style="font-size:11px">${esc(ex.extParams)}</span>` : '—', 'R-MD20']
   ]);
-  const tenants = c.tenants || [];
-  $('#p3-tenant').innerHTML = tenants.length
-    ? `<table><thead><tr><th style="width:44px">序号</th><th style="width:150px">租户ID</th><th>租户名称</th><th style="width:100px">租户状态</th><th style="width:170px">关联时间</th></tr></thead><tbody>` +
-      tenants.map((t, i) => {
-        const info = TENANTS[t.id];
-        return `<tr><td class="mono">${i + 1}</td><td class="mono">${esc(t.id)}</td>
-          <td>${info ? esc(info.name) : '—'}</td>
-          <td>${info ? (info.status === '启用' ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') : '—'}</td>
-          <td class="muted mono">${esc(t.linkedAt || '—')}</td></tr>`;
-      }).join('') + `</tbody></table>`
-    : `<div class="empty-box">未关联授权租户</div>`;
   $('#p3-att').innerHTML = `<thead><tr><th style="width:44px">序号</th><th>文件名</th><th style="width:110px">上传人</th><th style="width:170px">上传时间</th></tr></thead><tbody>` +
     (c.attachments.map((a, i) => `<tr><td class="mono">${i + 1}</td><td class="mono">${esc(a.name)}</td>
       <td>${esc(a.by)}</td><td class="muted mono">${esc(a.time)}</td></tr>`).join('') ||
@@ -1134,7 +1063,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-TM-018-道口主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-018-道口主数据-原型.html", "PRD-TM-019-路段库-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-019-路段库-原型.html", "PRD-OM-001-零部件订单-原型.html": "../../02-订单管理OMS/PRD-OM-001-零部件订单-原型.html", "PRD-TM-001-运力池管理-原型.html": "../../03-运输管理TMS/PRD-TM-001-运力池管理-原型.html", "PRD-TM-002-运输计划-原型.html": "../../03-运输管理TMS/PRD-TM-002-运输计划-原型.html", "PRD-TM-003-配载管理-原型.html": "../../03-运输管理TMS/PRD-TM-003-配载管理-原型.html", "PRD-TM-004-运输任务-原型.html": "../../03-运输管理TMS/PRD-TM-004-运输任务-原型.html", "PRD-TM-006-回单管理-原型.html": "../../03-运输管理TMS/PRD-TM-006-回单管理-原型.html", "PRD-TM-007-系统参数配置-原型.html": "../../03-运输管理TMS/PRD-TM-007-系统参数配置-原型.html", "PRD-TM-013-箱标签追溯-原型.html": "../../03-运输管理TMS/PRD-TM-013-箱标签追溯-原型.html", "PRD-BM-001-计费规则配置-原型.html": "../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html", "PRD-BM-002-结算单-原型.html": "../../04-结算管理BMS/PRD-BM-002-结算单-原型.html", "PRD-APP-001-司机端登录-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html", "PRD-APP-002-司机端工作台-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html", "PRD-APP-003-司机端运输任务-原型.html": "../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html", "PRD-TM-008-司机主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-008-司机主数据-原型.html", "PRD-TM-009-车辆主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-009-车辆主数据-原型.html", "PRD-TM-010-路线主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-010-路线主数据-原型.html", "PRD-TM-011-月台日历-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-011-月台日历-原型.html", "PRD-TM-012-车队主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-012-车队主数据-原型.html", "PRD-OM-006-单据类型-原型.html": "../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html", "PRD-TM-015-承运商分配规则-原型.html": "../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html", "PRD-OM-003-订单流程配置-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html", "PRD-OM-004-合单规则-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型.html", "PRD-OM-005-合单监控-原型.html": "../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型.html", "PRD-MD-002-承运商主数据-原型.html": "PRD-MD-002-承运商主数据-原型.html", "PRD-MD-004-供应商主数据-原型.html": "PRD-MD-004-供应商主数据-原型.html", "PRD-MD-007-地址主数据-原型.html": "../地点与设施/PRD-MD-007-地址主数据-原型.html", "PRD-TM-017-月台主数据-原型.html": "../../03-运输管理TMS/基础资料/PRD-TM-017-月台主数据-原型.html", "PRD-MD-010-区域主数据-原型.html": "../地点与设施/PRD-MD-010-区域主数据-原型.html", "PRD-MD-013-工厂主数据-原型.html": "../地点与设施/PRD-MD-013-工厂主数据-原型.html", "PRD-MD-003-物料主数据-原型.html": "../货物与包装/PRD-MD-003-物料主数据-原型.html", "PRD-MD-009-物料供应商地址映射-原型.html": "../货物与包装/PRD-MD-009-物料供应商地址映射-原型.html", "PRD-MD-012-包装物料关系-原型.html": "../货物与包装/PRD-MD-012-包装物料关系-原型.html", "PRD-MD-014-托盘主数据-原型.html": "../货物与包装/PRD-MD-014-托盘主数据-原型.html", "PRD-TM-016-运输异常池-原型.html": "../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html"};
+  var REL={"PRD-MD-002-承运商主数据-原型.html":"PRD-MD-002-承运商主数据-原型.html","PRD-MD-004-供应商主数据-原型.html":"PRD-MD-004-供应商主数据-原型.html","PRD-MD-007-地址主数据-原型.html":"../地点与设施/PRD-MD-007-地址主数据-原型.html","PRD-MD-010-区域主数据-原型.html":"../地点与设施/PRD-MD-010-区域主数据-原型.html","PRD-MD-013-工厂主数据-原型.html":"../地点与设施/PRD-MD-013-工厂主数据-原型.html","PRD-MD-003-物料主数据-原型.html":"../货物与包装/PRD-MD-003-物料主数据-原型.html","PRD-MD-009-物料供应商地址映射-原型.html":"../货物与包装/PRD-MD-009-物料供应商地址映射-原型.html","PRD-MD-012-包装物料关系-原型.html":"../货物与包装/PRD-MD-012-包装物料关系-原型.html","PRD-MD-014-托盘主数据-原型.html":"../货物与包装/PRD-MD-014-托盘主数据-原型.html","PRD-OM-006-单据类型-原型.html":"../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html","PRD-OM-003-订单流程配置-原型.html":"../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html","PRD-OM-004-合单规则-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型（二期）.html","PRD-OM-005-合单监控-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型（二期）.html","PRD-OM-001-零部件订单-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-001-零部件订单-原型.html","PRD-OM-007-订单池-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-007-订单池-原型.html","PRD-OM-008-订单全链路监控-原型（二期）.html":"../../02-订单管理OMS/订单中心/PRD-OM-008-订单全链路监控-原型（二期）.html","PRD-APP-001-司机端登录-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html","PRD-APP-002-司机端工作台-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html","PRD-APP-003-司机端运输任务-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html","PRD-APP-004-司机打卡-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-004-司机打卡-原型.html","PRD-APP-005-司机端入厂预约-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-005-司机端入厂预约-原型.html","PRD-TM-006-回单管理-原型.html":"../../03-运输管理TMS/交付回单/PRD-TM-006-回单管理-原型.html","PRD-TM-013-箱标签追溯-原型（二期）.html":"../../03-运输管理TMS/交付回单/PRD-TM-013-箱标签追溯-原型（二期）.html","PRD-TM-014-预约工作台-原型.html":"../../03-运输管理TMS/入厂协同/PRD-TM-014-预约工作台-原型.html","PRD-TM-015-承运商分配规则-原型.html":"../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html","PRD-TM-022-定时任务管理-原型.html":"../../03-运输管理TMS/策略管理/PRD-TM-022-定时任务管理-原型.html","PRD-TM-007-系统参数配置-原型.html":"../../03-运输管理TMS/系统设置/PRD-TM-007-系统参数配置-原型.html","PRD-TM-002-运输计划-原型.html":"../../03-运输管理TMS/计划管理/PRD-TM-002-运输计划-原型.html","PRD-TM-021-运输需求池-原型.html":"../../03-运输管理TMS/计划管理/PRD-TM-021-运输需求池-原型.html","PRD-TM-001-运力池管理-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-001-运力池管理-原型.html","PRD-TM-003-配载管理-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-003-配载管理-原型.html","PRD-TM-004-运输任务-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-004-运输任务-原型.html","PRD-TM-016-运输异常池-原型.html":"../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html","PRD-TM-008-司机主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-008-司机主数据-原型.html","PRD-TM-009-车辆主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-009-车辆主数据-原型.html","PRD-TM-010-路线主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-010-路线主数据-原型.html","PRD-TM-011-月台日历-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-011-月台日历-原型.html","PRD-TM-012-车队主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-012-车队主数据-原型.html","PRD-TM-017-月台主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-017-月台主数据-原型.html","PRD-TM-018-道口主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-018-道口主数据-原型.html","PRD-TM-019-路段库-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-019-路段库-原型.html","PRD-TM-020-供应商组-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-020-供应商组-原型.html","PRD-BM-001-计费规则配置-原型.html":"../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html","PRD-BM-002-结算单-原型.html":"../../04-结算管理BMS/PRD-BM-002-结算单-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD-TM-018 道口主数据 · 高保真交互原型</title>
+<style>
+  /* ============================================================
+     设计令牌 — 对齐 lcdesign-web（LC Design）视觉基线
+     主色 #009100 · 正文 14px · 表头 #F8F7F7 · 圆角 4/8px
+     ============================================================ */
+  :root {
+    --bg: #F8F8F8; --panel: #FFFFFF; --sidebar-bg: #FFFFFF;
+    --ink: #0A0E0A; --sub: #3B3E3B; --muted: #9D9F9D;
+    --line: #E6E6E5; --line-soft: #F8F7F7;
+    --brand: #009100; --brand-hover: #00A800; --brand-dark: #007400;
+    --brand-weak: #E9FAEB; --brand-edge: #B7E0B9;
+    --red: #B91919; --red-weak: #F8E8E8;
+    --yellow: #C8A12B; --yellow-weak: #FAF6EA;
+    --blue: #2261DD; --blue-weak: #E9EEF9;
+    --shadow: 0 4px 10px rgba(10, 14, 10, .12);
+    --shadow-lg: 0 10px 24px rgba(10, 14, 10, .15);
+    --radius: 8px; --radius-sm: 4px; --radius-pill: 999px;
+    --t-fast: .15s ease;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { color: var(--sub); background: var(--bg); line-height: 1.5;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+         font-size: 14px; }
+  button, select, textarea, input { font: inherit; }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+  .mono { font-family: "SF Mono", Consolas, monospace; font-size: 13px; }
+  .muted { color: var(--muted); }
+
+  /* ===== 原型导航条 ===== */
+  .proto-bar { position: sticky; top: 0; z-index: 95; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+               min-height: 64px; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+  .proto-bar .pb-t { font-size: 16px; font-weight: 600; color: var(--ink); }
+  .proto-bar .pb-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .ptabs { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+  .ptab { height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-sm); background: transparent;
+          color: var(--sub); font-size: 14px; transition: all var(--t-fast); }
+  .ptab:hover { background: var(--line-soft); color: var(--brand); }
+  .ptab.active { background: var(--brand-weak); color: var(--brand); font-weight: 600; }
+
+  /* ===== 平台框架 ===== */
+  .app { display: flex; min-height: calc(100vh - 64px); }
+  .sidebar { width: 200px; flex-shrink: 0; background: var(--sidebar-bg); border-right: 1px solid var(--line);
+             padding: 12px 8px; position: sticky; top: 64px; height: calc(100vh - 64px); overflow-y: auto; }
+  .sb-brand { display: flex; gap: 8px; align-items: center; height: 40px; padding: 0 8px 8px; }
+  .sb-mark { width: 28px; height: 28px; border-radius: var(--radius-sm); display: grid; place-items: center;
+             color: #fff; font-weight: 600; font-size: 12px; background: var(--brand); }
+  .sb-brand strong { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .sb-group { color: var(--muted); font-size: 12px; padding: 8px 8px 2px; }
+  .sb-item { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px;
+             border-radius: var(--radius-sm); font-size: 14px; color: var(--sub); transition: all var(--t-fast); }
+  .sb-item:hover { background: var(--line-soft); color: var(--brand); }
+  .sb-item.active { background: var(--brand-weak); color: var(--brand); font-weight: 500; }
+  .sb-group { display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+              user-select: none; border-radius: var(--radius-sm); }
+  .sb-group:hover { color: var(--brand); }
+  .sb-group .arr { font-size: 10px; color: var(--muted); transition: transform var(--t-fast); }
+  .sb-group.open .arr { transform: rotate(90deg); }
+  .sb-groupwrap.collapsed { display: none; }
+  .sb-item.nav { cursor: pointer; }
+  .sb-item.nav:hover { color: var(--brand); background: var(--line-soft); }
+  .sb-item.nav.active { background: var(--brand-weak); color: var(--brand); font-weight: 500; }
+
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { min-height: 56px; background: #fff; border-bottom: 1px solid var(--line);
+            display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 16px;
+            position: sticky; top: 64px; z-index: 90; }
+  .page-head { display: flex; align-items: baseline; gap: 16px; min-width: 0; flex-wrap: wrap; }
+  .page-title { font-size: 16px; font-weight: 500; color: var(--ink); }
+  .page-sub { font-size: 14px; color: var(--sub); }
+  .user-chip { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--sub); }
+  .user-chip .ava { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+                    color: #fff; font-size: 12px; font-weight: 600; background: var(--brand); }
+  .content { flex: 1; padding: 16px 16px 24px; min-width: 0; }
+
+  /* ===== 卡片 ===== */
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
+  .card-h { min-height: 48px; padding: 0 16px; border-bottom: 1px solid var(--line-soft); font-weight: 600; font-size: 14px;
+            color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-b { padding: 16px; }
+
+  /* ===== 按钮 ===== */
+  .btn { height: 32px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+         color: var(--sub); background: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+         font-size: 14px; line-height: 1; transition: all var(--t-fast); }
+  .btn:hover { border-color: var(--brand); color: var(--brand); }
+  .btn:focus-visible { outline: 2px solid var(--brand-weak); outline-offset: 1px; }
+  .btn.primary { color: #fff; border-color: var(--brand); background: var(--brand); }
+  .btn.primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); color: #fff; }
+  .btn.danger { color: #fff; border-color: var(--red); background: var(--red); }
+  .btn.danger:hover { opacity: .9; color: #fff; }
+  .btn.sm { height: 28px; padding: 0 10px; font-size: 13px; }
+
+  /* ===== 表格 ===== */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--sub); }
+  th, td { padding: 12px; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: middle; }
+  th { color: var(--sub); background: var(--line-soft); font-weight: 600; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  tbody tr { transition: background var(--t-fast); }
+  tbody tr:hover { background: var(--line-soft); }
+  table.stripe tbody tr:nth-child(even) { background: #FCFBFB; }
+  tbody tr.selected, tbody tr.selected:hover { background: var(--brand-weak); }
+  .c-check { text-align: center; width: 40px; }
+
+  /* ===== 行内操作列 ===== */
+  .c-act { white-space: nowrap; }
+  .act { border: 0; background: none; padding: 0; height: auto; font-size: 13px; line-height: 20px;
+         color: var(--brand); text-decoration: none; transition: color var(--t-fast); }
+  .act:hover { color: var(--brand-hover); text-decoration: underline; }
+  .act:focus-visible { outline: 2px solid var(--brand-weak); outline-offset: 2px; border-radius: 2px; }
+  .act.danger { color: var(--red); }
+  .act.danger:hover { color: #D32020; text-decoration: underline; }
+  .act-sep { color: var(--line); margin: 0 6px; font-size: 12px; }
+  td.empty { text-align: center; color: var(--muted); padding: 32px 12px; }
+
+  /* ===== 标签 ===== */
+  .status { display: inline-flex; align-items: center; gap: 4px; height: 22px; border-radius: var(--radius-sm);
+            padding: 0 10px; border: 1px solid transparent; font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .status.green { color: var(--brand); background: var(--brand-weak); border-color: var(--brand-edge); }
+  .status.gray { color: var(--sub); background: var(--line-soft); border-color: var(--line); }
+  .status.blue { color: var(--blue); background: var(--blue-weak); border-color: #D6E0F5; }
+  .status.yellow { color: #8C6D12; background: var(--yellow-weak); border-color: #EFE3BF; }
+  .status.red { color: var(--red); background: var(--red-weak); border-color: #F0D0D0; }
+
+  /* ===== 查询区 ===== */
+  .qgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 24px; }
+  .qitem { display: flex; align-items: center; gap: 8px; }
+  .qlabel { width: 96px; text-align: right; font-size: 14px; color: var(--sub); flex-shrink: 0; }
+  .qact { display: flex; gap: 8px; align-items: center; justify-content: flex-start; }
+  .qrange { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+  .qrange .txt { min-width: 0; }
+
+  /* ===== 输入控件 ===== */
+  .txt, .sel { width: 100%; height: 32px; padding: 0 12px; border: 1px solid var(--line);
+               border-radius: var(--radius-sm); font-size: 14px; color: var(--sub); background: #fff; outline: none;
+               transition: border-color var(--t-fast); }
+  .txt::placeholder, .ta::placeholder { color: var(--muted); }
+  .txt:focus, .sel:focus, .ta:focus { border-color: var(--brand); }
+  .txt:disabled, .sel:disabled { background: var(--bg); color: var(--muted); cursor: not-allowed; }
+  .txt[readonly] { background: var(--line-soft); }
+  .ta { width: 100%; min-height: 72px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+        font-size: 14px; color: var(--sub); background: #fff; outline: none; resize: vertical; transition: border-color var(--t-fast); }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); margin: 0; }
+  .wk { display: inline-flex; align-items: center; gap: 3px; margin-right: 8px; font-size: 12px; white-space: nowrap; cursor: pointer; }
+
+  /* ===== 工具栏 / 分页 ===== */
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line-soft); }
+  .toolbar .sep { width: 1px; height: 16px; background: var(--line); margin: 0 4px; }
+  .pager { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 12px 16px;
+           color: var(--sub); font-size: 14px; flex-wrap: wrap; }
+  .pager b { color: var(--ink); font-weight: 600; }
+  .pg-btn { min-width: 24px; height: 24px; padding: 0 6px; border: 1px solid var(--line); background: #fff; border-radius: var(--radius-sm);
+            font-size: 13px; color: var(--sub); }
+  .pg-btn:hover { border-color: var(--brand); color: var(--brand); }
+  .pg-btn.active { border-color: var(--brand); color: var(--brand); font-weight: 600; }
+  .pg-sel { height: 28px; width: auto; padding: 0 8px; font-size: 13px; }
+  .pg-jump { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  .pg-input { width: 44px; height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+              text-align: center; color: var(--sub); background: #fff; outline: none; }
+  .pg-input:focus { border-color: var(--brand); }
+
+  /* ===== P2 表单弹窗 ===== */
+  .modal.lg { width: 900px; max-width: 96vw; max-height: 88vh; display: flex; flex-direction: column; }
+  .modal.lg .modal-b { flex: 1; overflow-y: auto; padding: 16px; }
+  .sec { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; background: #fff; overflow: hidden; }
+  .sec-h { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; background: var(--line-soft);
+           font-weight: 600; font-size: 14px; color: var(--ink); cursor: pointer; user-select: none; transition: background var(--t-fast); }
+  .sec-h:hover { background: var(--brand-weak); }
+  .sec-h .arrow { font-size: 10px; color: var(--brand); transition: transform var(--t-fast); display: inline-block; }
+  .sec.closed .arrow { transform: rotate(-90deg); }
+  .sec-h .cnt { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 400; }
+  .sec-b { padding: 16px; border-top: 1px solid var(--line-soft); }
+  .sec.closed .sec-b { display: none; }
+  .fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+  .fitem { display: flex; align-items: flex-start; }
+  .flabel { width: 112px; text-align: right; padding-right: 12px; color: var(--sub); font-size: 14px;
+            flex-shrink: 0; line-height: 32px; }
+  .flabel .req { color: var(--red); margin-right: 4px; }
+  .fctrl { flex: 1; min-width: 0; }
+  .span2 { grid-column: 1 / -1; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+  .radio { display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; line-height: 32px; cursor: pointer; font-size: 14px; color: var(--sub); }
+  .form-f { min-height: 56px; padding: 0 16px; border-top: 1px solid var(--line); display: flex; align-items: center;
+            justify-content: flex-end; gap: 8px; background: #fff; }
+  .sub-tb-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+  .sub-tb-bar .hint { margin: 0 0 0 auto; }
+  .time-in { width: 110px; }
+
+  /* ===== P3 详情页 ===== */
+  .dcard { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
+  .dcard-t { min-height: 44px; padding: 0 16px; background: var(--line-soft); border-bottom: 1px solid var(--line-soft);
+             font-weight: 600; font-size: 14px; color: var(--ink); display: flex; gap: 8px; align-items: center; }
+  .dcard-b { padding: 16px; }
+  .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .detail-field { padding: 12px; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); background: #FCFBFB; }
+  .detail-field span { display: block; color: var(--muted); font-size: 12px; }
+  .detail-field strong { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--ink); word-break: break-all; }
+
+  /* ===== 弹窗 ===== */
+  .mask { position: fixed; inset: 0; background: rgba(10, 14, 10, .4); display: flex; align-items: flex-start;
+          justify-content: center; padding-top: 8vh; z-index: 100; }
+  .modal { width: 500px; max-width: 92vw; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-lg);
+           animation: pop .18s ease; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } }
+  .modal-h { min-height: 52px; padding: 0 20px; font-weight: 600; font-size: 16px; color: var(--ink);
+             border-bottom: 1px solid var(--line-soft); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .dlg-tag { font-size: 12px; font-weight: 500; font-family: "SF Mono", Consolas, monospace;
+             background: var(--brand-weak); color: var(--brand); border-radius: var(--radius-sm); padding: 2px 8px; }
+  .modal-x { border: 0; background: none; color: var(--muted); font-size: 16px; line-height: 1; }
+  .modal-x:hover { color: var(--ink); }
+  .modal-b { padding: 20px; font-size: 14px; color: var(--sub); line-height: 1.6; }
+  .modal-f { min-height: 56px; padding: 0 20px; border-top: 1px solid var(--line-soft); display: flex;
+             align-items: center; justify-content: flex-end; gap: 8px; }
+  .modal-warn { display: flex; gap: 12px; align-items: flex-start; }
+  .warn-ic { width: 26px; height: 26px; border-radius: 50%; background: var(--yellow-weak); color: var(--yellow);
+             font-weight: 600; display: grid; place-items: center; flex-shrink: 0; font-size: 14px; }
+  .warn-ic.red { background: var(--red-weak); color: var(--red); }
+  .result-box { margin-top: 12px; background: var(--yellow-weak); border: 1px solid #EFE3BF; border-radius: var(--radius-sm); padding: 12px; }
+  .result-box a { color: var(--blue); }
+
+  /* ===== Toast ===== */
+  #toast { position: fixed; left: 50%; top: 80px; transform: translateX(-50%); z-index: 300;
+           display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .toast-item { padding: 10px 16px; border-radius: var(--radius-sm); color: #fff; font-size: 14px;
+                box-shadow: var(--shadow); animation: tin .2s ease; max-width: 80vw; }
+  @keyframes tin { from { opacity: 0; transform: translateY(-8px); } }
+  .toast-info { background: var(--sub); }
+  .toast-success { background: var(--brand); }
+  .toast-error { background: var(--red); }
+  .toast-warn { background: var(--yellow); }
+
+  /* ===== P9 关系图 ===== */
+  .p9-svg { width: 100%; height: auto; display: block; min-width: 900px; }
+  .p9-wrap { overflow-x: auto; }
+  .note-strip { border: 1px solid var(--brand-edge); background: #F6FBF6; border-radius: var(--radius);
+                padding: 12px 16px; font-size: 14px; color: var(--sub); line-height: 1.6; }
+
+  /* ===== 侧栏三级导航（模块→组→项，可折叠＋可跳转；演示导航） ===== */
+  .sb-mod { display:flex; align-items:center; gap:6px; padding:8px; margin-top:6px; font-size:13px; font-weight:600;
+            color:var(--ink); cursor:pointer; user-select:none; border-radius:var(--radius-sm); }
+  .sb-mod:hover { background:var(--line-soft); color:var(--brand); }
+  .sb-mod .arr, .sb-group .arr { font-size:9px; display:inline-block; transition:transform .15s ease; color:var(--muted); }
+  .sb-mod.open .arr, .sb-group.open .arr { transform:rotate(90deg); }
+  .sb-modbody.collapsed, .sb-items.collapsed { display:none; }
+  .sb-group { display:flex; align-items:center; gap:6px; cursor:pointer; user-select:none; }
+  .sb-group:hover { color:var(--brand); }
+  .sb-item { min-height:30px; font-size:13.5px; }
+  .sb-item.nav { cursor:pointer; }
+  .sb-item.nav:hover { background:var(--line-soft); color:var(--brand); }
+</style>
+</head>
+
+<body>
+
+<div class="proto-bar">
+  <div>
+    <div class="pb-t">PRD-TM-018 道口主数据 · 高保真交互原型</div>
+    <div class="pb-sub">运输管理 TMS · 基础资料-道口 · V1.3（草稿） · 实现 P1/P2/P3/P9 + D1~D2，按钮 B01~B04、B07~B10、B13~B16 与规则 R-MD119~R-MD123、R-MD143 以模拟数据实现 · 状态字段（DICT-063，预约业务事件驱动）· 是否紧急（自动匹配排除、仅手工指定），可点击体验</div>
+  </div>
+  <div class="ptabs">
+    <button class="ptab active" data-k="p1">P1 道口列表</button>
+    <button class="ptab" data-k="p2">P2 表单弹窗</button>
+    <button class="ptab" data-k="p3">P3 道口详情</button>
+    <button class="ptab" data-k="p9">P9 按钮关系总览</button>
+  </div>
+</div>
+
+<div class="app">
+<aside class="sidebar">
+  <div class="sb-brand"><div class="sb-mark">OT</div><strong>OTWB 平台</strong></div>
+  <div class="sb-mod"><span class="arr">▶</span>基础资料 MDM</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-group"><span class="arr">▶</span>合作伙伴</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-002-承运商主数据-原型.html')">承运商</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-004-供应商主数据-原型.html')">供应商</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>货物与包装</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-003-物料主数据-原型.html')">物料</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-009-物料供应商地址映射-原型.html')">物料供应商地址映射</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-012-包装物料关系-原型.html')">包装物料关系</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-014-托盘主数据-原型.html')">托盘</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>地点与设施</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-007-地址主数据-原型.html')">地址</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-010-区域主数据-原型.html')">区域</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-013-工厂主数据-原型.html')">工厂</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>订单管理 OMS</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-group"><span class="arr">▶</span>订单中心</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-001-零部件订单-原型.html')">零部件订单</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-007-订单池-原型.html')">订单池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-008-订单全链路监控-原型（二期）.html')">全链路监控（二期）</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>基础资料</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-006-单据类型-原型.html')">单据类型</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>策略管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-003-订单流程配置-原型.html')">订单流程配置</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-004-合单规则-原型（二期）.html')">合单规则（二期）</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-005-合单监控-原型（二期）.html')">合单监控（二期）</div>
+    </div>
+  </div>
+  <div class="sb-mod open"><span class="arr">▶</span>运输管理 TMS</div>
+  <div class="sb-modbody">
+    <div class="sb-group"><span class="arr">▶</span>计划管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-021-运输需求池-原型.html')">运输需求池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-002-运输计划-原型.html')">运输计划</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>调度执行</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-003-配载管理-原型.html')">配载工作台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-004-运输任务-原型.html')">运输任务</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>交付回单</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-013-箱标签追溯-原型（二期）.html')">箱标签追溯（二期）</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>运营监控</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-016-运输异常池-原型.html')">运输异常池</div>
+    </div>
+    <div class="sb-group open"><span class="arr">▶</span>运输基础资料</div>
+    <div class="sb-items">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-009-车辆主数据-原型.html')">车辆</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-012-车队主数据-原型.html')">车队</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-020-供应商组-原型.html')">供应商组</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
+      <div class="sb-item" title="原型待建" style="color:var(--muted);cursor:default">运输类型</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-019-路段库-原型.html')">路段库</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-017-月台主数据-原型.html')">月台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-011-月台日历-原型.html')">月台日历</div>
+      <div class="sb-item nav active" onclick="navTo('PRD-TM-018-道口主数据-原型.html')">道口</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>策略管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-015-承运商分配规则-原型.html')">承运商分配规则</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-022-定时任务管理-原型.html')">定时任务管理</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>入厂协同</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-014-预约工作台-原型.html')">预约工作台</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>系统设置</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-007-系统参数配置-原型.html')">系统参数配置</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>结算管理 BMS</div>
+  <div class="sb-modbody collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-BM-001-计费规则配置-原型.html')">计费规则配置</div>
+      <div class="sb-item nav" onclick="navTo('PRD-BM-002-结算单-原型.html')">结算单</div>
+  </div>
+</aside>
+  <main class="main">
+    <div class="topbar">
+      <div class="page-head">
+        <span class="page-title">道口主数据</span>
+        <span class="page-sub">运输管理 / 基础资料 / 道口 · 维护道口与月台的绑定关系 · 状态由预约业务事件驱动（DICT-063）</span>
+      </div>
+      <div class="user-chip"><div class="ava">张</div>主数据管理员 · 张三</div>
+    </div>
+
+    <div class="content">
+
+      <!-- ═══════════ P1 道口列表 ═══════════ -->
+      <section id="screen-p1">
+        <div class="card">
+          <div class="card-b">
+            <div class="qgrid">
+              <div class="qitem"><div class="qlabel">道口编码</div><input class="txt" id="q-code" placeholder="支持模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">道口名称</div><input class="txt" id="q-name" placeholder="支持模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">月台编码</div><input class="txt" id="q-dock" placeholder="支持模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">月台名称</div><input class="txt" id="q-dockname" placeholder="支持模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">工厂编码</div><input class="txt" id="q-fact" placeholder="工厂编码/名称，模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">是否启用</div>
+                <select class="sel" id="q-enabled"><option>全部</option><option>是</option><option>否</option></select></div>
+              <div class="qitem"><div class="qlabel">状态</div>
+                <select class="sel" id="q-status"><option>全部</option><option>空闲</option><option>占用</option><option>停用</option><option>预约</option></select></div>
+              <div class="qitem"><div class="qlabel">是否紧急</div>
+                <select class="sel" id="q-urgent"><option>全部</option><option>是</option><option>否</option></select></div>
+              <div class="qitem"><div class="qlabel">创建时间</div>
+                <div class="qrange"><input class="txt" type="date" id="q-date1" title="开始日期"><span class="muted">~</span><input class="txt" type="date" id="q-date2" title="结束日期"></div></div>
+              <div class="qact" style="margin-top:8px">
+                <button class="btn primary" onclick="renderList()">查 询</button>
+                <button class="btn" onclick="resetQuery()">重 置</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">道口列表 <span class="muted" style="font-weight:400;font-size:11px">P1 主界面</span></div>
+          <div class="toolbar">
+            <button class="btn primary" onclick="tb('add')">＋ 新增</button>
+            <button class="btn" onclick="tb('delete')">删除</button>
+            <span class="sep"></span>
+            <button class="btn" onclick="tb('enable')">启用</button>
+            <button class="btn" onclick="tb('disable')">停用</button>
+          </div>
+          <table class="stripe">
+            <thead>
+              <tr>
+                <th class="c-check"><input type="checkbox" id="ck-all"></th>
+                <th>工厂编码</th><th>月台编码</th><th>月台名称</th><th>道口编码</th><th>道口名称</th><th>优先级</th><th>是否紧急</th><th>地址名称</th>
+                <th>是否启用</th><th>状态</th><th>最后更新时间</th><th style="width:180px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="p1-tbody"></tbody>
+          </table>
+          <div class="pager">
+            <span>共 <b id="p1-count">0</b> 条</span>
+            <span class="muted">已勾选 <b id="p1-selcount">0</b> 条</span>
+            <select class="sel pg-sel" aria-label="每页条数">
+              <option>10 条/页</option><option>20 条/页</option><option>50 条/页</option>
+            </select>
+            <button class="pg-btn" aria-label="上一页">‹</button>
+            <button class="pg-btn active">1</button>
+            <button class="pg-btn" aria-label="下一页">›</button>
+            <span class="pg-jump">前往 <input class="pg-input" value="1" aria-label="页码"> 页</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════ P2 新增/编辑道口 ═══════════ -->
+      <div class="mask hidden" id="dlg-p2" style="padding-top:60px">
+        <div class="modal lg">
+          <div class="modal-h"><span id="p2-title">新增道口</span>
+            <span class="dlg-tag" id="p2-tag">P2 新增模式</span>
+            <span style="flex:1"></span>
+            <span class="muted" style="font-weight:400;font-size:11px;margin-right:10px">工厂/地址由所选月台带出</span>
+            <button class="modal-x" onclick="cancelForm()">✕</button>
+          </div>
+          <div class="modal-b">
+
+          <!-- 分区1 基本信息 -->
+          <div class="sec">
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>基本信息<span class="cnt">必填：月台编码、道口编码、道口名称、优先级</span></div>
+            <div class="sec-b">
+            <div class="fgrid">
+              <div class="fitem"><div class="flabel"><span class="req">*</span>月台编码</div>
+                <div class="fctrl"><select class="sel" id="f-dock" onchange="onDockChange()"></select>
+                <div class="hint">引用月台主数据（PRD-TM-017），仅可选择启用月台；选择后带出工厂与地址（R-MD119）</div></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>道口编码</div>
+                <div class="fctrl"><input class="txt mono" id="f-id" maxlength="30" placeholder="仅字母、数字、-、_" oninput="markDirty()">
+                <div class="hint">道口唯一编码，域内唯一（R-MD119），保存后不可修改</div></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>道口名称</div>
+                <div class="fctrl"><input class="txt" id="f-name" maxlength="60" placeholder="如 东门1号道口" oninput="markDirty()"></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>优先级</div>
+                <div class="fctrl"><input class="txt" id="f-pri" type="number" min="1" max="999" step="1" placeholder="1~999，越小越优先" oninput="markDirty()">
+                <div class="hint">同月台多道口时按优先级升序匹配（R-MD120）</div></div></div>
+              <div class="fitem"><div class="flabel">是否紧急</div>
+                <div class="fctrl">
+                  <label class="radio"><input type="radio" name="f-urgent" value="否" checked onchange="markDirty()">否</label>
+                  <label class="radio"><input type="radio" name="f-urgent" value="是" onchange="markDirty()">是</label>
+                  <div class="hint">紧急/应急道口：系统自动匹配不分配，仅由调度在预约工作台手工指定（R-MD143/R-TM149）</div></div></div>
+              <div class="fitem"><div class="flabel">工厂编码</div>
+                <div class="fctrl"><input class="txt" id="f-fact" readonly placeholder="选择月台后自动带出"></div></div>
+              <div class="fitem"><div class="flabel">地址名称</div>
+                <div class="fctrl"><input class="txt" id="f-addr" readonly placeholder="选择月台后自动带出"></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>是否启用</div>
+                <div class="fctrl">
+                  <label class="radio"><input type="radio" name="f-enabled" value="是" checked onchange="markDirty()">是</label>
+                  <label class="radio"><input type="radio" name="f-enabled" value="否" onchange="markDirty()">否</label>
+                  <div class="hint">停用后入厂协同不可选择该道口，状态同步锁定「停用」（R-MD121/R-MD123）</div></div></div>
+              <div class="fitem"><div class="flabel">状态</div>
+                <div class="fctrl"><input class="txt" id="f-status" readonly>
+                <div class="hint">系统按预约业务事件更新（预约生成/改约→预约、到场→占用、完成/取消/爽约→空闲），只读不可修改（R-MD123）</div></div></div>
+            </div>
+            </div>
+          </div>
+
+          </div><!-- /modal-b -->
+          <div class="modal-f">
+            <button class="btn" onclick="cancelForm()">取 消</button>
+            <button class="btn primary" onclick="saveForm()">保 存</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ P3 道口详情 ═══════════ -->
+      <section id="screen-p3" class="hidden">
+        <div class="card">
+          <div class="card-h">
+            <span id="p3-title">道口详情</span>
+            <span id="p3-tags"></span>
+            <span style="flex:1"></span>
+            <button class="btn primary sm" onclick="p3Edit()">编 辑</button>
+            <button class="btn sm" onclick="switchScreen('p1')">返 回</button>
+          </div>
+          <div class="card-b">
+            <div class="dcard">
+              <div class="dcard-t">基本信息</div>
+              <div class="dcard-b"><div class="detail-grid" id="p3-base"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════ P9 按钮—弹窗关系总览 ═══════════ -->
+      <section id="screen-p9" class="hidden">
+        <div class="card">
+          <div class="card-h">P9 按钮—弹窗/页面跳转关系总览
+            <span class="muted" style="font-weight:400;font-size:11px">对应 3.1.1 按钮—弹窗/页面映射表</span></div>
+          <div class="card-b p9-wrap">
+            <svg class="p9-svg" viewBox="0 0 1120 560" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+              <defs>
+                <marker id="ah" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+                  <path d="M0,0 L9,4.5 L0,9 z" fill="#009100"/>
+                </marker>
+              </defs>
+
+              <rect x="30" y="60" width="330" height="380" rx="10" fill="#ffffff" stroke="#E6E6E5"/>
+              <text x="50" y="92" font-size="15" font-weight="800" fill="#0A0E0A">P1 道口列表（主界面）</text>
+              <text x="50" y="112" font-size="11" fill="#9D9F9D">查询条件区 + 工具栏 + 列表（含行内操作列）+ 分页</text>
+              <line x1="30" y1="126" x2="360" y2="126" stroke="#F8F7F7"/>
+
+              <text x="50" y="148" font-size="11" fill="#9D9F9D">工具栏</text>
+              <g font-size="12" text-anchor="middle">
+                <rect x="50" y="156" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="173" fill="#007400" font-weight="700">新增 B01</text>
+                <rect x="50" y="186" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="203" fill="#007400" font-weight="700">删除 B03</text>
+                <rect x="50" y="216" width="118" height="26" rx="5" fill="#F8F8F8" stroke="#E6E6E5"/><text x="109" y="233" fill="#9D9F9D" font-weight="700">启用 B07</text>
+                <rect x="50" y="246" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="263" fill="#007400" font-weight="700">停用 B08</text>
+              </g>
+
+              <text x="50" y="340" font-size="11" fill="#9D9F9D">列表行内操作列（每行）</text>
+              <g text-anchor="middle">
+                <rect x="50" y="348" width="118" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="109" y="365" font-size="12" fill="#2261DD" font-weight="700">详情 B04</text>
+                <rect x="180" y="348" width="118" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="239" y="365" font-size="12" fill="#2261DD" font-weight="700">编辑 B02</text>
+                <rect x="50" y="378" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="395" font-size="12" fill="#007400" font-weight="700">删除 B03</text>
+                <rect x="180" y="378" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="239" y="395" font-size="11" fill="#007400" font-weight="700">停用/启用 B07·B08</text>
+              </g>
+
+              <rect x="720" y="36" width="370" height="86" rx="10" fill="#FAF6EA" stroke="#E0C98F"/>
+              <text x="740" y="64" font-size="14" font-weight="800" fill="#0A0E0A">P2 新增/编辑道口（弹窗表单）</text>
+              <text x="740" y="84" font-size="11" fill="#3B3E3B">单区：月台编码 / 道口编码 / 道口名称 / 优先级 / 是否紧急</text>
+              <text x="740" y="102" font-size="11" fill="#3B3E3B">工厂编码 / 地址名称（带出） / 是否启用 / 状态（只读）</text>
+              <text x="1070" y="64" font-size="11" fill="#9D9F9D" text-anchor="end">← 新增 B01 / 行内编辑 B02</text>
+
+              <rect x="720" y="152" width="370" height="62" rx="10" fill="#E9FAEB" stroke="#009100"/>
+              <text x="740" y="177" font-size="14" font-weight="800" fill="#007400">P3 道口详情（只读页）</text>
+              <text x="740" y="198" font-size="11" fill="#3B3E3B">分组卡片展示道口基本信息</text>
+
+              <g font-size="13">
+                <rect x="720" y="240" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
+                <text x="740" y="269" font-weight="800" fill="#0A0E0A">D1 删除确认框</text>
+                <rect x="720" y="306" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
+                <text x="740" y="335" font-weight="800" fill="#0A0E0A">D2 停用确认框</text>
+              </g>
+              <g font-size="11" fill="#9D9F9D" text-anchor="end">
+                <text x="1070" y="269">← 删除 B03（工具栏/行内）</text>
+                <text x="1070" y="335">← 停用 B08（工具栏/行内）</text>
+              </g>
+
+              <g fill="none" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)">
+                <path d="M168 169 C 430 169, 470 70, 714 70"/>
+                <path d="M168 199 C 430 199, 470 275, 714 275"/>
+                <path d="M168 259 C 430 259, 470 330, 714 330"/>
+                <path d="M168 361 C 430 361, 470 183, 714 183"/>
+                <path d="M298 361 C 450 361, 470 90, 714 90"/>
+                <path d="M168 391 C 430 391, 470 275, 714 275"/>
+                <path d="M298 391 C 450 391, 470 335, 714 335"/>
+              </g>
+
+              <rect x="30" y="470" width="1060" height="70" rx="8" fill="#F8F8F8" stroke="#E6E6E5"/>
+              <text x="50" y="498" font-size="11.5" fill="#3B3E3B">虚线箭头 = 单击按钮后打开目标弹窗/页面（本原型中均可实际点击体验）</text>
+              <text x="50" y="520" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗：P1【启用 B07】；P2【保存 B09 / 取消 B10】；P3【编辑 B13 / 返回 B14】；弹窗内【确认 B15/B16】</text>
+            </svg>
+          </div>
+        </div>
+        <div class="note-strip">
+          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2（单区基本信息），先选月台并自动带出工厂/地址，再维护道口编码、名称、优先级与是否启用；保存校验：道口编码唯一（R-MD119）、月台必选且须启用（R-MD119）、优先级 1~999（R-MD120）。规则演示数据：GT-0001/GT-0004 已被预约引用（删除触发 R-MD122）；GT-0008 为停用状态；GT-0001/GT-0007 为紧急道口（是否紧急=是）——系统自动匹配不分配、仅支持预约工作台手工指定（R-MD143/R-TM149）。<br><b>状态（DICT-063/R-MD123）：</b>状态由预约业务事件驱动、主数据侧只读——GT-0001「占用」（预约已到场作业中）、GT-0003/GT-0006「预约」（已预约未到场）、其余启用道口「空闲」、GT-0008「停用」；停用道口状态锁定「停用」，重新启用后按在途预约恢复（演示置空闲）；P1 可按状态筛选。
+        </div>
+      </section>
+
+    </div><!-- /content -->
+  </main>
+</div><!-- /app -->
+
+<!-- ═══════════ D1 删除确认框 ═══════════ -->
+<div class="mask hidden" id="dlg-d1">
+  <div class="modal">
+    <div class="modal-h">删除确认 <span class="dlg-tag">D1 · B15</span>
+      <button class="modal-x" onclick="closeModal('dlg-d1')">✕</button></div>
+    <div class="modal-b"><div class="modal-warn">
+      <div class="warn-ic red">!</div>
+      <div>确认删除选中的 <b id="d1-count">0</b> 条道口记录？<br>
+        <span style="color:var(--muted);font-size:11.5px">道口未被预约或入厂记录引用时方可删除，否则仅可停用（R-MD122）；删除为逻辑删除，保留档案供历史追溯。</span>
+        <div id="d1-ids" class="mono" style="margin-top:6px;color:var(--muted)"></div>
+      </div></div></div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-d1')">取消</button>
+      <button class="btn danger" onclick="doDelete()">确 认</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ D2 停用确认框 ═══════════ -->
+<div class="mask hidden" id="dlg-d2">
+  <div class="modal">
+    <div class="modal-h">停用确认 <span class="dlg-tag">D2 · B16</span>
+      <button class="modal-x" onclick="closeModal('dlg-d2')">✕</button></div>
+    <div class="modal-b"><div class="modal-warn">
+      <div class="warn-ic">!</div>
+      <div>确认停用选中的 <b id="d2-count">0</b> 条道口记录？<br>
+        <span style="color:var(--muted);font-size:11.5px">停用后入厂协同不可选择该道口，已产生的预约不受影响（R-MD121）。</span>
+        <div id="d2-ids" class="mono" style="margin-top:6px;color:var(--muted)"></div>
+      </div></div></div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-d2')">取消</button>
+      <button class="btn primary" onclick="doDisable()">确 认</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 离开确认（B10） ═══════════ -->
+<div class="mask hidden" id="dlg-leave">
+  <div class="modal" style="width:420px">
+    <div class="modal-h">离开确认 <span class="dlg-tag">B10</span>
+      <button class="modal-x" onclick="closeModal('dlg-leave')">✕</button></div>
+    <div class="modal-b"><div class="modal-warn">
+      <div class="warn-ic">!</div><div id="leave-msg">存在未保存的修改，确定离开？</div></div></div>
+    <div class="modal-f">
+      <button class="btn primary" onclick="closeModal('dlg-leave')">继续编辑</button>
+      <button class="btn" onclick="leaveConfirm()">确定离开</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================= 工具 ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function now(){ const d=new Date(), p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; }
+function toast(msg, type){ type = type || 'info';
+  const d = document.createElement('div'); d.className = 'toast-item toast-' + type; d.textContent = msg;
+  $('#toast').appendChild(d);
+  setTimeout(()=>{ d.style.transition='opacity .3s'; d.style.opacity='0'; setTimeout(()=>d.remove(), 300); }, 2800); }
+function openModal(id){ $('#'+id).classList.remove('hidden'); }
+function closeModal(id){ $('#'+id).classList.add('hidden'); }
+function getRadio(name){ const r = document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : null; }
+function setRadio(name, v){ $$(`input[name="${name}"]`).forEach(r => r.checked = r.value === v); }
+function toggleAll(src, tbodySel){ $$(tbodySel + ' .row-check').forEach(c => c.checked = src.checked); }
+
+/* ================= 模拟数据：地址 / 工厂 / 月台 ================= */
+const ADDRESSES = {
+  'AD-80001': { name:'上海青浦工厂', enabled:true },
+  'AD-80002': { name:'苏州园区收货点', enabled:true },
+  'AD-80003': { name:'宁波北仑港仓', enabled:true },
+  'AD-80004': { name:'广州黄埔配送中心', enabled:true },
+  'AD-80005': { name:'成都双流转运点', enabled:false },
+  'AD-80006': { name:'武汉东西湖仓', enabled:true },
+  'AD-80007': { name:'合肥高新收货点', enabled:true },
+  'AD-80008': { name:'深圳南山收货点', enabled:false }
+};
+const FACTORIES = {
+  'F-90001': { name:'上海青浦工厂', addr:'AD-80001', enabled:true },
+  'F-90002': { name:'苏州园区工厂', addr:'AD-80002', enabled:true },
+  'F-90003': { name:'宁波北仑工厂', addr:'AD-80003', enabled:true },
+  'F-90004': { name:'广州黄埔工厂', addr:'AD-80004', enabled:true },
+  'F-90005': { name:'武汉东西湖工厂', addr:'AD-80006', enabled:true },
+  'F-90006': { name:'合肥高新工厂', addr:'AD-80007', enabled:true },
+  'F-90009': { name:'深圳南山工厂', addr:'AD-80008', enabled:false }
+};
+const DOCKS = {
+  'DK-90001': { name:'1号装货月台', factory:'F-90001', addr:'AD-80001', enabled:true },
+  'DK-90002': { name:'2号装货月台', factory:'F-90001', addr:'AD-80001', enabled:true },
+  'DK-90003': { name:'1号卸货月台', factory:'F-90001', addr:'AD-80001', enabled:true },
+  'DK-90004': { name:'A区装卸月台', factory:'F-90002', addr:'AD-80002', enabled:true },
+  'DK-90005': { name:'冷链月台1', factory:'F-90003', addr:'AD-80003', enabled:true },
+  'DK-90006': { name:'危化月台', factory:'F-90004', addr:'AD-80004', enabled:true },
+  'DK-90007': { name:'退货月台', factory:'F-90005', addr:'AD-80006', enabled:true },
+  'DK-90008': { name:'备用月台', factory:'F-90006', addr:'AD-80007', enabled:false }
+};
+
+/* ================= 模拟数据：道口 ================= */
+/* status = 运行状态（DICT-063）：由预约工作台业务事件驱动（R-MD123），主数据侧只读；
+   演示：GT-0001 占用（预约已到场作业中）、GT-0003/GT-0006 预约（已预约未到场）、GT-0008 停用（停用锁定） */
+let gates = [
+  { id:'GT-0001', name:'东门1号道口', dock:'DK-90001', priority:10, urgent:true, enabled:true, referenced:true,  status:'占用', updateTime:'2026-11-18 14:22:31' },
+  { id:'GT-0002', name:'东门2号道口', dock:'DK-90001', priority:20, enabled:true, referenced:false, status:'空闲', updateTime:'2026-11-16 09:05:12' },
+  { id:'GT-0003', name:'北门1号道口', dock:'DK-90003', priority:10, enabled:true, referenced:true,  status:'预约', updateTime:'2026-11-10 16:44:03' },
+  { id:'GT-0004', name:'北门2号道口', dock:'DK-90003', priority:20, enabled:true, referenced:false, status:'空闲', updateTime:'2026-11-19 11:30:45' },
+  { id:'GT-0005', name:'南门道口', dock:'DK-90004', priority:30, enabled:true, referenced:false, status:'空闲', updateTime:'2026-11-12 10:18:26' },
+  { id:'GT-0006', name:'冷链道口', dock:'DK-90005', priority:10, enabled:true, referenced:false, status:'预约', updateTime:'2026-11-20 09:55:33' },
+  { id:'GT-0007', name:'危化道口', dock:'DK-90006', priority:10, urgent:true, enabled:true, referenced:false, status:'空闲', updateTime:'2026-11-17 15:02:57' },
+  { id:'GT-0008', name:'备用道口', dock:'DK-90008', priority:50, enabled:false, referenced:false, status:'停用', updateTime:'2026-11-05 13:40:19' }
+];
+const CREATED_BACK_DAYS = [186, 145, 210, 122, 168, 99, 240, 74];
+gates.forEach((g, i) => {
+  const d = new Date(g.updateTime.replace(/-/g, '/'));
+  d.setDate(d.getDate() - CREATED_BACK_DAYS[i]);
+  const p = n => String(n).padStart(2, '0');
+  g.createdAt = `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} 09:00:00`;
+});
+const addrName = code => (ADDRESSES[code] ? ADDRESSES[code].name : '—');
+const factName = code => (FACTORIES[code] ? FACTORIES[code].name : '—');
+const dockFactory = code => (DOCKS[code] ? DOCKS[code].factory : '');
+const dockAddr = code => (DOCKS[code] ? DOCKS[code].addr : '');
+/* 道口运行状态（DICT-063）：停用（是否启用=否）锁定优先；其余按业务事件维护值展示 */
+const gateStatus = g => g.enabled ? (g.status || '空闲') : '停用';
+const statusBadge = s => ({
+  '空闲': '<span class="status green">空闲</span>',
+  '占用': '<span class="status yellow">占用</span>',
+  '预约': '<span class="status blue">预约</span>',
+  '停用': '<span class="status gray">停用</span>'
+}[s] || esc(s));
+
+/* ================= 状态 ================= */
+let sel = new Set();
+let pending = [];
+let editingId = null;
+let draft = null;
+let formDirty = false;
+let currentDetailId = null;
+
+/* ================= 界面切换 ================= */
+function switchScreen(k){
+  $$('section[id^="screen-"]').forEach(x => x.classList.add('hidden'));
+  $('#screen-' + k).classList.remove('hidden');
+  $$('.ptab').forEach(t => t.classList.toggle('active', t.dataset.k === k));
+}
+function toggleSec(h){ h.parentElement.classList.toggle('closed'); }
+function ensureSec(i){
+  const s = $$('#dlg-p2 .sec')[i];
+  if (!s) return;
+  s.classList.remove('closed');
+  s.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/* ================= P1 列表 ================= */
+function getFiltered(){
+  const q = { code: $('#q-code').value.trim().toLowerCase(), name: $('#q-name').value.trim(),
+              dock: $('#q-dock').value.trim(), dockname: $('#q-dockname').value.trim(),
+              fact: $('#q-fact').value.trim().toLowerCase(),
+              enabled: $('#q-enabled').value, status: $('#q-status').value, urgent: $('#q-urgent').value,
+              d1: $('#q-date1').value, d2: $('#q-date2').value };
+  return gates.filter(g => {
+    const d = DOCKS[g.dock] || {};
+    const fn = d.factory ? factName(d.factory) : '';
+    return (!q.code || g.id.toLowerCase().includes(q.code)) &&
+      (!q.name || g.name.includes(q.name)) &&
+      (!q.dock || g.dock.toLowerCase().includes(q.dock.toLowerCase())) &&
+      (!q.dockname || (d.name || '').includes(q.dockname)) &&
+      (!q.fact || (d.factory && (d.factory.toLowerCase().includes(q.fact) || fn.includes(q.fact)))) &&
+      (q.enabled === '全部' || (q.enabled === '是') === g.enabled) &&
+      (q.status === '全部' || gateStatus(g) === q.status) &&
+      (q.urgent === '全部' || (q.urgent === '是') === !!g.urgent) &&
+      (!q.d1 || g.createdAt.slice(0, 10) >= q.d1) &&
+      (!q.d2 || g.createdAt.slice(0, 10) <= q.d2);
+  });
+}
+function renderList(){
+  if ($('#q-date1').value && $('#q-date2').value && $('#q-date1').value > $('#q-date2').value)
+    toast('创建时间止日期需不早于起日期', 'error');
+  const list = getFiltered();
+  $('#p1-count').textContent = list.length;
+  $('#p1-selcount').textContent = sel.size;
+  $('#p1-tbody').innerHTML = list.map(g => {
+    const d = DOCKS[g.dock] || {};
+    return `
+    <tr data-id="${esc(g.id)}" class="${sel.has(g.id) ? 'selected' : ''}">
+      <td class="c-check"><input type="checkbox" ${sel.has(g.id) ? 'checked' : ''}></td>
+      <td class="mono">${d.factory ? esc(d.factory) : '<span class="muted">—</span>'}</td>
+      <td class="mono">${esc(g.dock)}</td>
+      <td>${esc(d.name || '—')}</td>
+      <td class="mono">${esc(g.id)}</td>
+      <td>${esc(g.name)}</td>
+      <td>${g.priority}</td>
+      <td>${g.urgent ? '<span class="status red">是</span>' : '<span class="status gray">否</span>'}</td>
+      <td>${esc(addrName(d.addr))}</td>
+      <td>${g.enabled ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
+      <td>${statusBadge(gateStatus(g))}</td>
+      <td class="muted mono">${esc(g.updateTime)}</td>
+      <td class="c-act">
+        <button class="act" onclick="event.stopPropagation();rowAct('view','${esc(g.id)}')">详情</button><span class="act-sep">|</span><button class="act" onclick="event.stopPropagation();rowAct('edit','${esc(g.id)}')">编辑</button><span class="act-sep">|</span><button class="act danger" onclick="event.stopPropagation();rowAct('delete','${esc(g.id)}')">删除</button><span class="act-sep">|</span>${g.enabled
+          ? `<button class="act" onclick="event.stopPropagation();rowAct('disable','${esc(g.id)}')">停用</button>`
+          : `<button class="act" onclick="event.stopPropagation();rowAct('enable','${esc(g.id)}')">启用</button>`}
+      </td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="13" class="empty">未查询到符合条件的道口记录</td></tr>`;
+  $$('#p1-tbody tr[data-id]').forEach(tr =>
+    tr.addEventListener('click', () => { const id = tr.dataset.id;
+      sel.has(id) ? sel.delete(id) : sel.add(id); renderList(); }));
+  $('#ck-all').checked = list.length > 0 && list.every(g => sel.has(g.id));
+}
+function resetQuery(){
+  ['q-code','q-name','q-dock','q-dockname','q-fact','q-date1','q-date2'].forEach(id => $('#'+id).value = '');
+  $('#q-enabled').value = '全部'; $('#q-status').value = '全部'; $('#q-urgent').value = '全部'; renderList();
+}
+$('#ck-all').addEventListener('change', function(){
+  const list = getFiltered();
+  if (this.checked) list.forEach(g => sel.add(g.id)); else list.forEach(g => sel.delete(g.id));
+  renderList();
+});
+
+/* ================= P1 工具栏 ================= */
+function tb(action){
+  const arr = [...sel].map(id => gates.find(g => g.id === id)).filter(Boolean);
+  if (action === 'add') { openForm('new'); return; }
+  if (!arr.length) { toast('请先勾选道口记录', 'error'); return; }
+  const ids = arr.map(g => g.id).join('、');
+  switch (action) {
+    case 'delete':
+      pending = arr.map(g => g.id);
+      $('#d1-count').textContent = arr.length; $('#d1-ids').textContent = ids; openModal('dlg-d1'); break;
+    case 'disable': {
+      const ok = arr.filter(g => g.enabled);
+      if (!ok.length) { toast('请勾选"是否启用=是"的道口记录', 'error'); return; }
+      pending = ok.map(g => g.id);
+      $('#d2-count').textContent = ok.length; $('#d2-ids').textContent = ok.map(g => g.id).join('、');
+      openModal('dlg-d2'); break; }
+    case 'enable': {
+      const ok = arr.filter(g => !g.enabled);
+      if (!ok.length) { toast('请勾选"是否启用=否"的道口记录', 'error'); return; }
+      ok.forEach(g => { g.enabled = true; g.status = '空闲'; }); renderList();
+      toast(`已启用 ${ok.length} 条道口记录（状态按在途预约恢复，演示置「空闲」）`, 'success'); break; }
+  }
+}
+function rowAct(action, id){
+  const g = gates.find(x => x.id === id); if (!g) return;
+  switch (action) {
+    case 'view': openDetail(id); break;
+    case 'edit': openForm('edit', id); break;
+    case 'delete':
+      pending = [id];
+      $('#d1-count').textContent = 1; $('#d1-ids').textContent = id; openModal('dlg-d1'); break;
+    case 'disable':
+      pending = [id];
+      $('#d2-count').textContent = 1; $('#d2-ids').textContent = id; openModal('dlg-d2'); break;
+    case 'enable':
+      g.enabled = true; g.status = '空闲'; renderList();
+      toast(`已启用道口 ${id}（状态按在途预约恢复，演示置「空闲」）`, 'success'); break;
+  }
+}
+
+/* ================= 弹窗动作 ================= */
+function doDelete(){
+  const arr = pending.map(id => gates.find(g => g.id === id)).filter(Boolean);
+  const bad = arr.filter(g => g.referenced);
+  closeModal('dlg-d1'); pending = [];
+  if (bad.length) { toast(`道口 ${bad.map(g => g.id).join('、')} 已被预约数据引用，不可删除，请使用停用（R-MD122）`, 'error'); return; }
+  gates = gates.filter(g => !arr.some(x => x.id === g.id));
+  arr.forEach(g => sel.delete(g.id));
+  renderList();
+  toast(`已删除 ${arr.length} 条道口记录（逻辑删除，保留档案供历史追溯）`, 'success');
+}
+function doDisable(){
+  const arr = pending.map(id => gates.find(g => g.id === id)).filter(Boolean);
+  arr.forEach(g => { g.enabled = false; g.status = '停用'; });
+  closeModal('dlg-d2'); pending = []; renderList();
+  toast(`已停用 ${arr.length} 条道口记录（状态同步置「停用」）`, 'success');
+}
+
+/* ================= P2 表单 ================= */
+function markDirty(){ formDirty = true; }
+function renderDockOptions(){
+  const cur = draft.dock || '';
+  const codes = Object.keys(DOCKS).filter(k => DOCKS[k].enabled);
+  let opts = '<option value="">请选择月台</option>' + codes.map(code =>
+    `<option value="${code}" ${code === cur ? 'selected' : ''}>${code} ${esc(DOCKS[code].name)}（${esc(factName(DOCKS[code].factory))}）</option>`).join('');
+  if (cur && DOCKS[cur] && !DOCKS[cur].enabled) {
+    opts = `<option value="${cur}" selected>${cur} ${esc(DOCKS[cur].name)}（已停用）</option>` + opts;
+  }
+  $('#f-dock').innerHTML = opts;
+}
+function updateDockInfo(){
+  const d = DOCKS[$('#f-dock').value] || null;
+  $('#f-fact').value = d ? d.factory : '';
+  $('#f-addr').value = d ? addrName(d.addr) : '';
+}
+function onDockChange(){
+  draft.dock = $('#f-dock').value;
+  updateDockInfo();
+  markDirty();
+}
+function openForm(mode, id){
+  editingId = mode === 'edit' ? id : null;
+  const src = mode === 'edit' ? gates.find(g => g.id === id) : null;
+  draft = src ? JSON.parse(JSON.stringify(src))
+              : { id:'', name:'', dock:'', priority:100, urgent:false, enabled:true, referenced:false };
+  $('#p2-title').textContent = mode === 'edit' ? `编辑道口 · ${draft.id}` : '新增道口';
+  $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
+  $('#f-id').disabled = mode === 'edit';
+  fillForm();
+  renderDockOptions();
+  updateDockInfo();
+  $$('#dlg-p2 .sec').forEach(s => s.classList.remove('closed'));
+  const mb = $('#dlg-p2 .modal-b'); if (mb) mb.scrollTop = 0;
+  formDirty = false; openModal('dlg-p2');
+}
+function fillForm(){
+  $('#f-id').value = draft.id; $('#f-name').value = draft.name;
+  $('#f-pri').value = draft.priority;
+  setRadio('f-urgent', draft.urgent ? '是' : '否');
+  setRadio('f-enabled', draft.enabled ? '是' : '否');
+  $('#f-status').value = editingId ? gateStatus(draft) : '空闲（保存后生效）';
+}
+function saveForm(){
+  const id = $('#f-id').value.trim(), name = $('#f-name').value.trim();
+  const dock = $('#f-dock').value, pri = Number($('#f-pri').value);
+  if (!id) { ensureSec(0); $('#f-id').focus(); toast('请填写道口编码', 'error'); return; }
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) { ensureSec(0); toast('道口编码仅允许字母、数字、-、_', 'error'); return; }
+  if (!editingId && gates.some(g => g.id === id)) { ensureSec(0); toast('道口编码已存在（R-MD119）', 'error'); return; }
+  if (!name) { ensureSec(0); $('#f-name').focus(); toast('请填写道口名称', 'error'); return; }
+  if (!dock) { ensureSec(0); $('#f-dock').focus(); toast('请选择月台（R-MD119）', 'error'); return; }
+  if (!DOCKS[dock]) { ensureSec(0); toast('月台不存在，不可选择（R-MD119）', 'error'); return; }
+  const orig = editingId ? gates.find(g => g.id === editingId) : null;
+  if (!DOCKS[dock].enabled && (!orig || orig.dock !== dock)) {
+    ensureSec(0); toast('月台未启用，不可选择（R-MD119）', 'error'); return;
+  }
+  if (!Number.isInteger(pri) || pri < 1 || pri > 999) { ensureSec(0); toast('优先级须为 1~999 的正整数（R-MD120）', 'error'); return; }
+  draft.id = id; draft.name = name; draft.dock = dock; draft.priority = pri;
+  draft.urgent = getRadio('f-urgent') === '是';
+  draft.enabled = getRadio('f-enabled') === '是';
+  /* 状态由业务事件驱动（R-MD123）：停用锁定「停用」；启用时保留在途运行态（无则空闲） */
+  draft.status = draft.enabled
+    ? ((orig && orig.enabled && orig.status && orig.status !== '停用') ? orig.status : '空闲')
+    : '停用';
+  draft.updateTime = now(); if (!draft.createdAt) draft.createdAt = now();
+  if (editingId) { const i = gates.findIndex(g => g.id === editingId); draft.referenced = gates[i].referenced; gates[i] = draft; }
+  else { draft.referenced = false; gates.push(draft); }
+  closeModal('dlg-p2'); sel.clear(); renderList(); editingId = null; formDirty = false;
+  if (!$('#screen-p3').classList.contains('hidden') && currentDetailId) openDetail(currentDetailId);
+  toast('保存成功', 'success');
+}
+function cancelForm(){
+  if (formDirty) openModal('dlg-leave');
+  else { editingId = null; closeModal('dlg-p2'); }
+}
+function leaveConfirm(){ closeModal('dlg-leave'); closeModal('dlg-p2'); editingId = null; formDirty = false; }
+
+/* ================= P3 详情 ================= */
+function openDetail(id){
+  currentDetailId = id;
+  const g = gates.find(x => x.id === id); if (!g) return;
+  const d = DOCKS[g.dock] || {};
+  $('#p3-title').textContent = `道口详情 · ${g.id} ${g.name}`;
+  $('#p3-tags').innerHTML =
+    (g.enabled ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') +
+    ' ' + statusBadge(gateStatus(g)) +
+    (g.referenced ? ' <span class="status yellow">已被预约引用</span>' : '');
+  $('#p3-base').innerHTML = [
+    ['工厂编码', d.factory ? `<span class="mono">${esc(d.factory)}</span>` : '<span class="muted">—</span>'],
+    ['月台编码', `<span class="mono">${esc(g.dock)}</span>`],
+    ['月台名称', esc(d.name || '—')],
+    ['道口编码', `<span class="mono">${esc(g.id)}</span>`],
+    ['道口名称', esc(g.name)],
+    ['优先级', esc(g.priority)],
+    ['是否紧急', g.urgent ? '<span class="status red">是</span>' : '否'],
+    ['地址名称', esc(addrName(d.addr))],
+    ['是否启用', g.enabled ? '是' : '否'],
+    ['状态', statusBadge(gateStatus(g))],
+    ['最后更新时间', `<span class="mono">${esc(g.updateTime)}</span>`]
+  ].map(([k, v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
+  switchScreen('p3');
+}
+function p3Edit(){ if (currentDetailId) openForm('edit', currentDetailId); }
+
+/* ================= 顶部页签切换 ================= */
+$$('.ptab').forEach(t => t.addEventListener('click', () => {
+  const k = t.dataset.k;
+  if (k === 'p2') { openForm(editingId ? 'edit' : 'new', editingId || undefined); return; }
+  if (k === 'p3') { openDetail(currentDetailId || gates[0].id); return; }
+  switchScreen(k);
+}));
+
+/* ================= 弹窗遮罩点击关闭 ================= */
+$$('.mask').forEach(m => m.addEventListener('click', e => {
+  if (e.target !== m) return;
+  if (m.id === 'dlg-p2') { cancelForm(); return; }
+  m.classList.add('hidden');
+}));
+
+/* ================= 初始化 ================= */
+renderList();
+</script>
+
+<script>
+/* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
+(function(){
+  var REL={"PRD-MD-002-承运商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html","PRD-MD-004-供应商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html","PRD-MD-007-地址主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html","PRD-MD-010-区域主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html","PRD-MD-013-工厂主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html","PRD-MD-003-物料主数据-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html","PRD-MD-009-物料供应商地址映射-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html","PRD-MD-012-包装物料关系-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html","PRD-MD-014-托盘主数据-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html","PRD-OM-006-单据类型-原型.html":"../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html","PRD-OM-003-订单流程配置-原型.html":"../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html","PRD-OM-004-合单规则-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型（二期）.html","PRD-OM-005-合单监控-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型（二期）.html","PRD-OM-001-零部件订单-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-001-零部件订单-原型.html","PRD-OM-007-订单池-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-007-订单池-原型.html","PRD-OM-008-订单全链路监控-原型（二期）.html":"../../02-订单管理OMS/订单中心/PRD-OM-008-订单全链路监控-原型（二期）.html","PRD-APP-001-司机端登录-原型.html":"../TMS-APP/PRD-APP-001-司机端登录-原型.html","PRD-APP-002-司机端工作台-原型.html":"../TMS-APP/PRD-APP-002-司机端工作台-原型.html","PRD-APP-003-司机端运输任务-原型.html":"../TMS-APP/PRD-APP-003-司机端运输任务-原型.html","PRD-APP-004-司机打卡-原型.html":"../TMS-APP/PRD-APP-004-司机打卡-原型.html","PRD-APP-005-司机端入厂预约-原型.html":"../TMS-APP/PRD-APP-005-司机端入厂预约-原型.html","PRD-TM-006-回单管理-原型.html":"../交付回单/PRD-TM-006-回单管理-原型.html","PRD-TM-013-箱标签追溯-原型（二期）.html":"../交付回单/PRD-TM-013-箱标签追溯-原型（二期）.html","PRD-TM-014-预约工作台-原型.html":"../入厂协同/PRD-TM-014-预约工作台-原型.html","PRD-TM-015-承运商分配规则-原型.html":"../策略管理/PRD-TM-015-承运商分配规则-原型.html","PRD-TM-022-定时任务管理-原型.html":"../策略管理/PRD-TM-022-定时任务管理-原型.html","PRD-TM-007-系统参数配置-原型.html":"../系统设置/PRD-TM-007-系统参数配置-原型.html","PRD-TM-002-运输计划-原型.html":"../计划管理/PRD-TM-002-运输计划-原型.html","PRD-TM-021-运输需求池-原型.html":"../计划管理/PRD-TM-021-运输需求池-原型.html","PRD-TM-001-运力池管理-原型.html":"../调度执行/PRD-TM-001-运力池管理-原型.html","PRD-TM-003-配载管理-原型.html":"../调度执行/PRD-TM-003-配载管理-原型.html","PRD-TM-004-运输任务-原型.html":"../调度执行/PRD-TM-004-运输任务-原型.html","PRD-TM-016-运输异常池-原型.html":"../运营监控/PRD-TM-016-运输异常池-原型.html","PRD-TM-008-司机主数据-原型.html":"PRD-TM-008-司机主数据-原型.html","PRD-TM-009-车辆主数据-原型.html":"PRD-TM-009-车辆主数据-原型.html","PRD-TM-010-路线主数据-原型.html":"PRD-TM-010-路线主数据-原型.html","PRD-TM-011-月台日历-原型.html":"PRD-TM-011-月台日历-原型.html","PRD-TM-012-车队主数据-原型.html":"PRD-TM-012-车队主数据-原型.html","PRD-TM-017-月台主数据-原型.html":"PRD-TM-017-月台主数据-原型.html","PRD-TM-018-道口主数据-原型.html":"PRD-TM-018-道口主数据-原型.html","PRD-TM-019-路段库-原型.html":"PRD-TM-019-路段库-原型.html","PRD-TM-020-供应商组-原型.html":"PRD-TM-020-供应商组-原型.html","PRD-BM-001-计费规则配置-原型.html":"../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html","PRD-BM-002-结算单-原型.html":"../../04-结算管理BMS/PRD-BM-002-结算单-原型.html"};
+  window.navTo=function(f){
+    if(window.parent&&window.parent!==window){
+      try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}
+      try{ window.parent.postMessage({otwbNav:f},'*'); return; }catch(e){}
+    }
+    if(REL[f]) location.href=REL[f];
+  };
+  document.querySelectorAll('.sb-mod,.sb-group').forEach(function(h){
+    h.addEventListener('click',function(){
+      var body=h.nextElementSibling; if(!body) return;
+      var willCollapse=!body.classList.contains('collapsed');
+      body.classList.toggle('collapsed',willCollapse);
+      h.classList.toggle('open',!willCollapse);
+    });
+  });
+})();
+</script>
+</body>
+</html>
