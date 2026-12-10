@@ -265,7 +265,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-019 路段库 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 基础资料-路段库 · V1.4（草稿） · 距离按经纬度自动计算（时速可改） · 实现 P1/P2/P3/P9 + D1~D2，按钮 B01~B13 与规则 R-MD123~R-MD132 以模拟数据实现，可点击体验</div>
+    <div class="pb-sub">运输管理 TMS · 基础资料-路段库 · V1.10（草稿） · 距离按经纬度自动计算（时速可改） · 实现 P1/P2/P3/P9 + D1~D4，按钮 B01~B18（B13 已废止）与规则 R-MD123~R-MD128、R-MD131、R-MD140~R-MD142 以模拟数据实现，可点击体验</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 路段库列表</button>
@@ -394,7 +394,6 @@
             <button class="btn" onclick="tb('enable')">启用</button>
             <button class="btn" onclick="tb('disable')">停用</button>
             <span class="sep"></span>
-            <button class="btn" onclick="tb('updatedist')">更新距离</button>
             <button class="btn" onclick="openUpdateSeg()">更新路段</button>
           </div>
           <table class="stripe">
@@ -564,8 +563,7 @@
                 <rect x="50" y="186" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="203" fill="#007400" font-weight="700">删除 B03</text>
                 <rect x="50" y="216" width="118" height="26" rx="5" fill="#F8F8F8" stroke="#E6E6E5"/><text x="109" y="233" fill="#9D9F9D" font-weight="700">启用 B05</text>
                 <rect x="50" y="246" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="263" fill="#007400" font-weight="700">停用 B06</text>
-                <rect x="50" y="276" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="293" fill="#007400" font-weight="700">更新距离 B13</text>
-                <rect x="180" y="276" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="239" y="293" fill="#007400" font-weight="700">更新路段 B14</text>
+                <rect x="50" y="276" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="293" fill="#007400" font-weight="700">更新路段 B14</text>
               </g>
 
               <text x="50" y="340" font-size="11" fill="#9D9F9D">列表行内操作列（每行）</text>
@@ -613,14 +611,13 @@
 
               <rect x="30" y="470" width="1060" height="70" rx="8" fill="#F8F8F8" stroke="#E6E6E5"/>
               <text x="50" y="498" font-size="11.5" fill="#3B3E3B">虚线箭头 = 单击按钮后打开目标弹窗/页面（本原型中均可实际点击体验）</text>
-              <text x="50" y="520" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗：P1【启用 B05 / 更新距离 B13】；P2【保存 B07 / 取消 B08】；P3【编辑 B09 / 返回 B10】；弹窗内【确认 B11/B12】；【更新路段 B14】打开 D3，弹窗内【开始测算 B15 / 保存路段 B16】</text>
+              <text x="50" y="520" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗：P1【启用 B05】；P2【保存 B07 / 取消 B08】；P3【编辑 B09 / 返回 B10】；弹窗内【确认 B11/B12】；【更新路段 B14】打开 D3，弹窗内【开始测算 B15 / 保存路段 B16】；命中已维护路段时 B16 打开 D4 覆盖确认（默认否；B17 确定 / B18 取消）</text>
             </svg>
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，工具栏提供新增、删除、启用、停用、【更新距离】，删除/启用/停用/更新距离为批量操作需先勾选。【新增/编辑】弹出 P2：选择起点/终点后，距离由经纬度自动算出（只读），填写时速（默认 30、高速 60）后标准时长=距离÷时速自动带出；保存校验：编码唯一（R-MD123）、起终点须启用且不可相同（R-MD124）、时速大于 0、坐标缺失不可保存（R-MD125）、有效期止≥起且同起终点同方式不得重叠（R-MD126）。
-          <br><b>更新距离：</b>勾选路段后点【更新距离】，按当前坐标与时速重算距离/标准时长（R-MD132）；可先编辑某段把时速改为 30/60 观察时长变化，再回到列表批量更新。
-          <br><b>更新路段：</b>点【更新路段】打开 D3，选择“按工厂”（全部供应商取货地址→工厂）或“按供应商组”（组内供应商取货地址两两之间，含往返；供应商组可选「全部」刷新所有启用组并跨组去重），填写车辆时速与有效期后【开始测算】，预览新增/更新/跳过条数，勾选后【保存路段】批量写入路段库（R-MD140/R-MD141）。
+          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，工具栏提供新增、删除、启用、停用、更新路段，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2：选择起点/终点后，距离由经纬度自动算出（只读），填写时速（默认 30、高速 60）后标准时长=距离÷时速自动带出；保存校验：编码唯一（R-MD123）、起终点须启用且不可相同（R-MD124）、时速大于 0、坐标缺失不可保存（R-MD125）、有效期止≥起且同起终点同方式不得重叠（R-MD126）。
+          <br><b>更新路段：</b>点【更新路段】打开 D3，选择“按工厂”（全部供应商取货地址→工厂）或“按供应商组”（组内供应商取货地址两两之间，含往返；供应商组可选「全部」刷新所有启用组并跨组去重），填写车辆时速与有效期后【开始测算】预览；【保存路段】时缺失路段由系统自动新增，命中已维护路段则弹出 D4 覆盖确认（默认“否”），选“否”仅新增缺失路段、选“是”同时覆盖已有路段（R-MD140~R-MD142）。
           <br><b>规则演示数据：</b>SEG-002（2026-01-01~2026-06-30，已过期）与 SEG-003（2026-07-01 起长期）为同一段“嘉定仓→金东二厂”的新旧版本；SEG-001/SEG-002/SEG-006 已被计费规则引用（删除触发 R-MD128）；SEG-014 为停用状态；SEG-011 为 SEG-001 的反向段；SEG-012 为同路径铁路段（时速 40 演示业务修改）。
         </div>
       </section>
@@ -714,15 +711,14 @@
       <div class="sec">
         <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>测算结果<span class="cnt" id="upd-summary">尚未测算</span></div>
         <div class="sec-b">
-          <div class="hint" style="margin:0 0 8px">点击【开始测算】生成预览；绿色“新增”为库中无同起点+终点+运输方式的路段，蓝色“更新”为已有路段（保留原有效期，仅刷新距离/时速/标准时长）。</div>
+          <div class="hint" style="margin:0 0 8px">点击【开始测算】生成预览；绿色“自动新增”为库中缺失的路段，保存时由系统直接新增；蓝色“待确认覆盖”为已有路段，保存时弹出覆盖确认（默认“否”，选“否”不改已有路段）。</div>
           <div class="tbl-scroll">
           <table class="stripe" style="min-width:860px">
             <thead><tr>
-              <th class="c-check"><input type="checkbox" onchange="toggleAllUpd(this)"></th>
               <th style="width:50px">序号</th><th>起点</th><th>终点</th>
-              <th style="width:110px">距离</th><th style="width:120px">标准时长</th><th style="width:110px">处理</th>
+              <th style="width:110px">距离</th><th style="width:120px">标准时长</th><th style="width:130px">处理</th>
             </tr></thead>
-            <tbody id="upd-tbody"><tr><td colspan="7" class="empty">请选择计算方式并点击【开始测算】</td></tr></tbody>
+            <tbody id="upd-tbody"><tr><td colspan="6" class="empty">请选择计算方式并点击【开始测算】</td></tr></tbody>
           </table>
           </div>
         </div>
@@ -733,6 +729,29 @@
       <button class="btn" onclick="closeModal('dlg-d3')">取消</button>
       <button class="btn" onclick="previewUpdateSeg()">开始测算</button>
       <button class="btn primary" onclick="saveUpdateSeg()">保存路段</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ D4 覆盖确认（B16→D4） ═══════════ -->
+<div class="mask hidden" id="dlg-d4">
+  <div class="modal" style="width:540px">
+    <div class="modal-h">覆盖确认 <span class="dlg-tag">D4 · B16</span>
+      <button class="modal-x" onclick="closeModal('dlg-d4')">✕</button></div>
+    <div class="modal-b">
+      <div class="modal-warn">
+        <div class="warn-ic">!</div>
+        <div>本次测算命中 <b id="d4-count">0</b> 条已维护路段（同起点＋终点＋运输方式）。是否覆盖其距离、时速与标准时长？</div>
+      </div>
+      <div style="margin-top:14px">
+        <label class="radio" style="display:block;margin-bottom:8px"><input type="radio" name="d4-ow" value="no" checked> <b>否</b>（默认）：仅新增缺失路段，已有路段保持不变</label>
+        <label class="radio" style="display:block"><input type="radio" name="d4-ow" value="yes"> <b>是</b>：新增缺失路段，并用本次测算值覆盖已有路段</label>
+      </div>
+      <div class="hint" style="margin-top:10px">覆盖仅刷新距离、时速、标准时长与更新时间；保留原编码、名称、运输方式、有效期与启用状态（R-MD142）。</div>
+    </div>
+    <div class="modal-f">
+      <button class="btn primary" onclick="confirmOverwrite()">确 定</button>
+      <button class="btn" onclick="closeModal('dlg-d4')">取 消</button>
     </div>
   </div>
 </div>
@@ -981,17 +1000,6 @@ function tb(action){
       if (!ok.length) { toast('请勾选"是否启用=否"的路段记录', 'error'); return; }
       ok.forEach(g => g.enabled = true); renderList();
       toast(`已启用 ${ok.length} 条路段记录`, 'success'); break; }
-    case 'updatedist': {
-      let ok = 0; const skip = [];
-      arr.forEach(g => {
-        const m = calcMetrics(g.origin, g.dest, g.speed);
-        if (m) { g.dist = m.dist; g.dur = m.dur; g.updateTime = now(); ok++; }
-        else skip.push(g.id);
-      });
-      renderList();
-      if (ok) toast(`已更新 ${ok} 条路段的距离与标准时长${skip.length ? `，跳过 ${skip.length} 条（地址缺经纬度）` : ''}`, 'success');
-      else toast(`所选路段均无法测算（地址缺经纬度）：${skip.join('、')}`, 'error');
-      break; }
   }
 }
 /* ================= 更新路段（批量测算） ================= */
@@ -1039,7 +1047,7 @@ function onUpdSettingChange(){
 }
 function resetUpdPreview(text){
   $('#upd-summary').textContent = text;
-  $('#upd-tbody').innerHTML = `<tr><td colspan="7" class="empty">${esc(text)}</td></tr>`;
+  $('#upd-tbody').innerHTML = `<tr><td colspan="6" class="empty">${esc(text)}</td></tr>`;
 }
 function findExistingSeg(origin, dest, mode){
   const list = segments.filter(g => g.origin === origin && g.dest === dest && g.mode === mode);
@@ -1087,14 +1095,14 @@ function previewUpdateSeg(){
   const rows = pairs.map(p => {
     const m = calcMetrics(p.origin, p.dest, speed);
     if (p.origin === p.dest) {
-      return { origin:p.origin, dest:p.dest, action:'跳过', reason:'起点与终点相同', checked:false };
+      return { origin:p.origin, dest:p.dest, action:'跳过', reason:'起点与终点相同' };
     }
     if (!m) {
-      return { origin:p.origin, dest:p.dest, action:'跳过', reason:'地址缺经纬度或时速非法', checked:false };
+      return { origin:p.origin, dest:p.dest, action:'跳过', reason:'地址缺经纬度或时速非法' };
     }
     const existing = findExistingSeg(p.origin, p.dest, transport);
     return { origin:p.origin, dest:p.dest, dist:m.dist, dur:m.dur,
-             action: existing ? '更新' : '新增', existingId: existing ? existing.id : '', checked:true };
+             action: existing ? '更新' : '新增', existingId: existing ? existing.id : '' };
   });
   updState = { mode, factory, group:groupId, transport, speed, startDate, endDate, rows };
   renderUpdPreview();
@@ -1102,20 +1110,18 @@ function previewUpdateSeg(){
 }
 function renderUpdPreview(){
   const rows = updState ? updState.rows : [];
-  const ok = rows.filter(r => r.action !== '跳过');
-  const add = ok.filter(r => r.action === '新增').length;
-  const upd = ok.filter(r => r.action === '更新').length;
-  const skip = rows.length - ok.length;
+  const add = rows.filter(r => r.action === '新增').length;
+  const upd = rows.filter(r => r.action === '更新').length;
+  const skip = rows.filter(r => r.action === '跳过').length;
   $('#upd-summary').textContent = rows.length
-    ? `可保存 ${ok.length} 条（新增 ${add}、更新 ${upd}），跳过 ${skip} 条`
+    ? `自动新增 ${add} 条、待确认覆盖 ${upd} 条，跳过 ${skip} 条`
     : '尚未测算';
   const label = code => `${code} ${addrName(code)}`;
   $('#upd-tbody').innerHTML = rows.map((r, i) => {
-    const badge = r.action === '新增' ? '<span class="status green">新增</span>'
-      : r.action === '更新' ? '<span class="status blue">更新</span>'
+    const badge = r.action === '新增' ? '<span class="status green">自动新增</span>'
+      : r.action === '更新' ? '<span class="status blue">待确认覆盖</span>'
       : `<span class="status gray">跳过</span> <span class="muted" style="font-size:12px">${esc(r.reason || '')}</span>`;
     return `<tr>
-      <td class="c-check"><input type="checkbox" ${r.checked ? 'checked' : ''} ${r.action === '跳过' ? 'disabled' : ''} onchange="toggleUpdRow(${i}, this.checked)"></td>
       <td class="mono">${i + 1}</td>
       <td>${esc(label(r.origin))}</td>
       <td>${esc(label(r.dest))}</td>
@@ -1123,13 +1129,7 @@ function renderUpdPreview(){
       <td class="mono">${r.action === '跳过' ? '—' : fmtNum(r.dur) + ' 小时'}</td>
       <td>${badge}</td>
     </tr>`;
-  }).join('') || `<tr><td colspan="7" class="empty">当前范围未生成可测算的供应商地址对</td></tr>`;
-}
-function toggleUpdRow(i, checked){ if (updState && updState.rows[i]) updState.rows[i].checked = checked; }
-function toggleAllUpd(src){
-  if (!updState) return;
-  updState.rows.forEach(r => { if (r.action !== '跳过') r.checked = src.checked; });
-  renderUpdPreview();
+  }).join('') || `<tr><td colspan="6" class="empty">当前范围未生成可测算的供应商地址对</td></tr>`;
 }
 function nextSegCode(){
   let max = 0;
@@ -1140,11 +1140,30 @@ function nextSegCode(){
 }
 function saveUpdateSeg(){
   if (!updState || !updState.rows.length) { toast('请先点击【开始测算】生成预览', 'error'); return; }
-  const rows = updState.rows.filter(r => r.checked && r.action !== '跳过');
-  if (!rows.length) { toast('请至少勾选 1 条可保存的路段', 'error'); return; }
+  const add = updState.rows.filter(r => r.action === '新增').length;
+  const upd = updState.rows.filter(r => r.action === '更新').length;
+  if (!add && !upd) { toast('当前范围无可新增或覆盖的路段', 'error'); return; }
+  if (upd > 0) {
+    /* 命中已维护路段：弹出 D4 覆盖确认，默认“否” */
+    $('#d4-count').textContent = upd;
+    setRadio('d4-ow', 'no');
+    openModal('dlg-d4');
+    return;
+  }
+  applyUpdateSeg(false);
+}
+function confirmOverwrite(){
+  const overwrite = getRadio('d4-ow') === 'yes';
+  closeModal('dlg-d4');
+  applyUpdateSeg(overwrite);
+}
+function applyUpdateSeg(overwrite){
+  if (!updState) return;
   let added = 0, updated = 0;
-  rows.forEach(r => {
+  updState.rows.forEach(r => {
+    if (r.action === '跳过') return;
     if (r.existingId) {
+      if (!overwrite) return;          /* 默认“否”：已有路段保持不变 */
       const g = segments.find(x => x.id === r.existingId);
       if (g) {
         g.dist = r.dist; g.dur = r.dur; g.speed = Number(updState.speed);
@@ -1166,7 +1185,8 @@ function saveUpdateSeg(){
   closeModal('dlg-d3');
   updState = null;
   renderList();
-  toast(`已保存 ${added + updated} 条路段（新增 ${added}、更新 ${updated}）`, 'success');
+  if (!added && !updated) toast('已有路段未覆盖，本次未写入新路段', 'info');
+  else toast(`已保存路段（新增 ${added}、覆盖 ${updated}）`, 'success');
 }
 
 function rowAct(action, id){

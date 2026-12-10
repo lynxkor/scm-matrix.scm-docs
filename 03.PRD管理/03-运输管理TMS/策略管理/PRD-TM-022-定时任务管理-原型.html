@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD-TM-022 定时任务管理 · 高保真交互原型</title>
+<style>
+  :root {
+    --bg:#F8F8F8; --panel:#fff; --ink:#0A0E0A; --sub:#3B3E3B; --muted:#9D9F9D;
+    --line:#E6E6E5; --line-soft:#F8F7F7;
+    --brand:#009100; --brand-hover:#00A800; --brand-weak:#E9FAEB; --brand-edge:#B7E0B9;
+    --red:#B91919; --red-weak:#F8E8E8; --yellow:#C8A12B; --yellow-weak:#FAF6EA;
+    --blue:#2261DD; --blue-weak:#E9EEF9; --shadow:0 4px 10px rgba(10,14,10,.12);
+    --radius:8px; --radius-sm:4px;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{color:var(--sub);background:var(--bg);line-height:1.5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;font-size:14px}
+  button,select,textarea,input{font:inherit} button{cursor:pointer}
+  .hidden{display:none!important}.mono{font-family:"SF Mono",Consolas,monospace;font-size:13px}
+  .muted{color:var(--muted)}.bad{color:var(--red)}
+  .proto-bar{position:sticky;top:0;z-index:95;display:flex;align-items:center;gap:16px;flex-wrap:wrap;min-height:64px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
+  .pb-t{font-size:16px;font-weight:600;color:var(--ink)} .pb-sub{font-size:12px;color:var(--muted);margin-top:2px;max-width:1200px}
+  .ptabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+  .ptab{height:32px;padding:0 12px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--sub);font-size:14px}
+  .ptab:hover{background:var(--line-soft);color:var(--brand)} .ptab.active{background:var(--brand-weak);color:var(--brand);font-weight:600}
+  .app{display:flex;min-height:calc(100vh - 64px)}
+  .sidebar{width:210px;flex-shrink:0;background:#fff;border-right:1px solid var(--line);padding:12px 8px;position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto}
+  .sb-brand{display:flex;gap:8px;align-items:center;height:40px;padding:0 8px 8px}
+  .sb-mark{width:28px;height:28px;border-radius:var(--radius-sm);display:grid;place-items:center;color:#fff;font-weight:600;font-size:12px;background:var(--brand)}
+  .sb-brand strong{font-size:14px;font-weight:600;color:var(--ink)}
+  .sb-group{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;padding:12px 8px 4px;cursor:pointer;user-select:none}
+  .sb-item{display:flex;align-items:center;min-height:34px;padding:0 12px;border-radius:var(--radius-sm);font-size:13.5px;color:var(--sub);cursor:pointer}
+  .sb-item:hover{background:var(--line-soft);color:var(--brand)} .sb-item.active{background:var(--brand-weak);color:var(--brand);font-weight:600}
+  .sb-mod{display:flex;align-items:center;gap:6px;padding:8px;margin-top:6px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;border-radius:var(--radius-sm)}
+  .sb-mod:hover{background:var(--line-soft);color:var(--brand)}
+  .sb-modbody.collapsed,.sb-items.collapsed{display:none}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{min-height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 16px;position:sticky;top:64px;z-index:90}
+  .page-title{font-size:16px;font-weight:500;color:var(--ink)} .page-sub{font-size:14px;color:var(--sub)}
+  .user-chip{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--sub)}
+  .user-chip .ava{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:600;background:var(--brand)}
+  .content{flex:1;padding:16px 16px 24px;min-width:0}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:16px;overflow:hidden}
+  .card-h{min-height:48px;padding:0 16px;border-bottom:1px solid var(--line-soft);font-weight:600;font-size:14px;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card-b{padding:16px}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .stat .k{font-size:12px;color:var(--muted)} .stat .v{font-size:24px;font-weight:600;color:var(--ink);margin-top:4px;line-height:1.2}
+  .stat .v small{font-size:12px;font-weight:400;color:var(--muted);margin-left:6px} .stat .s{font-size:12px;color:var(--sub);margin-top:4px}
+  .btn{height:32px;padding:0 16px;border:1px solid var(--line);border-radius:var(--radius-sm);color:var(--sub);background:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;line-height:1;white-space:nowrap}
+  .btn:hover{border-color:var(--brand);color:var(--brand)} .btn.primary{color:#fff;border-color:var(--brand);background:var(--brand)}
+  .btn.primary:hover{background:var(--brand-hover);border-color:var(--brand-hover);color:#fff}
+  .btn.sm{height:28px;padding:0 10px;font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:14px;color:var(--sub)}
+  th,td{padding:12px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:middle}
+  th{color:var(--sub);background:var(--line-soft);font-weight:600;white-space:nowrap;border-bottom:1px solid var(--line)}
+  tbody tr:hover{background:var(--line-soft)} table.stripe tbody tr:nth-child(even){background:#FCFBFB}
+  .c-check{text-align:center;width:40px}.tbl-wrap{overflow-x:auto}.sub-tb th,.sub-tb td{padding:8px 10px;font-size:13px}.cell-num{text-align:right}
+  .c-act{white-space:nowrap}.act{border:0;background:none;padding:0;height:auto;font-size:13px;line-height:20px;color:var(--brand);text-decoration:none}
+  .act:hover{color:var(--brand-hover);text-decoration:underline}.act.danger{color:var(--red)}.act-sep{color:var(--line);margin:0 6px;font-size:12px}
+  .link{color:var(--brand);text-decoration:none}.link:hover{text-decoration:underline}
+  .status{display:inline-flex;align-items:center;gap:4px;height:22px;border-radius:var(--radius-sm);padding:0 10px;border:1px solid transparent;font-size:12px;font-weight:500;white-space:nowrap}
+  .status.green{color:var(--brand);background:var(--brand-weak);border-color:var(--brand-edge)}
+  .status.gray{color:var(--sub);background:var(--line-soft);border-color:var(--line)}
+  .status.blue{color:var(--blue);background:var(--blue-weak);border-color:#D6E0F5}
+  .status.yellow{color:#8C6D12;background:var(--yellow-weak);border-color:#EFE3BF}
+  .status.red{color:var(--red);background:var(--red-weak);border-color:#F0D0D0}
+  .qgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 24px}
+  .qitem{display:flex;align-items:center;gap:8px}.qlabel{width:96px;text-align:right;font-size:14px;color:var(--sub);flex-shrink:0}
+  .qact{display:flex;gap:8px;align-items:center;justify-content:flex-start}
+  .txt,.sel{width:100%;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:var(--radius-sm);font-size:14px;color:var(--sub);background:#fff;outline:none}
+  .txt:focus,.sel:focus,.ta:focus{border-color:var(--brand)} .ta{width:100%;min-height:70px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);font-size:14px;background:#fff;outline:none;resize:vertical}
+  input[type="checkbox"],input[type="radio"]{accent-color:var(--brand);margin:0}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line-soft)}
+  .toolbar .sep{width:1px;height:16px;background:var(--line);margin:0 4px}
+  .pager{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:12px 16px;color:var(--sub);font-size:14px;flex-wrap:wrap}
+  .pager b{color:var(--ink);font-weight:600}.pg-btn{min-width:24px;height:24px;padding:0 6px;border:1px solid var(--line);background:#fff;border-radius:var(--radius-sm);font-size:13px;color:var(--sub)}
+  .pg-btn.active{border-color:var(--brand);color:var(--brand);font-weight:600}.pg-sel{height:28px;width:auto;padding:0 8px;font-size:13px}
+  .mask{position:fixed;inset:0;background:rgba(10,14,10,.4);display:flex;align-items:flex-start;justify-content:center;padding-top:8vh;z-index:100}
+  .modal{width:720px;max-width:94vw;background:#fff;border-radius:var(--radius);box-shadow:0 10px 24px rgba(10,14,10,.2)}
+  .modal.sm{width:520px}.modal-h{min-height:52px;padding:0 20px;font-weight:600;font-size:16px;color:var(--ink);border-bottom:1px solid var(--line-soft);display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .dlg-tag{font-size:12px;font-weight:500;font-family:"SF Mono",Consolas,monospace;background:var(--brand-weak);color:var(--brand);border-radius:var(--radius-sm);padding:2px 8px}
+  .modal-x{border:0;background:none;color:var(--muted);font-size:16px}.modal-x:hover{color:var(--ink)}
+  .modal-b{padding:20px;font-size:14px;color:var(--sub);line-height:1.6;max-height:68vh;overflow-y:auto}
+  .modal-f{min-height:56px;padding:0 20px;border-top:1px solid var(--line-soft);display:flex;align-items:center;justify-content:flex-end;gap:8px}
+  .sec-h{font-weight:600;color:var(--ink);font-size:14px;padding:10px 0 8px;border-bottom:1px solid var(--line-soft);margin-bottom:12px}
+  .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}
+  .fitem .flabel{font-size:13px;color:var(--sub);margin-bottom:6px}.fitem .flabel .req{color:var(--red);margin-right:2px}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}.span2{grid-column:1/-1}
+  .radio{display:inline-flex;align-items:center;gap:6px;margin-right:16px;cursor:pointer}
+  .dcard{border:1px solid var(--line);border-radius:var(--radius);margin-bottom:16px;overflow:hidden}
+  .dcard-t{min-height:44px;padding:0 16px;background:var(--line-soft);border-bottom:1px solid var(--line-soft);font-weight:600;font-size:14px;color:var(--ink);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .dcard-b{padding:16px}.dgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .dfield{padding:10px 12px;border:1px solid var(--line-soft);border-radius:var(--radius-sm);background:#FCFBFB}
+  .dfield>span:first-child{display:block;color:var(--muted);font-size:12px}
+  .dfield strong{display:block;margin-top:4px;font-size:14px;font-weight:500;color:var(--ink);word-break:break-all}
+  .p3-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  .p3-head .ttl{font-size:16px;font-weight:600;color:var(--ink)} .p3-head .acts{margin-left:auto;display:flex;gap:8px}
+  .note-strip{border:1px solid var(--brand-edge);background:#F6FBF6;border-radius:var(--radius);padding:12px 16px;font-size:14px;color:var(--sub);line-height:1.7}
+  #toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center}
+  .toast-item{padding:10px 16px;border-radius:var(--radius-sm);color:#fff;font-size:14px;box-shadow:var(--shadow);max-width:80vw}
+  .toast-info{background:var(--sub)}.toast-success{background:var(--brand)}.toast-error{background:var(--red)}.toast-warn{background:var(--yellow)}
+</style>
+</head>
+<body>
+
+<div class="proto-bar">
+  <div>
+    <div class="pb-t">PRD-TM-022 定时任务管理 · 高保真交互原型</div>
+    <div class="pb-sub">运输管理 TMS · 策略管理-定时任务管理 · V1.0（草稿） · 内置任务目录 + 调度配置（固定间隔/Cron） + 启停 + 手动执行 + 执行日志 · 业务参数只读引用 PRD-TM-007/业务模块 · P1/P2/P3 + D1~D2 · R-TM165~R-TM172</div>
+  </div>
+  <div class="ptabs">
+    <button class="ptab active" data-k="p1">P1 任务列表</button>
+    <button class="ptab" data-k="p2">P2 调度配置</button>
+    <button class="ptab" data-k="p3">P3 任务详情</button>
+  </div>
+</div>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="sb-brand"><div class="sb-mark">OT</div><strong>OTWB 平台</strong></div>
+    <div class="sb-mod"><span class="arr">▶</span>运输管理 TMS</div>
+    <div class="sb-modbody">
+      <div class="sb-item" onclick="navTo('../PRD-TM-021-运输需求池-原型.html')">运输需求池</div>
+      <div class="sb-item" onclick="navTo('../PRD-TM-002-运输计划-原型.html')">运输计划</div>
+      <div class="sb-item" onclick="navTo('../PRD-TM-003-配载管理-原型.html')">配载</div>
+      <div class="sb-item" onclick="navTo('../PRD-TM-004-运输任务-原型.html')">运输任务</div>
+      <div class="sb-item" onclick="navTo('../PRD-TM-006-回单管理-原型.html')">回单管理</div>
+      <div class="sb-group"><span>▶</span>策略管理</div>
+      <div class="sb-items">
+        <div class="sb-item" onclick="navTo('PRD-TM-015-承运商分配规则-原型.html')">承运商分配规则</div>
+        <div class="sb-item active">定时任务管理</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap">
+        <span class="page-title">定时任务管理</span>
+        <span class="page-sub">策略管理 / 定时任务管理 · 调度配置与运行监控</span>
+      </div>
+      <div class="user-chip"><div class="ava">李</div>系统管理员 · 李工</div>
+    </div>
+
+    <div class="content">
+      <!-- P1 -->
+      <section id="screen-p1">
+        <div class="stats" id="p1-stats"></div>
+
+        <div class="card">
+          <div class="card-b">
+            <div class="qgrid">
+              <div class="qitem"><div class="qlabel">任务编码</div><input class="txt mono" id="q-code" placeholder="支持模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">任务名称</div><input class="txt" id="q-name" placeholder="支持模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">业务模块</div>
+                <select class="sel" id="q-module"><option>全部</option><option>运输需求池</option><option>运输计划</option><option>入场协同</option><option>回单管理</option></select></div>
+              <div class="qitem"><div class="qlabel">启用状态</div>
+                <select class="sel" id="q-enabled"><option>全部</option><option>启用</option><option>停用</option></select></div>
+              <div class="qitem"><div class="qlabel">最近结果</div>
+                <select class="sel" id="q-result"><option>全部</option><option>成功</option><option>失败</option><option>部分成功</option><option>超时</option><option>未执行</option></select></div>
+              <div class="qact" style="margin-top:8px">
+                <button class="btn primary" onclick="renderList()">查 询</button>
+                <button class="btn" onclick="resetQuery()">重 置</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">定时任务 <span class="muted" style="font-weight:400;font-size:11px">P1 主界面 · 任务由系统内置，仅可配置调度与执行控制</span></div>
+          <div class="toolbar">
+            <button class="btn" onclick="renderAll()">刷新</button>
+            <button class="btn" onclick="tbExport()">导出</button>
+            <span class="sep"></span>
+            <span class="hint" style="margin:0">任务编码/名称/业务模块/执行器只读；业务参数在 PRD-TM-007 或对应业务模块维护，本页只读展示</span>
+          </div>
+          <div class="tbl-wrap">
+            <table class="stripe" style="min-width:1360px">
+              <thead><tr>
+                <th>任务编码</th><th>任务名称</th><th>业务模块</th><th>调度方式</th><th>调度表达式</th>
+                <th>下次执行时间</th><th>最近执行时间</th><th>最近结果</th><th>启用状态</th><th style="width:240px">操作</th>
+              </tr></thead>
+              <tbody id="p1-tbody"></tbody>
+            </table>
+          </div>
+          <div class="pager"><span>共 <b id="p1-count">0</b> 条</span></div>
+        </div>
+
+        <div class="note-strip">
+          <b>演示导引：</b>①任务目录固定为 4 项（到期组单/预约爽约/回单超期/计划重试），不支持新增删除；②「编辑」打开 P2，切换固定间隔/Cron 并保存后，下次执行时间按当前时间重算；③「手动执行」打开 D1，运行中且不允许并发时阻断；④「停用」只取消后续定时执行，运行中实例继续完成；⑤业务参数只读——如组单提前期、爽约分钟数、回单超期小时数仍去 PRD-TM-007/业务模块维护。
+        </div>
+      </section>
+
+      <!-- P3 -->
+      <section id="screen-p3" class="hidden">
+        <div class="p3-head">
+          <span class="ttl" id="p3-title">任务详情</span>
+          <span id="p3-status"></span>
+          <div class="acts">
+            <button class="btn" onclick="p3Edit()">编辑</button>
+            <button class="btn" onclick="p3Manual()">手动执行</button>
+            <button class="btn" id="p3-toggle" onclick="p3Toggle()">停用</button>
+            <button class="btn" onclick="switchScreen('p1')">返回</button>
+          </div>
+        </div>
+        <div class="dcard"><div class="dcard-t">任务摘要</div><div class="dcard-b"><div class="dgrid" id="p3-summary"></div></div></div>
+        <div class="dcard"><div class="dcard-t">调度配置</div><div class="dcard-b"><div class="dgrid" id="p3-config"></div></div></div>
+        <div class="dcard"><div class="dcard-t">业务参数 <span class="muted" style="font-weight:400;font-size:12px">（只读引用，不在本页修改）</span></div><div class="dcard-b"><div class="tbl-wrap"><table class="sub-tb stripe" id="p3-params"></table></div></div></div>
+        <div class="dcard"><div class="dcard-t">执行日志 <span class="muted" style="font-weight:400;font-size:12px">（保留≥180 天）</span></div><div class="dcard-b"><div class="tbl-wrap"><table class="sub-tb stripe" id="p3-logs"></table></div></div></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- P2 调度配置 -->
+<div class="mask hidden" id="dlg-p2">
+  <div class="modal">
+    <div class="modal-h">调度配置 <span class="dlg-tag">P2 · 编辑</span>
+      <button class="modal-x" onclick="closeModal('dlg-p2')">✕</button></div>
+    <div class="modal-b">
+      <div class="sec-h">任务信息（只读）</div>
+      <div class="fgrid">
+        <div class="fitem"><div class="flabel">任务编码</div><input class="txt mono" id="f-code" disabled></div>
+        <div class="fitem"><div class="flabel">任务名称</div><input class="txt" id="f-name" disabled></div>
+        <div class="fitem"><div class="flabel">业务模块</div><input class="txt" id="f-module" disabled></div>
+        <div class="fitem"><div class="flabel">执行器</div><input class="txt mono" id="f-executor" disabled></div>
+      </div>
+
+      <div class="sec-h" style="margin-top:18px">调度与执行控制</div>
+      <div class="fgrid">
+        <div class="fitem span2"><div class="flabel"><span class="req">*</span>调度方式</div>
+          <label class="radio"><input type="radio" name="f-sched" value="interval" onchange="onSchedChange()">固定间隔</label>
+          <label class="radio"><input type="radio" name="f-sched" value="cron" onchange="onSchedChange()">Cron 表达式</label>
+          <div class="hint">时区固定 Asia/Shanghai；Cron 仅支持 5 段（分 时 日 月 周），不支持秒级</div></div>
+
+        <div class="fitem" id="f-interval-item"><div class="flabel"><span class="req">*</span>间隔数值</div>
+          <input class="txt" id="f-interval" type="number" min="1" max="1440" step="1"></div>
+        <div class="fitem" id="f-unit-item"><div class="flabel"><span class="req">*</span>间隔单位</div>
+          <select class="sel" id="f-unit"><option>分钟</option><option>小时</option></select></div>
+
+        <div class="fitem span2 hidden" id="f-cron-item"><div class="flabel"><span class="req">*</span>Cron 表达式</div>
+          <input class="txt mono" id="f-cron" placeholder="如 */5 * * * *（每 5 分钟）">
+          <div class="hint">5 段格式：分 时 日 月 周；示例 */5 * * * *、0 * * * *、0 2 * * *</div></div>
+
+        <div class="fitem"><div class="flabel"><span class="req">*</span>超时时间（分钟）</div>
+          <input class="txt" id="f-timeout" type="number" min="1" max="1440" step="1"></div>
+        <div class="fitem"><div class="flabel"><span class="req">*</span>失败重试次数</div>
+          <input class="txt" id="f-retry" type="number" min="0" max="5" step="1"></div>
+        <div class="fitem"><div class="flabel">重试间隔（分钟）</div>
+          <input class="txt" id="f-retrygap" type="number" min="1" max="60" step="1"></div>
+        <div class="fitem"><div class="flabel"><span class="req">*</span>允许并发</div>
+          <label class="radio"><input type="radio" name="f-concurrent" value="否">否</label>
+          <label class="radio"><input type="radio" name="f-concurrent" value="是">是</label>
+          <div class="hint">否：上一实例未结束时，定时与手动均阻断</div></div>
+
+        <div class="fitem"><div class="flabel"><span class="req">*</span>启用</div>
+          <label class="radio"><input type="radio" name="f-enabled" value="是">是</label>
+          <label class="radio"><input type="radio" name="f-enabled" value="否">否</label></div>
+        <div class="fitem span2"><div class="flabel">备注</div><textarea class="ta" id="f-remark" maxlength="200"></textarea></div>
+      </div>
+
+      <div class="sec-h" style="margin-top:18px">业务参数（只读）</div>
+      <div class="tbl-wrap"><table class="sub-tb stripe" id="f-params"></table></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-p2')">取 消</button>
+      <button class="btn primary" onclick="saveForm()">保 存</button>
+    </div>
+  </div>
+</div>
+
+<!-- D1 手动执行 -->
+<div class="mask hidden" id="dlg-d1">
+  <div class="modal sm">
+    <div class="modal-h">手动执行确认 <span class="dlg-tag">D1 · B05</span>
+      <button class="modal-x" onclick="closeModal('dlg-d1')">✕</button></div>
+    <div class="modal-b">
+      <div style="margin-bottom:8px">确认立即执行任务 <b id="d1-name"></b>（<span class="mono" id="d1-code"></span>）？</div>
+      <div class="hint">手动执行与定时执行共用同一执行器；不改变下次定时计划，不覆盖业务参数；执行结果写入日志。</div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-d1')">取 消</button>
+      <button class="btn primary" onclick="confirmManual()">确认执行</button>
+    </div>
+  </div>
+</div>
+
+<!-- D2 启停 -->
+<div class="mask hidden" id="dlg-d2">
+  <div class="modal sm">
+    <div class="modal-h">启停确认 <span class="dlg-tag">D2 · B06/B07</span>
+      <button class="modal-x" onclick="closeModal('dlg-d2')">✕</button></div>
+    <div class="modal-b">
+      <div id="d2-msg" style="margin-bottom:8px"></div>
+      <div class="hint" id="d2-hint"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-d2')">取 消</button>
+      <button class="btn primary" onclick="confirmToggle()">确 定</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function nowStr(){ const d=new Date(), p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; }
+function nowMin(){ const d=new Date(); d.setSeconds(0,0); return d; }
+function fmt(d){ const p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+function addMin(d, n){ return new Date(d.getTime() + n*60000); }
+function toast(msg, type){ type=type||'info'; const d=document.createElement('div'); d.className='toast-item toast-'+type; d.textContent=msg; $('#toast').appendChild(d); setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.remove(),300)},3000); }
+function openModal(id){ $('#'+id).classList.remove('hidden'); }
+function closeModal(id){ $('#'+id).classList.add('hidden'); }
+function getRadio(name){ const r=document.querySelector(`input[name="${name}"]:checked`); return r?r.value:null; }
+function setRadio(name,v){ $$(`input[name="${name}"]`).forEach(r=>r.checked=r.value===v); }
+function navTo(f){ const m={'PRD-TM-015-承运商分配规则-原型.html':'PRD-TM-015-承运商分配规则-原型.html','../PRD-TM-021-运输需求池-原型.html':'../PRD-TM-021-运输需求池-原型.html','../PRD-TM-002-运输计划-原型.html':'../PRD-TM-002-运输计划-原型.html','../PRD-TM-003-配载管理-原型.html':'../PRD-TM-003-配载管理-原型.html','../PRD-TM-004-运输任务-原型.html':'../PRD-TM-004-运输任务-原型.html','../PRD-TM-006-回单管理-原型.html':'../PRD-TM-006-回单管理-原型.html'}; location.href=m[f]||f; }
+
+const RESULT_CLS = { '成功':'green','失败':'red','部分成功':'yellow','超时':'red','跳过':'gray','未执行':'gray' };
+const MODULE_CLS = { '运输需求池':'blue','运输计划':'gray','入场协同':'yellow','回单管理':'green' };
+
+let tasks = [
+  { code:'LOOP_GROUP_DUE', name:'循环取货-拼车到期组单', module:'运输需求池', executor:'TmsLoopGroupDueJob',
+    sched:'interval', interval:1, unit:'分钟', cron:'', timeout:30, retry:1, retryGap:5, concurrent:false,
+    enabled:true, lastAt:'2026-12-10 10:30:00', lastResult:'成功', running:false,
+    params:[['截止提前期 TM_LOOP_GROUP_LEAD_MIN','240 分钟','PRD-TM-007'],['到货组单容差 TM_LOOP_GROUP_WINDOW_MIN','120 分钟','PRD-TM-007']] },
+  { code:'APPT_NO_SHOW', name:'预约爽约判定', module:'入场协同', executor:'TmsApptNoShowJob',
+    sched:'interval', interval:5, unit:'分钟', cron:'', timeout:20, retry:1, retryGap:5, concurrent:false,
+    enabled:true, lastAt:'2026-12-10 10:30:00', lastResult:'成功', running:false,
+    params:[['爽约判定 TM_APPT_NO_SHOW_MIN','30 分钟','PRD-TM-007']] },
+  { code:'POD_OVERDUE', name:'回单待回传超期监控', module:'回单管理', executor:'TmsPodOverdueJob',
+    sched:'interval', interval:1, unit:'小时', cron:'', timeout:30, retry:2, retryGap:10, concurrent:false,
+    enabled:true, lastAt:'2026-12-10 10:00:00', lastResult:'失败', running:false,
+    params:[['回单超期 POD_RETURN_TIMEOUT_H','24 小时','PRD-TM-006']] },
+  { code:'PLAN_RETRY', name:'计划生成失败重试', module:'运输计划', executor:'TmsPlanRetryJob',
+    sched:'interval', interval:1, unit:'分钟', cron:'', timeout:10, retry:0, retryGap:5, concurrent:true,
+    enabled:true, lastAt:'2026-12-10 10:30:00', lastResult:'成功', running:false,
+    params:[['重试次数 TM_PLAN_RETRY_TIMES','3 次','PRD-TM-007'],['重试间隔 TM_PLAN_RETRY_INTERVALS','1/5/15 分钟','PRD-TM-007']] }
+];
+
+let logs = {
+  LOOP_GROUP_DUE:[
+    { id:'JOB-20261210-0131', trigger:'定时', start:'2026-12-10 10:30:00', end:'2026-12-10 10:30:02', dur:2, result:'成功', count:3, error:'', op:'系统', trace:'TRC-9F2A31' },
+    { id:'JOB-20261210-0130', trigger:'定时', start:'2026-12-10 10:29:00', end:'2026-12-10 10:29:01', dur:1, result:'成功', count:1, error:'', op:'系统', trace:'TRC-9F2A30' },
+    { id:'JOB-20261210-0129', trigger:'手动', start:'2026-12-10 10:20:12', end:'2026-12-10 10:20:14', dur:2, result:'成功', count:2, error:'', op:'李工', trace:'TRC-9F2A29' }
+  ],
+  APPT_NO_SHOW:[
+    { id:'JOB-20261210-0088', trigger:'定时', start:'2026-12-10 10:30:00', end:'2026-12-10 10:30:03', dur:3, result:'成功', count:1, error:'', op:'系统', trace:'TRC-7B1C88' },
+    { id:'JOB-20261210-0087', trigger:'定时', start:'2026-12-10 10:25:00', end:'2026-12-10 10:25:02', dur:2, result:'成功', count:0, error:'', op:'系统', trace:'TRC-7B1C87' }
+  ],
+  POD_OVERDUE:[
+    { id:'JOB-20261210-0042', trigger:'定时', start:'2026-12-10 10:00:00', end:'2026-12-10 10:00:31', dur:31, result:'失败', count:0, error:'WMS 回传接口超时（TIMEOUT）', op:'系统', trace:'TRC-5C0B42' },
+    { id:'JOB-20261210-0041', trigger:'定时', start:'2026-12-10 09:00:00', end:'2026-12-10 09:00:06', dur:6, result:'成功', count:2, error:'', op:'系统', trace:'TRC-5C0B41' }
+  ],
+  PLAN_RETRY:[
+    { id:'JOB-20261210-0201', trigger:'定时', start:'2026-12-10 10:30:00', end:'2026-12-10 10:30:01', dur:1, result:'成功', count:4, error:'', op:'系统', trace:'TRC-3A2D01' },
+    { id:'JOB-20261210-0200', trigger:'定时', start:'2026-12-10 10:29:00', end:'2026-12-10 10:29:01', dur:1, result:'成功', count:2, error:'', op:'系统', trace:'TRC-3A2D00' }
+  ]
+};
+
+let editingCode = null;
+let currentDetail = null;
+let toggleCode = null;
+
+function nextRunText(t){
+  if (!t.enabled) return '—';
+  const base = nowMin();
+  if (t.sched === 'interval'){
+    const n = Number(t.interval) || 1;
+    const mins = t.unit === '小时' ? n*60 : n;
+    return fmt(addMin(base, mins));
+  }
+  const c = (t.cron || '').trim();
+  if (!c) return '按 Cron 计算';
+  const parts = c.split(/\s+/);
+  if (parts.length !== 5) return '按 Cron 计算';
+  const [mi] = parts;
+  if (mi.startsWith('*/')) { const n=parseInt(mi.slice(2),10); if(n>0) return fmt(addMin(base,n)); }
+  if (mi === '0'){ const d=addMin(base, 60 - base.getMinutes()); d.setSeconds(0,0); return fmt(d); }
+  return '按 Cron 计算';
+}
+function schedText(t){ return t.sched === 'interval' ? `每 ${t.interval} ${t.unit}` : (t.cron || '—'); }
+
+function renderStats(){
+  const enabled = tasks.filter(t=>t.enabled).length;
+  const running = tasks.filter(t=>t.running).length;
+  const today = '2026-12-10';
+  const allLogs = Object.values(logs).flat();
+  const ok = allLogs.filter(l=>l.start.startsWith(today)&&l.result==='成功').length;
+  const fail = allLogs.filter(l=>l.start.startsWith(today)&&(l.result==='失败'||l.result==='超时')).length;
+  $('#p1-stats').innerHTML = `
+    <div class="stat"><div class="k">启用任务</div><div class="v">${enabled}<small>/ ${tasks.length}</small></div><div class="s">内置任务目录，不支持新增/删除</div></div>
+    <div class="stat"><div class="k">运行中</div><div class="v">${running}<small>个</small></div><div class="s">并发策略：默认不允许同任务并发</div></div>
+    <div class="stat"><div class="k">今日成功</div><div class="v">${ok}<small>次</small></div><div class="s">按执行日志统计</div></div>
+    <div class="stat"><div class="k">今日失败/超时</div><div class="v">${fail}<small>次</small></div><div class="s">失败按配置自动重试</div></div>`;
+}
+function getFiltered(){
+  const q = { code:$('#q-code').value.trim().toLowerCase(), name:$('#q-name').value.trim(),
+              module:$('#q-module').value, enabled:$('#q-enabled').value, result:$('#q-result').value };
+  return tasks.filter(t =>
+    (!q.code || t.code.toLowerCase().includes(q.code)) &&
+    (!q.name || t.name.includes(q.name)) &&
+    (q.module==='全部' || t.module===q.module) &&
+    (q.enabled==='全部' || (q.enabled==='启用')===t.enabled) &&
+    (q.result==='全部' || t.lastResult===q.result));
+}
+function resetQuery(){
+  ['q-code','q-name'].forEach(id=>$('#'+id).value='');
+  ['q-module','q-enabled','q-result'].forEach(id=>$('#'+id).selectedIndex=0);
+  renderList();
+}
+function renderList(){
+  const list = getFiltered();
+  $('#p1-tbody').innerHTML = list.map(t=>`
+    <tr>
+      <td class="mono"><a class="link" href="javascript:void(0)" onclick="openDetail('${t.code}')">${esc(t.code)}</a></td>
+      <td>${esc(t.name)}</td>
+      <td><span class="status ${MODULE_CLS[t.module]||'gray'}">${esc(t.module)}</span></td>
+      <td>${t.sched==='interval'?'固定间隔':'Cron'}</td>
+      <td class="mono">${esc(schedText(t))}</td>
+      <td class="mono">${esc(nextRunText(t))}</td>
+      <td class="mono">${esc(t.lastAt||'—')}</td>
+      <td><span class="status ${RESULT_CLS[t.lastResult]||'gray'}">${esc(t.lastResult)}</span></td>
+      <td>${t.enabled?'<span class="status green">启用</span>':'<span class="status gray">停用</span>'}</td>
+      <td class="c-act">
+        <button class="act" onclick="openDetail('${t.code}')">详情</button><span class="act-sep">|</span>
+        <button class="act" onclick="openForm('${t.code}')">编辑</button><span class="act-sep">|</span>
+        <button class="act" onclick="openManual('${t.code}')">手动执行</button><span class="act-sep">|</span>
+        ${t.enabled?`<button class="act danger" onclick="openToggle('${t.code}')">停用</button>`:`<button class="act" onclick="openToggle('${t.code}')">启用</button>`}
+      </td>
+    </tr>`).join('') || `<tr><td colspan="10" class="empty">无符合条件的任务</td></tr>`;
+  $('#p1-count').textContent = list.length;
+}
+function renderAll(){ renderStats(); renderList(); if(currentDetail) openDetail(currentDetail); }
+function switchScreen(k){
+  $$('section[id^="screen-"]').forEach(x=>x.classList.add('hidden'));
+  $('#screen-'+k).classList.remove('hidden');
+  $$('.ptab').forEach(t=>t.classList.toggle('active',t.dataset.k===k));
+  if (k==='p1') renderAll();
+}
+
+/* P2 */
+function openForm(code){
+  const t = tasks.find(x=>x.code===code); if(!t) return;
+  editingCode = code;
+  $('#f-code').value=t.code; $('#f-name').value=t.name; $('#f-module').value=t.module; $('#f-executor').value=t.executor;
+  setRadio('f-sched',t.sched); $('#f-interval').value=t.interval; $('#f-unit').value=t.unit; $('#f-cron').value=t.cron;
+  $('#f-timeout').value=t.timeout; $('#f-retry').value=t.retry; $('#f-retrygap').value=t.retryGap;
+  setRadio('f-concurrent',t.concurrent?'是':'否'); setRadio('f-enabled',t.enabled?'是':'否'); $('#f-remark').value=t.remark||'';
+  renderParams(t,'#f-params'); onSchedChange(); openModal('dlg-p2');
+}
+function renderParams(t, sel){
+  $(sel).innerHTML = `<thead><tr><th>参数名</th><th>当前值</th><th>来源</th></tr></thead><tbody>` +
+    (t.params||[]).map(p=>`<tr><td>${esc(p[0])}</td><td class="mono">${esc(p[1])}</td><td>${esc(p[2])}</td></tr>`).join('') +
+    `</tbody>`;
+}
+function onSchedChange(){
+  const v = getRadio('f-sched');
+  const isI = v==='interval';
+  $('#f-interval-item').classList.toggle('hidden',!isI); $('#f-unit-item').classList.toggle('hidden',!isI);
+  $('#f-cron-item').classList.toggle('hidden',isI);
+}
+function saveForm(){
+  const t = tasks.find(x=>x.code===editingCode); if(!t) return;
+  const sched = getRadio('f-sched');
+  const timeout = Number($('#f-timeout').value), retry = Number($('#f-retry').value), retryGap = Number($('#f-retrygap').value);
+  if (!(timeout>=1 && timeout<=1440)) { toast('超时时间须为 1~1440 分钟','error'); return; }
+  if (!(retry>=0 && retry<=5)) { toast('失败重试次数须为 0~5 次','error'); return; }
+  if (retry>0 && !(retryGap>=1 && retryGap<=60)) { toast('重试间隔须为 1~60 分钟','error'); return; }
+  if (sched==='interval'){
+    const n = Number($('#f-interval').value);
+    if (!(n>=1)) { toast('间隔数值须为正整数','error'); return; }
+    const mins = $('#f-unit').value==='小时' ? n*60 : n;
+    if (mins<1 || mins>1440){ toast('间隔须在 1~1440 分钟内','error'); return; }
+    t.sched='interval'; t.interval=n; t.unit=$('#f-unit').value; t.cron='';
+  } else {
+    const c = $('#f-cron').value.trim();
+    if (!c){ toast('请填写 Cron 表达式','error'); return; }
+    const parts=c.split(/\s+/);
+    if (parts.length!==5){ toast('Cron 表达式不合法，仅支持 5 段（分 时 日 月 周）','error'); return; }
+    t.sched='cron'; t.cron=c;
+  }
+  t.timeout=timeout; t.retry=retry; t.retryGap=retryGap;
+  t.concurrent=getRadio('f-concurrent')==='是'; t.enabled=getRadio('f-enabled')==='是'; t.remark=$('#f-remark').value.trim();
+  closeModal('dlg-p2'); renderAll();
+  toast(`配置已保存，下次执行时间 ${nextRunText(t)}`,'success');
+}
+
+/* D1 手动执行 */
+function openManual(code){
+  const t=tasks.find(x=>x.code===code); if(!t) return;
+  if (!t.enabled){ toast('任务已停用，不可手动执行','error'); return; }
+  if (t.running && !t.concurrent){ toast('任务运行中，请稍后再试','error'); return; }
+  toggleCode=code; $('#d1-code').textContent=t.code; $('#d1-name').textContent=t.name; openModal('dlg-d1');
+}
+function confirmManual(){
+  const t=tasks.find(x=>x.code===toggleCode); if(!t) return;
+  closeModal('dlg-d1');
+  t.running=true;
+  const fail = t.code==='POD_OVERDUE' && Math.random()<0.5;
+  const end=nowStr(); const id='JOB-'+end.slice(0,10).replace(/-/g,'')+'-'+String(Math.floor(Math.random()*900+100));
+  const log={ id, trigger:'手动', start:end, end:end, dur:1, result:fail?'失败':'成功', count:fail?0:2,
+    error:fail?'WMS 回传接口超时（TIMEOUT）':'', op:'李工', trace:'TRC-'+id.slice(-6) };
+  (logs[t.code]=logs[t.code]||[]).unshift(log);
+  t.running=false; t.lastAt=end; t.lastResult=log.result;
+  renderAll();
+  toast(fail?'手动执行失败：WMS 回传接口超时':'手动执行成功', fail?'error':'success');
+}
+
+/* D2 启停 */
+function openToggle(code){
+  const t=tasks.find(x=>x.code===code); if(!t) return;
+  toggleCode=code;
+  const willDisable=t.enabled;
+  $('#d2-msg').innerHTML = willDisable
+    ? `确认停用任务 <b>${esc(t.name)}</b>（<span class="mono">${esc(t.code)}</span>）？`
+    : `确认启用任务 <b>${esc(t.name)}</b>（<span class="mono">${esc(t.code)}</span>）？`;
+  $('#d2-hint').textContent = willDisable
+    ? '停用后不再产生新的定时执行；运行中的实例继续完成，不强制中断。'
+    : '启用后按当前调度配置计算下次执行时间。';
+  openModal('dlg-d2');
+}
+function confirmToggle(){
+  const t=tasks.find(x=>x.code===toggleCode); if(!t) return;
+  t.enabled=!t.enabled;
+  closeModal('dlg-d2'); renderAll();
+  toast(t.enabled?`任务已启用，下次执行时间 ${nextRunText(t)}`:'任务已停用，后续定时执行已取消','success');
+}
+
+/* P3 */
+function openDetail(code){
+  const t=tasks.find(x=>x.code===code); if(!t) return;
+  currentDetail=code;
+  $('#p3-title').textContent=`任务详情 · ${t.code}`;
+  $('#p3-status').innerHTML = t.enabled?'<span class="status green">启用</span>':'<span class="status gray">停用</span>';
+  const F=(k,v)=>`<div class="dfield"><span>${k}</span><strong>${v}</strong></div>`;
+  $('#p3-summary').innerHTML =
+    F('任务编码',`<span class="mono">${esc(t.code)}</span>`)+F('任务名称',esc(t.name))+
+    F('业务模块',`<span class="status ${MODULE_CLS[t.module]||'gray'}">${esc(t.module)}</span>`)+
+    F('执行器',`<span class="mono">${esc(t.executor)}</span>`)+
+    F('下次执行时间',`<span class="mono">${esc(nextRunText(t))}</span>`)+F('最近执行时间',`<span class="mono">${esc(t.lastAt||'—')}</span>`)+
+    F('最近结果',`<span class="status ${RESULT_CLS[t.lastResult]||'gray'}">${esc(t.lastResult)}</span>`)+F('运行状态',t.running?'<span class="status blue">运行中</span>':'<span class="status gray">空闲</span>');
+  $('#p3-config').innerHTML =
+    F('调度方式',t.sched==='interval'?'固定间隔':'Cron')+F('调度表达式',`<span class="mono">${esc(schedText(t))}</span>`)+
+    F('超时时间',`<span class="mono">${t.timeout} 分钟</span>`)+F('失败重试',`<span class="mono">${t.retry} 次 / 间隔 ${t.retryGap} 分钟</span>`)+
+    F('允许并发',t.concurrent?'是':'否')+F('启用状态',t.enabled?'启用':'停用')+F('备注',esc(t.remark||'—'));
+  renderParams(t,'#p3-params');
+  const ls=logs[t.code]||[];
+  $('#p3-logs').innerHTML = `<thead><tr><th>执行序号</th><th>触发方式</th><th>开始时间</th><th>结束时间</th><th>耗时(s)</th><th>结果</th><th>处理条数</th><th>错误摘要</th><th>操作人</th></tr></thead><tbody>` +
+    (ls.map(l=>`<tr><td class="mono">${esc(l.id)}</td><td>${esc(l.trigger)}</td><td class="mono">${esc(l.start)}</td><td class="mono">${esc(l.end||'—')}</td><td class="mono cell-num">${l.dur??'—'}</td><td><span class="status ${RESULT_CLS[l.result]||'gray'}">${esc(l.result)}</span></td><td class="mono cell-num">${l.count}</td><td>${esc(l.error||'—')}</td><td>${esc(l.op)}</td></tr>`).join('') || '<tr><td colspan="9" class="empty">暂无执行日志</td></tr>') + `</tbody>`;
+  $('#p3-toggle').textContent = t.enabled ? '停用' : '启用';
+  switchScreen('p3');
+}
+function p3Edit(){ if(currentDetail) openForm(currentDetail); }
+function p3Manual(){ if(currentDetail) openManual(currentDetail); }
+function p3Toggle(){ if(currentDetail) openToggle(currentDetail); }
+
+function tbExport(){ toast('已创建导出任务（任务配置与最近执行摘要，导出留痕）','success'); }
+
+$$('.ptab').forEach(t=>t.addEventListener('click',()=>{
+  const k=t.dataset.k;
+  if (k==='p2'){ if(currentDetail) openForm(currentDetail); else toast('请先在任务列表选择任务','warn'); return; }
+  if (k==='p3'){ if(currentDetail) openDetail(currentDetail); else toast('请先在任务列表打开任务详情','warn'); return; }
+  switchScreen(k);
+}));
+$$('.mask').forEach(m=>m.addEventListener('click',e=>{ if(e.target===m) m.classList.add('hidden'); }));
+
+renderAll();
+</script>
+</body>
+</html>

@@ -260,7 +260,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-018 道口主数据 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 基础资料-道口 · V1.2（草稿） · 实现 P1/P2/P3/P9 + D1~D2，按钮 B01~B04、B07~B10、B13~B16 与规则 R-MD119~R-MD123 以模拟数据实现 · 新增状态字段（DICT-063，预约业务事件驱动），可点击体验</div>
+    <div class="pb-sub">运输管理 TMS · 基础资料-道口 · V1.3（草稿） · 实现 P1/P2/P3/P9 + D1~D2，按钮 B01~B04、B07~B10、B13~B16 与规则 R-MD119~R-MD123、R-MD143 以模拟数据实现 · 状态字段（DICT-063，预约业务事件驱动）· 是否紧急（自动匹配排除、仅手工指定），可点击体验</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 道口列表</button>
@@ -371,6 +371,8 @@
                 <select class="sel" id="q-enabled"><option>全部</option><option>是</option><option>否</option></select></div>
               <div class="qitem"><div class="qlabel">状态</div>
                 <select class="sel" id="q-status"><option>全部</option><option>空闲</option><option>占用</option><option>停用</option><option>预约</option></select></div>
+              <div class="qitem"><div class="qlabel">是否紧急</div>
+                <select class="sel" id="q-urgent"><option>全部</option><option>是</option><option>否</option></select></div>
               <div class="qitem"><div class="qlabel">创建时间</div>
                 <div class="qrange"><input class="txt" type="date" id="q-date1" title="开始日期"><span class="muted">~</span><input class="txt" type="date" id="q-date2" title="结束日期"></div></div>
               <div class="qact" style="margin-top:8px">
@@ -394,7 +396,7 @@
             <thead>
               <tr>
                 <th class="c-check"><input type="checkbox" id="ck-all"></th>
-                <th>工厂编码</th><th>月台编码</th><th>月台名称</th><th>道口编码</th><th>道口名称</th><th>优先级</th><th>地址名称</th>
+                <th>工厂编码</th><th>月台编码</th><th>月台名称</th><th>道口编码</th><th>道口名称</th><th>优先级</th><th>是否紧急</th><th>地址名称</th>
                 <th>是否启用</th><th>状态</th><th>最后更新时间</th><th style="width:180px">操作</th>
               </tr>
             </thead>
@@ -441,6 +443,11 @@
               <div class="fitem"><div class="flabel"><span class="req">*</span>优先级</div>
                 <div class="fctrl"><input class="txt" id="f-pri" type="number" min="1" max="999" step="1" placeholder="1~999，越小越优先" oninput="markDirty()">
                 <div class="hint">同月台多道口时按优先级升序匹配（R-MD120）</div></div></div>
+              <div class="fitem"><div class="flabel">是否紧急</div>
+                <div class="fctrl">
+                  <label class="radio"><input type="radio" name="f-urgent" value="否" checked onchange="markDirty()">否</label>
+                  <label class="radio"><input type="radio" name="f-urgent" value="是" onchange="markDirty()">是</label>
+                  <div class="hint">紧急/应急道口：系统自动匹配不分配，仅由调度在预约工作台手工指定（R-MD143/R-TM149）</div></div></div>
               <div class="fitem"><div class="flabel">工厂编码</div>
                 <div class="fctrl"><input class="txt" id="f-fact" readonly placeholder="选择月台后自动带出"></div></div>
               <div class="fitem"><div class="flabel">地址名称</div>
@@ -520,7 +527,7 @@
 
               <rect x="720" y="36" width="370" height="86" rx="10" fill="#FAF6EA" stroke="#E0C98F"/>
               <text x="740" y="64" font-size="14" font-weight="800" fill="#0A0E0A">P2 新增/编辑道口（弹窗表单）</text>
-              <text x="740" y="84" font-size="11" fill="#3B3E3B">单区：月台编码 / 道口编码 / 道口名称 / 优先级</text>
+              <text x="740" y="84" font-size="11" fill="#3B3E3B">单区：月台编码 / 道口编码 / 道口名称 / 优先级 / 是否紧急</text>
               <text x="740" y="102" font-size="11" fill="#3B3E3B">工厂编码 / 地址名称（带出） / 是否启用 / 状态（只读）</text>
               <text x="1070" y="64" font-size="11" fill="#9D9F9D" text-anchor="end">← 新增 B01 / 行内编辑 B02</text>
 
@@ -556,7 +563,7 @@
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2（单区基本信息），先选月台并自动带出工厂/地址，再维护道口编码、名称、优先级与是否启用；保存校验：道口编码唯一（R-MD119）、月台必选且须启用（R-MD119）、优先级 1~999（R-MD120）。规则演示数据：GT-0001/GT-0004 已被预约引用（删除触发 R-MD122）；GT-0008 为停用状态。<br><b>状态（DICT-063/R-MD123）：</b>状态由预约业务事件驱动、主数据侧只读——GT-0001「占用」（预约已到场作业中）、GT-0003/GT-0006「预约」（已预约未到场）、其余启用道口「空闲」、GT-0008「停用」；停用道口状态锁定「停用」，重新启用后按在途预约恢复（演示置空闲）；P1 可按状态筛选。
+          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2（单区基本信息），先选月台并自动带出工厂/地址，再维护道口编码、名称、优先级与是否启用；保存校验：道口编码唯一（R-MD119）、月台必选且须启用（R-MD119）、优先级 1~999（R-MD120）。规则演示数据：GT-0001/GT-0004 已被预约引用（删除触发 R-MD122）；GT-0008 为停用状态；GT-0001/GT-0007 为紧急道口（是否紧急=是）——系统自动匹配不分配、仅支持预约工作台手工指定（R-MD143/R-TM149）。<br><b>状态（DICT-063/R-MD123）：</b>状态由预约业务事件驱动、主数据侧只读——GT-0001「占用」（预约已到场作业中）、GT-0003/GT-0006「预约」（已预约未到场）、其余启用道口「空闲」、GT-0008「停用」；停用道口状态锁定「停用」，重新启用后按在途预约恢复（演示置空闲）；P1 可按状态筛选。
         </div>
       </section>
 
@@ -668,13 +675,13 @@ const DOCKS = {
 /* status = 运行状态（DICT-063）：由预约工作台业务事件驱动（R-MD123），主数据侧只读；
    演示：GT-0001 占用（预约已到场作业中）、GT-0003/GT-0006 预约（已预约未到场）、GT-0008 停用（停用锁定） */
 let gates = [
-  { id:'GT-0001', name:'东门1号道口', dock:'DK-90001', priority:10, enabled:true, referenced:true,  status:'占用', updateTime:'2026-11-18 14:22:31' },
+  { id:'GT-0001', name:'东门1号道口', dock:'DK-90001', priority:10, urgent:true, enabled:true, referenced:true,  status:'占用', updateTime:'2026-11-18 14:22:31' },
   { id:'GT-0002', name:'东门2号道口', dock:'DK-90001', priority:20, enabled:true, referenced:false, status:'空闲', updateTime:'2026-11-16 09:05:12' },
   { id:'GT-0003', name:'北门1号道口', dock:'DK-90003', priority:10, enabled:true, referenced:true,  status:'预约', updateTime:'2026-11-10 16:44:03' },
   { id:'GT-0004', name:'北门2号道口', dock:'DK-90003', priority:20, enabled:true, referenced:false, status:'空闲', updateTime:'2026-11-19 11:30:45' },
   { id:'GT-0005', name:'南门道口', dock:'DK-90004', priority:30, enabled:true, referenced:false, status:'空闲', updateTime:'2026-11-12 10:18:26' },
   { id:'GT-0006', name:'冷链道口', dock:'DK-90005', priority:10, enabled:true, referenced:false, status:'预约', updateTime:'2026-11-20 09:55:33' },
-  { id:'GT-0007', name:'危化道口', dock:'DK-90006', priority:10, enabled:true, referenced:false, status:'空闲', updateTime:'2026-11-17 15:02:57' },
+  { id:'GT-0007', name:'危化道口', dock:'DK-90006', priority:10, urgent:true, enabled:true, referenced:false, status:'空闲', updateTime:'2026-11-17 15:02:57' },
   { id:'GT-0008', name:'备用道口', dock:'DK-90008', priority:50, enabled:false, referenced:false, status:'停用', updateTime:'2026-11-05 13:40:19' }
 ];
 const CREATED_BACK_DAYS = [186, 145, 210, 122, 168, 99, 240, 74];
@@ -724,7 +731,7 @@ function getFiltered(){
   const q = { code: $('#q-code').value.trim().toLowerCase(), name: $('#q-name').value.trim(),
               dock: $('#q-dock').value.trim(), dockname: $('#q-dockname').value.trim(),
               fact: $('#q-fact').value.trim().toLowerCase(),
-              enabled: $('#q-enabled').value, status: $('#q-status').value,
+              enabled: $('#q-enabled').value, status: $('#q-status').value, urgent: $('#q-urgent').value,
               d1: $('#q-date1').value, d2: $('#q-date2').value };
   return gates.filter(g => {
     const d = DOCKS[g.dock] || {};
@@ -736,6 +743,7 @@ function getFiltered(){
       (!q.fact || (d.factory && (d.factory.toLowerCase().includes(q.fact) || fn.includes(q.fact)))) &&
       (q.enabled === '全部' || (q.enabled === '是') === g.enabled) &&
       (q.status === '全部' || gateStatus(g) === q.status) &&
+      (q.urgent === '全部' || (q.urgent === '是') === !!g.urgent) &&
       (!q.d1 || g.createdAt.slice(0, 10) >= q.d1) &&
       (!q.d2 || g.createdAt.slice(0, 10) <= q.d2);
   });
@@ -757,6 +765,7 @@ function renderList(){
       <td class="mono">${esc(g.id)}</td>
       <td>${esc(g.name)}</td>
       <td>${g.priority}</td>
+      <td>${g.urgent ? '<span class="status red">是</span>' : '<span class="status gray">否</span>'}</td>
       <td>${esc(addrName(d.addr))}</td>
       <td>${g.enabled ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
       <td>${statusBadge(gateStatus(g))}</td>
@@ -767,7 +776,7 @@ function renderList(){
           : `<button class="act" onclick="event.stopPropagation();rowAct('enable','${esc(g.id)}')">启用</button>`}
       </td>
     </tr>`;
-  }).join('') || `<tr><td colspan="12" class="empty">未查询到符合条件的道口记录</td></tr>`;
+  }).join('') || `<tr><td colspan="13" class="empty">未查询到符合条件的道口记录</td></tr>`;
   $$('#p1-tbody tr[data-id]').forEach(tr =>
     tr.addEventListener('click', () => { const id = tr.dataset.id;
       sel.has(id) ? sel.delete(id) : sel.add(id); renderList(); }));
@@ -775,7 +784,7 @@ function renderList(){
 }
 function resetQuery(){
   ['q-code','q-name','q-dock','q-dockname','q-fact','q-date1','q-date2'].forEach(id => $('#'+id).value = '');
-  $('#q-enabled').value = '全部'; $('#q-status').value = '全部'; renderList();
+  $('#q-enabled').value = '全部'; $('#q-status').value = '全部'; $('#q-urgent').value = '全部'; renderList();
 }
 $('#ck-all').addEventListener('change', function(){
   const list = getFiltered();
@@ -867,7 +876,7 @@ function openForm(mode, id){
   editingId = mode === 'edit' ? id : null;
   const src = mode === 'edit' ? gates.find(g => g.id === id) : null;
   draft = src ? JSON.parse(JSON.stringify(src))
-              : { id:'', name:'', dock:'', priority:100, enabled:true, referenced:false };
+              : { id:'', name:'', dock:'', priority:100, urgent:false, enabled:true, referenced:false };
   $('#p2-title').textContent = mode === 'edit' ? `编辑道口 · ${draft.id}` : '新增道口';
   $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
   $('#f-id').disabled = mode === 'edit';
@@ -881,6 +890,7 @@ function openForm(mode, id){
 function fillForm(){
   $('#f-id').value = draft.id; $('#f-name').value = draft.name;
   $('#f-pri').value = draft.priority;
+  setRadio('f-urgent', draft.urgent ? '是' : '否');
   setRadio('f-enabled', draft.enabled ? '是' : '否');
   $('#f-status').value = editingId ? gateStatus(draft) : '空闲（保存后生效）';
 }
@@ -899,6 +909,7 @@ function saveForm(){
   }
   if (!Number.isInteger(pri) || pri < 1 || pri > 999) { ensureSec(0); toast('优先级须为 1~999 的正整数（R-MD120）', 'error'); return; }
   draft.id = id; draft.name = name; draft.dock = dock; draft.priority = pri;
+  draft.urgent = getRadio('f-urgent') === '是';
   draft.enabled = getRadio('f-enabled') === '是';
   /* 状态由业务事件驱动（R-MD123）：停用锁定「停用」；启用时保留在途运行态（无则空闲） */
   draft.status = draft.enabled
@@ -934,6 +945,7 @@ function openDetail(id){
     ['道口编码', `<span class="mono">${esc(g.id)}</span>`],
     ['道口名称', esc(g.name)],
     ['优先级', esc(g.priority)],
+    ['是否紧急', g.urgent ? '<span class="status red">是</span>' : '否'],
     ['地址名称', esc(addrName(d.addr))],
     ['是否启用', g.enabled ? '是' : '否'],
     ['状态', statusBadge(gateStatus(g))],

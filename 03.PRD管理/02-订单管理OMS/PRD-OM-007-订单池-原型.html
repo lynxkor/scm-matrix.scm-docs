@@ -299,7 +299,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-OM-007 订单池 · 高保真交互原型</div>
-    <div class="pb-sub">订单管理 OMS · 订单中心-订单池 · V1.4（草稿） · 覆盖 P1 池单列表 / P2 池单详情（整页，与零部件订单详情 P3 统一：页头操作栏＋池单信息卡片＋子 Tab 单据内容/校验结果/原始报文/流转记录）+ D1 作废；按钮 B01~B10 与 R-OM56~R-OM66 以模拟数据实现（含重校验、MDM 自动重校验演示、作废、滞留预警；校验通过下发生成待发布订单，系统自动审核）</div>
+    <div class="pb-sub">订单管理 OMS · 订单中心-订单池 · V1.5（草稿） · 覆盖 P1 池单列表 / P2 池单详情（整页，与零部件订单详情 P3 统一：页头操作栏＋池单信息卡片＋子 Tab 单据内容/校验结果/原始报文/流转记录）+ D1 作废；按钮 B01~B10 与 R-OM56~R-OM66 以模拟数据实现（含重校验、MDM 自动重校验演示、作废、滞留预警；校验通过下发生成待发布订单，系统自动审核）；V1.5 同步 PRD-OM-001 V1.53：调拨单表头供应商为空、按明细行供应商，校验与列表/详情展示同步</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 池单列表</button>
@@ -530,6 +530,13 @@ const L1 = [{ no:1, mat:'M-1001', name:'前保险杠总成', qty:120, unit:'件'
             { no:2, mat:'M-2033', name:'左前大灯总成', qty:60,  unit:'件', cartons:5,  tags:[] }];
 const L2 = [{ no:1, mat:'M-3301', name:'仪表台骨架', qty:80, unit:'件', cartons:8, tags:['BX-3301-01'] },
             { no:2, mat:'M-3302', name:'中控面板',   qty:40, unit:'件', cartons:4, tags:[] }];
+/* V1.5（R-OM81）：调拨单表头供应商为空、按明细行供应商；其他类型取表头供应商 */
+function poolSuppliers(p){
+  if (p.supCode) return [{ code:p.supCode, name:p.supName || p.supCode }];
+  const m = new Map();
+  (p.lines || []).forEach(l => { if (l.supp) m.set(l.supp, l.suppName || l.supp); });
+  return [...m].map(([code, name]) => ({ code, name }));
+}
 
 let pool = [
   { id:'OP-20261205-0001', status:'校验失败', extNo:'ASN-20261205-018', source:'SRM', docType:'ASN',
@@ -546,10 +553,10 @@ let pool = [
     errors:[{ code:'POOL_PKG_MISSING', line:2, desc:'收货工厂 P2001 + 物料 M-3302 未维护启用的包装物料关系（PRD-MD-012）' },
             { code:'POOL_TTYPE_MISSING', line:null, desc:'全部明细行无启用的物料供应商地址映射（PRD-MD-009）；循环配送覆盖区域判定为二期预留' }] },
   { id:'OP-20261205-0003', status:'校验失败', extNo:'DBD-20261205-003', source:'LWMS', docType:'调拨单',
-    supCode:'SUS-3012', supName:'广州白云汽配', plantCode:'P3001', plantName:'广州工厂',
+    supCode:'', supName:'—', plantCode:'P3001', plantName:'广州工厂', fromPlant:'广州工厂',
     shipAddr:'广州白云太和镇兴太路 3 号', shipAddrCode:'A-021', recvAddr:'广州番禺化龙镇金枫大道 8 号', transportType:'自送',
     reqPick:'2026-12-07 09:00', reqArrive:'2026-12-08 12:00', recv:'2026-12-05 09:20', recvCount:1, checkCount:1, lastCheck:'2026-12-05 09:20',
-    omsNo:'', dispatchAt:'', cancelReason:'', cancelAt:'', lines:L1,
+    omsNo:'', dispatchAt:'', cancelReason:'', cancelAt:'', lines:L1.map(l => ({ ...l, supp: l.no === 1 ? 'SUS-3012' : 'SUS-4055', suppName: l.no === 1 ? '广州白云汽配' : '武汉东风实业' })),
     errors:[{ code:'POOL_TTYPE_MISSING', line:null, desc:'全部明细行无启用的物料供应商地址映射（PRD-MD-009）；循环配送覆盖区域判定为二期预留' }] },
   { id:'OP-20261205-0004', status:'已下发', extNo:'ASN-20261205-021', source:'SRM', docType:'ASN',
     supCode:'SUS-1024', supName:'苏州苏达精密', plantCode:'P1001', plantName:'上海一厂',
@@ -581,10 +588,10 @@ let pool = [
     omsNo:'', dispatchAt:'', cancelReason:'上游数据错误，已退回修正', cancelAt:'2026-12-04 16:05', lines:L2,
     errors:[{ code:'POOL_LINE_INVALID', line:1, desc:'明细行订单数量为 0（R-OM06），上游修正后重推' }] },
   { id:'OP-20261204-0009', status:'下发失败', extNo:'DBD-20261204-005', source:'LWMS', docType:'调拨单',
-    supCode:'SUS-4055', supName:'武汉东风实业', plantCode:'P4001', plantName:'武汉工厂',
+    supCode:'', supName:'—', plantCode:'P4001', plantName:'武汉工厂', fromPlant:'武汉工厂',
     shipAddr:'武汉经开区东风大道 10 号', shipAddrCode:'A-033', recvAddr:'武汉蔡甸区沌阳大道 5 号', transportType:'自送',
     reqPick:'2026-12-05 08:00', reqArrive:'2026-12-05 16:00', recv:'2026-12-04 17:30', recvCount:1, checkCount:4, lastCheck:'2026-12-05 08:50',
-    omsNo:'', dispatchAt:'2026-12-05 08:50', cancelReason:'', cancelAt:'', lines:L1,
+    omsNo:'', dispatchAt:'2026-12-05 08:50', cancelReason:'', cancelAt:'', lines:L1.map(l => ({ ...l, supp: l.no === 1 ? 'SUS-4055' : 'SUS-3012', suppName: l.no === 1 ? '武汉东风实业' : '广州白云汽配' })),
     errors:[{ code:'POOL_DISPATCH_FAIL', line:null, desc:'生成订单超时（订单服务不可用），系统已自动重试 3 次（1/5/15 分钟）仍失败' }] },
   { id:'OP-20261204-0010', status:'校验失败', extNo:'ASN-20261204-031', source:'SRM', docType:'ASN',
     supCode:'SUS-1024', supName:'苏州苏达精密', plantCode:'P1001', plantName:'上海一厂',
@@ -652,7 +659,7 @@ function filteredPool(){
     if (q.dt !== '全部' && p.docType !== q.dt) return false;
     if (q.st !== '全部' && p.status !== q.st) return false;
     if (q.code !== '全部' && !p.errors.some(e => e.code === q.code)) return false;
-    if (q.sup && !((p.supCode || '') + (p.supName || '')).includes(q.sup)) return false;
+    if (q.sup && !poolSuppliers(p).some(s => ((s.code || '') + (s.name || '')).includes(q.sup))) return false;
     if (q.plant && !((p.plantCode || '') + (p.plantName || '')).includes(q.plant)) return false;
     if (q.late === '是' && !lateFlag(p)) return false;
     if (q.late === '否' && lateFlag(p)) return false;
@@ -699,7 +706,7 @@ function renderList(){
       <td class="mono">${esc(p.extNo) || '<span class="muted">—</span>'}</td>
       <td>${p.source}</td>
       <td>${p.docType}</td>
-      <td>${esc(p.supName)}</td>
+      <td>${poolSuppliers(p).length ? esc(poolSuppliers(p).map(s => s.name).join('、')) : '<span class="muted">—</span>'}</td>
       <td><span class="mono">${esc(p.plantCode)}</span> ${esc(p.plantName)}</td>
       <td class="mono">${esc(p.reqPick) || '<span class="muted">—</span>'}</td>
       <td>${firstErr(p)}</td>
@@ -839,6 +846,7 @@ function payloadOf(p){
       remark: '一期上游不携带 紧急度 / 立即下发，下发时默认中 / 否'
     },
     lines: (p.lines || []).map(l => ({ lineNo: l.no, materialCode: l.mat, materialName: l.name,
+      supplierCode: l.supp || p.supCode || '', supplierName: l.suppName || (l.supp ? '' : (p.supName || '')),
       qty: l.qty, unit: l.unit, cartons: l.cartons, boxLabels: l.tags || [] }))
   }, null, 2);
 }
@@ -881,7 +889,7 @@ function openDetail(id, keep){
 
   const linesHtml = (p.lines || []).map(l => `<tr>
       <td>${l.no}</td><td class="mono">${l.mat}</td><td>${esc(l.name)}</td>
-      <td class="cell-num">${l.qty}</td><td>${l.unit}</td><td class="cell-num">${l.cartons}</td>
+      <td class="cell-num">${l.qty}</td><td>${l.unit}</td><td>${esc(l.suppName || l.supp || (p.supCode ? p.supName : '') || '—')}</td><td class="cell-num">${l.cartons}</td>
       <td>${(l.tags || []).length ? `<span class="pill">${l.tags.length} 个</span><span class="mono muted">${esc((l.tags || []).join('; '))}</span>` : '<span class="muted">—</span>'}</td>
     </tr>`).join('');
 
@@ -922,7 +930,8 @@ function openDetail(id, keep){
       <div class="dcard-b">
         <div id="ptab-content">
           <div class="dgrid" style="margin-bottom:12px">
-            ${d('供应商', p.supCode ? `<span class="mono">${esc(p.supCode)}</span> ${esc(p.supName)}` : '')}
+            ${d('供应商', poolSuppliers(p).length ? poolSuppliers(p).map(s => `<span class="mono">${esc(s.code)}</span> ${esc(s.name)}`).join('、') : '')}
+            ${d('发货工厂', p.fromPlant ? esc(p.fromPlant) : '')}
             ${d('收货工厂', `<span class="mono">${esc(p.plantCode)}</span> ${esc(p.plantName)}`)}
             ${d('运输类型', p.transportType)}
             ${d('要求提货时间', `<span class="mono">${p.reqPick || ''}</span>`)}
@@ -933,7 +942,7 @@ function openDetail(id, keep){
           </div>
           <div class="tbl-wrap">
             <table class="sub-tb">
-              <thead><tr><th>行号</th><th>物料编码</th><th>物料名称</th><th>订单数量</th><th>计量单位</th><th>件数</th><th>箱标签</th></tr></thead>
+              <thead><tr><th>行号</th><th>物料编码</th><th>物料名称</th><th>订单数量</th><th>计量单位</th><th>供应商</th><th>件数</th><th>箱标签</th></tr></thead>
               <tbody>${linesHtml}</tbody>
             </table>
           </div>
