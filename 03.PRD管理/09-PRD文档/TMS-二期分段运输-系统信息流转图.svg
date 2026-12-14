@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1050" viewBox="0 0 2200 1050">
+<defs><marker id="ah" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L9,3 L0,6 z" fill="#555555"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+<text x="1100.0" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#0A0E0A">TMS 二期分段运输 · 系统信息流转图</text>
+<rect x="40" y="60" width="700" height="900" rx="14" fill="#F7F9FC" stroke="#E6E6E5"/>
+<text x="56" y="86" font-size="16" font-weight="700" fill="#0A0E0A">需求与订单</text>
+<rect x="760" y="60" width="1400" height="900" rx="14" fill="#F7F9FC" stroke="#E6E6E5"/>
+<text x="776" y="86" font-size="16" font-weight="700" fill="#0A0E0A">TMS 计划 / 承运商协同 / 执行交接</text>
+<rect x="80" y="100" width="280" height="110" rx="12" fill="#E8F0FE" stroke="#2261DD" stroke-width="2"/>
+<text x="92" y="120" font-size="11" fill="#1A3E8C">MRP/计划员</text>
+<text x="220.0" y="142.0" text-anchor="middle" font-size="17" font-weight="700" fill="#1A3E8C">MRP 需求行</text>
+<text x="220.0" y="164.0" text-anchor="middle" font-size="14" fill="#3B3E3B">demandId / 物料 / 供应商</text>
+<text x="220.0" y="184.0" text-anchor="middle" font-size="14" fill="#3B3E3B">工厂 / 收货日期 / 数量</text>
+<rect x="80" y="300" width="280" height="120" rx="12" fill="#E9FAEB" stroke="#009100" stroke-width="2"/>
+<text x="92" y="320" font-size="11" fill="#006B00">OMS订单员</text>
+<text x="220.0" y="347.0" text-anchor="middle" font-size="17" font-weight="700" fill="#006B00">OMS 订单</text>
+<text x="220.0" y="369.0" text-anchor="middle" font-size="14" fill="#3B3E3B">订单＋demandRef</text>
+<text x="220.0" y="389.0" text-anchor="middle" font-size="14" fill="#3B3E3B">1 需求 = 1 订单</text>
+<rect x="560" y="100" width="300" height="100" rx="12" fill="#FFF4E5" stroke="#C8A12B" stroke-width="2"/>
+<text x="572" y="120" font-size="11" fill="#7A5B00">TMS调度</text>
+<text x="710.0" y="147.0" text-anchor="middle" font-size="17" font-weight="700" fill="#7A5B00">TMS 干线计划</text>
+<text x="710.0" y="169.0" text-anchor="middle" font-size="14" fill="#3B3E3B">Hub → 末端仓</text>
+<rect x="560" y="250" width="300" height="110" rx="12" fill="#FFF4E5" stroke="#C8A12B" stroke-width="2"/>
+<text x="572" y="270" font-size="11" fill="#7A5B00">TMS调度</text>
+<text x="710.0" y="302.0" text-anchor="middle" font-size="17" font-weight="700" fill="#7A5B00">末端配送段</text>
+<text x="710.0" y="324.0" text-anchor="middle" font-size="14" fill="#3B3E3B">工厂＋要求到货时间</text>
+<rect x="560" y="410" width="300" height="100" rx="12" fill="#FFF4E5" stroke="#C8A12B" stroke-width="2"/>
+<text x="572" y="430" font-size="11" fill="#7A5B00">TMS调度</text>
+<text x="710.0" y="457.0" text-anchor="middle" font-size="17" font-weight="700" fill="#7A5B00">运输任务</text>
+<text x="710.0" y="479.0" text-anchor="middle" font-size="14" fill="#3B3E3B">前端/干线/末端</text>
+<rect x="560" y="560" width="300" height="100" rx="12" fill="#FFEBEE" stroke="#B91919" stroke-width="2"/>
+<text x="572" y="580" font-size="11" fill="#7A0E0E">异常处理</text>
+<text x="710.0" y="607.0" text-anchor="middle" font-size="17" font-weight="700" fill="#7A0E0E">运输异常池</text>
+<text x="710.0" y="629.0" text-anchor="middle" font-size="14" fill="#3B3E3B">交接差异/错过干线/末端异常</text>
+<rect x="560" y="720" width="300" height="110" rx="12" fill="#ECEFF1" stroke="#546E7A" stroke-width="2"/>
+<text x="572" y="740" font-size="11" fill="#37474F">BMS</text>
+<text x="710.0" y="762.0" text-anchor="middle" font-size="17" font-weight="700" fill="#37474F">BMS</text>
+<text x="710.0" y="784.0" text-anchor="middle" font-size="14" fill="#3B3E3B">分段/任务/车辆/交接</text>
+<text x="710.0" y="804.0" text-anchor="middle" font-size="14" fill="#3B3E3B">货量/集货模式（仅留数据）</text>
+<rect x="1060" y="100" width="300" height="120" rx="12" fill="#F3E8FF" stroke="#7C4DFF" stroke-width="2"/>
+<text x="1072" y="120" font-size="11" fill="#4A2A99">承运商调度</text>
+<text x="1210.0" y="147.0" text-anchor="middle" font-size="17" font-weight="700" fill="#4A2A99">承运商门户</text>
+<text x="1210.0" y="169.0" text-anchor="middle" font-size="14" fill="#3B3E3B">选段/锁段/车辆/司机</text>
+<text x="1210.0" y="189.0" text-anchor="middle" font-size="14" fill="#3B3E3B">填写直取或循环取货</text>
+<rect x="1060" y="300" width="300" height="120" rx="12" fill="#E0F7FA" stroke="#00838F" stroke-width="2"/>
+<text x="1072" y="320" font-size="11" fill="#005B63">司机</text>
+<text x="1210.0" y="347.0" text-anchor="middle" font-size="17" font-weight="700" fill="#005B63">司机端 APP</text>
+<text x="1210.0" y="369.0" text-anchor="middle" font-size="14" fill="#3B3E3B">取货/到达/交接</text>
+<text x="1210.0" y="389.0" text-anchor="middle" font-size="14" fill="#3B3E3B">签收/POD</text>
+<rect x="1560" y="300" width="320" height="130" rx="12" fill="#FCE4EC" stroke="#C2185B" stroke-width="2"/>
+<text x="1572" y="320" font-size="11" fill="#8A0F3E">Hub/末端仓</text>
+<text x="1720.0" y="342.0" text-anchor="middle" font-size="17" font-weight="700" fill="#8A0F3E">Hub / 末端仓</text>
+<text x="1720.0" y="364.0" text-anchor="middle" font-size="14" fill="#3B3E3B">承运商租赁、纯越库</text>
+<text x="1720.0" y="384.0" text-anchor="middle" font-size="14" fill="#3B3E3B">人工交接确认</text>
+<text x="1720.0" y="404.0" text-anchor="middle" font-size="14" fill="#3B3E3B">无库存/WMS</text>
+<rect x="1560" y="520" width="320" height="100" rx="12" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="1572" y="540" font-size="11" fill="#1B5E20">工厂收货</text>
+<text x="1720.0" y="567.0" text-anchor="middle" font-size="17" font-weight="700" fill="#1B5E20">工厂收货</text>
+<text x="1720.0" y="589.0" text-anchor="middle" font-size="14" fill="#3B3E3B">收货/签收</text>
+<polyline points="220.0,210 220.0,300" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="187.2" y="244" width="65.6" height="20" fill="white" opacity="0.92"/>
+<text x="220" y="259" text-anchor="middle" font-size="12" fill="#3B3E3B">需求报文（新增）</text>
+<polyline points="220.0,420 460,420 460,100 710.0,100" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="490.8" y="244" width="58.4" height="20" fill="white" opacity="0.92"/>
+<text x="520" y="259" text-anchor="middle" font-size="12" fill="#3B3E3B">I-OM-01</text>
+<polyline points="710.0,200 710.0,250" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="710.0,360 710.0,410" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="860,305.0 960,305.0 960,160 1060,160" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="934.4" y="294" width="51.199999999999996" height="20" fill="white" opacity="0.92"/>
+<text x="960" y="309" text-anchor="middle" font-size="12" fill="#3B3E3B">下发段/计划</text>
+<polyline points="1060,210 980,210 980,340 860,340" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="936.4" y="239" width="87.2" height="20" fill="white" opacity="0.92"/>
+<text x="980" y="254" text-anchor="middle" font-size="12" fill="#3B3E3B">选段/锁段/车辆/模式</text>
+<polyline points="860,460.0 1000,460.0 1000,360 1060,360" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="911.6" y="449.0" width="36.8" height="20" fill="white" opacity="0.92"/>
+<text x="930.0" y="464.0" text-anchor="middle" font-size="12" fill="#3B3E3B">任务下发</text>
+<polyline points="1060,410 1000,410 1000,500 860,500" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="893.6" y="489.0" width="72.8" height="20" fill="white" opacity="0.92"/>
+<text x="930.0" y="504.0" text-anchor="middle" font-size="12" fill="#3B3E3B">交接/签收/POD</text>
+<polyline points="1360,360.0 1560,365.0" fill="none" stroke="#555555" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<rect x="1434.4" y="339" width="51.199999999999996" height="20" fill="white" opacity="0.92"/>
+<text x="1460" y="354" text-anchor="middle" font-size="12" fill="#3B3E3B">人工交接确认</text>
+<polyline points="1560,400 1360,400" fill="none" stroke="#555555" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<rect x="1441.6" y="399" width="36.8" height="20" fill="white" opacity="0.92"/>
+<text x="1460" y="414" text-anchor="middle" font-size="12" fill="#3B3E3B">确认结果</text>
+<polyline points="1360,400 1460,400 1460,570 1560,570" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1498.8" y="474" width="22.4" height="20" fill="white" opacity="0.92"/>
+<text x="1510" y="489" text-anchor="middle" font-size="12" fill="#3B3E3B">签收</text>
+<polyline points="560,460 480,460 480,420 360,420" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="449.2" y="429" width="101.6" height="20" fill="white" opacity="0.92"/>
+<text x="500" y="444" text-anchor="middle" font-size="12" fill="#3B3E3B">E-TM-20/21/23</text>
+<polyline points="710.0,510 710.0,560" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="698.8" y="524.0" width="22.4" height="20" fill="white" opacity="0.92"/>
+<text x="710.0" y="539.0" text-anchor="middle" font-size="12" fill="#3B3E3B">异常</text>
+<polyline points="860,460.0 900,460.0 900,775.0 860,775.0" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="845.6" y="639" width="108.8" height="20" fill="white" opacity="0.92"/>
+<text x="900" y="654" text-anchor="middle" font-size="12" fill="#3B3E3B">分段/车辆/交接/货量/模式</text>
+<polyline points="860,610 980,610 980,220 1060,220" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="961.6" y="589" width="36.8" height="20" fill="white" opacity="0.92"/>
+<text x="980" y="604" text-anchor="middle" font-size="12" fill="#3B3E3B">异常处置</text>
+<text x="1100.0" y="1028" text-anchor="middle" font-size="12" fill="#9D9F9D">说明：Hub/末端仓为承运商租赁越库节点，无库存/WMS；交接由司机端/TMS 人工确认；BMS 仅留数据，计费规则待定。</text>
+</g></svg>

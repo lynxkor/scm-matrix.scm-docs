@@ -127,7 +127,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-006 回单管理 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运输管理-运输执行（回单管理） · V1.4（草稿） · 箱标签核对与追溯 · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 运输管理-运输执行（回单管理） · V1.15（草稿） · 箱标签核对与追溯 · 模拟数据</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" id="tab-p1" onclick="showTab('p1')">回单列表</button>
@@ -200,7 +200,7 @@
           <thead><tr>
             <th>回单号</th><th>签收状态</th><th>运输任务号</th><th>车牌号 / 司机</th><th>承运商</th>
             <th style="min-width:130px">关联单据</th><th style="min-width:190px">发货地址 → 收货地址</th><th style="min-width:130px">运输里程</th>
-            <th style="min-width:120px">签收日期 / 时间</th><th>签收人</th><th>异常件数</th><th>箱标签</th><th>异常标签</th><th>附件</th><th>结算状态</th><th style="width:240px">操作</th>
+            <th style="min-width:120px">签收日期 / 时间</th><th>签收人</th><th>异常件数</th><th>箱标签（个数/件数）</th><th>异常标签</th><th>附件</th><th>结算状态</th><th style="width:240px">操作</th>
           </tr></thead>
           <tbody id="p1-body"></tbody>
         </table>
@@ -584,8 +584,10 @@ let records=[
 records.forEach(r=>{
   r.orders.forEach(o=>{
     const n=Math.min(Number(o.pcs)||0,6); // 演示：每行最多生成 6 个标签
+    const q=Number(o.pcs)||0;
     o.labels=Array.from({length:n},(_,i)=>({
       code:`BL-${o.oms.replace(/[^0-9]/g,'').slice(-6)}-${String(o.oln).padStart(2,'0')}-${String(i+1).padStart(3,'0')}`,
+      qty: i===n-1 ? q-Math.floor(q/n)*(n-1) : Math.floor(q/n),
       ex:i<(Number(o.exPcs)||0),
       note:i===0?'首箱':''
     }));
@@ -593,6 +595,8 @@ records.forEach(r=>{
 });
 const labelsOf=r=>r.orders.flatMap(o=>(o.labels||[]).map(x=>({...x,o})));
 const labelCount=r=>labelsOf(r).length;
+const labelQty=r=>labelsOf(r).reduce((a,x)=>a+(Number(x.qty)||0),0);
+const exLabelQty=r=>labelsOf(r).filter(x=>x.ex).reduce((a,x)=>a+(Number(x.qty)||0),0);
 const exLabelCount=r=>{
   const set=new Set(labelsOf(r).filter(x=>x.ex).map(x=>x.code));
   (r.exceptions||[]).forEach(e=>(e.labels||[]).forEach(c=>set.add(c)));
@@ -732,7 +736,7 @@ function renderList(){
       <td>${signDate?`${esc(signDate)}<div class="muted" style="font-size:11px">${esc(signClock)}</div>`:'<span class="muted">—</span>'}</td>
       <td>${r.signBy?esc(r.signBy.split('（')[0]):'<span class="muted">—</span>'}</td>
       <td>${r.exceptions.length?`<span class="tag red">${exPcs(r)} 件</span>`:'<span class="muted">—</span>'}</td>
-      <td>${labelCount(r)?`<span class="mono">${labelCount(r)}</span> 个`:'<span class="muted">—</span>'}</td>
+      <td>${labelCount(r)?`<span class="mono">${labelCount(r)}</span> 个 / <b>${labelQty(r)}</b> 件`:'<span class="muted">—</span>'}</td>
       <td>${exLabelCount(r)?`<span class="tag red">${exLabelCount(r)}</span>`:'<span class="muted">—</span>'}</td>
       <td>${r.atts.length?`<span class="tag green">${r.atts.length} 个</span>`:'<span class="tag yellow" title="回单未上传">未上传</span>'}</td>
       <td>${settleTag(r.settle)}${r.taskStatus==='已完成'?'<div class="muted" style="font-size:11px;margin-top:2px">任务已结案</div>':''}</td>
@@ -826,7 +830,7 @@ function openDetail(id){
       <span class="muted" style="font-weight:400">以配载明细为唯一来源（3.2.5）</span></div>
     <div style="overflow:auto">
       <table><thead><tr><th>OMS订单号</th><th>行号</th><th>运输计划号</th><th>计划行</th><th>物料</th><th>危险品</th>
-        <th>包装</th><th>配载件数</th><th>体积(m³)</th><th>毛重(kg)</th><th>箱标签</th><th>异常件数</th></tr></thead>
+        <th>包装</th><th>配载件数</th><th>体积(m³)</th><th>毛重(kg)</th><th>箱标签</th><th>箱标签件数</th><th>异常件数</th></tr></thead>
       <tbody>${r.orders.map(o=>`<tr>
         <td><a class="link mono" href="javascript:void(0)" onclick="toast('演示：跳转 OMS 订单 ${esc(o.oms)}')">${esc(o.oms)}</a></td>
         <td>${o.oln}</td>
@@ -835,14 +839,16 @@ function openDetail(id){
         <td>${o.danger==='是'?'<span class="tag red">是</span>':'否'}</td>
         <td>${esc(o.pkg)}</td><td>${o.pcs}</td><td>${o.vol.toFixed(1)}</td><td>${o.gw}</td>
         <td>${(o.labels||[]).length?`<span class="mono">${o.labels.length}</span> 个`:'<span class="muted">—</span>'}</td>
+        <td>${(o.labels||[]).length?`<b>${(o.labels||[]).reduce((a,x)=>a+(Number(x.qty)||0),0)}</b> 件`:'<span class="muted">—</span>'}</td>
         <td>${o.exPcs?`<span class="tag red">${o.exPcs}</span>`:'0'}</td></tr>`).join('')}</tbody></table>
     </div>
     <div class="card-h" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line-soft)">箱标签核对
       <span class="muted" style="font-weight:400">只读继承任务箱标签 · 签收结果随停靠点回写 · 一期不做扫码核对（R-TM110）</span></div>
     <div style="overflow:auto">
-      <table><thead><tr><th>箱标签号</th><th>所属停靠点</th><th>运输计划/行</th><th>OMS订单/行</th><th>物料</th><th>标签状态</th><th>签收结果</th><th>异常记录</th><th>备注</th><th>操作</th></tr></thead>
+      <table><thead><tr><th>箱标签号</th><th>箱内件数</th><th>所属停靠点</th><th>运输计划/行</th><th>OMS订单/行</th><th>物料</th><th>标签状态</th><th>签收结果</th><th>异常记录</th><th>备注</th><th>操作</th></tr></thead>
       <tbody>${labelsOf(r).length?labelsOf(r).map(x=>`<tr>
         <td class="mono">${esc(x.code)}</td>
+        <td class="mono cell-num"><b>${esc(x.qty)}</b></td>
         <td>任务级</td>
         <td class="mono">${esc(x.o.plan)} / ${x.o.line}</td>
         <td class="mono">${esc(x.o.oms)} / ${x.o.oln}</td>
@@ -852,7 +858,7 @@ function openDetail(id){
         <td>${x.ex?`<span class="tag red">关联异常</span>`:'<span class="muted">—</span>'}</td>
         <td>${esc(x.note||'—')}</td>
         <td>${labelTrace(x.code)}</td></tr>`).join('')
-        :'<tr><td class="empty" colspan="10">关联订单未关联箱标签</td></tr>'}</tbody></table>
+        :'<tr><td class="empty" colspan="11">关联订单未关联箱标签</td></tr>'}</tbody></table>
     </div>
     <div class="card-h" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line-soft)">关联运输计划</div>
     <div style="overflow:auto">
@@ -915,7 +921,7 @@ function openSign(id){
     kv('运输任务号',`<span class="mono">${esc(r.task)}</span>`)+
     kv('车牌号 / 司机',`${esc(r.plate)} / ${esc(r.driver)}`)+
     kv('签收件数',`${signedPcs(r)} 件（${r.orders.length} 个订单行）`)+
-    kv('箱标签数',`${labelCount(r)} 个（异常标签 ${exLabelCount(r)} 个；只读，不做扫码核对）`)+
+    kv('箱标签数',`${labelCount(r)} 个 / 箱内件数 ${labelQty(r)} 件（异常标签 ${exLabelCount(r)} 个 / ${exLabelQty(r)} 件；只读，不做扫码核对）`)+
     kv('已录异常件数',`${exPcs(r)} 件`);
   document.getElementById('d1-arrive').value=(r.arriveTime||NOW).replace(' ','T');
   document.getElementById('d1-sign').value=NOW_LOCAL;

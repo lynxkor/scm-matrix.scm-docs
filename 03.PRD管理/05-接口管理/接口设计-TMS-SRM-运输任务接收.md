@@ -40,11 +40,13 @@ SRM 只需知道：**什么车、什么时候来、取什么物料（各多少�
 | --- | --- | --- |
 | `PICKUP_TASK_CREATED` | 任务生成，首次下发 | 配载确认生成任务 |
 | `PICKUP_TASK_UPDATED` | 车辆/司机/时间变更（全量快照，`version` 递增） | 任务变更 |
-| `PICKUP_TASK_CANCELLED` | 任务取消 | 任务/计划取消 |
+| `PICKUP_TASK_CANCELLED` | 任务取消 | TMS 任务/计划取消（仅执行侧；不含订单取消）；触发源=取消配载（PRD-TM-003 R-TM30）或计划取消，司机接单后不发送 |
 | `PICKUP_STOP_ARRIVED` | 车辆到达供应商（可选） | 到场 |
 | `PICKUP_COMPLETED` | 提货完成（可选） | 提货 |
 
 > `eventType`、`eventId`、`version` 是技术必需：用于区分新建/变更/取消、防重推覆盖旧数据。
+>
+> **取消口径（2026-12-10）**：本接口只做 TMS→SRM 的任务取消通知；订单取消不通过本接口。ASN 由 SRM 据任务创建，任务取消后由 SRM 自行取消对应 ASN。TMS 不接收上游取消指令；司机接单后任务不取消，不发送 `PICKUP_TASK_CANCELLED`。
 
 ## 4. 报文结构
 

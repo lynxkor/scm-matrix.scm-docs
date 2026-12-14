@@ -76,15 +76,6 @@
             color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .card-b { padding: 16px; }
 
-  /* ===== 统计卡 ===== */
-  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
-  .stat { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
-  .stat .k { font-size: 12px; color: var(--muted); }
-  .stat .v { font-size: 24px; font-weight: 600; color: var(--ink); margin-top: 4px; line-height: 1.2; }
-  .stat .v small { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 6px; }
-  .stat .s { font-size: 12px; color: var(--sub); margin-top: 4px; }
-  .stat .s .dot { color: var(--line); margin: 0 4px; }
-
   /* ===== 按钮 ===== */
   .btn { height: 32px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius-sm);
          color: var(--sub); background: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -159,6 +150,23 @@
   .qitem { display: flex; align-items: center; gap: 8px; }
   .qlabel { width: 96px; text-align: right; font-size: 14px; color: var(--sub); flex-shrink: 0; }
   .qact { display: flex; gap: 8px; align-items: center; justify-content: flex-start; }
+
+  /* ===== 多选下拉（池状态） ===== */
+  .ms { position: relative; flex: 1; min-width: 0; }
+  .ms-btn { text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
+  .ms-btn::after { content: "▾"; color: var(--muted); font-size: 10px; }
+  .ms-menu { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: #fff;
+             border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow);
+             z-index: 130; padding: 6px; max-height: 240px; overflow: auto; }
+  .ms-opt { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: var(--radius-sm);
+            font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+  .ms-opt:hover { background: var(--line-soft); }
+  .ms-opt input { accent-color: var(--brand); }
+  .ms-foot { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line-soft);
+             margin-top: 4px; padding: 6px 4px 2px; }
+  .ms-link { border: 0; background: none; color: var(--brand); font-size: 12.5px; padding: 2px 4px; }
+  .ms-link:hover { text-decoration: underline; }
+  .ms-foot .btn { margin-left: auto; }
 
   /* ===== 输入控件 ===== */
   .txt, .sel { width: 100%; height: 32px; padding: 0 12px; border: 1px solid var(--line);
@@ -299,7 +307,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-OM-007 订单池 · 高保真交互原型</div>
-    <div class="pb-sub">订单管理 OMS · 订单中心-订单池 · V1.5（草稿） · 覆盖 P1 池单列表 / P2 池单详情（整页，与零部件订单详情 P3 统一：页头操作栏＋池单信息卡片＋子 Tab 单据内容/校验结果/原始报文/流转记录）+ D1 作废；按钮 B01~B10 与 R-OM56~R-OM66 以模拟数据实现（含重校验、MDM 自动重校验演示、作废、滞留预警；校验通过下发生成待发布订单，系统自动审核）；V1.5 同步 PRD-OM-001 V1.53：调拨单表头供应商为空、按明细行供应商，校验与列表/详情展示同步</div>
+    <div class="pb-sub">订单管理 OMS · 订单中心-订单池 · V1.10（草稿） · 覆盖 P1 池单列表 / P2 池单详情（整页，与零部件订单详情 P3 统一：页头操作栏＋池单信息卡片＋子 Tab 单据内容/校验结果/原始报文/流转记录）+ D1 作废；按钮 B01~B10 与 R-OM56~R-OM66 以模拟数据实现（含重校验、MDM 自动重校验演示、作废、滞留预警；校验通过下发生成待发布订单，系统自动审核）；V1.10 池状态查询支持多选（复选下拉，未选择=全部）；V1.9 移除 P1 统计卡（在池待处理/校验失败/滞留超期/今日已下发），进入 P1 直接展示接单门禁说明、查询条件与池单列表；V1.5 同步 PRD-OM-001 V1.53：调拨单表头供应商为空、按明细行供应商，校验与列表/详情展示同步</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 池单列表</button>
@@ -421,14 +429,12 @@
 
       <!-- ═══════════ P1 池单列表 ═══════════ -->
       <section id="screen-p1">
-        <div class="stats" id="p1-stats"></div>
-
         <div class="note-strip">
           <b>接单门禁：</b>系统接入单（SRM / WMS / LWMS / EDI / OpenAPI）先入订单池，<b>池单只读、不占 OMS 订单号</b>；自动校验基础数据通过后自动下发生成正式订单。
           校验失败不允许改单——<b>主数据类错误</b>补主数据后自动重校验，<b>上游数据类错误</b>作废退回上游修正后重推（R-OM56~R-OM60）。
         </div>
 
-        <div class="card">
+        <div class="card" style="overflow:visible">
           <div class="card-b">
             <div class="qgrid">
               <div class="qitem"><div class="qlabel">池单号</div><input class="txt mono" id="q-id" placeholder="如 OP-20261205-0001"></div>
@@ -438,7 +444,21 @@
               <div class="qitem"><div class="qlabel">单据类型</div>
                 <select class="sel" id="q-doctype"><option>全部</option><option>ASN</option><option>TWD拉动单</option><option>调拨单</option></select></div>
               <div class="qitem"><div class="qlabel">池状态</div>
-                <select class="sel" id="q-status"><option>全部</option><option>待校验</option><option>校验失败</option><option>下发失败</option><option>已下发</option><option>已作废</option></select></div>
+                <div class="ms" id="q-status-ms">
+                  <button type="button" class="txt ms-btn" id="q-status-btn" onclick="toggleMs('q-status', event)">全部</button>
+                  <div class="ms-menu hidden" id="q-status-menu">
+                    <label class="ms-opt"><input type="checkbox" value="待校验" onchange="updateMsLabel('q-status')"> 待校验</label>
+                    <label class="ms-opt"><input type="checkbox" value="校验失败" onchange="updateMsLabel('q-status')"> 校验失败</label>
+                    <label class="ms-opt"><input type="checkbox" value="下发失败" onchange="updateMsLabel('q-status')"> 下发失败</label>
+                    <label class="ms-opt"><input type="checkbox" value="已下发" onchange="updateMsLabel('q-status')"> 已下发</label>
+                    <label class="ms-opt"><input type="checkbox" value="已作废" onchange="updateMsLabel('q-status')"> 已作废</label>
+                    <div class="ms-foot">
+                      <button type="button" class="ms-link" onclick="msAll('q-status')">全部</button>
+                      <button type="button" class="ms-link" onclick="msClear('q-status')">清空</button>
+                      <button type="button" class="btn sm primary" onclick="msClose('q-status')">确定</button>
+                    </div>
+                  </div>
+                </div></div>
               <div class="qitem"><div class="qlabel">错误码</div>
                 <select class="sel" id="q-code"><option>全部</option>
                   <option>POOL_SUPP_INVALID</option><option>POOL_PLANT_INVALID</option><option>POOL_ADDR_INVALID</option>
@@ -580,9 +600,9 @@ const ERR = {
 const TYPE_CLS = { '主数据类':'blue', '上游数据类':'yellow', '技术类':'red' };
 const STATUS_CLS = { '待校验':'blue', '校验失败':'red', '下发失败':'red', '已下发':'green', '已作废':'gray' };
 
-const L1 = [{ no:1, mat:'M-1001', name:'前保险杠总成', qty:120, unit:'件', cartons:10, tags:['BX-1001-01','BX-1001-02'] },
+const L1 = [{ no:1, mat:'M-1001', name:'前保险杠总成', qty:120, unit:'件', cartons:10, tags:[{code:'BX-1001-01',qty:12},{code:'BX-1001-02',qty:8}] },
             { no:2, mat:'M-2033', name:'左前大灯总成', qty:60,  unit:'件', cartons:5,  tags:[] }];
-const L2 = [{ no:1, mat:'M-3301', name:'仪表台骨架', qty:80, unit:'件', cartons:8, tags:['BX-3301-01'] },
+const L2 = [{ no:1, mat:'M-3301', name:'仪表台骨架', qty:80, unit:'件', cartons:8, tags:[{code:'BX-3301-01',qty:10}] },
             { no:2, mat:'M-3302', name:'中控面板',   qty:40, unit:'件', cartons:4, tags:[] }];
 /* V1.5（R-OM81）：调拨单表头供应商为空、按明细行供应商；其他类型取表头供应商 */
 function poolSuppliers(p){
@@ -699,10 +719,30 @@ let drawerId = null;
 
 function lateFlag(p){ return lateClass(p) !== ''; }
 
+/* ===== 池状态多选 ===== */
+function toggleMs(id, e){
+  if (e) e.stopPropagation();
+  const menu = $('#' + id + '-menu');
+  const show = menu.classList.contains('hidden');
+  $$('.ms-menu').forEach(m => m.classList.add('hidden'));
+  if (show) menu.classList.remove('hidden');
+}
+function updateMsLabel(id){
+  const vals = $$('#' + id + '-menu input:checked').map(b => b.value);
+  $('#' + id + '-btn').textContent = vals.length ? vals.join('、') : '全部';
+}
+function msAll(id){ $$('#' + id + '-menu input').forEach(b => b.checked = true); updateMsLabel(id); }
+function msClear(id){ $$('#' + id + '-menu input').forEach(b => b.checked = false); updateMsLabel(id); }
+function msClose(id){ $('#' + id + '-menu').classList.add('hidden'); renderList(); }
+document.addEventListener('click', e => {
+  if (!e.target.closest('.ms')) $$('.ms-menu').forEach(m => m.classList.add('hidden'));
+});
+
 function filteredPool(){
   const v = id => ($('#' + id)?.value || '').trim();
-  const q = { id:v('q-id'), ext:v('q-ext'), src:v('q-src'), dt:v('q-doctype'), st:v('q-status'),
+  const q = { id:v('q-id'), ext:v('q-ext'), src:v('q-src'), dt:v('q-doctype'),
               code:v('q-code'), sup:v('q-sup'), plant:v('q-plant'), late:v('q-late') };
+  const stSel = $$('#q-status-menu input:checked').map(b => b.value);
   const norm = s => s ? s.replace('T', ' ') : '';
   const rs = norm($('#q-req-start').value), re = norm($('#q-req-end').value);
   const cs = norm($('#q-recv-start').value), ce = norm($('#q-recv-end').value);
@@ -711,7 +751,7 @@ function filteredPool(){
     if (q.ext && !(p.extNo || '').toLowerCase().includes(q.ext.toLowerCase())) return false;
     if (q.src !== '全部' && p.source !== q.src) return false;
     if (q.dt !== '全部' && p.docType !== q.dt) return false;
-    if (q.st !== '全部' && p.status !== q.st) return false;
+    if (stSel.length && !stSel.includes(p.status)) return false;
     if (q.code !== '全部' && !p.errors.some(e => e.code === q.code)) return false;
     if (q.sup && !poolSuppliers(p).some(s => ((s.code || '') + (s.name || '')).includes(q.sup))) return false;
     if (q.plant && !((p.plantCode || '') + (p.plantName || '')).includes(q.plant)) return false;
@@ -723,27 +763,8 @@ function filteredPool(){
   });
 }
 
-function renderStats(){
-  const pending = pool.filter(p => ['待校验','校验失败','下发失败'].includes(p.status));
-  const fail = pool.filter(p => p.status === '校验失败').length;
-  const late = pending.filter(p => lateClass(p) === 'late').length;
-  const soon = pending.filter(p => lateClass(p) === 'soon').length;
-  const todayOut = pool.filter(p => p.omsNo && (p.dispatchAt || '').startsWith('2026-12-05')).length;
-  const bySrc = ['SRM','WMS','LWMS','EDI','OpenAPI'].map(s => `${s} ${pending.filter(p => p.source === s).length}`).join(' <span class="dot">·</span> ');
-  $('#p1-stats').innerHTML = `
-    <div class="stat"><div class="k">在池待处理</div><div class="v">${pending.length}<small>单</small></div>
-      <div class="s">${bySrc}</div></div>
-    <div class="stat"><div class="k">校验失败</div><div class="v">${fail}<small>单</small></div>
-      <div class="s">主数据类错误优先补数据；上游数据类错误作废退回</div></div>
-    <div class="stat"><div class="k">滞留超期</div><div class="v">${late}<small>单</small></div>
-      <div class="s">已过要求提货时间；另有 <b>${soon}</b> 单 ≤1 天预警（R-OM63）</div></div>
-    <div class="stat"><div class="k">今日已下发</div><div class="v">${todayOut}<small>单</small></div>
-      <div class="s">校验通过自动下发并生成正式订单</div></div>`;
-}
-
 function renderList(){
   const list = filteredPool();
-  renderStats();
   $('#p1-tbody').innerHTML = list.length ? list.map(p => {
     const lc = lateClass(p);
     const rowCls = [lc === 'soon' ? 'row-soon' : '', lc === 'late' ? 'row-late' : '', sel.has(p.id) ? 'selected' : ''].filter(Boolean).join(' ');
@@ -778,7 +799,8 @@ function renderList(){
 function rowSel(id, on){ on ? sel.add(id) : sel.delete(id); renderList(); }
 function resetQuery(){
   ['q-id','q-ext','q-sup','q-plant','q-req-start','q-req-end','q-recv-start','q-recv-end'].forEach(id => $('#' + id).value = '');
-  ['q-src','q-doctype','q-status','q-code','q-late'].forEach(id => $('#' + id).value = '全部');
+  ['q-src','q-doctype','q-code','q-late'].forEach(id => $('#' + id).value = '全部');
+  msClear('q-status');
   renderList();
 }
 function tbExport(){ toast('已创建导出任务（池单清单，不含原始报文；报文仅详情可查，R-OM66）', 'success'); }
@@ -944,7 +966,7 @@ function openDetail(id, keep){
   const linesHtml = (p.lines || []).map(l => `<tr>
       <td>${l.no}</td><td class="mono">${l.mat}</td><td>${esc(l.name)}</td>
       <td class="cell-num">${l.qty}</td><td>${l.unit}</td><td>${esc(l.suppName || l.supp || (p.supCode ? p.supName : '') || '—')}</td><td class="cell-num">${l.cartons}</td>
-      <td>${(l.tags || []).length ? `<span class="pill">${l.tags.length} 个</span><span class="mono muted">${esc((l.tags || []).join('; '))}</span>` : '<span class="muted">—</span>'}</td>
+      <td>${(l.tags || []).length ? `<span class="pill">${l.tags.length} 个</span><span class="mono muted">${esc((l.tags || []).map(t => typeof t === 'string' ? t : `${t.code}（${t.qty} 件）`).join('; '))}</span>` : '<span class="muted">—</span>'}</td>
     </tr>`).join('');
 
   const flowHtml = flowOf(p).map((f, i) => `<div class="log-item"><div class="log-dot"></div>
@@ -996,7 +1018,7 @@ function openDetail(id, keep){
           </div>
           <div class="tbl-wrap">
             <table class="sub-tb">
-              <thead><tr><th>行号</th><th>物料编码</th><th>物料名称</th><th>订单数量</th><th>计量单位</th><th>供应商</th><th>件数</th><th>箱标签</th></tr></thead>
+              <thead><tr><th>行号</th><th>物料编码</th><th>物料名称</th><th>订单数量</th><th>计量单位</th><th>供应商</th><th>件数</th><th>箱标签（箱内件数）</th></tr></thead>
               <tbody>${linesHtml}</tbody>
             </table>
           </div>
@@ -1069,7 +1091,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-MD-002-承运商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html","PRD-MD-004-供应商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html","PRD-MD-007-地址主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html","PRD-MD-010-区域主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html","PRD-MD-013-工厂主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html","PRD-MD-003-物料主数据-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html","PRD-MD-009-物料供应商地址映射-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html","PRD-MD-012-包装物料关系-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html","PRD-MD-014-托盘主数据-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html","PRD-OM-006-单据类型-原型.html":"../基础资料/PRD-OM-006-单据类型-原型.html","PRD-OM-003-订单流程配置-原型.html":"../策略管理/PRD-OM-003-订单流程配置-原型.html","PRD-OM-004-合单规则-原型（二期）.html":"../策略管理/PRD-OM-004-合单规则-原型（二期）.html","PRD-OM-005-合单监控-原型（二期）.html":"../策略管理/PRD-OM-005-合单监控-原型（二期）.html","PRD-OM-001-零部件订单-原型.html":"PRD-OM-001-零部件订单-原型.html","PRD-OM-007-订单池-原型.html":"PRD-OM-007-订单池-原型.html","PRD-OM-008-订单全链路监控-原型（二期）.html":"PRD-OM-008-订单全链路监控-原型（二期）.html","PRD-APP-001-司机端登录-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html","PRD-APP-002-司机端工作台-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html","PRD-APP-003-司机端运输任务-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html","PRD-APP-004-司机打卡-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-004-司机打卡-原型.html","PRD-APP-005-司机端入厂预约-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-005-司机端入厂预约-原型.html","PRD-TM-006-回单管理-原型.html":"../../03-运输管理TMS/交付回单/PRD-TM-006-回单管理-原型.html","PRD-TM-013-箱标签追溯-原型（二期）.html":"../../03-运输管理TMS/交付回单/PRD-TM-013-箱标签追溯-原型（二期）.html","PRD-TM-014-预约工作台-原型.html":"../../03-运输管理TMS/入厂协同/PRD-TM-014-预约工作台-原型.html","PRD-TM-015-承运商分配规则-原型.html":"../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html","PRD-TM-022-定时任务管理-原型.html":"../../03-运输管理TMS/策略管理/PRD-TM-022-定时任务管理-原型.html","PRD-TM-007-系统参数配置-原型.html":"../../03-运输管理TMS/系统设置/PRD-TM-007-系统参数配置-原型.html","PRD-TM-002-运输计划-原型.html":"../../03-运输管理TMS/计划管理/PRD-TM-002-运输计划-原型.html","PRD-TM-021-运输需求池-原型.html":"../../03-运输管理TMS/计划管理/PRD-TM-021-运输需求池-原型.html","PRD-TM-001-运力池管理-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-001-运力池管理-原型.html","PRD-TM-003-配载管理-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-003-配载管理-原型.html","PRD-TM-004-运输任务-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-004-运输任务-原型.html","PRD-TM-016-运输异常池-原型.html":"../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html","PRD-TM-008-司机主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-008-司机主数据-原型.html","PRD-TM-009-车辆主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-009-车辆主数据-原型.html","PRD-TM-010-路线主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-010-路线主数据-原型.html","PRD-TM-011-月台日历-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-011-月台日历-原型.html","PRD-TM-012-车队主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-012-车队主数据-原型.html","PRD-TM-017-月台主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-017-月台主数据-原型.html","PRD-TM-018-道口主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-018-道口主数据-原型.html","PRD-TM-019-路段库-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-019-路段库-原型.html","PRD-TM-020-供应商组-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-020-供应商组-原型.html","PRD-BM-001-计费规则配置-原型.html":"../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html","PRD-BM-002-结算单-原型.html":"../../04-结算管理BMS/PRD-BM-002-结算单-原型.html"};
+  var REL={"PRD-MD-002-承运商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html","PRD-MD-004-供应商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html","PRD-MD-007-地址主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html","PRD-MD-010-区域主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html","PRD-MD-013-工厂主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html","PRD-MD-003-物料主数据-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html","PRD-MD-009-物料供应商地址映射-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html","PRD-MD-012-包装物料关系-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html","PRD-MD-014-托盘主数据-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html","PRD-OM-006-单据类型-原型.html":"../基础资料/PRD-OM-006-单据类型-原型.html","PRD-OM-003-订单流程配置-原型.html":"../策略管理/PRD-OM-003-订单流程配置-原型.html","PRD-OM-004-合单规则-原型（二期）.html":"../策略管理/PRD-OM-004-合单规则-原型（二期）.html","PRD-OM-005-合单监控-原型（二期）.html":"../策略管理/PRD-OM-005-合单监控-原型（二期）.html","PRD-OM-001-零部件订单-原型.html":"PRD-OM-001-零部件订单-原型.html","PRD-OM-007-订单池-原型.html":"PRD-OM-007-订单池-原型.html","PRD-OM-008-订单全链路监控-原型（二期）.html":"PRD-OM-008-订单全链路监控-原型（二期）.html","PRD-APP-001-司机端登录-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html","PRD-APP-002-司机端工作台-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html","PRD-APP-003-司机端运输任务-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html","PRD-APP-005-司机端入厂预约-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-005-司机端入厂预约-原型.html","PRD-TM-006-回单管理-原型.html":"../../03-运输管理TMS/交付回单/PRD-TM-006-回单管理-原型.html","PRD-TM-013-箱标签追溯-原型（二期）.html":"../../03-运输管理TMS/交付回单/PRD-TM-013-箱标签追溯-原型（二期）.html","PRD-TM-014-预约工作台-原型.html":"../../03-运输管理TMS/入厂协同/PRD-TM-014-预约工作台-原型.html","PRD-TM-015-承运商分配规则-原型.html":"../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html","PRD-TM-022-定时任务管理-原型.html":"../../03-运输管理TMS/策略管理/PRD-TM-022-定时任务管理-原型.html","PRD-TM-007-系统参数配置-原型.html":"../../03-运输管理TMS/系统设置/PRD-TM-007-系统参数配置-原型.html","PRD-TM-002-运输计划-原型.html":"../../03-运输管理TMS/计划管理/PRD-TM-002-运输计划-原型.html","PRD-TM-021-运输需求池-原型.html":"../../03-运输管理TMS/计划管理/PRD-TM-021-运输需求池-原型.html","PRD-TM-001-运力池管理-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-001-运力池管理-原型.html","PRD-TM-003-配载管理-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-003-配载管理-原型.html","PRD-TM-004-运输任务-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-004-运输任务-原型.html","PRD-TM-016-运输异常池-原型.html":"../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html","PRD-TM-008-司机主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-008-司机主数据-原型.html","PRD-TM-009-车辆主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-009-车辆主数据-原型.html","PRD-TM-010-路线主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-010-路线主数据-原型.html","PRD-TM-011-月台日历-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-011-月台日历-原型.html","PRD-TM-012-车队主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-012-车队主数据-原型.html","PRD-TM-017-月台主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-017-月台主数据-原型.html","PRD-TM-018-道口主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-018-道口主数据-原型.html","PRD-TM-019-路段库-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-019-路段库-原型.html","PRD-TM-020-供应商组-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-020-供应商组-原型.html","PRD-BM-001-计费规则配置-原型.html":"../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html","PRD-BM-002-结算单-原型.html":"../../04-结算管理BMS/PRD-BM-002-结算单-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

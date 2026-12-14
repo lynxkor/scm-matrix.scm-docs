@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2600" height="1750" viewBox="0 0 2600 1750" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif">
+<rect width="2600" height="1750" fill="#F8F8F8"/>
+<text x="40" y="58" font-size="42" fill="#0A0E0A" font-weight="700" text-anchor="start">订单取消与逆向处理矩阵</text>
+<text x="40" y="98" font-size="20" fill="#3B3E3B" font-weight="400" text-anchor="start">取消权按来源：手工建单（手工录入/Excel 导入）OMS 可取消；上游下发单仅上游接口取消，OMS 不提供手工取消；撤销发布不算取消。</text>
+<rect x="1990" y="74" width="16" height="16" rx="4" fill="#009100"/>
+<text x="2014" y="88" font-size="17" fill="#3B3E3B" font-weight="400" text-anchor="start">可取消/可处理</text>
+<rect x="2195" y="74" width="16" height="16" rx="4" fill="#B8860B"/>
+<text x="2219" y="88" font-size="17" fill="#3B3E3B" font-weight="400" text-anchor="start">有条件</text>
+<rect x="2400" y="74" width="16" height="16" rx="4" fill="#B91919"/>
+<text x="2424" y="88" font-size="17" fill="#3B3E3B" font-weight="400" text-anchor="start">不可取消</text>
+<rect x="30" y="130" width="2540" height="64" rx="8" fill="#1F2937"/>
+<text x="48" y="171" font-size="20" fill="#FFFFFF" font-weight="700" text-anchor="start">阶段 / 状态</text>
+<text x="518" y="171" font-size="20" fill="#FFFFFF" font-weight="700" text-anchor="start">上游下发单（仅上游取消）</text>
+<text x="1038" y="171" font-size="20" fill="#FFFFFF" font-weight="700" text-anchor="start">手工建单（OMS）</text>
+<text x="1628" y="171" font-size="20" fill="#FFFFFF" font-weight="700" text-anchor="start">TMS 执行侧</text>
+<text x="2128" y="171" font-size="20" fill="#FFFFFF" font-weight="700" text-anchor="start">结果 / 拒绝码</text>
+<rect x="30" y="194" width="2540" height="100" fill="#E9FAEB" stroke="#E6E6E5" stroke-width="1"/>
+<rect x="30" y="194" width="8" height="100" fill="#009100"/>
+<line x1="500" y1="194" x2="500" y2="294" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1020" y1="194" x2="1020" y2="294" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1610" y1="194" x2="1610" y2="294" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="2110" y1="194" x2="2110" y2="294" stroke="#E6E6E5" stroke-width="1"/>
+<text x="52" y="232" font-size="21" fill="#0A0E0A" font-weight="700" text-anchor="start"><tspan x="52" dy="0">池单未下发</tspan><tspan x="52" dy="28">（待校验/校验失败/下发失败）</tspan></text>
+<text x="516" y="226" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="516" dy="0">来源接口统一取消</tspan><tspan x="516" dy="25">（TWD action=C）</tspan><tspan x="516" dy="25">未生成订单→池单作废</tspan></text>
+<text x="1036" y="226" font-size="18" fill="#3B3E3B" font-weight="500" text-anchor="start"><tspan x="1036" dy="0">—（OMS 不手工取消）</tspan><tspan x="1036" dy="25">作废属数据退回</tspan></text>
+<text x="1626" y="226" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="1626" dy="0">—</tspan></text>
+<text x="2124" y="226" font-size="16" fill="#3B3E3B" font-weight="600" text-anchor="start"><tspan x="2124" dy="0">池单已作废/退回</tspan><tspan x="2124" dy="23">同键重推按新池单</tspan></text>
+<rect x="30" y="294" width="2540" height="100" fill="#FFFFFF" stroke="#E6E6E5" stroke-width="1"/>
+<rect x="30" y="294" width="8" height="100" fill="#009100"/>
+<line x1="500" y1="294" x2="500" y2="394" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1020" y1="294" x2="1020" y2="394" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1610" y1="294" x2="1610" y2="394" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="2110" y1="294" x2="2110" y2="394" stroke="#E6E6E5" stroke-width="1"/>
+<text x="52" y="332" font-size="21" fill="#0A0E0A" font-weight="700" text-anchor="start"><tspan x="52" dy="0">OMS 新建</tspan></text>
+<text x="516" y="326" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="516" dy="0">来源接口取消</tspan></text>
+<text x="1036" y="326" font-size="18" fill="#3B3E3B" font-weight="500" text-anchor="start"><tspan x="1036" dy="0">取消订单</tspan></text>
+<text x="1626" y="326" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="1626" dy="0">—</tspan></text>
+<text x="2124" y="326" font-size="16" fill="#3B3E3B" font-weight="600" text-anchor="start"><tspan x="2124" dy="0">已取消（终态）</tspan></text>
+<rect x="30" y="394" width="2540" height="100" fill="#E9FAEB" stroke="#E6E6E5" stroke-width="1"/>
+<rect x="30" y="394" width="8" height="100" fill="#009100"/>
+<line x1="500" y1="394" x2="500" y2="494" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1020" y1="394" x2="1020" y2="494" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1610" y1="394" x2="1610" y2="494" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="2110" y1="394" x2="2110" y2="494" stroke="#E6E6E5" stroke-width="1"/>
+<text x="52" y="432" font-size="21" fill="#0A0E0A" font-weight="700" text-anchor="start"><tspan x="52" dy="0">OMS 待发布</tspan></text>
+<text x="516" y="426" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="516" dy="0">来源接口取消</tspan></text>
+<text x="1036" y="426" font-size="18" fill="#3B3E3B" font-weight="500" text-anchor="start"><tspan x="1036" dy="0">取消订单</tspan></text>
+<text x="1626" y="426" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="1626" dy="0">—</tspan></text>
+<text x="2124" y="426" font-size="16" fill="#3B3E3B" font-weight="600" text-anchor="start"><tspan x="2124" dy="0">已取消（终态）</tspan></text>
+<rect x="30" y="494" width="2540" height="100" fill="#FFFFFF" stroke="#E6E6E5" stroke-width="1"/>
+<rect x="30" y="494" width="8" height="100" fill="#009100"/>
+<line x1="500" y1="494" x2="500" y2="594" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1020" y1="494" x2="1020" y2="594" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1610" y1="494" x2="1610" y2="594" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="2110" y1="494" x2="2110" y2="594" stroke="#E6E6E5" stroke-width="1"/>
+<text x="52" y="532" font-size="21" fill="#0A0E0A" font-weight="700" text-anchor="start"><tspan x="52" dy="0">OMS 发布失败</tspan></text>
+<text x="516" y="526" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="516" dy="0">来源接口取消</tspan></text>
+<text x="1036" y="526" font-size="18" fill="#3B3E3B" font-weight="500" text-anchor="start"><tspan x="1036" dy="0">取消订单</tspan></text>
+<text x="1626" y="526" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="1626" dy="0">—</tspan></text>
+<text x="2124" y="526" font-size="16" fill="#3B3E3B" font-weight="600" text-anchor="start"><tspan x="2124" dy="0">已取消（终态）</tspan></text>
+<rect x="30" y="594" width="2540" height="100" fill="#FAF6EA" stroke="#E6E6E5" stroke-width="1"/>
+<rect x="30" y="594" width="8" height="100" fill="#B8860B"/>
+<line x1="500" y1="594" x2="500" y2="694" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1020" y1="594" x2="1020" y2="694" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1610" y1="594" x2="1610" y2="694" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="2110" y1="594" x2="2110" y2="694" stroke="#E6E6E5" stroke-width="1"/>
+<text x="52" y="632" font-size="21" fill="#0A0E0A" font-weight="700" text-anchor="start"><tspan x="52" dy="0">已发布 / TMS 待配载</tspan></text>
+<text x="516" y="626" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="516" dy="0">来源接口取消</tspan><tspan x="516" dy="25">→ 撤销发布 → 计划取消</tspan></text>
+<text x="1036" y="626" font-size="18" fill="#3B3E3B" font-weight="500" text-anchor="start"><tspan x="1036" dy="0">撤销发布</tspan><tspan x="1036" dy="25">→ 取消订单</tspan></text>
+<text x="1626" y="626" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="1626" dy="0">响应撤销发布</tspan><tspan x="1626" dy="25">计划已取消/摘行</tspan></text>
+<text x="2124" y="626" font-size="16" fill="#3B3E3B" font-weight="600" text-anchor="start"><tspan x="2124" dy="0">订单已取消</tspan><tspan x="2124" dy="23">CANCEL_DOWNSTREAM_EXECUTED</tspan></text>
+<rect x="30" y="694" width="2540" height="100" fill="#FFFFFF" stroke="#E6E6E5" stroke-width="1"/>
+<rect x="30" y="694" width="8" height="100" fill="#B8860B"/>
+<line x1="500" y1="694" x2="500" y2="794" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1020" y1="694" x2="1020" y2="794" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1610" y1="694" x2="1610" y2="794" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="2110" y1="694" x2="2110" y2="794" stroke="#E6E6E5" stroke-width="1"/>
+<text x="52" y="732" font-size="21" fill="#0A0E0A" font-weight="700" text-anchor="start"><tspan x="52" dy="0">部分/已配载 / 任务待接单</tspan></text>
+<text x="516" y="726" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="516" dy="0">来源接口取消</tspan><tspan x="516" dy="25">→ 取消配载 → 撤销发布 → 取消</tspan></text>
+<text x="1036" y="726" font-size="18" fill="#3B3E3B" font-weight="500" text-anchor="start"><tspan x="1036" dy="0">取消配载</tspan><tspan x="1036" dy="25">→ 撤销发布 → 取消</tspan></text>
+<text x="1626" y="726" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="1626" dy="0">取消配载（整任务）</tspan><tspan x="1626" dy="25">车辆空闲/预约联动</tspan></text>
+<text x="2124" y="726" font-size="16" fill="#3B3E3B" font-weight="600" text-anchor="start"><tspan x="2124" dy="0">任务已取消</tspan><tspan x="2124" dy="23">TWD_CANCEL_AFTER_TASK</tspan></text>
+<rect x="30" y="794" width="2540" height="100" fill="#F8E8E8" stroke="#E6E6E5" stroke-width="1"/>
+<rect x="30" y="794" width="8" height="100" fill="#B91919"/>
+<line x1="500" y1="794" x2="500" y2="894" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1020" y1="794" x2="1020" y2="894" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1610" y1="794" x2="1610" y2="894" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="2110" y1="794" x2="2110" y2="894" stroke="#E6E6E5" stroke-width="1"/>
+<text x="52" y="832" font-size="21" fill="#0A0E0A" font-weight="700" text-anchor="start"><tspan x="52" dy="0">待提货（司机已接单）</tspan></text>
+<text x="516" y="826" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="516" dy="0">拒绝</tspan></text>
+<text x="1036" y="826" font-size="18" fill="#3B3E3B" font-weight="500" text-anchor="start"><tspan x="1036" dy="0">不能取消</tspan></text>
+<text x="1626" y="826" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="1626" dy="0">不能取消</tspan></text>
+<text x="2124" y="826" font-size="16" fill="#B91919" font-weight="600" text-anchor="start"><tspan x="2124" dy="0">CANCEL_AFTER_ACCEPTED</tspan></text>
+<rect x="30" y="894" width="2540" height="100" fill="#FFFFFF" stroke="#E6E6E5" stroke-width="1"/>
+<rect x="30" y="894" width="8" height="100" fill="#B91919"/>
+<line x1="500" y1="894" x2="500" y2="994" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1020" y1="894" x2="1020" y2="994" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1610" y1="894" x2="1610" y2="994" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="2110" y1="894" x2="2110" y2="994" stroke="#E6E6E5" stroke-width="1"/>
+<text x="52" y="932" font-size="21" fill="#0A0E0A" font-weight="700" text-anchor="start"><tspan x="52" dy="0">运输中</tspan></text>
+<text x="516" y="926" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="516" dy="0">不能</tspan></text>
+<text x="1036" y="926" font-size="18" fill="#3B3E3B" font-weight="500" text-anchor="start"><tspan x="1036" dy="0">不能取消</tspan></text>
+<text x="1626" y="926" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="1626" dy="0">可撤销提货</tspan><tspan x="1626" dy="25">（回待提货）</tspan></text>
+<text x="2124" y="926" font-size="16" fill="#B91919" font-weight="600" text-anchor="start"><tspan x="2124" dy="0">CANCEL_IN_TRANSIT</tspan></text>
+<rect x="30" y="994" width="2540" height="100" fill="#F8E8E8" stroke="#E6E6E5" stroke-width="1"/>
+<rect x="30" y="994" width="8" height="100" fill="#B91919"/>
+<line x1="500" y1="994" x2="500" y2="1094" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1020" y1="994" x2="1020" y2="1094" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1610" y1="994" x2="1610" y2="1094" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="2110" y1="994" x2="2110" y2="1094" stroke="#E6E6E5" stroke-width="1"/>
+<text x="52" y="1032" font-size="21" fill="#0A0E0A" font-weight="700" text-anchor="start"><tspan x="52" dy="0">已签收</tspan></text>
+<text x="516" y="1026" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="516" dy="0">不能</tspan></text>
+<text x="1036" y="1026" font-size="18" fill="#3B3E3B" font-weight="500" text-anchor="start"><tspan x="1036" dy="0">不能取消</tspan></text>
+<text x="1626" y="1026" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="1626" dy="0">可撤销签收</tspan><tspan x="1626" dy="25">（未结案/未结算）</tspan></text>
+<text x="2124" y="1026" font-size="16" fill="#B91919" font-weight="600" text-anchor="start"><tspan x="2124" dy="0">CANCEL_SIGNED</tspan></text>
+<rect x="30" y="1094" width="2540" height="100" fill="#FFFFFF" stroke="#E6E6E5" stroke-width="1"/>
+<rect x="30" y="1094" width="8" height="100" fill="#B91919"/>
+<line x1="500" y1="1094" x2="500" y2="1194" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1020" y1="1094" x2="1020" y2="1194" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1610" y1="1094" x2="1610" y2="1194" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="2110" y1="1094" x2="2110" y2="1194" stroke="#E6E6E5" stroke-width="1"/>
+<text x="52" y="1132" font-size="21" fill="#0A0E0A" font-weight="700" text-anchor="start"><tspan x="52" dy="0">待回单</tspan></text>
+<text x="516" y="1126" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="516" dy="0">不能</tspan></text>
+<text x="1036" y="1126" font-size="18" fill="#3B3E3B" font-weight="500" text-anchor="start"><tspan x="1036" dy="0">不能取消</tspan></text>
+<text x="1626" y="1126" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="1626" dy="0">等待回单回传</tspan></text>
+<text x="2124" y="1126" font-size="16" fill="#B91919" font-weight="600" text-anchor="start"><tspan x="2124" dy="0">CANCEL_PENDING_RECEIPT</tspan></text>
+<rect x="30" y="1194" width="2540" height="100" fill="#F8E8E8" stroke="#E6E6E5" stroke-width="1"/>
+<rect x="30" y="1194" width="8" height="100" fill="#B91919"/>
+<line x1="500" y1="1194" x2="500" y2="1294" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1020" y1="1194" x2="1020" y2="1294" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1610" y1="1194" x2="1610" y2="1294" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="2110" y1="1194" x2="2110" y2="1294" stroke="#E6E6E5" stroke-width="1"/>
+<text x="52" y="1232" font-size="21" fill="#0A0E0A" font-weight="700" text-anchor="start"><tspan x="52" dy="0">已完成</tspan></text>
+<text x="516" y="1226" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="516" dy="0">不能</tspan></text>
+<text x="1036" y="1226" font-size="18" fill="#3B3E3B" font-weight="500" text-anchor="start"><tspan x="1036" dy="0">不能取消</tspan></text>
+<text x="1626" y="1226" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="1626" dy="0">可回单撤销</tspan><tspan x="1626" dy="25">（→待回单）</tspan></text>
+<text x="2124" y="1226" font-size="16" fill="#B91919" font-weight="600" text-anchor="start"><tspan x="2124" dy="0">CANCEL_COMPLETED</tspan></text>
+<rect x="30" y="1294" width="2540" height="100" fill="#FFFFFF" stroke="#E6E6E5" stroke-width="1"/>
+<rect x="30" y="1294" width="8" height="100" fill="#B91919"/>
+<line x1="500" y1="1294" x2="500" y2="1394" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1020" y1="1294" x2="1020" y2="1394" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="1610" y1="1294" x2="1610" y2="1394" stroke="#E6E6E5" stroke-width="1"/>
+<line x1="2110" y1="1294" x2="2110" y2="1394" stroke="#E6E6E5" stroke-width="1"/>
+<text x="52" y="1332" font-size="21" fill="#0A0E0A" font-weight="700" text-anchor="start"><tspan x="52" dy="0">已关闭 / 已结算</tspan></text>
+<text x="516" y="1326" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="516" dy="0">不能</tspan></text>
+<text x="1036" y="1326" font-size="18" fill="#3B3E3B" font-weight="500" text-anchor="start"><tspan x="1036" dy="0">不能取消</tspan></text>
+<text x="1626" y="1326" font-size="18" fill="#3B3E3B" font-weight="400" text-anchor="start"><tspan x="1626" dy="0">已结算更正走冲销（二期）</tspan></text>
+<text x="2124" y="1326" font-size="16" fill="#B91919" font-weight="600" text-anchor="start"><tspan x="2124" dy="0">CANCEL_CLOSED</tspan><tspan x="2124" dy="23">CANCEL_SETTLED</tspan></text>
+<rect x="30" y="1416" width="1470" height="238" rx="10" fill="#FFFFFF" stroke="#E6E6E5"/>
+<rect x="30" y="1416" width="8" height="238" rx="4" fill="#009100"/>
+<text x="56" y="1452" font-size="23" fill="#0A0E0A" font-weight="700" text-anchor="start">关键决议</text>
+<text x="58" y="1492" font-size="17" fill="#3B3E3B" font-weight="400" text-anchor="start">1. 上游取消：各来源接口统一取消（TWD action=C 等），不做通用取消接口。</text>
+<text x="58" y="1523" font-size="17" fill="#3B3E3B" font-weight="400" text-anchor="start">2. 取消权：手工建单归 OMS；上游下发单归上游；TMS 不做订单取消。</text>
+<text x="58" y="1554" font-size="17" fill="#3B3E3B" font-weight="400" text-anchor="start">3. 粒度：仅整单/整任务；按行、按箱、按数量部分取消一律拒收。</text>
+<text x="58" y="1585" font-size="17" fill="#3B3E3B" font-weight="400" text-anchor="start">4. 司机接单后（待提货及以后）：任何来源均不可取消；退回走异常/退货。</text>
+<text x="58" y="1616" font-size="17" fill="#3B3E3B" font-weight="400" text-anchor="start">5. 撤销发布不算取消，OMS 可执行；已结算不可取消，冲销二期。</text>
+<rect x="1530" y="1416" width="1040" height="238" rx="10" fill="#FFFFFF" stroke="#E6E6E5"/>
+<rect x="1530" y="1416" width="8" height="238" rx="4" fill="#2261DD"/>
+<text x="1556" y="1452" font-size="23" fill="#0A0E0A" font-weight="700" text-anchor="start">下游通知与边界</text>
+<text x="1556" y="1492" font-size="17" fill="#3B3E3B" font-weight="400" text-anchor="start">OMS → TMS：I-OM-02 单订单撤销推送（撤销发布成功）。</text>
+<text x="1556" y="1523" font-size="17" fill="#3B3E3B" font-weight="400" text-anchor="start">TMS → SRM：PICKUP_TASK_CANCELLED（仅执行侧任务/计划取消）。</text>
+<text x="1556" y="1554" font-size="17" fill="#3B3E3B" font-weight="400" text-anchor="start">ASN：由 SRM 据任务创建，任务取消后由 SRM 自行取消对应 ASN。</text>
+<text x="1556" y="1585" font-size="17" fill="#3B3E3B" font-weight="400" text-anchor="start">预约：任务取消且关联任务全部取消，预约自动置已取消（R-TM125）。</text>
+<text x="1556" y="1616" font-size="17" fill="#3B3E3B" font-weight="400" text-anchor="start">BMS：已结算为终态，不因订单取消回退；更正走冲销（Q14）。</text>
+<text x="40" y="1726" font-size="15" fill="#9D9F9D" font-weight="400" text-anchor="start">依据：矩阵-订单取消与逆向处理 V1.1 · PRD-OM-001 V1.58 · PRD-OM-007 V1.7 · PRD-TM-002 V1.40 · PRD-TM-003 V1.27 · PRD-BM-002 V1.7</text>
+</svg>

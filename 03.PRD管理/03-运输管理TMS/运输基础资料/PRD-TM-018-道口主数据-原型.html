@@ -252,6 +252,40 @@
   .sb-item { min-height:30px; font-size:13.5px; }
   .sb-item.nav { cursor:pointer; }
   .sb-item.nav:hover { background:var(--line-soft); color:var(--brand); }
+
+  /* ===== P10 二维码打印 ===== */
+  .qr-sheet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .qr-card { display: flex; gap: 16px; align-items: center; padding: 16px; background: #fff;
+             border: 1px solid var(--line); border-radius: var(--radius); break-inside: avoid; }
+  .qr-img { width: 128px; height: 128px; flex: 0 0 128px; }
+  .qr-img svg { display: block; width: 100%; height: 100%; }
+  .qr-info { flex: 1; min-width: 0; }
+  .qr-brand { font-size: 11px; color: var(--muted); letter-spacing: .5px; }
+  .qr-dock { font-family: "SF Mono", Consolas, monospace; font-size: 22px; font-weight: 700;
+             color: var(--ink); line-height: 1.25; margin-top: 2px; word-break: break-all; }
+  .qr-dockname { font-size: 13px; color: var(--sub); }
+  .qr-line { font-size: 12px; color: var(--sub); margin-top: 3px; }
+  .qr-tip { font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 6px; padding-top: 6px;
+            border-top: 1px dashed var(--line); }
+  .qr-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+  /* ===== 打印：仅输出 P10 打印卡片（A4，两列） ===== */
+  @media print {
+    body.qr-mode { background: #fff; }
+    body.qr-mode .proto-bar, body.qr-mode .sidebar, body.qr-mode .topbar,
+    body.qr-mode .no-print, body.qr-mode #screen-p10 > .card, body.qr-mode #toast { display: none !important; }
+    body.qr-mode .app { display: block; min-height: 0; }
+    body.qr-mode .main { display: block; }
+    body.qr-mode .content { padding: 0; }
+    body.qr-mode .content > section { display: none !important; }
+    body.qr-mode #screen-p10 { display: block !important; }
+    body.qr-mode .qr-sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8mm 6mm; padding: 0; }
+    body.qr-mode .qr-card { padding: 5mm; gap: 5mm; border: 1px solid #333 !important; box-shadow: none !important;
+                            break-inside: avoid; page-break-inside: avoid; }
+    body.qr-mode .qr-img { width: 34mm; height: 34mm; flex-basis: 34mm; }
+    body.qr-mode .qr-tip { border-top-color: #999; }
+  }
+  @page { size: A4 portrait; margin: 10mm; }
 </style>
 </head>
 
@@ -260,12 +294,13 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-018 道口主数据 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 基础资料-道口 · V1.3（草稿） · 实现 P1/P2/P3/P9 + D1~D2，按钮 B01~B04、B07~B10、B13~B16 与规则 R-MD119~R-MD123、R-MD143 以模拟数据实现 · 状态字段（DICT-063，预约业务事件驱动）· 是否紧急（自动匹配排除、仅手工指定），可点击体验</div>
+    <div class="pb-sub">运输管理 TMS · 基础资料-道口 · V1.5（草稿） · 实现 P1/P2/P3/P10/P9 + D1~D2，按钮 B01~B08、B13~B18 与规则 R-MD119~R-MD123、R-MD143~R-MD145 以模拟数据实现 · 状态字段（DICT-063：空闲/占用/停用，扫码绑定/释放驱动）· 是否紧急（自动匹配排除、仅手工指定）· 二维码打印（内容=道口唯一标识，支持单个/批量），可点击体验</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 道口列表</button>
     <button class="ptab" data-k="p2">P2 表单弹窗</button>
     <button class="ptab" data-k="p3">P3 道口详情</button>
+    <button class="ptab" data-k="p10">P10 二维码打印</button>
     <button class="ptab" data-k="p9">P9 按钮关系总览</button>
   </div>
 </div>
@@ -372,7 +407,7 @@
     <div class="topbar">
       <div class="page-head">
         <span class="page-title">道口主数据</span>
-        <span class="page-sub">运输管理 / 基础资料 / 道口 · 维护道口与月台的绑定关系 · 状态由预约业务事件驱动（DICT-063）</span>
+        <span class="page-sub">运输管理 / 基础资料 / 道口 · 维护道口与月台的绑定关系 · 状态由扫码绑定/释放与PC释放驱动（DICT-063）</span>
       </div>
       <div class="user-chip"><div class="ava">张</div>主数据管理员 · 张三</div>
     </div>
@@ -392,7 +427,7 @@
               <div class="qitem"><div class="qlabel">是否启用</div>
                 <select class="sel" id="q-enabled"><option>全部</option><option>是</option><option>否</option></select></div>
               <div class="qitem"><div class="qlabel">状态</div>
-                <select class="sel" id="q-status"><option>全部</option><option>空闲</option><option>占用</option><option>停用</option><option>预约</option></select></div>
+                <select class="sel" id="q-status"><option>全部</option><option>空闲</option><option>占用</option><option>停用</option></select></div>
               <div class="qitem"><div class="qlabel">是否紧急</div>
                 <select class="sel" id="q-urgent"><option>全部</option><option>是</option><option>否</option></select></div>
               <div class="qitem"><div class="qlabel">创建时间</div>
@@ -413,13 +448,15 @@
             <span class="sep"></span>
             <button class="btn" onclick="tb('enable')">启用</button>
             <button class="btn" onclick="tb('disable')">停用</button>
+            <span class="sep"></span>
+            <button class="btn" onclick="tb('qrcode')">打印二维码</button>
           </div>
           <table class="stripe">
             <thead>
               <tr>
                 <th class="c-check"><input type="checkbox" id="ck-all"></th>
                 <th>工厂编码</th><th>月台编码</th><th>月台名称</th><th>道口编码</th><th>道口名称</th><th>优先级</th><th>是否紧急</th><th>地址名称</th>
-                <th>是否启用</th><th>状态</th><th>最后更新时间</th><th style="width:180px">操作</th>
+                <th>是否启用</th><th>状态</th><th>最后更新时间</th><th style="width:230px">操作</th>
               </tr>
             </thead>
             <tbody id="p1-tbody"></tbody>
@@ -469,7 +506,7 @@
                 <div class="fctrl">
                   <label class="radio"><input type="radio" name="f-urgent" value="否" checked onchange="markDirty()">否</label>
                   <label class="radio"><input type="radio" name="f-urgent" value="是" onchange="markDirty()">是</label>
-                  <div class="hint">紧急/应急道口：系统自动匹配不分配，仅由调度在预约工作台手工指定（R-MD143/R-TM149）</div></div></div>
+                  <div class="hint">紧急/应急道口：系统自动匹配不分配，仅由基地物流在 PC 端手工指定（R-MD143/R-TM149）</div></div></div>
               <div class="fitem"><div class="flabel">工厂编码</div>
                 <div class="fctrl"><input class="txt" id="f-fact" readonly placeholder="选择月台后自动带出"></div></div>
               <div class="fitem"><div class="flabel">地址名称</div>
@@ -481,7 +518,7 @@
                   <div class="hint">停用后入厂协同不可选择该道口，状态同步锁定「停用」（R-MD121/R-MD123）</div></div></div>
               <div class="fitem"><div class="flabel">状态</div>
                 <div class="fctrl"><input class="txt" id="f-status" readonly>
-                <div class="hint">系统按预约业务事件更新（预约生成/改约→预约、到场→占用、完成/取消/爽约→空闲），只读不可修改（R-MD123）</div></div></div>
+                <div class="hint">系统按扫码绑定/释放与PC释放更新（绑定→占用、释放→空闲），只读不可修改（R-MD123）</div></div></div>
             </div>
             </div>
           </div>
@@ -513,6 +550,25 @@
         </div>
       </section>
 
+      <!-- ═══════════ P10 二维码打印 ═══════════ -->
+      <section id="screen-p10" class="hidden">
+        <div class="card no-print">
+          <div class="card-h">
+            <span id="p10-title">二维码打印预览</span>
+            <span class="muted" style="font-weight:400;font-size:11px">二维码内容＝道口唯一标识 · 司机扫码绑定并占用实际道口</span>
+            <span style="flex:1"></span>
+            <button class="btn primary sm" onclick="printQr()">打 印</button>
+            <button class="btn sm" onclick="switchScreen('p1')">返 回列表</button>
+          </div>
+          <div class="card-b">
+            <div class="note-strip" style="font-size:13px">
+              <b>打印说明：</b>卡片二维码内容为<b>道口唯一标识</b>，每个道口二维码不同，打印后张贴于对应道口。司机到达道口后扫码：系统校验有效预约并<b>绑定、占用实际道口</b>；<b>再次扫码解绑</b>；未扫码时由基地物流 PC 释放或任务结束兜底。停用道口不生成二维码（R-MD144）；实际道口与建议道口不一致时仅允许同月台换道口（R-MD145）。
+            </div>
+          </div>
+        </div>
+        <div class="qr-sheet" id="p10-sheet"></div>
+      </section>
+
       <!-- ═══════════ P9 按钮—弹窗关系总览 ═══════════ -->
       <section id="screen-p9" class="hidden">
         <div class="card">
@@ -526,7 +582,7 @@
                 </marker>
               </defs>
 
-              <rect x="30" y="60" width="330" height="380" rx="10" fill="#ffffff" stroke="#E6E6E5"/>
+              <rect x="30" y="60" width="330" height="392" rx="10" fill="#ffffff" stroke="#E6E6E5"/>
               <text x="50" y="92" font-size="15" font-weight="800" fill="#0A0E0A">P1 道口列表（主界面）</text>
               <text x="50" y="112" font-size="11" fill="#9D9F9D">查询条件区 + 工具栏 + 列表（含行内操作列）+ 分页</text>
               <line x1="30" y1="126" x2="360" y2="126" stroke="#F8F7F7"/>
@@ -537,6 +593,7 @@
                 <rect x="50" y="186" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="203" fill="#007400" font-weight="700">删除 B03</text>
                 <rect x="50" y="216" width="118" height="26" rx="5" fill="#F8F8F8" stroke="#E6E6E5"/><text x="109" y="233" fill="#9D9F9D" font-weight="700">启用 B07</text>
                 <rect x="50" y="246" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="263" fill="#007400" font-weight="700">停用 B08</text>
+                <rect x="50" y="276" width="118" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="109" y="293" fill="#2261DD" font-weight="700">打印二维码 B05</text>
               </g>
 
               <text x="50" y="340" font-size="11" fill="#9D9F9D">列表行内操作列（每行）</text>
@@ -545,6 +602,7 @@
                 <rect x="180" y="348" width="118" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="239" y="365" font-size="12" fill="#2261DD" font-weight="700">编辑 B02</text>
                 <rect x="50" y="378" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="395" font-size="12" fill="#007400" font-weight="700">删除 B03</text>
                 <rect x="180" y="378" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="239" y="395" font-size="11" fill="#007400" font-weight="700">停用/启用 B07·B08</text>
+                <rect x="50" y="408" width="118" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="109" y="425" font-size="12" fill="#2261DD" font-weight="700">二维码 B06</text>
               </g>
 
               <rect x="720" y="36" width="370" height="86" rx="10" fill="#FAF6EA" stroke="#E0C98F"/>
@@ -568,6 +626,10 @@
                 <text x="1070" y="335">← 停用 B08（工具栏/行内）</text>
               </g>
 
+              <rect x="720" y="386" width="370" height="56" rx="10" fill="#E9FAEB" stroke="#009100"/>
+              <text x="740" y="410" font-size="14" font-weight="800" fill="#007400">P10 二维码打印预览（打印卡片）</text>
+              <text x="740" y="428" font-size="11" fill="#3B3E3B">二维码内容=道口唯一标识；支持单个/批量打印；卡片张贴于对应道口</text>
+
               <g fill="none" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)">
                 <path d="M168 169 C 430 169, 470 70, 714 70"/>
                 <path d="M168 199 C 430 199, 470 275, 714 275"/>
@@ -576,16 +638,18 @@
                 <path d="M298 361 C 450 361, 470 90, 714 90"/>
                 <path d="M168 391 C 430 391, 470 275, 714 275"/>
                 <path d="M298 391 C 450 391, 470 335, 714 335"/>
+                <path d="M168 289 C 430 289, 470 414, 714 414"/>
+                <path d="M168 421 C 430 421, 470 421, 714 421"/>
               </g>
 
               <rect x="30" y="470" width="1060" height="70" rx="8" fill="#F8F8F8" stroke="#E6E6E5"/>
               <text x="50" y="498" font-size="11.5" fill="#3B3E3B">虚线箭头 = 单击按钮后打开目标弹窗/页面（本原型中均可实际点击体验）</text>
-              <text x="50" y="520" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗：P1【启用 B07】；P2【保存 B09 / 取消 B10】；P3【编辑 B13 / 返回 B14】；弹窗内【确认 B15/B16】</text>
+              <text x="50" y="520" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗：P1【启用 B07】；P2【保存 B09 / 取消 B10】；P3【编辑 B13 / 返回 B14】；P10【打印 B17 / 返回 B18】；弹窗内【确认 B15/B16】</text>
             </svg>
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2（单区基本信息），先选月台并自动带出工厂/地址，再维护道口编码、名称、优先级与是否启用；保存校验：道口编码唯一（R-MD119）、月台必选且须启用（R-MD119）、优先级 1~999（R-MD120）。规则演示数据：GT-0001/GT-0004 已被预约引用（删除触发 R-MD122）；GT-0008 为停用状态；GT-0001/GT-0007 为紧急道口（是否紧急=是）——系统自动匹配不分配、仅支持预约工作台手工指定（R-MD143/R-TM149）。<br><b>状态（DICT-063/R-MD123）：</b>状态由预约业务事件驱动、主数据侧只读——GT-0001「占用」（预约已到场作业中）、GT-0003/GT-0006「预约」（已预约未到场）、其余启用道口「空闲」、GT-0008「停用」；停用道口状态锁定「停用」，重新启用后按在途预约恢复（演示置空闲）；P1 可按状态筛选。
+          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用 / 二维码】，直接对该行执行；工具栏提供新增、删除、启用、停用，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2（单区基本信息），先选月台并自动带出工厂/地址，再维护道口编码、名称、优先级与是否启用；保存校验：道口编码唯一（R-MD119）、月台必选且须启用（R-MD119）、优先级 1~999（R-MD120）。规则演示数据：GT-0001/GT-0004 已被预约引用（删除触发 R-MD122）；GT-0008 为停用状态；GT-0001/GT-0007 为紧急道口（是否紧急=是）——系统自动匹配不分配、仅支持预约工作台手工指定（R-MD143/R-TM149）。<br><b>状态（DICT-063/R-MD123）：</b>状态由预约业务事件驱动、主数据侧只读——GT-0001「占用」（扫码绑定作业中）、GT-0003/GT-0006「空闲」、其余启用道口「空闲」、GT-0008「停用」；停用道口状态锁定「停用」，重新启用后按在途预约恢复（演示置空闲）；P1 可按状态筛选。<br><b>二维码打印（B05/B06/B17/B18，R-MD144/R-MD145）：</b>P1 行内【二维码】打印单条，工具栏【打印二维码】批量打印已勾选道口；进入 P10 打印预览，二维码内容=道口唯一标识，按 A4 两列输出可张贴卡片（打印时隐藏界面、仅输出卡片）。预览卡片可点【模拟扫码】体验：有有效预约的道口首次扫码→绑定实际道口并占用，再次扫码→解绑回空闲，PC释放/任务结束→兜底解绑；无有效预约或已停用道口扫码给出校验提示。
         </div>
       </section>
 
@@ -662,6 +726,216 @@ function getRadio(name){ const r = document.querySelector(`input[name="${name}"]
 function setRadio(name, v){ $$(`input[name="${name}"]`).forEach(r => r.checked = r.value === v); }
 function toggleAll(src, tbodySel){ $$(tbodySel + ' .row-check').forEach(c => c.checked = src.checked); }
 
+/* ================= 二维码编码器（纯 JS，零外部依赖，纠错等级 M） ================= */
+const QR = (function(){
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  (function(){
+    let x = 1;
+    for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11D; }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  })();
+  const mul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+
+  /* 纠错等级 M：每块纠错码字数 / [块数, 每块数据码字数] */
+  const EC_M = {
+    1: [10, [[1,16]]], 2: [16, [[1,28]]], 3: [26, [[1,44]]], 4: [18, [[2,32]]],
+    5: [24, [[2,43]]], 6: [16, [[4,27]]], 7: [18, [[4,31]]], 8: [22, [[2,38],[2,39]]],
+    9: [22, [[3,36],[2,37]]], 10: [26, [[4,43],[1,44]]]
+  };
+  const ALIGN = { 1:[], 2:[6,18], 3:[6,22], 4:[6,26], 5:[6,30], 6:[6,34], 7:[6,22,38], 8:[6,24,42], 9:[6,26,46], 10:[6,28,50] };
+  const dataCap = v => EC_M[v][1].reduce((s, g) => s + g[0] * g[1], 0);
+
+  function genPoly(deg){
+    let p = [1];
+    for (let i = 0; i < deg; i++) {
+      const n = new Array(p.length + 1).fill(0);
+      for (let j = 0; j < p.length; j++) { n[j] ^= p[j]; n[j + 1] ^= mul(p[j], EXP[i]); }
+      p = n;
+    }
+    return p;
+  }
+  function rsEncode(data, ecLen){
+    const g = genPoly(ecLen), rem = new Array(ecLen).fill(0);
+    for (const b of data) {
+      const f = b ^ rem[0];
+      rem.shift(); rem.push(0);
+      if (f) for (let i = 0; i < ecLen; i++) rem[i] ^= mul(g[i + 1], f);
+    }
+    return rem;
+  }
+  function pickVersion(n){
+    for (let v = 1; v <= 10; v++) {
+      const cc = v < 10 ? 8 : 16;
+      if (4 + cc + n * 8 <= dataCap(v) * 8) return v;
+    }
+    throw new Error('内容过长，无法生成二维码');
+  }
+  function dataCodewords(bytes, v){
+    const cap = dataCap(v), bits = [];
+    const push = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+    push(4, 4); push(bytes.length, v < 10 ? 8 : 16);
+    bytes.forEach(b => push(b, 8));
+    for (let i = 0; i < 4 && bits.length < cap * 8; i++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    const out = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let w = 0; for (let j = 0; j < 8; j++) w = (w << 1) | bits[i + j];
+      out.push(w);
+    }
+    for (let i = 0; out.length < cap; i++) out.push(i % 2 ? 0x11 : 0xEC);
+    return out;
+  }
+  function interleave(data, v){
+    const cfg = EC_M[v], ecLen = cfg[0], groups = cfg[1], dbs = [], ebs = [];
+    let p = 0;
+    for (const g of groups) for (let i = 0; i < g[0]; i++) {
+      const blk = data.slice(p, p + g[1]); p += g[1];
+      dbs.push(blk); ebs.push(rsEncode(blk, ecLen));
+    }
+    const out = [], maxD = Math.max.apply(null, dbs.map(b => b.length));
+    for (let i = 0; i < maxD; i++) for (const b of dbs) if (i < b.length) out.push(b[i]);
+    for (let i = 0; i < ecLen; i++) for (const b of ebs) out.push(b[i]);
+    return out;
+  }
+  const maskFn = (m, r, c) => [
+    (r + c) % 2 === 0,
+    r % 2 === 0,
+    c % 3 === 0,
+    (r + c) % 3 === 0,
+    (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+    (r * c) % 2 + (r * c) % 3 === 0,
+    ((r * c) % 2 + (r * c) % 3) % 2 === 0,
+    ((r + c) % 2 + (r * c) % 3) % 2 === 0
+  ][m];
+
+  function formatBits(mask){ // 纠错等级 M = 00
+    const data = mask;
+    let rem = data << 10;
+    for (let i = 14; i >= 10; i--) if ((rem >> i) & 1) rem ^= 0x537 << (i - 10);
+    return ((data << 10) | rem) ^ 0x5412;
+  }
+  function versionBits(v){
+    let rem = v << 12;
+    for (let i = 17; i >= 12; i--) if ((rem >> i) & 1) rem ^= 0x1F25 << (i - 12);
+    return (v << 12) | rem;
+  }
+
+  function build(v, codewords, mask){
+    const size = v * 4 + 17;
+    const mod = Array.from({ length: size }, () => new Array(size).fill(0));
+    const fn = Array.from({ length: size }, () => new Array(size).fill(false));
+    const put = (r, c, on) => { if (r >= 0 && r < size && c >= 0 && c < size) { mod[r][c] = on ? 1 : 0; fn[r][c] = true; } };
+    const mark = (r, c) => { if (r >= 0 && r < size && c >= 0 && c < size) fn[r][c] = true; };
+
+    function finder(r, c){
+      for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+        const on = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 &&
+          (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+        put(r + dr, c + dc, on);
+      }
+    }
+    finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+
+    for (let i = 8; i < size - 8; i++) { put(6, i, i % 2 === 0); put(i, 6, i % 2 === 0); }
+
+    const centers = ALIGN[v] || [], last = centers[centers.length - 1];
+    for (const r of centers) for (const c of centers) {
+      if ((r === 6 && c === 6) || (r === 6 && c === last) || (r === last && c === 6)) continue;
+      for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++)
+        put(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+    }
+
+    for (let i = 0; i <= 8; i++) { mark(8, i); mark(i, 8); }
+    for (let i = 0; i < 8; i++) { mark(8, size - 1 - i); mark(size - 1 - i, 8); }
+    if (v >= 7) for (let i = 0; i < 18; i++) { mark(size - 11 + i % 3, Math.floor(i / 3)); mark(Math.floor(i / 3), size - 11 + i % 3); }
+
+    const bits = [];
+    for (const cw of codewords) for (let i = 7; i >= 0; i--) bits.push((cw >> i) & 1);
+    let idx = 0, up = true;
+    for (let col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col--;
+      for (let i = 0; i < size; i++) {
+        const r = up ? size - 1 - i : i;
+        for (let j = 0; j < 2; j++) {
+          const c = col - j;
+          if (fn[r][c]) continue;
+          let b = idx < bits.length ? bits[idx++] : 0;
+          if (maskFn(mask, r, c)) b ^= 1;
+          mod[r][c] = b; fn[r][c] = true;
+        }
+      }
+      up = !up;
+    }
+
+    const fmt = formatBits(mask), bit = i => (fmt >> i) & 1;
+    for (let i = 0; i <= 5; i++) mod[i][8] = bit(i);
+    mod[7][8] = bit(6); mod[8][8] = bit(7); mod[8][7] = bit(8);
+    for (let i = 9; i < 15; i++) mod[8][14 - i] = bit(i);
+    for (let i = 0; i < 8; i++) mod[8][size - 1 - i] = bit(i);
+    for (let i = 8; i < 15; i++) mod[size - 15 + i][8] = bit(i);
+    mod[size - 8][8] = 1;
+
+    if (v >= 7) {
+      const vi = versionBits(v);
+      for (let i = 0; i < 18; i++) {
+        const b = (vi >> i) & 1;
+        mod[size - 11 + i % 3][Math.floor(i / 3)] = b;
+        mod[Math.floor(i / 3)][size - 11 + i % 3] = b;
+      }
+    }
+    return mod;
+  }
+
+  function penalty(m){
+    const n = m.length; let s = 0;
+    const runScore = run => run >= 5 ? 3 + (run - 5) : 0;
+    for (let r = 0; r < n; r++) { let run = 1; for (let c = 1; c < n; c++) { if (m[r][c] === m[r][c-1]) run++; else { s += runScore(run); run = 1; } } s += runScore(run); }
+    for (let c = 0; c < n; c++) { let run = 1; for (let r = 1; r < n; r++) { if (m[r][c] === m[r-1][c]) run++; else { s += runScore(run); run = 1; } } s += runScore(run); }
+    for (let r = 0; r < n - 1; r++) for (let c = 0; c < n - 1; c++) { const v = m[r][c]; if (v === m[r][c+1] && v === m[r+1][c] && v === m[r+1][c+1]) s += 3; }
+    const pat = [1,0,1,1,1,0,1,0,0,0,0], pat2 = [0,0,0,0,1,0,1,1,1,0,1];
+    for (let r = 0; r < n; r++) for (let c = 0; c <= n - 11; c++) {
+      let a = true, b = true;
+      for (let k = 0; k < 11; k++) { if (m[r][c+k] !== pat[k]) a = false; if (m[r][c+k] !== pat2[k]) b = false; }
+      if (a) s += 40; if (b) s += 40;
+    }
+    for (let c = 0; c < n; c++) for (let r = 0; r <= n - 11; r++) {
+      let a = true, b = true;
+      for (let k = 0; k < 11; k++) { if (m[r+k][c] !== pat[k]) a = false; if (m[r+k][c] !== pat2[k]) b = false; }
+      if (a) s += 40; if (b) s += 40;
+    }
+    let dark = 0; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) dark += m[r][c];
+    s += Math.floor(Math.abs(dark * 20 - n * n * 10) / (n * n)) * 10;
+    return s;
+  }
+
+  function encode(text){
+    const bytes = Array.from(new TextEncoder().encode(text));
+    const v = pickVersion(bytes.length);
+    const cws = interleave(dataCodewords(bytes, v), v);
+    let best = null;
+    for (let mask = 0; mask < 8; mask++) {
+      const m = build(v, cws, mask), p = penalty(m);
+      if (!best || p < best.p) best = { m, p };
+    }
+    return { matrix: best.m, size: v * 4 + 17, version: v };
+  }
+
+  function toSvg(text, opts){
+    opts = opts || {};
+    const r = encode(text), size = r.size;
+    const quiet = opts.quiet == null ? 4 : opts.quiet;
+    const dim = size + quiet * 2;
+    let d = '';
+    for (let i = 0; i < size; i++) for (let j = 0; j < size; j++)
+      if (r.matrix[i][j]) d += 'M' + (j + quiet) + ' ' + (i + quiet) + 'h1v1h-1z';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + dim + ' ' + dim +
+      '" shape-rendering="crispEdges" role="img" aria-label="二维码"><rect width="' + dim + '" height="' + dim +
+      '" fill="#fff"/><path d="' + d + '" fill="#0A0E0A"/></svg>';
+  }
+
+  return { encode: encode, toSvg: toSvg };
+})();
+
 /* ================= 模拟数据：地址 / 工厂 / 月台 ================= */
 const ADDRESSES = {
   'AD-80001': { name:'上海青浦工厂', enabled:true },
@@ -694,18 +968,21 @@ const DOCKS = {
 };
 
 /* ================= 模拟数据：道口 ================= */
-/* status = 运行状态（DICT-063）：由预约工作台业务事件驱动（R-MD123），主数据侧只读；
-   演示：GT-0001 占用（预约已到场作业中）、GT-0003/GT-0006 预约（已预约未到场）、GT-0008 停用（停用锁定） */
+/* status = 运行状态（DICT-063）：由扫码绑定/释放与PC释放驱动（R-MD123），主数据侧只读；
+   演示：GT-0001 占用（扫码绑定作业中）、其余启用道口空闲、GT-0008 停用（停用锁定） */
 let gates = [
   { id:'GT-0001', name:'东门1号道口', dock:'DK-90001', priority:10, urgent:true, enabled:true, referenced:true,  status:'占用', updateTime:'2026-11-18 14:22:31' },
   { id:'GT-0002', name:'东门2号道口', dock:'DK-90001', priority:20, enabled:true, referenced:false, status:'空闲', updateTime:'2026-11-16 09:05:12' },
-  { id:'GT-0003', name:'北门1号道口', dock:'DK-90003', priority:10, enabled:true, referenced:true,  status:'预约', updateTime:'2026-11-10 16:44:03' },
+  { id:'GT-0003', name:'北门1号道口', dock:'DK-90003', priority:10, enabled:true, referenced:true,  status:'空闲', updateTime:'2026-11-10 16:44:03' },
   { id:'GT-0004', name:'北门2号道口', dock:'DK-90003', priority:20, enabled:true, referenced:false, status:'空闲', updateTime:'2026-11-19 11:30:45' },
   { id:'GT-0005', name:'南门道口', dock:'DK-90004', priority:30, enabled:true, referenced:false, status:'空闲', updateTime:'2026-11-12 10:18:26' },
-  { id:'GT-0006', name:'冷链道口', dock:'DK-90005', priority:10, enabled:true, referenced:false, status:'预约', updateTime:'2026-11-20 09:55:33' },
+  { id:'GT-0006', name:'冷链道口', dock:'DK-90005', priority:10, enabled:true, referenced:false, status:'空闲', updateTime:'2026-11-20 09:55:33' },
   { id:'GT-0007', name:'危化道口', dock:'DK-90006', priority:10, urgent:true, enabled:true, referenced:false, status:'空闲', updateTime:'2026-11-17 15:02:57' },
   { id:'GT-0008', name:'备用道口', dock:'DK-90008', priority:50, enabled:false, referenced:false, status:'停用', updateTime:'2026-11-05 13:40:19' }
 ];
+/* 扫码绑定标记（演示）：GT-0001 已由司机扫码绑定并占用，其余未绑定 */
+gates.forEach(g => { g.bound = false; });
+gates[0].bound = true;
 const CREATED_BACK_DAYS = [186, 145, 210, 122, 168, 99, 240, 74];
 gates.forEach((g, i) => {
   const d = new Date(g.updateTime.replace(/-/g, '/'));
@@ -722,7 +999,7 @@ const gateStatus = g => g.enabled ? (g.status || '空闲') : '停用';
 const statusBadge = s => ({
   '空闲': '<span class="status green">空闲</span>',
   '占用': '<span class="status yellow">占用</span>',
-  '预约': '<span class="status blue">预约</span>',
+  
   '停用': '<span class="status gray">停用</span>'
 }[s] || esc(s));
 
@@ -733,12 +1010,14 @@ let editingId = null;
 let draft = null;
 let formDirty = false;
 let currentDetailId = null;
+let qrPreviewIds = [];
 
 /* ================= 界面切换 ================= */
 function switchScreen(k){
   $$('section[id^="screen-"]').forEach(x => x.classList.add('hidden'));
   $('#screen-' + k).classList.remove('hidden');
   $$('.ptab').forEach(t => t.classList.toggle('active', t.dataset.k === k));
+  document.body.classList.toggle('qr-mode', k === 'p10');
 }
 function toggleSec(h){ h.parentElement.classList.toggle('closed'); }
 function ensureSec(i){
@@ -795,7 +1074,7 @@ function renderList(){
       <td class="c-act">
         <button class="act" onclick="event.stopPropagation();rowAct('view','${esc(g.id)}')">详情</button><span class="act-sep">|</span><button class="act" onclick="event.stopPropagation();rowAct('edit','${esc(g.id)}')">编辑</button><span class="act-sep">|</span><button class="act danger" onclick="event.stopPropagation();rowAct('delete','${esc(g.id)}')">删除</button><span class="act-sep">|</span>${g.enabled
           ? `<button class="act" onclick="event.stopPropagation();rowAct('disable','${esc(g.id)}')">停用</button>`
-          : `<button class="act" onclick="event.stopPropagation();rowAct('enable','${esc(g.id)}')">启用</button>`}
+          : `<button class="act" onclick="event.stopPropagation();rowAct('enable','${esc(g.id)}')">启用</button>`}<span class="act-sep">|</span><button class="act" onclick="event.stopPropagation();rowAct('qrcode','${esc(g.id)}')">二维码</button>
       </td>
     </tr>`;
   }).join('') || `<tr><td colspan="13" class="empty">未查询到符合条件的道口记录</td></tr>`;
@@ -833,8 +1112,10 @@ function tb(action){
     case 'enable': {
       const ok = arr.filter(g => !g.enabled);
       if (!ok.length) { toast('请勾选"是否启用=否"的道口记录', 'error'); return; }
-      ok.forEach(g => { g.enabled = true; g.status = '空闲'; }); renderList();
-      toast(`已启用 ${ok.length} 条道口记录（状态按在途预约恢复，演示置「空闲」）`, 'success'); break; }
+      ok.forEach(g => { g.enabled = true; g.status = '空闲'; g.bound = false; }); renderList();
+      toast(`已启用 ${ok.length} 条道口记录（状态置「空闲」）`, 'success'); break; }
+    case 'qrcode':
+      openQrPreview(arr.map(g => g.id)); break;
   }
 }
 function rowAct(action, id){
@@ -849,8 +1130,9 @@ function rowAct(action, id){
       pending = [id];
       $('#d2-count').textContent = 1; $('#d2-ids').textContent = id; openModal('dlg-d2'); break;
     case 'enable':
-      g.enabled = true; g.status = '空闲'; renderList();
-      toast(`已启用道口 ${id}（状态按在途预约恢复，演示置「空闲」）`, 'success'); break;
+      g.enabled = true; g.status = '空闲'; g.bound = false; renderList();
+      toast(`已启用道口 ${id}（状态置「空闲」）`, 'success'); break;
+    case 'qrcode': openQrPreview([id]); break;
   }
 }
 
@@ -867,7 +1149,7 @@ function doDelete(){
 }
 function doDisable(){
   const arr = pending.map(id => gates.find(g => g.id === id)).filter(Boolean);
-  arr.forEach(g => { g.enabled = false; g.status = '停用'; });
+  arr.forEach(g => { g.enabled = false; g.status = '停用'; g.bound = false; });
   closeModal('dlg-d2'); pending = []; renderList();
   toast(`已停用 ${arr.length} 条道口记录（状态同步置「停用」）`, 'success');
 }
@@ -937,6 +1219,8 @@ function saveForm(){
   draft.status = draft.enabled
     ? ((orig && orig.enabled && orig.status && orig.status !== '停用') ? orig.status : '空闲')
     : '停用';
+  /* 停用/重新启用时解除扫码绑定；编辑启用中的道口保留绑定 */
+  draft.bound = (orig && orig.enabled && draft.enabled) ? !!orig.bound : false;
   draft.updateTime = now(); if (!draft.createdAt) draft.createdAt = now();
   if (editingId) { const i = gates.findIndex(g => g.id === editingId); draft.referenced = gates[i].referenced; gates[i] = draft; }
   else { draft.referenced = false; gates.push(draft); }
@@ -971,17 +1255,100 @@ function openDetail(id){
     ['地址名称', esc(addrName(d.addr))],
     ['是否启用', g.enabled ? '是' : '否'],
     ['状态', statusBadge(gateStatus(g))],
+    ['扫码绑定', g.bound ? '<span class="status blue">已绑定</span>' : '<span class="muted">未绑定</span>'],
     ['最后更新时间', `<span class="mono">${esc(g.updateTime)}</span>`]
   ].map(([k, v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
   switchScreen('p3');
 }
 function p3Edit(){ if (currentDetailId) openForm('edit', currentDetailId); }
 
+/* ================= P10 二维码打印与扫码演示 ================= */
+function updateQrTitle(){
+  const list = qrPreviewIds.map(id => gates.find(g => g.id === id)).filter(Boolean);
+  $('#p10-title').textContent = list.length === 1
+    ? `二维码打印预览 · ${list[0].id}`
+    : `二维码打印预览（${list.length} 条）`;
+}
+function openQrPreview(ids){
+  const arr = ids.map(id => gates.find(g => g.id === id)).filter(Boolean);
+  const ok = arr.filter(g => g.enabled);
+  if (!ok.length) { toast('所选道口均已停用，不可打印二维码（R-MD144）', 'error'); return; }
+  const skipped = arr.length - ok.length;
+  qrPreviewIds = ok.map(g => g.id);
+  updateQrTitle(); renderQrPreview(); switchScreen('p10');
+  if (skipped) toast(`已跳过 ${skipped} 条停用道口（停用道口不生成二维码）`, 'warn');
+}
+function openQrTab(){
+  if (!qrPreviewIds.length) qrPreviewIds = gates.filter(g => g.enabled).map(g => g.id);
+  updateQrTitle(); renderQrPreview(); switchScreen('p10');
+}
+function qrSvg(text){
+  try { return QR.toSvg(text); }
+  catch (e) { return `<div class="hint">无法生成二维码：${esc(e.message)}</div>`; }
+}
+function renderQrPreview(){
+  const list = qrPreviewIds.map(id => gates.find(g => g.id === id)).filter(Boolean);
+  $('#p10-sheet').innerHTML = list.map(g => {
+    const d = DOCKS[g.dock] || {};
+    const st = gateStatus(g);
+    let actions;
+    if (!g.enabled) {
+      actions = '<span class="muted" style="font-size:12px">道口已停用，扫码无效</span>';
+    } else if (g.bound) {
+      actions = `<button class="btn sm" onclick="qrScan('${esc(g.id)}')">再次扫码（解绑）</button>`
+        + `<button class="btn sm" onclick="qrTaskDone('${esc(g.id)}')">模拟任务完成（兜底解绑）</button>`;
+    } else {
+      actions = `<button class="btn sm primary" onclick="qrScan('${esc(g.id)}')">模拟扫码（绑定并占用）</button>`;
+    }
+    return `
+    <div class="qr-card">
+      <div class="qr-img">${qrSvg(g.id)}</div>
+      <div class="qr-info">
+        <div class="qr-brand">OTWB · 入厂道口通行码</div>
+        <div class="qr-dock">${esc(g.id)}</div>
+        <div class="qr-dockname">${esc(g.name)}</div>
+        <div class="qr-line">月台：<b>${esc(g.dock)}</b> ${esc(d.name || '—')}</div>
+        <div class="qr-line">工厂：${esc(d.factory || '—')} · ${esc(addrName(d.addr))}</div>
+        <div class="qr-line no-print">当前状态：${statusBadge(st)}${g.bound ? ' <span class="status blue">已绑定</span>' : ''}</div>
+        <div class="qr-tip">司机到场后扫描二维码：绑定并占用实际道口；再次扫码解绑；未扫码由PC释放或任务结束兜底。</div>
+        <div class="qr-actions no-print">${actions}</div>
+      </div>
+    </div>`;
+  }).join('') || '<div class="empty" style="grid-column:1/-1">暂无可打印的道口</div>';
+}
+function printQr(){
+  const list = qrPreviewIds.map(id => gates.find(g => g.id === id)).filter(Boolean);
+  if (!list.length) { toast('请先选择需要打印的道口', 'error'); return; }
+  window.print();
+}
+function qrScan(id){
+  const g = gates.find(x => x.id === id); if (!g) return;
+  if (!g.enabled) { toast('道口已停用，扫码无效（R-MD145）', 'error'); return; }
+  if (!g.bound) {
+    if (!g.referenced) { toast('未找到该司机的有效入厂预约，不可绑定道口（R-MD145）', 'error'); return; }
+    g.bound = true; g.status = '占用'; g.updateTime = now();
+    toast(`扫码成功：已绑定 ${id} 并占用道口（状态→占用）`, 'success');
+  } else {
+    g.bound = false; g.status = '空闲'; g.updateTime = now();
+    toast(`再次扫码：已解绑 ${id}，状态→${g.status}`, 'success');
+  }
+  renderQrPreview(); renderList();
+  if (!$('#screen-p3').classList.contains('hidden') && currentDetailId) openDetail(currentDetailId);
+}
+function qrTaskDone(id){
+  const g = gates.find(x => x.id === id); if (!g) return;
+  g.bound = false; g.status = '空闲'; g.updateTime = now();
+  toast(`任务已结束，系统自动解绑 ${id}（状态→空闲）`, 'success');
+  renderQrPreview(); renderList();
+  if (!$('#screen-p3').classList.contains('hidden') && currentDetailId) openDetail(currentDetailId);
+}
+
 /* ================= 顶部页签切换 ================= */
 $$('.ptab').forEach(t => t.addEventListener('click', () => {
   const k = t.dataset.k;
   if (k === 'p2') { openForm(editingId ? 'edit' : 'new', editingId || undefined); return; }
   if (k === 'p3') { openDetail(currentDetailId || gates[0].id); return; }
+  if (k === 'p10') { openQrTab(); return; }
   switchScreen(k);
 }));
 
@@ -999,7 +1366,7 @@ renderList();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-MD-002-承运商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html","PRD-MD-004-供应商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html","PRD-MD-007-地址主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html","PRD-MD-010-区域主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html","PRD-MD-013-工厂主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html","PRD-MD-003-物料主数据-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html","PRD-MD-009-物料供应商地址映射-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html","PRD-MD-012-包装物料关系-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html","PRD-MD-014-托盘主数据-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html","PRD-OM-006-单据类型-原型.html":"../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html","PRD-OM-003-订单流程配置-原型.html":"../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html","PRD-OM-004-合单规则-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型（二期）.html","PRD-OM-005-合单监控-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型（二期）.html","PRD-OM-001-零部件订单-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-001-零部件订单-原型.html","PRD-OM-007-订单池-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-007-订单池-原型.html","PRD-OM-008-订单全链路监控-原型（二期）.html":"../../02-订单管理OMS/订单中心/PRD-OM-008-订单全链路监控-原型（二期）.html","PRD-APP-001-司机端登录-原型.html":"../TMS-APP/PRD-APP-001-司机端登录-原型.html","PRD-APP-002-司机端工作台-原型.html":"../TMS-APP/PRD-APP-002-司机端工作台-原型.html","PRD-APP-003-司机端运输任务-原型.html":"../TMS-APP/PRD-APP-003-司机端运输任务-原型.html","PRD-APP-004-司机打卡-原型.html":"../TMS-APP/PRD-APP-004-司机打卡-原型.html","PRD-APP-005-司机端入厂预约-原型.html":"../TMS-APP/PRD-APP-005-司机端入厂预约-原型.html","PRD-TM-006-回单管理-原型.html":"../交付回单/PRD-TM-006-回单管理-原型.html","PRD-TM-013-箱标签追溯-原型（二期）.html":"../交付回单/PRD-TM-013-箱标签追溯-原型（二期）.html","PRD-TM-014-预约工作台-原型.html":"../入厂协同/PRD-TM-014-预约工作台-原型.html","PRD-TM-015-承运商分配规则-原型.html":"../策略管理/PRD-TM-015-承运商分配规则-原型.html","PRD-TM-022-定时任务管理-原型.html":"../策略管理/PRD-TM-022-定时任务管理-原型.html","PRD-TM-007-系统参数配置-原型.html":"../系统设置/PRD-TM-007-系统参数配置-原型.html","PRD-TM-002-运输计划-原型.html":"../计划管理/PRD-TM-002-运输计划-原型.html","PRD-TM-021-运输需求池-原型.html":"../计划管理/PRD-TM-021-运输需求池-原型.html","PRD-TM-001-运力池管理-原型.html":"../调度执行/PRD-TM-001-运力池管理-原型.html","PRD-TM-003-配载管理-原型.html":"../调度执行/PRD-TM-003-配载管理-原型.html","PRD-TM-004-运输任务-原型.html":"../调度执行/PRD-TM-004-运输任务-原型.html","PRD-TM-016-运输异常池-原型.html":"../运营监控/PRD-TM-016-运输异常池-原型.html","PRD-TM-008-司机主数据-原型.html":"PRD-TM-008-司机主数据-原型.html","PRD-TM-009-车辆主数据-原型.html":"PRD-TM-009-车辆主数据-原型.html","PRD-TM-010-路线主数据-原型.html":"PRD-TM-010-路线主数据-原型.html","PRD-TM-011-月台日历-原型.html":"PRD-TM-011-月台日历-原型.html","PRD-TM-012-车队主数据-原型.html":"PRD-TM-012-车队主数据-原型.html","PRD-TM-017-月台主数据-原型.html":"PRD-TM-017-月台主数据-原型.html","PRD-TM-018-道口主数据-原型.html":"PRD-TM-018-道口主数据-原型.html","PRD-TM-019-路段库-原型.html":"PRD-TM-019-路段库-原型.html","PRD-TM-020-供应商组-原型.html":"PRD-TM-020-供应商组-原型.html","PRD-BM-001-计费规则配置-原型.html":"../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html","PRD-BM-002-结算单-原型.html":"../../04-结算管理BMS/PRD-BM-002-结算单-原型.html"};
+  var REL={"PRD-MD-002-承运商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html","PRD-MD-004-供应商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html","PRD-MD-007-地址主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html","PRD-MD-010-区域主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html","PRD-MD-013-工厂主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html","PRD-MD-003-物料主数据-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html","PRD-MD-009-物料供应商地址映射-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html","PRD-MD-012-包装物料关系-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html","PRD-MD-014-托盘主数据-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html","PRD-OM-006-单据类型-原型.html":"../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html","PRD-OM-003-订单流程配置-原型.html":"../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html","PRD-OM-004-合单规则-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型（二期）.html","PRD-OM-005-合单监控-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型（二期）.html","PRD-OM-001-零部件订单-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-001-零部件订单-原型.html","PRD-OM-007-订单池-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-007-订单池-原型.html","PRD-OM-008-订单全链路监控-原型（二期）.html":"../../02-订单管理OMS/订单中心/PRD-OM-008-订单全链路监控-原型（二期）.html","PRD-APP-001-司机端登录-原型.html":"../TMS-APP/PRD-APP-001-司机端登录-原型.html","PRD-APP-002-司机端工作台-原型.html":"../TMS-APP/PRD-APP-002-司机端工作台-原型.html","PRD-APP-003-司机端运输任务-原型.html":"../TMS-APP/PRD-APP-003-司机端运输任务-原型.html","PRD-APP-005-司机端入厂预约-原型.html":"../TMS-APP/PRD-APP-005-司机端入厂预约-原型.html","PRD-TM-006-回单管理-原型.html":"../交付回单/PRD-TM-006-回单管理-原型.html","PRD-TM-013-箱标签追溯-原型（二期）.html":"../交付回单/PRD-TM-013-箱标签追溯-原型（二期）.html","PRD-TM-014-预约工作台-原型.html":"../入厂协同/PRD-TM-014-预约工作台-原型.html","PRD-TM-015-承运商分配规则-原型.html":"../策略管理/PRD-TM-015-承运商分配规则-原型.html","PRD-TM-022-定时任务管理-原型.html":"../策略管理/PRD-TM-022-定时任务管理-原型.html","PRD-TM-007-系统参数配置-原型.html":"../系统设置/PRD-TM-007-系统参数配置-原型.html","PRD-TM-002-运输计划-原型.html":"../计划管理/PRD-TM-002-运输计划-原型.html","PRD-TM-021-运输需求池-原型.html":"../计划管理/PRD-TM-021-运输需求池-原型.html","PRD-TM-001-运力池管理-原型.html":"../调度执行/PRD-TM-001-运力池管理-原型.html","PRD-TM-003-配载管理-原型.html":"../调度执行/PRD-TM-003-配载管理-原型.html","PRD-TM-004-运输任务-原型.html":"../调度执行/PRD-TM-004-运输任务-原型.html","PRD-TM-016-运输异常池-原型.html":"../运营监控/PRD-TM-016-运输异常池-原型.html","PRD-TM-008-司机主数据-原型.html":"PRD-TM-008-司机主数据-原型.html","PRD-TM-009-车辆主数据-原型.html":"PRD-TM-009-车辆主数据-原型.html","PRD-TM-010-路线主数据-原型.html":"PRD-TM-010-路线主数据-原型.html","PRD-TM-011-月台日历-原型.html":"PRD-TM-011-月台日历-原型.html","PRD-TM-012-车队主数据-原型.html":"PRD-TM-012-车队主数据-原型.html","PRD-TM-017-月台主数据-原型.html":"PRD-TM-017-月台主数据-原型.html","PRD-TM-018-道口主数据-原型.html":"PRD-TM-018-道口主数据-原型.html","PRD-TM-019-路段库-原型.html":"PRD-TM-019-路段库-原型.html","PRD-TM-020-供应商组-原型.html":"PRD-TM-020-供应商组-原型.html","PRD-BM-001-计费规则配置-原型.html":"../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html","PRD-BM-002-结算单-原型.html":"../../04-结算管理BMS/PRD-BM-002-结算单-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

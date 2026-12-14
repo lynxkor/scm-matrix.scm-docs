@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD-TM-024 运输任务对账单 · 高保真交互原型</title>
+<style>
+  :root{
+    --bg:#F8F8F8;--panel:#fff;--ink:#0A0E0A;--sub:#3B3E3B;--muted:#9D9F9D;
+    --line:#E6E6E5;--line-soft:#F8F7F7;--brand:#009100;--brand-hover:#00A800;
+    --brand-weak:#E9FAEB;--brand-edge:#B7E0B9;--red:#B91919;--red-weak:#F8E8E8;
+    --yellow:#C8A12B;--yellow-weak:#FAF6EA;--blue:#2261DD;--blue-weak:#E9EEF9;
+    --shadow:0 4px 10px rgba(10,14,10,.12);--shadow-lg:0 10px 24px rgba(10,14,10,.15);
+    --radius:8px;--radius-sm:4px;--radius-pill:999px;--t-fast:.15s ease;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{color:var(--sub);background:var(--bg);line-height:1.5;font-size:14px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
+  button,select,textarea,input{font:inherit}button{cursor:pointer}
+  .hidden{display:none!important}.mono{font-family:"SF Mono",Consolas,monospace;font-size:13px;white-space:nowrap}
+  .muted{color:var(--muted)}.req{color:var(--red);margin-right:2px}
+  .proto-bar{position:sticky;top:0;z-index:95;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    min-height:64px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line)}
+  .pb-t{font-size:16px;font-weight:600;color:var(--ink)}
+  .pb-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .ptabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+  .ptab{height:32px;padding:0 12px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--sub);font-size:14px}
+  .ptab:hover{background:var(--line-soft);color:var(--brand)}
+  .ptab.active{background:var(--brand-weak);color:var(--brand);font-weight:600}
+  .demo-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 20px;background:#FCFCF7;
+    border-bottom:1px solid var(--line);font-size:12px;color:var(--sub)}
+  .demo-bar select{height:28px;border:1px solid var(--line);border-radius:var(--radius-sm);padding:0 8px;background:#fff;color:var(--sub)}
+  .wrap{max-width:1720px;margin:0 auto;padding:16px 20px 32px}
+  .page-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .page-title{font-size:18px;font-weight:600;color:var(--ink)}
+  .page-sub{font-size:13px;color:var(--muted)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+  .card-h{min-height:46px;padding:0 16px;border-bottom:1px solid var(--line-soft);font-weight:600;font-size:14px;
+    color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card-b{padding:14px 16px}
+  .stat-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:11px 14px;cursor:pointer;transition:var(--t-fast)}
+  .stat:hover{border-color:var(--brand-edge)}
+  .stat.active{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-weak)}
+  .stat .l{font-size:12px;color:var(--muted)}
+  .stat .n{font-size:22px;font-weight:600;color:var(--ink);margin-top:2px}
+  .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;align-items:end}
+  .fitem{display:flex;flex-direction:column;gap:5px}
+  .flabel{font-size:12px;color:var(--sub)}
+  .fctrl{display:flex;align-items:center;gap:6px}
+  .txt,.sel{height:32px;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;color:var(--sub);padding:0 10px;width:100%}
+  .txt:focus,.sel:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-weak)}
+  .btn{height:32px;padding:0 14px;border:1px solid var(--line);border-radius:var(--radius-sm);color:var(--sub);
+    background:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;line-height:1}
+  .btn:hover{border-color:var(--brand);color:var(--brand)}
+  .btn.primary{color:#fff;border-color:var(--brand);background:var(--brand)}
+  .btn.primary:hover{background:var(--brand-hover);border-color:var(--brand-hover);color:#fff}
+  .btn.sm{height:28px;padding:0 10px;font-size:13px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.primary:disabled{background:#C6D9C6;border-color:#C6D9C6;color:#fff;opacity:1}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  table{width:100%;border-collapse:collapse;font-size:13px;color:var(--sub)}
+  th,td{padding:10px 10px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:middle}
+  th{color:var(--sub);background:var(--line-soft);font-weight:600;white-space:nowrap;border-bottom:1px solid var(--line)}
+  tbody tr:hover{background:var(--line-soft)}
+  td.empty{text-align:center;color:var(--muted);padding:30px 12px}
+  .link{color:var(--brand);text-decoration:none}.link:hover{text-decoration:underline}
+  .act{border:0;background:none;padding:0;color:var(--brand);font-size:13px;line-height:20px}
+  .act:hover{text-decoration:underline}.act:disabled{color:var(--muted);cursor:not-allowed;text-decoration:none}
+  .c-act{white-space:nowrap;display:flex;gap:10px;flex-wrap:nowrap}
+  .sticky-act thead th:last-child{position:sticky;right:0;z-index:3;background:var(--line-soft);box-shadow:-8px 0 8px -8px rgba(10,14,10,.28)}
+  .sticky-act tbody td:last-child{position:sticky;right:0;z-index:2;background:#fff;box-shadow:-8px 0 8px -8px rgba(10,14,10,.28)}
+  .sticky-act tbody tr:hover td:last-child{background:var(--line-soft)}
+  .tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:var(--radius-pill);font-size:12px;white-space:nowrap}
+  .tag.gray{background:#F1F1F1;color:#666}.tag.yellow{background:var(--yellow-weak);color:#8C6D12}
+  .tag.blue{background:var(--blue-weak);color:var(--blue)}.tag.green{background:var(--brand-weak);color:var(--brand)}
+  .tag.red{background:var(--red-weak);color:var(--red)}.tag.dark{background:#E8F5E9;color:#1B5E20}
+  .ellip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .p2-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .p2-head .ttl{font-size:18px;font-weight:600;color:var(--ink)}
+  .p2-head .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}
+  .kv{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed #EFEFEF;font-size:13px}
+  .kv:last-child{border-bottom:0}
+  .kv .k{width:126px;flex-shrink:0;color:var(--muted)}
+  .kv .v{color:var(--ink);min-width:0;word-break:break-all}
+  .inner-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);padding:0 12px;background:#fff;flex-wrap:wrap}
+  .itab{height:42px;padding:0 14px;border:0;background:none;color:var(--sub);font-size:14px;border-bottom:2px solid transparent}
+  .itab:hover{color:var(--brand)}
+  .itab.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  .mask{position:fixed;inset:0;z-index:120;background:rgba(10,14,10,.35);display:flex;align-items:flex-start;justify-content:center;padding-top:72px}
+  .modal{width:min(560px,calc(100vw - 32px));background:#fff;border-radius:var(--radius);box-shadow:var(--shadow-lg);overflow:hidden}
+  .modal.wide{width:min(880px,calc(100vw - 32px))}
+  .modal-h{min-height:52px;padding:0 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);font-weight:600;color:var(--ink)}
+  .modal-x{margin-left:auto;border:0;background:none;font-size:18px;color:var(--muted);line-height:1}
+  .modal-b{padding:16px;max-height:68vh;overflow:auto}.modal-f{padding:12px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;background:#FCFCFC}
+  .form-row{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+  .form-row label{font-size:13px;color:var(--sub)}
+  textarea.txt{height:76px;padding:8px 10px;resize:vertical}
+  .hint{font-size:12px;color:var(--muted);line-height:1.7}
+  .warn{font-size:12px;color:#8C6D12;background:var(--yellow-weak);border:1px solid #EFE3C2;border-radius:var(--radius-sm);padding:8px 10px;line-height:1.7}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .toast{position:fixed;right:20px;bottom:20px;z-index:200;display:flex;flex-direction:column;gap:8px}
+  .toast .t{background:#0A0E0A;color:#fff;padding:9px 14px;border-radius:6px;font-size:13px;box-shadow:var(--shadow)}
+  .toast .t.ok{background:#1B5E20}.toast .t.err{background:#B91919}
+  .note{font-size:12px;color:var(--muted);line-height:1.7}
+  .pager{display:flex;align-items:center;gap:8px;justify-content:flex-end;padding:10px 16px;border-top:1px solid var(--line-soft);font-size:12px;color:var(--muted)}
+  .timeline{list-style:none}
+  .timeline li{position:relative;padding:0 0 14px 18px;border-left:1px dashed var(--line);margin-left:6px}
+  .timeline li:last-child{border-left-color:transparent;padding-bottom:0}
+  .timeline li::before{content:"";position:absolute;left:-4px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--brand-edge)}
+  .timeline li.hl::before{background:var(--brand);box-shadow:0 0 0 3px var(--brand-weak)}
+  .timeline b{font-weight:600;color:var(--ink);font-size:13px}
+  .timeline .meta{font-size:12px;color:var(--muted);margin-top:2px}
+  .upzone{border:1px dashed var(--line);border-radius:var(--radius);padding:14px;text-align:center;background:var(--line-soft);font-size:13px;color:var(--muted);margin-bottom:12px}
+  .att-thumb{width:32px;height:32px;border-radius:4px;background:var(--line-soft);border:1px solid var(--line);
+    display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);margin-right:8px}
+  .filelist{font-size:12px;color:var(--sub);margin-top:6px}
+  .filelist .f{display:flex;gap:8px;align-items:center;padding:3px 0}
+  @media(max-width:1100px){.filters{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:repeat(2,1fr)}.stat-row{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:720px){.filters,.grid2,.grid3{grid-template-columns:1fr}.stat-row{grid-template-columns:repeat(2,1fr)}.row2{grid-template-columns:1fr}}
+
+  .tabs{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--line);background:#fff;flex-wrap:wrap}
+  .tab{height:40px;padding:0 12px;border:0;background:none;color:var(--sub);font-size:13px;border-bottom:2px solid transparent}
+  .tab:hover{color:var(--brand)}
+  .tab.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+  .metric{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border:1px solid var(--line-soft);border-radius:var(--radius-sm);background:#FCFBFB}
+  .metric span{font-size:12px;color:var(--muted)}.metric b{font-size:18px;color:var(--ink)}
+  .metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:10px 0}
+  .stmt-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .stmt-head .no{font-family:"SF Mono",Consolas,monospace;font-size:18px;font-weight:700;color:var(--ink)}
+  .diff-ok{background:var(--brand-weak);border:1px solid var(--brand-edge);color:#007400;border-radius:var(--radius-sm);padding:8px 12px;font-size:13px}
+  .diff-bad{background:var(--yellow-weak);border:1px solid #EFE3BF;color:#8C6D12;border-radius:var(--radius-sm);padding:8px 12px;font-size:13px}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .scroll{overflow:auto}
+  .muted-sm{font-size:11px;color:var(--muted)}
+  .ta{width:100%;min-height:90px;border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 10px;font:inherit;color:var(--sub);background:#fff;resize:vertical}
+  .act.danger{color:var(--red)}
+</style></head><body>
+<div class="proto-bar">
+  <div><div class="pb-t">PRD-TM-024 运输任务对账单 · 高保真交互原型</div>
+  <div class="pb-sub">运输管理 TMS · 交付回单-运输任务对账单 · V1.0（草稿） · 非金额 · 一个任务一张对账单 · 任务/物料/供应商三视图 · 里程按毛重分摊（可切体积/数量/均摊）</div></div>
+  <div class="ptabs">
+    <button class="ptab active" data-k="p1" onclick="switchScreen('p1')">P1 对账单列表</button>
+    <button class="ptab" data-k="p2" onclick="switchScreen('p2')">P2 对账单详情</button>
+  </div>
+</div>
+<div class="demo-bar">
+  <span>演示角色</span>
+  <select id="role" onchange="onRoleChange()">
+    <option value="mgr">承运商管理部 · 李管理</option>
+    <option value="carrier">承运商 · 宏图物流 · 张经理</option>
+  </select>
+  <span class="muted">角色切换后：承运商仅见本承运商对账单，可确认/提异议；管理部可生成/发出/重发</span>
+</div>
+<div class="wrap">
+  <div id="screen-p1">
+    <div class="page-head"><span class="page-title">运输任务对账单</span><span class="page-sub">非金额 · 核对里程/体积/重量/件数/箱数/回单</span></div>
+    <div class="card"><div class="card-b">
+      <div class="grid3">
+        <div class="kv"><span class="k">对账单号</span><span class="v"><input class="txt" id="q-id" placeholder="DZ-..."></span></div>
+        <div class="kv"><span class="k">任务号</span><span class="v"><input class="txt" id="q-task" placeholder="TT-..."></span></div>
+        <div class="kv"><span class="k">承运商</span><span class="v"><input class="txt" id="q-carrier" placeholder="名称模糊匹配"></span></div>
+        <div class="kv"><span class="k">对账状态</span><span class="v"><select class="sel" id="q-status"><option>全部</option><option>草稿</option><option>待确认</option><option>有差异</option><option>已确认</option><option>已作废</option></select></span></div>
+        <div class="kv"><span class="k">任务日期</span><span class="v"><input class="txt" type="date" id="q-date1" style="width:calc(50% - 12px)"> <span class="muted">~</span> <input class="txt" type="date" id="q-date2" style="width:calc(50% - 12px)"></span></div>
+        <div class="kv"><span class="k">分摊口径</span><span class="v"><select class="sel" id="q-basis"><option>全部</option><option>毛重</option><option>体积</option><option>数量</option><option>均摊</option></select></span></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn primary" onclick="renderP1()">查 询</button><button class="btn" onclick="resetQuery()">重 置</button></div>
+    </div></div>
+    <div class="card">
+      <div class="card-h">对账单列表 <span class="muted" style="font-weight:400;font-size:11px" id="p1-count"></span>
+        <span style="flex:1"></span>
+        <button class="btn primary" onclick="openGenerate()" id="btn-generate">＋ 生成对账单</button>
+        <button class="btn" onclick="toast('导出当前查询结果（Excel）','ok')">导出</button>
+      </div>
+      <div class="scroll"><table style="min-width:1500px"><thead><tr>
+        <th>对账单号 / 版本</th><th>任务号 / 日期</th><th>承运商</th><th>里程(km)</th><th>体积(m³)</th><th>毛重(kg)</th><th>件数 / 箱数 / 箱内件数</th><th>对账状态</th><th>承运商确认</th><th>最后更新</th><th style="width:220px">操作</th>
+      </tr></thead><tbody id="p1-body"></tbody></table></div>
+      <div class="pager"><span>共 <b id="p1-total">0</b> 张</span><span class="muted">一个任务一张有效对账单</span></div>
+    </div>
+  </div>
+
+  <div id="screen-p2" class="hidden">
+    <div class="card">
+      <div class="card-h" style="min-height:58px">
+        <div class="stmt-head"><span class="no" id="p2-no">—</span><span id="p2-tags"></span></div>
+        <span style="flex:1"></span>
+        <div id="p2-actions" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+        <button class="btn sm" onclick="switchScreen('p1')">返 回</button>
+      </div>
+      <div class="tabs" id="p2-tabs">
+        <button class="tab active" data-tab="basic" onclick="p2Tab('basic')">基本信息</button>
+        <button class="tab" data-tab="task" onclick="p2Tab('task')">任务视图</button>
+        <button class="tab" data-tab="material" onclick="p2Tab('material')">物料视图</button>
+        <button class="tab" data-tab="supplier" onclick="p2Tab('supplier')">供应商视图</button>
+        <button class="tab" data-tab="diff" onclick="p2Tab('diff')">差异勾稽</button>
+        <button class="tab" data-tab="log" onclick="p2Tab('log')">确认记录</button>
+      </div>
+      <div class="card-b" id="p2-body" style="padding:0"></div>
+    </div>
+  </div>
+</div>
+
+<div class="mask hidden" id="dlg-d1"><div class="modal wide"><div class="modal-h">生成对账单 <span class="tag blue">B01→D1</span><button class="modal-x" onclick="closeDlg('dlg-d1')">✕</button></div>
+  <div class="modal-b">
+    <div class="kv"><span class="k">选择任务</span><span class="v"><select class="sel" id="d1-task"></select><div class="hint">仅已签收/已完成、里程已取值、无有效对账单的任务</div></span></div>
+    <div class="kv"><span class="k">分摊口径</span><span class="v"><select class="sel" id="d1-basis"><option>毛重</option><option>体积</option><option>数量</option><option>均摊</option></select><div class="hint">决定物料/供应商视图的里程分摊</div></span></div>
+    <div class="kv"><span class="k">备注</span><span class="v"><input class="txt" id="d1-note" placeholder="选填"></span></div>
+  </div>
+  <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-d1')">取消</button><button class="btn primary" onclick="doGenerate()">生 成</button></div>
+</div></div>
+
+<div class="mask hidden" id="dlg-d2"><div class="modal"><div class="modal-h">确认对账 <span class="tag green">B03→D2</span><button class="modal-x" onclick="closeDlg('dlg-d2')">✕</button></div>
+  <div class="modal-b"><div id="d2-msg"></div><div class="hint" style="margin-top:8px">确认后对账单状态=已确认，源数据变化需管理部重发新版本。</div></div>
+  <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-d2')">取消</button><button class="btn primary" onclick="doConfirm()">确 认</button></div>
+</div></div>
+
+<div class="mask hidden" id="dlg-d3"><div class="modal"><div class="modal-h">提异议 <span class="tag red">B04→D3</span><button class="modal-x" onclick="closeDlg('dlg-d3')">✕</button></div>
+  <div class="modal-b"><div class="kv"><span class="k">异议原因 <span class="req">*</span></span><span class="v"><textarea class="ta" id="d3-reason" style="width:100%;min-height:90px" placeholder="如：毛重差异 50kg，请核实配载明细"></textarea></span></div><div class="hint">提交后状态=有差异，由承运商管理部处理。</div></div>
+  <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-d3')">取消</button><button class="btn primary" onclick="doDispute()">提 交</button></div>
+</div></div>
+
+<div class="mask hidden" id="dlg-d4"><div class="modal"><div class="modal-h">重发对账单 <span class="tag yellow">B05→D4</span><button class="modal-x" onclick="closeDlg('dlg-d4')">✕</button></div>
+  <div class="modal-b"><div class="kv"><span class="k">重发原因 <span class="req">*</span></span><span class="v"><textarea class="ta" id="d4-reason" style="width:100%;min-height:90px" placeholder="如：已核实毛重，按实际 1150kg 重发"></textarea></span></div><div class="hint">重发后版本+1，旧版本置已作废并保留；新版本回到待确认。</div></div>
+  <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-d4')">取消</button><button class="btn primary" onclick="doReissue()">重 发</button></div>
+</div></div>
+
+<div class="mask hidden" id="dlg-d5"><div class="modal"><div class="modal-h">导出/打印 <span class="tag gray">B06→D5</span><button class="modal-x" onclick="closeDlg('dlg-d5')">✕</button></div>
+  <div class="modal-b"><div class="kv"><span class="k">导出格式</span><span class="v"><label><input type="radio" name="d5" value="excel" checked> Excel</label> &nbsp; <label><input type="radio" name="d5" value="pdf"> PDF</label></span></div><div class="hint">导出带对账单号、版本、水印与“非结算凭证”标识；不改变状态。</div></div>
+  <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-d5')">取消</button><button class="btn primary" onclick="doExport()">导 出</button></div>
+</div></div>
+
+<div class="mask hidden" id="dlg-d6"><div class="modal"><div class="modal-h">作废对账单 <span class="tag red">B09→D6</span><button class="modal-x" onclick="closeDlg('dlg-d6')">✕</button></div>
+  <div class="modal-b"><div class="kv"><span class="k">作废原因 <span class="req">*</span></span><span class="v"><textarea class="ta" id="d6-reason" placeholder="如：任务数据错误，重新生成"></textarea></span></div><div class="hint">作废后版本保留只读，可重新生成新对账单。</div></div>
+  <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-d6')">取消</button><button class="btn primary" onclick="doVoid()">作 废</button></div>
+</div></div>
+
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const r3=n=>Math.round((Number(n)||0)*1000)/1000;
+const r1=n=>Math.round((Number(n)||0)*10)/10;
+function toast(msg,type){const d=document.createElement('div');d.className='t '+(type||'');d.textContent=msg;$('#toast').appendChild(d);setTimeout(()=>d.remove(),2600);}
+function openDlg(id){$('#'+id).classList.remove('hidden');}function closeDlg(id){$('#'+id).classList.add('hidden');}
+function switchScreen(k){$('#screen-p1').classList.toggle('hidden',k!=='p1');$('#screen-p2').classList.toggle('hidden',k!=='p2');
+  $$('.ptab').forEach(t=>t.classList.toggle('active',t.dataset.k===k));}
+function statusTag(s){const m={'草稿':'gray','待确认':'blue','有差异':'yellow','已确认':'green','已作废':'red'};return `<span class="tag ${m[s]||'gray'}">${esc(s)}</span>`;}
+function basisLabel(b){return ({gw:'毛重',vol:'体积',qty:'数量',eq:'均摊'})[b]||b;}
+
+const TASKS=[
+ {id:'TT-20261201-001',carrier:'宏图物流',plate:'沪A·12345',driver:'王师傅',from:'上海青浦工厂',to:'宁波北仑仓',date:'2026-12-01',signTime:'2026-12-01 15:20',pickTime:'2026-12-01 09:10',status:'已完成',mileage:186.5,mileSrc:'路线标准',receipt:'POD-20261201-001',receiptStatus:'已回传',signResult:'正常',
+  cargo:[
+   {mat:'MAT-10021 前保险杠',supp:'宁波华翔',qty:120,unit:'件',pcs:10,boxes:2,boxQty:120,vol:4.8,nw:360,gw:420},
+   {mat:'MAT-10035 后视镜',supp:'宁波华翔',qty:200,unit:'件',pcs:20,boxes:3,boxQty:200,vol:6.2,nw:480,gw:560},
+   {mat:'MAT-20031 座椅总成',supp:'上海延锋',qty:20,unit:'台',pcs:20,boxes:1,boxQty:20,vol:7.0,nw:600,gw:700}
+  ]},
+ {id:'TT-20261202-002',carrier:'宏图物流',plate:'沪A·12346',driver:'赵师傅',from:'苏州园区工厂',to:'上海青浦工厂',date:'2026-12-02',signTime:'2026-12-02 18:05',pickTime:'2026-12-02 13:30',status:'已完成',mileage:96.2,mileSrc:'轨迹里程',receipt:'POD-20261202-002',receiptStatus:'已回传',signResult:'异常',
+  declared:{qty:180,pcs:18,boxes:4,boxQty:180,vol:20.5,nw:900,gw:1200},
+  cargo:[
+   {mat:'MAT-30001 电机控制器',supp:'苏州华成',qty:100,unit:'件',pcs:10,boxes:2,boxQty:100,vol:9.0,nw:500,gw:650},
+   {mat:'MAT-30002 线束总成',supp:'苏州华成',qty:80,unit:'件',pcs:8,boxes:2,boxQty:80,vol:6.0,nw:300,gw:500}
+  ]},
+ {id:'TT-20261203-003',carrier:'誉鼎物流',plate:'苏E·88991',driver:'陈师傅',from:'合肥高新工厂',to:'武汉东西湖仓',date:'2026-12-03',signTime:'2026-12-03 12:40',pickTime:'2026-12-03 07:50',status:'已完成',mileage:45.0,mileSrc:'人工录入',receipt:'POD-20261203-003',receiptStatus:'已回传',signResult:'正常',
+  cargo:[{mat:'MAT-40008 螺旋弹簧',supp:'合肥新越',qty:50,unit:'件',pcs:5,boxes:1,boxQty:50,vol:12.5,nw:800,gw:900}]},
+ {id:'TT-20261204-004',carrier:'宏图物流',plate:'沪A·12347',driver:'孙师傅',from:'上海青浦工厂',to:'杭州萧山工厂',date:'2026-12-04',signTime:'2026-12-04 16:10',pickTime:'2026-12-04 10:00',status:'已完成',mileage:152.8,mileSrc:'路线标准',receipt:'POD-20261204-004',receiptStatus:'已回传',signResult:'正常',
+  cargo:[{mat:'MAT-10021 前保险杠',supp:'宁波华翔',qty:60,unit:'件',pcs:5,boxes:1,boxQty:60,vol:3.0,nw:180,gw:220},
+          {mat:'MAT-50001 灯组',supp:'杭州弹簧厂',qty:40,unit:'件',pcs:4,boxes:1,boxQty:40,vol:2.2,nw:160,gw:210}]},
+ {id:'TT-20261205-005',carrier:'宏图物流',plate:'沪A·12348',driver:'周师傅',from:'宁波北仑仓',to:'上海青浦工厂',date:'2026-12-05',signTime:'',pickTime:'',status:'运输中',mileage:0,mileSrc:'未取值',receipt:'',receiptStatus:'未回传',signResult:'',
+  cargo:[{mat:'MAT-10021 前保险杠',supp:'宁波华翔',qty:30,unit:'件',pcs:3,boxes:1,boxQty:30,vol:1.5,nw:90,gw:110}]},
+ {id:'TT-20261206-006',carrier:'宏图物流',plate:'沪A·12349',driver:'钱师傅',from:'上海青浦工厂',to:'苏州园区工厂',date:'2026-12-06',signTime:'2026-12-06 11:30',pickTime:'2026-12-06 08:00',status:'已完成',mileage:78.4,mileSrc:'路线标准',receipt:'POD-20261206-006',receiptStatus:'已回传',signResult:'正常',
+  cargo:[{mat:'MAT-10035 后视镜',supp:'宁波华翔',qty:80,unit:'件',pcs:8,boxes:2,boxQty:80,vol:3.6,nw:220,gw:260}]}
+];
+
+function sumCargo(t){const c={qty:0,pcs:0,boxes:0,boxQty:0,vol:0,nw:0,gw:0};t.cargo.forEach(x=>{['qty','pcs','boxes','boxQty','vol','nw','gw'].forEach(k=>c[k]+=Number(x[k])||0)});c.vol=r3(c.vol);c.nw=r3(c.nw);c.gw=r3(c.gw);return c;}
+function taskTotals(t){const d=sumCargo(t);return t.declared?{...d,...t.declared}:d;}
+function weightOf(x,basis){return basis==='gw'?x.gw:basis==='vol'?x.vol:basis==='qty'?x.qty:1;}
+function allocRows(t,basis){
+  const rows=t.cargo.map(x=>({...x,w:weightOf(x,basis)}));
+  const totalW=rows.reduce((a,x)=>a+x.w,0)||rows.length||1;
+  let sumKm=0; rows.forEach(x=>{x.ratio=x.w/totalW;x.km=r3(t.mileage*x.ratio);sumKm+=x.km;});
+  const diff=r3(t.mileage-sumKm); if(rows.length&&diff!==0){let max=rows[0];rows.forEach(x=>{if(x.w>max.w)max=x});max.km=r3(max.km+diff);}
+  return rows;
+}
+function supplierRows(t,basis){
+  const map={}; t.cargo.forEach(x=>{const k=x.supp; if(!map[k])map[k]={supp:k,qty:0,pcs:0,boxes:0,boxQty:0,vol:0,nw:0,gw:0,mats:new Set()};
+    map[k].qty+=x.qty;map[k].pcs+=x.pcs;map[k].boxes+=x.boxes;map[k].boxQty+=x.boxQty;map[k].vol+=x.vol;map[k].nw+=x.nw;map[k].gw+=x.gw;map[k].mats.add(x.mat);});
+  const arr=Object.values(map); const totalW=arr.reduce((a,x)=>a+weightOf(x,basis),0)||arr.length||1;
+  let sumKm=0; arr.forEach(x=>{x.ratio=weightOf(x,basis)/totalW;x.km=r3(t.mileage*x.ratio);sumKm+=x.km;x.vol=r3(x.vol);x.nw=r3(x.nw);x.gw=r3(x.gw);x.matCount=x.mats.size;});
+  const diff=r3(t.mileage-sumKm); if(arr.length&&diff!==0){let max=arr[0];arr.forEach(x=>{if(x.ratio>max.ratio)max=x});max.km=r3(max.km+diff);}
+  return arr;
+}
+let statements=[
+ {id:'DZ-20261201-001',ver:1,taskId:'TT-20261201-001',carrier:'宏图物流',basis:'gw',status:'待确认',generatedBy:'承运商管理部·李管理',generatedAt:'2026-12-01 17:00',sentAt:'2026-12-01 17:10',confirmAt:'',confirmBy:'',diffReason:'',logs:[
+   {t:'2026-12-01 17:00',op:'生成',by:'李管理（管理部）',v:1,note:'按毛重分摊生成'},
+   {t:'2026-12-01 17:10',op:'发出',by:'李管理（管理部）',v:1,note:'已通知承运商核对'}]},
+ {id:'DZ-20261202-001',ver:1,taskId:'TT-20261202-002',carrier:'宏图物流',basis:'gw',status:'有差异',generatedBy:'承运商管理部·李管理',generatedAt:'2026-12-02 19:00',sentAt:'2026-12-02 19:05',confirmAt:'',confirmBy:'',diffReason:'毛重差异 50kg：任务头 1200kg，明细合计 1150kg；体积差异 2.5m³',logs:[
+   {t:'2026-12-02 19:00',op:'生成',by:'李管理（管理部）',v:1,note:'系统提示毛重/体积差异'},
+   {t:'2026-12-02 19:05',op:'发出',by:'李管理（管理部）',v:1,note:'带差异发出'},
+   {t:'2026-12-02 20:12',op:'提异议',by:'张经理（宏图物流）',v:1,note:'毛重差异 50kg，请核实配载明细'}]},
+ {id:'DZ-20261203-001',ver:2,taskId:'TT-20261203-003',carrier:'誉鼎物流',basis:'gw',status:'已确认',generatedBy:'承运商管理部·李管理',generatedAt:'2026-12-03 14:00',sentAt:'2026-12-03 14:05',confirmAt:'2026-12-03 15:20',confirmBy:'张经理（誉鼎物流）',diffReason:'',logs:[
+   {t:'2026-12-03 14:00',op:'生成',by:'李管理（管理部）',v:1,note:'按毛重分摊生成'},
+   {t:'2026-12-03 14:05',op:'发出',by:'李管理（管理部）',v:1,note:'已通知承运商核对'},
+   {t:'2026-12-03 15:20',op:'确认',by:'张经理（誉鼎物流）',v:1,note:'里程/体积/毛重无异议'},
+   {t:'2026-12-03 16:00',op:'重发',by:'李管理（管理部）',v:2,note:'回单号补录，重发'}]},
+ {id:'DZ-20261204-001',ver:1,taskId:'TT-20261204-004',carrier:'宏图物流',basis:'vol',status:'草稿',generatedBy:'承运商管理部·李管理',generatedAt:'2026-12-04 18:00',sentAt:'',confirmAt:'',confirmBy:'',diffReason:'',logs:[
+   {t:'2026-12-04 18:00',op:'生成',by:'李管理（管理部）',v:1,note:'按体积分摊生成，待发出'}]}
+];
+let role='mgr', currentId=null, currentTab='basic';
+const taskOf=id=>TASKS.find(t=>t.id===id);
+const stmtOf=id=>statements.find(s=>s.id===id);
+function activeForTask(taskId){return statements.find(s=>s.taskId===taskId&&['草稿','待确认','有差异','已确认'].includes(s.status));}
+function onRoleChange(){role=$('#role').value;renderP1();if(!$('#screen-p2').classList.contains('hidden')&&currentId)renderP2();}
+function filtered(){
+ const q={id:$('#q-id').value.trim(),task:$('#q-task').value.trim(),carrier:$('#q-carrier').value.trim(),status:$('#q-status').value,date1:$('#q-date1').value,date2:$('#q-date2').value,basis:$('#q-basis').value};
+ return statements.filter(s=>{const t=taskOf(s.taskId)||{};
+  if(role==='carrier'&&s.carrier!=='宏图物流')return false;
+  return (!q.id||s.id.includes(q.id))&&(!q.task||s.taskId.includes(q.task))&&(!q.carrier||s.carrier.includes(q.carrier))
+   &&(q.status==='全部'||s.status===q.status)&&(q.basis==='全部'||basisLabel(s.basis)===q.basis)
+   &&(!q.date1||(t.date||'')>=q.date1)&&(!q.date2||(t.date||'')<=q.date2);
+ });
+}
+function stmtTotals(s){const t=taskOf(s.taskId);const d=taskTotals(t);const alloc=allocRows(t,s.basis);return {...d,mileage:t.mileage,kmAlloc:r3(alloc.reduce((a,x)=>a+x.km,0))};}
+function renderP1(){
+ const list=filtered(); $('#p1-total').textContent=list.length; $('#p1-count').textContent='（共 '+list.length+' 张）';
+ $('#btn-generate').style.display=role==='mgr'?'':'none';
+ $('#p1-body').innerHTML=list.map(s=>{const t=taskOf(s.taskId)||{};const d=stmtTotals(s);
+  const acts=['<button class="act" onclick="openDetail(\''+s.id+'\')">详情</button>'];
+  if(role==='mgr'&&s.status==='草稿')acts.push('<button class="act" onclick="issueStmt(\''+s.id+'\')">发出</button>');
+  if(role==='mgr'&&['草稿','有差异','已确认'].includes(s.status))acts.push('<button class="act danger" onclick="openReissue(\''+s.id+'\')">重发</button>');
+  if(role==='mgr'&&s.status!=='已作废')acts.push('<button class="act danger" onclick="openVoid(\''+s.id+'\')">作废</button>');
+  if(role==='carrier'&&s.status==='待确认'){acts.push('<button class="act" onclick="openConfirm(\''+s.id+'\')">确认</button>');acts.push('<button class="act danger" onclick="openDispute(\''+s.id+'\')">提异议</button>');}
+  acts.push('<button class="act" onclick="openExport()">导出</button>');
+  return `<tr>
+   <td><a class="link mono" href="javascript:void(0)" onclick="openDetail('${s.id}')">${esc(s.id)}</a><div class="muted-sm">V${s.ver} · ${basisLabel(s.basis)}</div></td>
+   <td class="mono">${esc(s.taskId)}<div class="muted-sm">${esc(t.date||'—')}</div></td>
+   <td>${esc(s.carrier)}</td><td class="num">${d.mileage.toFixed(1)}</td><td class="num">${d.vol.toFixed(3)}</td><td class="num">${d.gw.toFixed(3)}</td>
+   <td class="num">${d.qty} / ${d.boxes} / ${d.boxQty}</td><td>${statusTag(s.status)}</td>
+   <td class="mono muted-sm">${esc(s.confirmAt||'—')}</td><td class="mono muted-sm">${esc((s.logs[s.logs.length-1]||{}).t||'—')}</td>
+   <td><div class="c-act">${acts.join('<span class="muted"> | </span>')}</div></td></tr>`;}).join('')||`<tr><td colspan="11" class="empty">未查询到对账单</td></tr>`;
+}
+function resetQuery(){['q-id','q-task','q-carrier','q-date1','q-date2'].forEach(id=>$('#'+id).value='');$('#q-status').value='全部';$('#q-basis').value='全部';renderP1();}
+function openDetail(id){currentId=id;currentTab='basic';switchScreen('p2');renderP2();}
+function p2Tab(k){currentTab=k;$$('#p2-tabs .tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===k));renderP2Body();}
+function renderP2(){
+ const s=stmtOf(currentId);if(!s)return;const t=taskOf(s.taskId)||{};const d=stmtTotals(s);
+ $('#p2-no').textContent=s.id;
+ $('#p2-tags').innerHTML=statusTag(s.status)+' <span class="tag gray">V'+s.ver+'</span> <span class="tag blue">'+basisLabel(s.basis)+'分摊</span> <span class="muted-sm">任务 '+esc(s.taskId)+' · '+esc(s.carrier)+'</span>';
+ const acts=[];
+ if(role==='mgr'&&s.status==='草稿')acts.push('<button class="btn primary sm" onclick="issueStmt(\''+s.id+'\')">发 出</button>');
+ if(role==='mgr'&&['草稿','有差异','已确认'].includes(s.status))acts.push('<button class="btn sm" onclick="openReissue(\''+s.id+'\')">重 发</button>');
+ if(role==='mgr'&&s.status!=='已作废')acts.push('<button class="btn sm" onclick="openVoid(\''+s.id+'\')">作 废</button>');
+ if(role==='carrier'&&s.status==='待确认'){acts.push('<button class="btn primary sm" onclick="openConfirm(\''+s.id+'\')">确 认</button>');acts.push('<button class="btn sm" onclick="openDispute(\''+s.id+'\')">提异议</button>');}
+ acts.push('<button class="btn sm" onclick="openExport()">导出/打印</button>');
+ $('#p2-actions').innerHTML=acts.join('');
+ p2Tab(currentTab);
+}
+function renderP2Body(){
+ const s=stmtOf(currentId);if(!s)return;const t=taskOf(s.taskId)||{};const d=stmtTotals(s);const body=$('#p2-body');
+ if(currentTab==='basic'){
+  body.innerHTML=`<div style="padding:16px">
+   <div class="metrics">
+    <div class="metric"><span>任务总里程</span><b>${d.mileage.toFixed(1)} km</b></div>
+    <div class="metric"><span>总体积</span><b>${d.vol.toFixed(3)} m³</b></div>
+    <div class="metric"><span>总毛重</span><b>${d.gw.toFixed(3)} kg</b></div>
+    <div class="metric"><span>总件数</span><b>${d.qty}</b></div>
+    <div class="metric"><span>箱数 / 箱内件数</span><b>${d.boxes} / ${d.boxQty}</b></div>
+    <div class="metric"><span>分摊口径</span><b>${basisLabel(s.basis)}</b></div>
+   </div>
+   <div class="grid2">
+    ${kv('对账单号',s.id)}${kv('版本','V'+s.ver)}${kv('任务号',s.taskId)}${kv('承运商',s.carrier)}
+    ${kv('任务日期',t.date||'—')}${kv('任务状态',t.status||'—')}${kv('里程来源',t.mileSrc||'—')}${kv('回单号',t.receipt||'—')}
+    ${kv('回单状态',t.receiptStatus||'—')}${kv('签收结果',t.signResult||'—')}${kv('生成人/时间',s.generatedBy+' / '+s.generatedAt)}
+    ${kv('承运商确认',s.confirmAt? s.confirmBy+' / '+s.confirmAt : '—')}
+   </div>
+   <div class="hint" style="margin-top:10px">${s.diffReason?'差异说明：'+esc(s.diffReason):'任务头合计与明细合计、任务总里程与分摊里程合计已勾稽。'} 本对账单仅核对执行量，不含金额/运费/结算。</div>
+  </div>`;
+ } else if(currentTab==='task'){
+  body.innerHTML=`<div class="scroll"><table><thead><tr><th>任务号</th><th>状态</th><th>承运商/车牌/司机</th><th>发货→收货</th><th>实际提货/签收</th><th>计划/订单数</th><th>供应商/物料数</th><th>件数/箱数/箱内件数</th><th>体积/净重/毛重</th><th>里程/来源</th><th>回单/签收</th></tr></thead><tbody><tr>
+   <td class="mono">${esc(t.id)}</td><td>${esc(t.status)}</td><td>${esc(t.carrier)} / ${esc(t.plate)} / ${esc(t.driver)}</td><td>${esc(t.from)} → ${esc(t.to)}</td>
+   <td class="mono">${esc(t.pickTime||'—')}<br>${esc(t.signTime||'—')}</td><td class="num">2 / 3</td><td class="num">${new Set(t.cargo.map(x=>x.supp)).size} / ${t.cargo.length}</td>
+   <td class="num">${d.qty} / ${d.boxes} / ${d.boxQty}</td><td class="num">${d.vol.toFixed(3)} / ${d.nw.toFixed(3)} / ${d.gw.toFixed(3)}</td>
+   <td class="num">${d.mileage.toFixed(1)} km<div class="muted-sm">${esc(t.mileSrc)}</div></td><td>${esc(t.receipt||'—')}<div class="muted-sm">${esc(t.signResult||'—')}</div></td>
+  </tr></tbody></table></div>`;
+ } else if(currentTab==='material'){
+  const rows=allocRows(t,s.basis);
+  body.innerHTML=`<div class="scroll"><table style="min-width:1350px"><thead><tr><th>任务号</th><th>物料</th><th>供应商</th><th>数量/单位</th><th>件数</th><th>箱数/箱内件数</th><th>体积</th><th>净重/毛重</th><th>任务总里程</th><th>分摊比例</th><th>分摊里程</th><th>签收/回单</th></tr></thead><tbody>
+   ${rows.map(x=>`<tr><td class="mono">${esc(t.id)}</td><td>${esc(x.mat)}</td><td>${esc(x.supp)}</td><td class="num">${x.qty} ${esc(x.unit)}</td><td class="num">${x.pcs}</td><td class="num">${x.boxes} / ${x.boxQty}</td><td class="num">${x.vol.toFixed(3)}</td><td class="num">${x.nw.toFixed(3)} / ${x.gw.toFixed(3)}</td><td class="num">${d.mileage.toFixed(1)}</td><td class="num">${(x.ratio*100).toFixed(2)}%</td><td class="num"><b>${x.km.toFixed(3)}</b></td><td>${esc(t.signResult||'—')} / ${esc(t.receiptStatus||'—')}</td></tr>`).join('')}
+   </tbody></table></div><div class="hint" style="padding:10px 16px">分摊口径：${basisLabel(s.basis)}；分摊里程合计 = ${r3(rows.reduce((a,x)=>a+x.km,0))} km = 任务总里程 ${d.mileage} km（尾差已调整）。</div>`;
+ } else if(currentTab==='supplier'){
+  const rows=supplierRows(t,s.basis);
+  body.innerHTML=`<div class="scroll"><table style="min-width:1250px"><thead><tr><th>供应商</th><th>任务数</th><th>物料数</th><th>数量/件数</th><th>箱数/箱内件数</th><th>体积</th><th>净重/毛重</th><th>任务总里程(去重)</th><th>分摊比例</th><th>分摊里程</th><th>签收/回单</th></tr></thead><tbody>
+   ${rows.map(x=>`<tr><td>${esc(x.supp)}</td><td class="num">1</td><td class="num">${x.matCount}</td><td class="num">${x.qty} / ${x.pcs}</td><td class="num">${x.boxes} / ${x.boxQty}</td><td class="num">${x.vol.toFixed(3)}</td><td class="num">${x.nw.toFixed(3)} / ${x.gw.toFixed(3)}</td><td class="num">${d.mileage.toFixed(1)}</td><td class="num">${(x.ratio*100).toFixed(2)}%</td><td class="num"><b>${x.km.toFixed(3)}</b></td><td>${esc(t.signResult||'—')} / ${esc(t.receiptStatus||'—')}</td></tr>`).join('')}
+   </tbody></table></div><div class="hint" style="padding:10px 16px">同一任务多供应商：任务里程只计一次，再按${basisLabel(s.basis)}分摊；分摊里程合计 = ${r3(rows.reduce((a,x)=>a+x.km,0))} km。</div>`;
+ } else if(currentTab==='diff'){
+  const detail=sumCargo(t); const declared={...taskTotals(t),mileage:t.mileage}; const rows=allocRows(t,s.basis); const kmSum=r3(rows.reduce((a,x)=>a+x.km,0));
+  const items=[['件数',declared.qty,detail.qty],['箱数',declared.boxes,detail.boxes],['箱内件数',declared.boxQty,detail.boxQty],['体积(m³)',declared.vol,detail.vol],['净重(kg)',declared.nw,detail.nw],['毛重(kg)',declared.gw,detail.gw],['里程(km)',declared.mileage,kmSum]];
+  const bad=items.some(([k,a,b])=>['里程(km)'].includes(k)?Math.abs(a-b)>0.001:Math.abs(a-b)>0.001);
+  body.innerHTML=`<div style="padding:16px"><div class="${bad?'diff-bad':'diff-ok'}">${bad?'存在差异：任务头合计与明细合计/分摊里程合计不一致，请管理部核实；承运商不可直接确认。':'勾稽通过：任务头合计与明细合计一致，分摊里程合计等于任务总里程。'}</div>
+   <div class="scroll" style="margin-top:10px"><table><thead><tr><th>指标</th><th>任务头合计</th><th>明细/分摊合计</th><th>差异</th><th>结论</th></tr></thead><tbody>
+   ${items.map(([k,a,b])=>{const diff=r3(a-b);return `<tr><td>${k}</td><td class="num">${Number(a).toFixed(k.includes('m³')||k.includes('kg')?3:1)}</td><td class="num">${Number(b).toFixed(k.includes('m³')||k.includes('kg')?3:1)}</td><td class="num" style="color:${Math.abs(diff)>0.001?'var(--red)':'var(--sub)'}">${diff}</td><td>${Math.abs(diff)>0.001?'<span class="tag yellow">有差异</span>':'<span class="tag green">一致</span>'}</td></tr>`}).join('')}
+   </tbody></table></div>
+   <div class="hint" style="margin-top:10px">${s.diffReason?'差异说明：'+esc(s.diffReason):'差异原因：—'}</div></div>`;
+ } else {
+  body.innerHTML=`<div class="scroll"><table><thead><tr><th>时间</th><th>操作</th><th>操作人/角色</th><th>版本</th><th>说明</th></tr></thead><tbody>
+   ${s.logs.map(l=>`<tr><td class="mono">${esc(l.t)}</td><td>${esc(l.op)}</td><td>${esc(l.by)}</td><td class="mono">V${l.v}</td><td>${esc(l.note)}</td></tr>`).join('')}
+   </tbody></table></div>`;
+ }
+}
+function kv(k,v){return `<div class="kv"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></div>`;}
+
+function openGenerate(){
+ const eligible=TASKS.filter(t=>['已完成','已签收'].includes(t.status)&&Number(t.mileage)>0&&!activeForTask(t.id));
+ $('#d1-task').innerHTML=eligible.map(t=>`<option value="${t.id}">${esc(t.id)} · ${esc(t.carrier)} · ${esc(t.date)} · ${t.mileage}km</option>`).join('')||'<option value="">无可用任务</option>';
+ openDlg('dlg-d1');
+}
+function doGenerate(){
+ const taskId=$('#d1-task').value; if(!taskId){toast('无可用任务','err');return;}
+ const t=taskOf(taskId); const seq=String(statements.length+1).padStart(3,'0');
+ const s={id:'DZ-'+ (t.date||'20261201').replace(/-/g,'') +'-'+seq,ver:1,taskId,carrier:t.carrier,basis:$('#d1-basis').value,status:'草稿',generatedBy:role==='mgr'?'承运商管理部·李管理':'系统',generatedAt:now(),sentAt:'',confirmAt:'',confirmBy:'',diffReason:'',logs:[{t:now(),op:'生成',by:'李管理（管理部）',v:1,note:'按'+basisLabel($('#d1-basis').value)+'分摊生成'}]};
+ statements.unshift(s); closeDlg('dlg-d1'); renderP1(); toast('已生成对账单 '+s.id+'（草稿），请发出','ok');
+}
+function issueStmt(id){const s=stmtOf(id);if(!s)return;s.status='待确认';s.sentAt=now();s.logs.push({t:now(),op:'发出',by:'李管理（管理部）',v:s.ver,note:'已通知承运商核对'});renderP1();if(currentId===id)renderP2();toast('已发出，等待承运商确认','ok');}
+function openConfirm(id){const s=stmtOf(id);if(!s)return;const t=taskOf(s.taskId);const d=stmtTotals(s);$('#d2-msg').innerHTML=`确认对账单 <b class="mono">${esc(s.id)}</b>（V${s.ver}）？<br>任务 ${esc(s.taskId)} · 里程 ${d.mileage} km · 体积 ${d.vol.toFixed(3)} m³ · 毛重 ${d.gw.toFixed(3)} kg`;openDlg('dlg-d2');currentId=id;}
+function doConfirm(){const s=stmtOf(currentId);if(!s)return;s.status='已确认';s.confirmAt=now();s.confirmBy='张经理（宏图物流）';s.logs.push({t:now(),op:'确认',by:s.confirmBy,v:s.ver,note:'里程/体积/毛重无异议'});closeDlg('dlg-d2');renderP1();renderP2();toast('已确认','ok');}
+function openDispute(id){const s=stmtOf(id);if(!s)return;currentId=id;$('#d3-reason').value='';openDlg('dlg-d3');}
+function doDispute(){const s=stmtOf(currentId);if(!s)return;const r=$('#d3-reason').value.trim();if(!r){toast('请填写异议原因','err');return;}s.status='有差异';s.diffReason=r;s.logs.push({t:now(),op:'提异议',by:'张经理（宏图物流）',v:s.ver,note:r});closeDlg('dlg-d3');renderP1();renderP2();toast('已提交异议，转管理部处理','ok');}
+function openReissue(id){const s=stmtOf(id);if(!s)return;currentId=id;$('#d4-reason').value='';openDlg('dlg-d4');}
+function doReissue(){const s=stmtOf(currentId);if(!s)return;const r=$('#d4-reason').value.trim();if(!r){toast('请填写重发原因','err');return;}s.ver+=1;s.status='待确认';s.sentAt=now();s.confirmAt='';s.confirmBy='';s.diffReason=r;s.logs.push({t:now(),op:'重发',by:'李管理（管理部）',v:s.ver,note:r});closeDlg('dlg-d4');renderP1();renderP2();toast('已重发 V'+s.ver,'ok');}
+function openVoid(id){const s=stmtOf(id);if(!s)return;currentId=id;$('#d6-reason').value='';openDlg('dlg-d6');}
+function doVoid(){const s=stmtOf(currentId);if(!s)return;const r=$('#d6-reason').value.trim();if(!r){toast('请填写作废原因','err');return;}s.status='已作废';s.logs.push({t:now(),op:'作废',by:'李管理（管理部）',v:s.ver,note:r});closeDlg('dlg-d6');renderP1();renderP2();toast('已作废，版本保留留档','ok');}
+function openExport(){openDlg('dlg-d5');}
+function doExport(){const f=document.querySelector('input[name="d5"]:checked').value;closeDlg('dlg-d5');toast('已导出 '+f.toUpperCase()+'（带版本号/水印/非结算凭证）','ok');}
+function now(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;}
+renderP1();
+if(location.hash==='#p2'){openDetail(statements[0].id);}
+else if(location.hash.startsWith('#p2-')){const k=location.hash.slice(4);openDetail(statements[0].id);p2Tab(k);}
+</script></body></html>

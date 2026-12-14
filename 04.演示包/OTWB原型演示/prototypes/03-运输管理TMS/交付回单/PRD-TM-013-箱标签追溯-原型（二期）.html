@@ -114,7 +114,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-013 箱标签追溯 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运输管理-运输执行 · V1.1（草稿） · 箱标签号 → OMS 订单 → 运输计划 → 运输任务 → 回单 · 只读聚合、不做扫码核对</div>
+    <div class="pb-sub">运输管理 TMS · 运输管理-运输执行 · V1.2（草稿） · 箱标签号 → OMS 订单 → 运输计划 → 运输任务 → 回单 · 只读聚合、不做扫码核对</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" id="tab-p1" onclick="showTab('p1')">箱标签追溯查询</button>
@@ -165,7 +165,7 @@
       <div class="card-b" style="padding:0;overflow:auto">
         <table class="sticky-act">
           <thead><tr>
-            <th>箱标签号</th><th>状态</th><th style="min-width:150px">OMS订单 / 行</th><th style="min-width:180px">物料</th>
+            <th>箱标签号</th><th>状态</th><th>箱内件数</th><th style="min-width:150px">OMS订单 / 行</th><th style="min-width:180px">物料</th>
             <th>运输计划</th><th>运输任务</th><th>回单</th><th>签收结果</th><th>最近节点</th><th style="min-width:120px">最近节点时间</th><th style="width:120px">操作</th>
           </tr></thead>
           <tbody id="p1-body"></tbody>
@@ -401,17 +401,19 @@ function resetQuery(){
   $('#q-status').value='';$('#q-result').value='';
   renderList(LABELS);
 }
+LABELS.forEach(l=>{ if(l.qty==null) l.qty=Math.max(1,Math.floor((Number(l.pcs)||1)/3)); });
 function refreshAll(){renderList(queryRows());toast('已重新聚合最新链路','ok');}
 function renderList(rows){
   rows=rows||queryRows();
   $('#p1-count').textContent=`（共 ${rows.length} 条）`;
   const body=$('#p1-body');
-  if(!rows.length){body.innerHTML='<tr><td class="empty" colspan="11">暂无匹配的箱标签链路</td></tr>';return;}
+  if(!rows.length){body.innerHTML='<tr><td class="empty" colspan="12">暂无匹配的箱标签链路</td></tr>';return;}
   body.innerHTML=rows.map(l=>{
     const last=lastNode(l);
     return `<tr>
       <td><a class="link mono" href="javascript:void(0)" onclick="openDetail('${l.code}')">${esc(l.code)}</a></td>
       <td>${statusTag(l.status)}</td>
+      <td class="mono"><b>${l.qty}</b> 件</td>
       <td class="mono">${esc(l.oms)}<div class="muted" style="font-size:11px">行 ${l.oln}</div></td>
       <td>${esc(l.mat)}</td>
       <td class="mono">${l.plan.id?esc(l.plan.id):'<span class="muted">—</span>'}</td>
@@ -451,7 +453,7 @@ function openDetail(code){
     kv('所属OMS订单/行',`<span class="mono">${esc(l.oms)}</span> / ${l.oln}`)+
     kv('物料编码/名称',esc(l.mat))+
     kv('包装器具',esc(l.pkg))+
-    kv('行件数',`${l.pcs} 件（标签数量上限）`)+
+    kv('箱内件数',`<b>${l.qty}</b> 件（不满箱按实际件数）`)+    kv('行件数',`${l.pcs} 件（箱内件数合计上限）`)+
     kv('行内标签序号',`第 ${l.seq} 个`)+
     kv('来源系统',esc(l.source))+
     kv('当前所在单据',esc(l.currentDoc))+

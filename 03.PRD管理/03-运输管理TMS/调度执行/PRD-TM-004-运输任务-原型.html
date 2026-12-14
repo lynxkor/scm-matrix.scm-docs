@@ -186,7 +186,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-004 运输任务 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运输管理-运输执行 · V1.30（草稿） · 回单状态（WMS 回传） · 停靠点到达反推与超时预警 · 提货照片查看 · 送达仅记录送达人/时间（回单由 WMS 回传） · 任务里程（路段累计，不依赖 GPS） · 途经打卡点（手动/GPS打卡、超时标红） · 司机接单 · 循环取货多停靠点 · 箱标签继承与追溯 · 司机定位记录 · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 运输管理-运输执行 · V1.34（草稿） · 回单状态（WMS 回传） · 停靠点到达反推与超时预警 · 提货照片查看 · 送达仅记录送达人/时间（回单由 WMS 回传） · 任务里程（路段累计，不依赖 GPS） · 途经打卡点（手动/GPS打卡、超时标红） · 司机接单 · 循环取货多停靠点 · 箱标签继承与追溯 · 司机定位记录 · 模拟数据</div>
   </div>
   <div class="ptabs">
     <div class="role-sw" id="role-sw">
@@ -472,7 +472,7 @@
     <div class="modal-b">
       <div class="hint" id="d10-info" style="margin-bottom:10px"></div>
       <div style="overflow:auto;max-height:460px">
-        <table><thead><tr><th>箱标签号</th><th>所属停靠点</th><th>类型</th><th>运输计划/行</th><th>OMS订单/行</th><th>物料</th><th>状态</th><th>签收结果</th><th>操作</th></tr></thead>
+        <table><thead><tr><th>箱标签号</th><th>箱内件数</th><th>所属停靠点</th><th>类型</th><th>运输计划/行</th><th>OMS订单/行</th><th>物料</th><th>状态</th><th>签收结果</th><th>操作</th></tr></thead>
         <tbody id="d10-body"></tbody></table>
       </div>
       <div class="hint" style="margin-top:8px">箱标签随配载明细继承、任务侧只读；状态由提货/签收/撤销事件回写（DICT-045）；【追溯】打开 PRD-TM-013 查看订单→计划→任务→回单全链路。一期不做扫码核对。</div>
@@ -661,7 +661,7 @@ let TASKS=[
   gpsLast:'2026-11-28 10:26',gpsLoc:'G4211 宁马高速 K186 附近',
   counts:{drv:0,veh:0,dest:0},destOrig:'',highway:'G4211 宁马高速',
   checkpoints:[
-    {seq:1,addr:'昆山·配送中心',plan:'2026-11-25 10:12',actual:'2026-11-25 10:35',status:'超时',late:23,src:'司机打卡',by:'郑晓峰'}
+    {seq:1,addr:'昆山·配送中心',plan:'2026-11-25 10:12',actual:'2026-11-25 10:35',status:'超时',late:23,src:'途经点打卡',by:'郑晓峰'}
   ],
   cargo:[{plan:'TP-20261125-0006',line:1,oms:'OMS-20261124-0021',omsLine:10,mat:'MAT-30441',matName:'后视镜支架',danger:false,pkg:'纸箱',qty:80,vol:16,wt:1120}],
   nodes:[
@@ -678,7 +678,7 @@ let TASKS=[
   gpsLast:'2026-11-28 10:21',gpsLoc:'G60 沪昆高速 K412 附近',
   counts:{drv:0,veh:0,dest:1},destOrig:'合肥·智造基地一工厂',destChanged:true,highway:'G60 沪昆高速',
   checkpoints:[
-    {seq:1,addr:'宁波北仑仓',plan:'2026-11-26 10:15',actual:'2026-11-26 10:05',status:'准时',late:0,src:'司机打卡',by:'冯磊'},
+    {seq:1,addr:'宁波北仑仓',plan:'2026-11-26 10:15',actual:'2026-11-26 10:05',status:'准时',late:0,src:'途经点打卡',by:'冯磊'},
     {seq:2,addr:'合肥·智造基地一工厂',plan:'2026-11-27 05:15',actual:'2026-11-27 05:40',status:'超时',late:25,src:'GPS围栏',by:'冯磊'}
   ],
   cargo:[{plan:'TP-20261126-0013',line:1,oms:'OMS-20261126-0131',omsLine:10,mat:'MAT-31050',matName:'顶棚内衬',danger:false,pkg:'专用料架',qty:40,vol:16,wt:800}],
@@ -855,10 +855,12 @@ TASKS.forEach(t=>{
   const dropStops=(t.stops||[]).filter(s=>s.type==='卸货');
   t.cargo.forEach((c,ci)=>{
     const n=Math.min(Number(c.qty)||0,6); // 演示：每行最多生成 6 个标签
+    const q=Number(c.qty)||0;
     const pick=pickStops.length?pickStops[ci%pickStops.length]:null;
     const drop=dropStops.length?dropStops[dropStops.length-1]:null;
     c.labels=Array.from({length:n},(_,i)=>({
       code:`BL-${c.oms.replace(/[^0-9]/g,'').slice(-6)}-${String(c.omsLine).padStart(2,'0')}-${String(i+1).padStart(3,'0')}`,
+      qty: i===n-1 ? q-Math.floor(q/n)*(n-1) : Math.floor(q/n),
       stop:t.stops?(pick?pick.name:''):'任务级',
       stopType:t.stops?(pick?'取货':'任务级'):'任务级',
       drop:t.stops&&drop?drop.name:'',
@@ -868,6 +870,7 @@ TASKS.forEach(t=>{
 });
 const taskLabels=t=>t.cargo.flatMap(c=>(c.labels||[]).map(x=>({...x,c})));
 const taskLabelCount=t=>taskLabels(t).length;
+const taskLabelQty=t=>taskLabels(t).reduce((a,x)=>a+(Number(x.qty)||0),0);
 function labelStatus(t){
   if(t.status==='已取消')return '已作废';
   if(t.status==='待提货')return '待提货';
@@ -1049,7 +1052,7 @@ function renderList(){
       +'<td><span class="ellip" style="max-width:170px" title="'+esc(t.from)+' → '+esc(t.to)+'">'+esc(t.from)+' → '+esc(t.to)+'</span>'
         +(t.destChanged?'<span class="sub"><span class="tag orange">收货地址已变更</span></span>':'')+'</td>'
       +'<td><span class="b">'+fmtN(tQty(t))+' 件</span><span class="sub mono">'+fmtN(tWt(t))+' kg · '+tVol(t).toFixed(3)+' m³</span>'
-        +(taskLabelCount(t)?'<span class="sub">箱标签 '+taskLabelCount(t)+'</span>':'')
+        +(taskLabelCount(t)?'<span class="sub">箱标签 '+taskLabelCount(t)+' · '+taskLabelQty(t)+' 件</span>':'')
         +(tDanger(t)?'<span class="sub"><span class="tag red">危险品</span></span>':'')+'</td>'
       +'<td>'+(vRate==null?'<span class="muted">—</span>':prog(vRate))+'</td>'
       +'<td><span class="sub" style="color:var(--sub)">提货 '+esc(shortWin(t.pickWin))+'</span><span class="sub" style="color:var(--sub)">到货 '+esc(shortWin(t.arriveWin))+'</span></td>'
@@ -1086,6 +1089,26 @@ function setRole(r){
 
 /* ================= 详情 ================= */
 let curTaskId=null, curTab='info';
+var APPT_REQ={'TT-20261125-0008':true,'TT-20261127-0001':true,'TT-20261126-0005':true};
+var APPTS={'TT-20261126-0005':{id:'APT-20261126-0001',status:'已预约',factory:'金华金东一厂',dock:'1号卸货月台',date:'2026-11-26',start:'14:00',end:'14:30'}};
+var APPT_SRC={};var APPT_EXEMPT={};
+function apptCard(t){
+  const req=APPT_REQ[t.id],ap=APPTS[t.id],ex=APPT_EXEMPT[t.id];
+  const chk='<label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" '+(req?'checked':'')+' onchange="toggleApptReq(\''+t.id+'\',this.checked)"> 本任务需要入厂预约</label>';
+  let st='<span class="tag gray">未预约</span>';
+  if(req===false)st='<span class="tag gray">无需预约</span>';
+  else if(ap)st='<span class="tag green">'+esc(ap.status)+'</span>';
+  return '<div class="card"><div class="card-h">入厂预约 <span class="hint" style="font-weight:400">按目的地地址「需要预约」默认；调度/基地物流可调整</span></div><div class="card-b"><div class="grid3">'
+   +kvRow('是否需入厂预约',chk)
+   +kvRow('要求来源',esc(APPT_SRC[t.id]||'目的地默认'))
+   +kvRow('预约状态',st)
+   +kvRow('预约单号',ap?'<span class="mono">'+esc(ap.id)+'</span>':'—')
+   +kvRow('预约时段',ap?esc(ap.date+' '+ap.start+'~'+ap.end):'—')
+   +kvRow('月台/道口',ap?esc(ap.factory+' · '+ap.dock):'—')
+   +kvRow('例外放行',ex?'<span class="tag orange">已放行：'+esc(ex)+'</span>':'否')
+   +'</div>'+(req&&!ap&&!ex?'<div class="hint" style="color:var(--red)">该目的地需入厂预约，送达确认前须完成预约或例外放行。</div>':'')+'</div></div>';
+}
+function toggleApptReq(id,v){APPT_REQ[id]=v;APPT_SRC[id]='人工调整';renderDetail();toast('已'+(v?'勾选':'取消')+'入厂预约要求（人工调整）','ok');}
 function openDetail(id){curTaskId=id;curTab='info';
   $('#screen-p1').classList.add('hidden');$('#screen-p2').classList.remove('hidden');
   window.scrollTo(0,0);renderDetail();}
@@ -1201,6 +1224,7 @@ function renderInfo(t){
     +kvRow('备注',t.remark?esc(t.remark):'—')
     +ex
     +'</div></div></div>'
+    +apptCard(t)
     +'<div class="card"><div class="card-h">执行信息（3.2.3）</div><div class="card-b"><div class="grid3">'
     +kvRow('当前节点',esc(t.nodes.length?t.nodes[t.nodes.length-1].name:'—'))
     +kvRow('GPS设备代码',(v&&v.gps)?'<span class="mono">'+v.gps+'</span>':'<span class="tag orange">未绑定</span>')
@@ -1358,7 +1382,7 @@ function renderCargo(t){
     +'<div class="card"><div class="card-h">箱标签 <span class="hint" style="font-weight:400">按停靠点归属 · 任务侧只读 · 追溯入口 PRD-TM-013</span>'
     +'<span style="flex:1"></span><button class="btn sm" onclick="openLabelDlg(\''+t.id+'\')">箱标签</button></div>'
     +'<div class="card-b" style="padding:0;overflow:auto"><table><thead><tr>'
-    +'<th>箱标签号</th><th>所属停靠点</th><th>类型</th><th>运输计划/行</th><th>OMS订单/行</th><th>物料</th><th>状态</th><th>签收结果</th><th>操作</th>'
+    +'<th>箱标签号</th><th>箱内件数</th><th>所属停靠点</th><th>类型</th><th>运输计划/行</th><th>OMS订单/行</th><th>物料</th><th>状态</th><th>签收结果</th><th>操作</th>'
     +'</tr></thead><tbody>'+labelRows(t)+'</tbody></table></div></div>'
     +'<div class="note">汇总：'+fmtN(tQty(t))+' 件 · '+tVol(t).toFixed(3)+' m³ · '+fmtN(tWt(t))+' kg'+(tDanger(t)?' · <span style="color:var(--red)">含危险品</span>':'')+'</div>';
 }
@@ -1366,9 +1390,10 @@ function renderCargo(t){
 /* ================= 箱标签（V1.12） ================= */
 function labelRows(t){
   const ls=taskLabels(t);
-  if(!ls.length)return '<tr><td class="empty" colspan="9">该任务未关联箱标签</td></tr>';
+  if(!ls.length)return '<tr><td class="empty" colspan="10">该任务未关联箱标签</td></tr>';
   return ls.map(x=>'<tr>'
     +'<td class="mono">'+esc(x.code)+'</td>'
+    +'<td class="mono cell-num"><b>'+esc(x.qty)+'</b></td>'
     +'<td>'+esc(x.stop||'任务级')+'</td>'
     +'<td>'+(x.stopType==='任务级'?'<span class="tag gray">任务级</span>':'<span class="tag blue">'+esc(x.stopType)+'</span>')+'</td>'
     +'<td class="mono"><a class="link" href="javascript:void(0)" onclick="toast(\'跳转运输计划详情：'+x.c.plan+'\',\'info\')">'+esc(x.c.plan)+'</a> / '+x.c.line+'</td>'
@@ -1381,7 +1406,7 @@ function labelRows(t){
 }
 function openLabelDlg(id){
   const t=TASKS.find(x=>x.id===id); if(!t)return;
-  $('#d10-info').innerHTML='运输任务 <b class="mono">'+esc(t.id)+'</b> · 关联计划 '+esc(t.planIds.join('、'))+' · 共 <b>'+taskLabelCount(t)+'</b> 个箱标签（按停靠点归属，任务侧只读，R-TM108）';
+  $('#d10-info').innerHTML='运输任务 <b class="mono">'+esc(t.id)+'</b> · 关联计划 '+esc(t.planIds.join('、'))+' · 共 <b>'+taskLabelCount(t)+'</b> 个箱标签 / <b>'+taskLabelQty(t)+'</b> 件（按停靠点归属，任务侧只读，R-TM108）';
   $('#d10-body').innerHTML=labelRows(t);
   openModal('dlg-d10');
 }
@@ -1460,7 +1485,7 @@ function driverLocCard(t){
   }
   if(t.signTime)recs.push({node:'签收完成',scene:'送达',addr:t.to,time:t.signTime,acc:7});
   if((t.status==='待提货'||t.status==='运输中') && t.pickup){
-    recs.push({node:'司机打卡',scene:'司机打卡',addr:t.from,time:t.pickup.slice(0,10)+' 07:40',acc:5});
+    recs.push({node:'途中打卡',scene:'途中打卡',addr:t.from,time:t.pickup.slice(0,10)+' 07:40',acc:5});
   }
   recs.sort((a,b)=>b.time.localeCompare(a.time));
   const rows=recs.map((r,i)=>{
@@ -1470,7 +1495,7 @@ function driverLocCard(t){
       +'<td>'+esc(r.addr)+'</td><td class="mono">'+r.acc+' m</td><td class="mono">'+esc(r.time)+'</td><td><span class="tag gray">司机APP</span></td></tr>';
   }).join('');
   return '<div class="card" style="margin-top:14px"><div class="card-h">司机定位记录 '
-    +'<span class="hint" style="font-weight:400">司机 APP 提货/送达/司机打卡各写一条 · 只增不删 · 后续途中打卡复用同一子表（R-TM117）</span>'
+    +'<span class="hint" style="font-weight:400">司机 APP 提货/送达/途中打卡各写一条 · 只增不删 · 后续途中打卡复用同一子表（R-TM117）</span>'
     +'<span style="flex:1"></span><span class="muted" style="font-weight:400">'+recs.length+' 条</span></div>'
     +'<div class="card-b" style="padding:0;overflow:auto"><table><thead><tr>'
     +'<th>#</th><th>关联节点</th><th>场景</th><th>司机</th><th>经度</th><th>纬度</th><th>地址</th><th>精度</th><th>上报时间</th><th>来源</th>'
@@ -1672,7 +1697,7 @@ function openPickup(){
   $('#d4-info').innerHTML=kvRow('运输任务号','<span class="mono b">'+t.id+'</span>')
     +kvRow('发货/收货地址',esc(t.from)+' → '+esc(t.to))+kvRow('车辆 / 司机',esc(t.plate)+' · '+esc(t.driver))
     +kvRow('任务汇总',fmtN(tQty(t))+' 件 · '+fmtN(tWt(t))+' kg')
-    +kvRow('本任务箱标签数',taskLabelCount(t)?taskLabelCount(t)+' 个（只读，不做扫码核对）':'—');
+    +kvRow('本任务箱标签数',taskLabelCount(t)?taskLabelCount(t)+' 个 / 箱内件数 '+taskLabelQty(t)+' 件（只读，不做扫码核对）':'—');
   $('#d4-time').value='2026-11-28T10:30';
   $('#d4-remark').value='';
   $('#d4-checks').innerHTML=(tDanger(t)?'<div class="c-org">本任务含危险品物料，请注意承运资质与运输管控</div>':'')
@@ -1702,6 +1727,7 @@ let d5files=[];
 function openSign(){
   const t=T();
   if(t.status!=='运输中'){toast('任务状态不是运输中，不可送达确认','err');return;}
+  if(APPT_REQ[t.id]===true){const ap=APPTS[t.id];const ok=ap&&['已预约','已到场'].includes(ap.status);if(!ok&&!APPT_EXEMPT[t.id]){toast('该目的地需入厂预约，请先预约或例外放行','err');return;}}
   $('#d5-info').innerHTML=kvRow('运输任务号','<span class="mono b">'+t.id+'</span>')
     +kvRow('提货时间','<span class="mono">'+(t.pickup||'—')+'</span>')
     +kvRow('卸货点',esc(t.to))+kvRow('车辆 / 司机',esc(t.plate)+' · '+esc(t.driver));
@@ -1814,7 +1840,6 @@ function doUndoPickup(){
 
 /* ================= 初始化 ================= */
 renderStats();renderList();
-$('#p1-note').innerHTML='<b>演示数据：</b>14 个运输任务（待接单 2／待提货 4／运输中 4／已签收 2／已完成 1／已取消 1）、16 辆车、17 名司机，覆盖 4 条发货地址→收货地址路线与 7 个作业地址；TT-20261128-0011 为循环取货-专车任务（工厂→供应商→供应商→工厂，4 停靠点）。<br>V1.16 途经打卡点：TT-20261125-0008 演示 1 个超时打卡点（昆山·配送中心，超时 23 分钟）；TT-20261126-0005 演示准时与超时各 1 个（宁波北仑仓准时、合肥·智造基地一工厂围栏打卡超时 25 分钟），GPS 追踪页签以纵向时间线展示：每点一行卡片（地址/计划与实际到达/状态/超时分钟数/来源/打卡司机），超时点红点＋红底标识。<br>V1.13 司机接单：TT-20261128-0012/0014 为待接单任务，Web 端只读展示接单状态，接单由司机端（PRD-APP-002 批量接单 / PRD-APP-003 详情接单）执行，接单后任务转待提货并回写计划「已接单」。<br>V1.12 箱标签：每个货物行演示生成最多 6 个箱标签（BL-…），按停靠点归属；运输信息页签的货物明细展示箱标签数并可【查看】，箱标签卡片与 D10 展示标签状态/签收结果/【追溯】；P1 可按箱标签号反查任务，任务量列展示箱标签数。<br>V1.14 司机定位记录：GPS 追踪页签新增「司机定位记录」表，按提货/送达演示各写一条（循环取货按取货停靠点各一条），展示关联节点、场景、司机、经纬度、地址、精度、上报时间与来源；记录只增不删，后续途中打卡复用同一子表。<br>V1.15 司机打卡：待提货/运输中任务在司机定位记录中新增「司机打卡」场景（关联节点=司机打卡，来源=司机APP），由司机端 PRD-APP-004 打卡写入；无执行中任务时仅回写运力池、不写任务子表。'
   +'<br><b>体验路径：</b>①【承运商操作员】视角下打开 TT-20261127-0001【提货确认】→ 任务转运输中并生成节点；②TT-20261125-0008（运输中）体验更换司机、GPS 轨迹回放（拖动滑块/播放）；'
   +'③切换到【物流调度】后 TT-20261126-0005 可【更换收货地址】（承运商不可见该按钮），更换后地图保留原终点虚线并持续预警；'
   +'④TT-20261127-0004 待提货可【更换车辆】：任务毛重 3400kg，选 8 吨车（沪AD23456）通过；沪AD56789 无司机、沪AJ88888 停用、沪AG33333 维修均不出现在下拉；含危险品任务（锂电池=第9类）换车下拉仅列类别覆盖的资质车辆——沪AD34567（3/8/9类）可选，沪AD23456 有资质但仅第3类被类别过滤，非资质车辆亦阻断；'

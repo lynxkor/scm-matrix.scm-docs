@@ -307,14 +307,15 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-APP-002 司机端工作台 · 高保真交互原型</div>
-    <div class="pb-sub">OTWB 运输管理 TMS · 司机端 APP · 登录后主框架（底部导航：任务/消息/我的） · LC Design 移动端规范 · 模拟数据</div>
+    <div class="pb-sub">OTWB 运输管理 TMS · 司机端 APP · 登录后主框架（底部导航：预约/执行/消息/我的） · LC Design 移动端规范 · 模拟数据</div>
   </div>
   <div class="ptabs" role="tablist" aria-label="原型页面">
-    <button class="ptab active" data-tab="task" role="tab">任务</button>
+    <button class="ptab" data-tab="book" role="tab">预约</button>
+    <button class="ptab active" data-tab="task" role="tab">执行</button>
     <button class="ptab" data-tab="msg" role="tab">消息</button>
     <button class="ptab" data-tab="mine" role="tab">我的</button>
   </div>
-  <span class="pb-ver">V1.9 · 2026-12-02</span>
+  <span class="pb-ver">V1.13 · 2026-12-13</span>
 </div>
 
 <div class="stage">
@@ -332,11 +333,28 @@
           </span>
         </div>
 
-        <!-- ========== 任务页签（默认落地） ========== -->
+        <!-- ========== 预约页签 ========== -->
+        <div class="page" data-page="book" hidden>
+          <div class="navbar">
+            <span class="nav-spacer"></span>
+            <div class="nav-title">预约</div>
+            <button class="nav-text" data-action="new-appt">新建</button>
+          </div>
+          <div class="scroll">
+            <div class="hello">
+              <h1>入厂预约</h1>
+              <p>查看待入厂、排队中与需预约未预约的任务</p>
+            </div>
+            <div data-appt-list></div>
+            <div class="foot">预约详情、到场与扫码入口：PRD-APP-005</div>
+          </div>
+        </div>
+
+        <!-- ========== 执行页签（默认落地） ========== -->
         <div class="page" data-page="task">
           <div class="navbar">
             <span class="nav-spacer"></span>
-            <div class="nav-title">任务</div>
+            <div class="nav-title">执行</div>
             <button class="nav-btn" data-action="refresh" aria-label="刷新">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 11.5a8 8 0 1 1-2.3-5.6"/><path d="M20 4.5v5h-5"/>
@@ -349,31 +367,15 @@
               <p>宏图物流<span class="dot">·</span>沪AD12345</p>
             </div>
 
-            <div class="checkin-card">
-              <div class="ck-main">
-                <div class="ck-t">司机打卡</div>
-                <div class="ck-sub" data-checkin-last>最近打卡：未打卡</div>
-              </div>
-              <button class="ck-btn" data-action="open-checkin">打卡</button>
-            </div>
-
-            <div class="checkin-card">
-              <div class="ck-main">
-                <div class="ck-t">入厂预约</div>
-                <div class="ck-sub" data-appt-sub>待入厂 1 · 12-01 13:00 上海青浦工厂 1号卸货月台</div>
-              </div>
-              <button class="ck-btn" data-action="open-appointment">查看</button>
-            </div>
-
             <div data-task-wrap>
               <div class="section-head">
-                <h2>当前任务</h2>
-                <span>按计划到达时间最早</span>
+                <h2>执行中</h2>
+                <span>运输中运单</span>
               </div>
               <div data-current-card></div>
 
               <div class="section-head">
-                <h2>后续待执行</h2>
+                <h2>未执行</h2>
                 <span data-pending-count>共 0 条</span>
               </div>
               <div data-pending-list></div>
@@ -385,11 +387,11 @@
                   <path d="M1.5 5.5h11v10h-11z"/><path d="M12.5 9h4l3 3v3.5h-7z"/><circle cx="5.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>
                 </svg>
               </div>
-              <h3>今日暂无待执行任务</h3>
+              <h3>今日暂无待执行运单</h3>
               <p>新任务派发后会在这里展示（空态与加载失败区分）</p>
             </div>
 
-            <div class="foot">版本 V1.9.0</div>
+            <div class="foot">版本 V1.13.0</div>
           </div>
         </div>
 
@@ -478,17 +480,24 @@
               </span>
             </button>
 
-            <div class="foot">版本 V1.9.0</div>
+            <div class="foot">版本 V1.13.0</div>
           </div>
         </div>
 
         <!-- ========== 底部导航（三页签固定栏） ========== -->
         <nav class="tabbar" aria-label="底部导航">
-          <button class="tab-item active" data-tab-btn="task" aria-label="任务页签">
+          <button class="tab-item" data-tab-btn="book" aria-label="预约页签">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="16" rx="2.4"/><path d="M7 3v4M17 3v4M3 10h18"/><path d="M8 14h3M8 17h6"/>
+            </svg>
+            <span class="t-label">预约</span>
+            <span class="tab-badge" data-tab-badge="book">2</span>
+          </button>
+          <button class="tab-item active" data-tab-btn="task" aria-label="执行页签">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
               <path d="M1.5 5.5h11v10h-11z"/><path d="M12.5 9h4l3 3v3.5h-7z"/><circle cx="5.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>
             </svg>
-            <span class="t-label">任务</span>
+            <span class="t-label">执行</span>
             <span class="tab-badge" data-tab-badge="task">3</span>
           </button>
           <button class="tab-item" data-tab-btn="msg" aria-label="消息页签">
@@ -593,8 +602,8 @@
       消息列表插入 1 条未读「运输超时提醒」，消息角标＋1
     </button>
     <button class="ctrl-btn" data-console="no-task">
-      <b>切换任务空态 / 恢复数据</b>
-      验证「今日暂无待执行任务」空态
+      <b>切换执行空态 / 恢复数据</b>
+      验证「今日暂无待执行运单」空态
     </button>
     <button class="ctrl-btn" data-console="denied">
       <b>触发未授权提示</b>
@@ -602,19 +611,21 @@
     </button>
 
     <h4>规则对照</h4>
-    <div class="li">登录成功默认进入「任务」页签</div>
-    <div class="li">页签由服务端「配置∩权限点」下发，一期固定任务/消息/我的</div>
-    <div class="li">任务角标＝待执行数（待接单＋待提货＋运输中），消息角标＝未读数；0 隐藏、99+ 封顶</div>
+    <div class="li">登录成功默认进入「执行」页签</div>
+    <div class="li">页签由服务端「配置∩权限点」下发，一期固定预约/执行/消息/我的</div>
+    <div class="li">执行角标＝执行中＋未执行（待接单＋待提货＋运输中）；预约角标＝待入厂/排队中＋需预约未预约；消息角标＝未读数；0 隐藏、99+ 封顶</div>
     <div class="li">点击消息查看详情并自动置为已读</div>
     <div class="li">个人信息仅头像与手机号可维护，改手机号须验证码</div>
     <div class="li">空态与加载失败严格区分</div>
 
     <h4>说明</h4>
     <div class="li">画布 375×812，内容边距 24px，取色与字号均使用 LC Design L2 Token</div>
-    <div class="li">任务卡/任务行点击进入 PRD-APP-003 任务详情（携带任务号）；提货/送达在该册执行</div>
-    <div class="li">演示数据：张建国 · 宏图物流 · 沪AD12345；当前任务 1 ＋ 待执行 3（待接单 1、待提货 2）；消息 5 条（2 未读：运输超时提醒＋打卡超时提醒）</div>
+    <div class="li">执行卡片/任务行点击进入 PRD-APP-003 任务详情（携带任务号）；提货/送达在该册执行</div>
+    <div class="li">V1.12：底部导航调整为「预约 / 执行 / 消息 / 我的」，默认进入执行；原任务页签更名为执行，按「执行中 / 未执行」分组展示运单。V1.13：预约页不再展示无需预约任务；已预约未打卡卡片点击直达 APP-005 打卡排队。</div>
+    <div class="li">入厂预约已剥离到「预约」页签：仅展示「待入厂/排队中」与「需预约未预约」，无需预约任务不展示；已预约未打卡卡片点击直达 PRD-APP-005 打卡排队，已到场卡片查看排队/扫码，需预约未预约卡片去预约。</div>
+    <div class="li">演示数据：张建国 · 宏图物流 · 沪AD12345；执行中 1 ＋ 未执行 3（待接单 1、待提货 2）；预约页 待入厂/排队中 2 条 ＋ 需预约未预约 1 条；消息 5 条（2 未读：运输超时提醒＋打卡超时提醒）</div>
     <div class="li">接单：待接单任务行（TT-…-0015）右侧【接单】→ 单条接单 → 任务转待提货、角标不变、提示回写运输计划「已接单」</div>
-    <div class="li">入厂预约卡片【查看】→ 进入 PRD-APP-005 司机端入厂预约（待入厂 1 · 12-01 13:00 青浦工厂）</div>
+    <div class="li">预约：预约页卡片点击直达 PRD-APP-005（携 `?task=`）；右上角【新建】进入 APP-005 预约列表/新建。</div>
     <div class="li">修改手机号演示验证码 <span class="kbd">123456</span>单文件、零外部依赖，浏览器直接打开即可演示</div>
   </aside>
 </div>
@@ -636,6 +647,13 @@
     { id:'TT-20261129-0005', status:'待提货', from:'宁波北仑仓', to:'金华金东二厂', pick:'11-29 14:00~16:00' },
     { id:'TT-20261129-0008', status:'待提货', from:'杭州萧山仓', to:'金华备件仓', pick:'11-29 18:00~20:00' }
   ];
+
+  /* 入厂预约（与 PRD-APP-003/APP-005 演示数据对齐） */
+  var APPTS = {
+    'TT-20261129-0002': { id:'APT-20261201-0002', status:'已到场', factory:'上海青浦工厂', dock:'2号卸货月台', date:'2026-12-01', start:'12:00', end:'12:30', suggestGate:'GT-2001', gate:'GT-2001', queueNo:'Q-0003', queueStatus:'排队中' },
+    'TT-20261129-0005': { id:'APT-20261201-0001', status:'已预约', factory:'上海青浦工厂', dock:'1号卸货月台', date:'2026-12-01', start:'13:00', end:'13:30', suggestGate:'GT-1001', gate:'', queueNo:'', queueStatus:'' }
+  };
+  var APPT_REQ = { 'TT-20261129-0002':true, 'TT-20261129-0005':true, 'TT-20261129-0008':true, 'TT-20261129-0015':false };
 
   var MSGS = [
     { type:'打卡超时提醒', title:'途经打卡点 金华备件仓 已超时 10 分钟',
@@ -673,11 +691,19 @@
     var taskN = state.noTask ? 0 : (PENDING.filter(function(t){return t.status==='待接单' || t.status==='待提货';}).length
       + (CURRENT && CURRENT.status==='运输中' ? 1 : 0));
     var msgN = MSGS.filter(function(m){ return !m.read; }).length;
-    return { task:taskN, msg:msgN };
+    var bookN = 0;
+    if (!state.noTask){
+      [CURRENT].concat(PENDING).forEach(function(t){
+        var ap = APPTS[t.id];
+        if (ap && (ap.status==='已预约' || ap.status==='已到场')) bookN++;
+        else if (APPT_REQ[t.id] === true && (!ap || ap.status==='已取消' || ap.status==='已爽约')) bookN++;
+      });
+    }
+    return { book:bookN, task:taskN, msg:msgN };
   }
   function renderBadges(){
     var v = badgeVal();
-    [['task', v.task], ['msg', v.msg]].forEach(function(pair){
+    [['book', v.book], ['task', v.task], ['msg', v.msg]].forEach(function(pair){
       var el = $('[data-tab-badge="' + pair[0] + '"]');
       if (!el) return;
       if (pair[1] > 0){ el.hidden = false; el.textContent = pair[1] > 99 ? '99+' : String(pair[1]); }
@@ -685,7 +711,82 @@
     });
   }
 
-  /* ============ 任务页签 ============ */
+  /* ============ 预约页签 ============ */
+  function loadLocalAppts(){
+    Object.keys(APPT_REQ).forEach(function(id){
+      try{
+        var raw = localStorage.getItem('TMS_APPT_' + id);
+        if (!raw) return;
+        var d = JSON.parse(raw);
+        APPTS[id] = { id:d.id, status:d.status || '已预约', factory:d.factory, dock:d.dock, date:d.date,
+          start:d.start, end:d.end, suggestGate:d.suggestGate || '', gate:d.gate || '',
+          queueNo:d.queueNo || '', queueStatus:d.queueStatus || '' };
+      }catch(e){}
+    });
+  }
+  function openAppt(taskId, action){
+    var url = 'PRD-APP-005-司机端入厂预约-原型.html';
+    if (taskId) url += '?task=' + encodeURIComponent(taskId);
+    if (action === 'checkin') url += '#checkin';
+    if (action === 'queue') url += '#queue';
+    window.location.href = url;
+  }
+  function renderAppts(){
+    var box = $('[data-appt-list]');
+    if (!box) return;
+    var tasks = [CURRENT].concat(PENDING);
+    var active = [], required = [];
+    tasks.forEach(function(t){
+      var ap = APPTS[t.id];
+      if (ap && (ap.status==='已预约' || ap.status==='已到场')) active.push({ t:t, ap:ap });
+      else if (APPT_REQ[t.id] === true && (!ap || ap.status==='已取消' || ap.status==='已爽约')) required.push({ t:t, ap:ap });
+    });
+    var html = '';
+    if (active.length){
+      html += '<div class="section-head"><h2>待入厂 / 排队中</h2><span>共 ' + active.length + ' 条</span></div>';
+      html += active.map(function(x){
+        var ap = x.ap, t = x.t;
+        var label = ap.status==='已预约' ? '待入厂' : (ap.queueStatus || '已到场');
+        var cls = ap.status==='已预约' ? 'blue' : (ap.queueStatus==='已叫号' ? 'yellow' : 'green');
+        var queue = ap.queueNo ? (ap.queueNo + ' · ' + ap.queueStatus) : '未取号';
+        var action = ap.status==='已预约' ? 'checkin' : 'queue';
+        var go = ap.status==='已预约' ? '去打卡排队' : '查看排队 / 扫码';
+        return '<button class="cur-card" data-action="open-appt" data-task="' + esc(t.id) + '" data-appt-action="' + action + '">'
+          + '<div class="cur-top"><span class="tag ' + cls + '">' + esc(label) + '</span><span class="tid">' + esc(t.id) + '</span></div>'
+          + '<div class="cur-route">' + esc(ap.factory) + ' · ' + esc(ap.dock) + '</div>'
+          + '<div class="cur-meta">'
+          +   '<div><div class="k">预约时段</div><div class="v">' + esc(ap.date) + ' ' + esc(ap.start) + '~' + esc(ap.end) + '</div></div>'
+          +   '<div><div class="k">排队号 / 状态</div><div class="v">' + esc(queue) + '</div></div>'
+          +   '<div><div class="k">建议道口</div><div class="v">' + esc(ap.suggestGate || '—') + '</div></div>'
+          +   '<div><div class="k">实际道口</div><div class="v">' + esc(ap.gate || '—') + '</div></div>'
+          + '</div>'
+          + '<div class="cur-go"><span>' + go + '</span><span>›</span></div>'
+          + '</button>';
+      }).join('');
+    }
+    if (required.length){
+      html += '<div class="section-head"><h2>需预约未预约</h2><span>共 ' + required.length + ' 条</span></div>';
+      html += required.map(function(x){
+        var t = x.t, ap = x.ap;
+        var label = ap ? ap.status : '未预约';
+        var go = ap ? '重新预约' : '去预约';
+        return '<button class="cur-card" data-action="open-appt" data-task="' + esc(t.id) + '" data-appt-action="book" style="border-color:var(--lc-color-status-danger)">'
+          + '<div class="cur-top"><span class="tag red">' + esc(label) + '</span><span class="tid">' + esc(t.id) + '</span></div>'
+          + '<div class="cur-route">' + esc(t.from) + '<span class="arr">→</span>' + esc(t.to) + '</div>'
+          + '<div class="cur-meta">'
+          +   '<div><div class="k">计划提货</div><div class="v">' + esc(t.pick) + '</div></div>'
+          +   '<div><div class="k">预约要求</div><div class="v">需入厂预约</div></div>'
+          + '</div>'
+          + '<div class="cur-go"><span>' + go + '</span><span>›</span></div>'
+          + '</button>';
+      }).join('');
+    }
+    if (!html) html = '<div class="empty"><h3>暂无待入厂预约</h3><p>需预约的任务会在这里展示，可点击右上角「新建」进入预约。</p></div>';
+    box.innerHTML = html;
+    renderBadges();
+  }
+
+  /* ============ 执行页签 ============ */
   function renderTasks(){
     var wrap = $('[data-task-wrap]');
     var empty = $('[data-empty-task]');
@@ -754,6 +855,7 @@
     $$('.page').forEach(function(p){ p.hidden = p.dataset.page !== name; });
     $$('[data-tab-btn]').forEach(function(b){ b.classList.toggle('active', b.dataset.tabBtn === name); });
     $$('.ptab').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === name); });
+    if (name === 'book') renderAppts();
   }
 
   /* ============ 弹层 ============ */
@@ -870,8 +972,8 @@
         case 'no-task':
           state.noTask = !state.noTask;
           renderTasks();
-          toast(state.noTask ? '已切换为空态：今日暂无待执行任务' : '已恢复演示数据');
-          consoleBtn.querySelector('b').textContent = state.noTask ? '恢复任务演示数据' : '切换任务空态 / 恢复数据';
+          toast(state.noTask ? '已切换为空态：今日暂无待执行运单' : '已恢复演示数据');
+          consoleBtn.querySelector('b').textContent = state.noTask ? '恢复执行演示数据' : '切换执行空态 / 恢复数据';
           break;
         case 'denied':
           openDialog('denied');
@@ -893,9 +995,9 @@
       case 'refresh': refresh(); break;
       case 'read-all': readAll(); break;
       case 'accept': acceptOne(action.dataset.id); break;
-      case 'open-checkin': location.href = 'PRD-APP-004-司机打卡-原型.html'; break;
-      case 'open-appointment': location.href = 'PRD-APP-005-司机端入厂预约-原型.html'; break;
       case 'open-task': openTask(action.dataset.id); break;
+      case 'open-appt': openAppt(action.dataset.task, action.dataset.apptAction); break;
+      case 'new-appt': openAppt(null); break;
       case 'open-msg': openMsg(+action.dataset.idx); break;
       case 'edit-phone': openPhoneDialog(); break;
       case 'send-code': sendCode(); break;
@@ -920,10 +1022,19 @@
   }
 
   applyGreeting();
+  loadLocalAppts();
   renderTasks();
   renderMsgs();
   renderMine();
-  setTab('task');
+  renderAppts();
+  var tabParam = new URLSearchParams(location.search).get('tab');
+  setTab((tabParam === 'book' || tabParam === 'msg' || tabParam === 'mine') ? tabParam : 'task');
+
+  /* 从 APP-005 返回时刷新预约页签与角标 */
+  window.addEventListener('pageshow', function(){
+    loadLocalAppts();
+    renderAppts();
+  });
 })();
 </script>
 </body>

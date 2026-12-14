@@ -82,8 +82,8 @@
   .t-light{font-size:11px;color:var(--lc-color-text-secondary);background:var(--lc-color-bg-secondary);border-radius:var(--lc-radius-full);padding:2px 8px}
   .t-light.warn{background:var(--lc-color-status-warn-light);color:#8C6D12}
   .card{background:var(--lc-color-bg-primary);border-radius:var(--lc-radius-lg);padding:12px 14px;margin-bottom:10px}
-  .card-t{font-size:13px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px}
-  .card-t .sub{font-weight:400;font-size:11px;color:var(--lc-color-text-tertiary)}
+  .card-t{font-size:13px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .card-t .sub{font-weight:400;font-size:11px;color:var(--lc-color-text-tertiary);overflow:hidden;text-overflow:ellipsis;min-width:0}
   .kv{display:flex;font-size:13px;line-height:22px;padding:5px 0;border-bottom:.5px dashed var(--lc-color-gray-2)}
   .kv:last-child{border-bottom:0}
   .kv .k{width:104px;flex:none;color:var(--lc-color-text-tertiary)}
@@ -99,7 +99,8 @@
 
   /* 底部动作区 */
   .actbar{flex:none;padding:10px 16px 18px;background:linear-gradient(to top,var(--lc-color-bg-primary) 70%,rgba(255,255,255,0));display:flex;gap:10px}
-  .btn-big{flex:1;height:46px;border-radius:23px;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
+  .btn-big{flex:1;height:46px;border-radius:23px;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;
+    line-height:1.2;padding:0 8px;text-align:center}
   .btn-big.primary{background:var(--lc-color-brand);color:#fff}
   .btn-big.ghost{border:1px solid var(--lc-color-divider-primary);color:var(--lc-color-text-secondary);background:var(--lc-color-bg-primary)}
   .btn-big:disabled{opacity:.45;cursor:not-allowed}
@@ -168,7 +169,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-APP-003 司机端运输任务 · 高保真交互原型</div>
-    <div class="pb-sub">司机端 APP · 运输管理-司机端-运输任务 · V1.13（草稿） · 自送/循环取货-专车/循环取货-拼车 · 提货/送达（接单在工作台列表） · 司机定位记录 · 循环配送二期预留 · 模拟数据 · 司机张建国（宏图物流 · 沪AD12345）</div>
+    <div class="pb-sub">司机端 APP · 运输管理-司机端-运输任务 · V1.21（草稿） · 自送/循环取货-专车/循环取货-拼车 · 提货/送达（接单在工作台列表） · 入厂预约由工作台「预约」页承接 · 司机定位记录 · 循环配送二期预留 · 模拟数据 · 司机张建国（宏图物流 · 沪AD12345）</div>
   </div>
 </div>
 
@@ -300,12 +301,14 @@
   <div class="console">
     <h4>演示控制台</h4>
     <div class="grp">
-      <div class="cap">切换演示任务（验证按状态显示动作）</div>
-      <button onclick="loadTask('TT-20261129-0015')">TT-…-0015 · 待接单 → 执行动作区【去接单】返回工作台列表接单</button>
-      <button onclick="loadTask('TT-20261129-0002')">TT-…-0002 · 运输中 → 应显示【送达】</button>
-      <button onclick="loadTask('TT-20261129-0005')">TT-…-0005 · 待提货 → 应显示【提货】</button>
-      <button onclick="loadTask('TT-20261129-0008')">TT-…-0008 · 待提货 → 应显示【提货】</button>
-      <button onclick="loadTask('TT-20261129-0012')">TT-…-0012 · 循环取货-拼车 → 停靠点逐点提货</button>
+      <div class="cap">切换演示任务（验证任务动作）</div>
+      <button onclick="loadTask('TT-20261129-0015')">TT-…-0015 · 待接单 → 【去接单】</button>
+      <button onclick="loadTask('TT-20261129-0018')">TT-…-0018 · 运输中 / 需预约未预约 → 送达置灰，提示去预约页</button>
+      <button onclick="loadTask('TT-20261129-0002')">TT-…-0002 · 运输中 / 已预约 → 【送达】</button>
+      <button onclick="loadTask('TT-20261129-0016')">TT-…-0016 · 运输中 / 已预约 → 【送达】</button>
+      <button onclick="loadTask('TT-20261129-0005')">TT-…-0005 · 待提货 / 已预约 → 【提货】</button>
+      <button onclick="loadTask('TT-20261129-0012')">TT-…-0012 · 待提货 / 循环取货 → 【提货（取货点 1/2）】</button>
+      <button onclick="loadTask('TT-20261129-0008')">TT-…-0008 · 待提货 / 需预约未预约 → 【提货】</button>
     </div>
     <div class="grp">
       <div class="cap">提货扫码三态（内， 双重校验）</div>
@@ -314,12 +317,17 @@
         ③人车不符：单据=当前任务但任务车辆被更换为沪B·88888 →「单据车辆与出车车辆不一致」</div>
     </div>
     <div class="grp">
+      <div class="cap">入厂预约</div>
+      <div class="note">· 入厂预约已剥离到工作台「预约」页签（PRD-APP-002 V1.12）；任务详情不再展示预约卡片与预约按钮<br>
+        · 运输中且需预约但无有效预约时，送达置灰并提示“请先到工作台预约页完成入厂预约”（R-APP51）<br>
+        · 预约、排队、到场、扫码明细统一在 PRD-APP-005 承接</div>
+    </div>
+    <div class="grp">
       <div class="cap">其他演示点</div>
       <div class="note">· 装车/回单照片为占位模拟，点击＋添加、可删除<br>
         · 送达切「异常」须填说明方可提交<br>
         · 提交成功后动作区按钮随状态切换/消失<br>
-        · 0002 任务含危险品计划，送达时出红色提示<br>· 0002 途经打卡点：杭州萧山仓已准时打卡；金华备件仓超时未打卡（红），点【打卡】记录超时并提示推送打卡超时提醒<br>
-        · 0005 任务详情含「入厂预约」卡片（关联预约 APT-…-0001），点【查看】跳转 PRD-APP-005 直达该预约详情；无关联预约的任务不展示该卡片</div>
+        · 0002 任务含危险品计划，送达时出红色提示<br>· 0002 途经打卡点：杭州萧山仓已准时打卡；金华备件仓超时未打卡（红），点【打卡】记录超时并提示推送打卡超时提醒</div>
     </div>
   </div>
 </div>
@@ -345,7 +353,7 @@ var TASKS={
    pick:'11-29 08:00',arrive:'11-29 18:00',overdue:true,plate:'沪AD12345',driver:'张建国',
    factory:'零跑汽车（金东一厂）',contact:'王仓管',tel:'0579-88001122',
    checkpoints:[
-     {seq:1,addr:'杭州萧山仓',plan:'11-29 10:30',actual:'11-29 10:22',status:'准时',late:0,src:'司机打卡',by:'张建国'},
+     {seq:1,addr:'杭州萧山仓',plan:'11-29 10:30',actual:'11-29 10:22',status:'准时',late:0,src:'途经点打卡',by:'张建国'},
      {seq:2,addr:'金华备件仓',plan:'11-29 12:00',actual:'',status:'超时',late:10,src:'',by:''}
    ],
    plans:[{no:'TP-20261129-0011',supp:'宁波华翔电子',factory:'零跑汽车（金东一厂）',qty:120,danger:false},
@@ -375,10 +383,25 @@ TASKS['TT-20261129-0012']={id:'TT-20261129-0012',status:'待提货',transportTyp
     {seq:3,name:'宁波北仑仓',type:'取货',addr:'浙江省宁波市北仑区港区仓库 3 号库',status:'待提货',pcs:60},
     {seq:4,name:'合肥·智造基地一工厂',type:'卸货',addr:'安徽省合肥市经开区智造大道 1 号',status:'待送达',pcs:100}
   ],nextPick:1};
+TASKS['TT-20261129-0016']={id:'TT-20261129-0016',status:'运输中',transportType:'自送',
+  from:'宁波北仑仓',to:'合肥·智造基地一工厂',pick:'11-29 09:00',arrive:'11-29 18:00',overdue:false,
+  plate:'沪AD12345',driver:'张建国',factory:'零跑汽车（合肥一厂）',contact:'刘主管',tel:'0551-65102200',
+  plans:[{no:'TP-20261129-0051',supp:'宁波华翔电子',factory:'零跑汽车（合肥一厂）',qty:90,danger:false}]};
+TASKS['TT-20261129-0018']={id:'TT-20261129-0018',status:'运输中',transportType:'自送',
+  from:'杭州萧山仓',to:'金华金东二厂',pick:'11-29 10:00',arrive:'11-29 20:00',overdue:false,
+  plate:'沪AD12345',driver:'张建国',factory:'零跑汽车（金东二厂）',contact:'李仓管',tel:'0579-88003344',
+  plans:[{no:'TP-20261129-0058',supp:'杭州弹簧厂',factory:'零跑汽车（金东二厂）',qty:50,danger:false}]};
 /* 扫码模拟库：正确单据 / 别车任务 / 人车不符（任务车辆非本人出车车辆） */
 var SCAN={'ok':'TT-20261128-0008','wrong':'TT-20261128-0099','car':'TT-20261128-0009'};
-/* 入厂预约映射（演示，对齐 PRD-APP-005；无预约任务不展示卡片） */
-var APPTS={'TT-20261129-0005':{id:'APT-20261201-0001',status:'已预约',factory:'上海青浦工厂',dock:'1号卸货月台',date:'2026-12-01',start:'13:00',end:'13:30'}};
+/* 入厂预约映射（演示，仅用于送达阻断校验；预约 UI 已迁移至 APP-002 预约页） */
+var APPTS={
+  'TT-20261129-0005':{id:'APT-20261201-0001',status:'已预约',factory:'上海青浦工厂',dock:'1号卸货月台',date:'2026-12-01',start:'13:00',end:'13:30',suggestGate:'GT-1001',queue:null},
+  'TT-20261129-0002':{id:'APT-20261201-0002',status:'已到场',factory:'上海青浦工厂',dock:'2号卸货月台',date:'2026-12-01',start:'12:00',end:'12:30',suggestGate:'GT-2001',gate:'GT-2001',queue:{no:'Q-0003',status:'排队中'}},
+  'TT-20261129-0016':{id:'APT-20261201-0004',status:'已到场',factory:'合肥·智造基地一工厂',dock:'A区卸货月台',date:'2026-12-01',start:'11:00',end:'11:30',suggestGate:'GT-3001',gate:'GT-3001',queue:{no:'Q-0005',status:'已叫号'}},
+  'TT-20261129-0012':{id:'APT-20261201-0006',status:'已预约',factory:'合肥·智造基地一工厂',dock:'A区卸货月台',date:'2026-12-01',start:'15:00',end:'15:30',suggestGate:'GT-3002',queue:null}
+};
+var APPT_REQ={'TT-20261129-0005':true,'TT-20261129-0008':true,'TT-20261129-0002':true,'TT-20261129-0012':true,'TT-20261129-0016':true,'TT-20261129-0018':true,'TT-20261129-0015':false};
+var APPT_EXEMPT={};
 var SCAN_PLATE={'TT-20261128-0009':'沪B·88888'};
 var cur=null, pickOk=false, signRes='normal';
 
@@ -451,13 +474,6 @@ function loadTask(id){
       +'<div class="p-sub">'+p.supp+' · '+p.factory+(p.danger?' · <span style="color:var(--lc-color-status-danger)">危险品</span>':'')+'</div></div>'
       +'<div class="p-qty"><b>'+p.qty+'</b><span>件</span></div></div>'}).join('')
     +'</div>'
-    +(APPTS[t.id]
-      ?'<div class="card"><div class="card-t">入厂预约<span class="sub">入厂时段与月台（PRD-APP-005）</span></div>'
-        +'<div class="plan-row"><div><div class="p-no">'+APPTS[t.id].factory+' · '+APPTS[t.id].dock+'</div>'
-        +'<div class="p-sub mono">'+APPTS[t.id].date+' '+APPTS[t.id].start+'~'+APPTS[t.id].end+' · '+APPTS[t.id].status+'</div></div>'
-        +'<div class="p-qty"><button class="btn-scan" style="width:auto;height:28px;padding:0 10px" onclick="location.href=\'PRD-APP-005-司机端入厂预约-原型.html?task='+t.id+'\'">查看</button></div></div>'
-        +'</div>'
-      :'');
   renderAct();
 }
 /* ================= 途经打卡点（R-APP41） ================= */
@@ -468,7 +484,7 @@ function checkinCp(i){
   var c=cur.checkpoints&&cur.checkpoints[i];if(!c)return;
   var now='11-29 12:10';
   var late=Math.max(0,cpLate(c.plan,now));
-  c.actual=now;c.status=late>0?'超时':'准时';c.late=late;c.src='司机打卡';c.by=DRIVER.name;
+  c.actual=now;c.status=late>0?'超时':'准时';c.late=late;c.src='途经点打卡';c.by=DRIVER.name;
   TASKS[cur.id].checkpoints=JSON.parse(JSON.stringify(cur.checkpoints));
   loadTask(cur.id);
   toast(late>0?('打卡超时 '+late+' 分钟，已推送「打卡超时提醒」给司机'):'打卡成功（准时）');
@@ -481,16 +497,29 @@ function renderAct(){
       +'<div class="na-main"><b>待接单</b><span>请在工作台任务列表点击【接单】后进入详情执行</span></div>'
       +'<button class="na-btn" onclick="backToWorkbench()">去接单</button>'
       +'</div>';
+    return;
   }
-  else if(s==='待提货'){
-    var st=(cur.transportType||'').startsWith('循环取货')?currentPickStop(cur):null;
-    var label=isDepartureStop(st)?'🚚 出发确认（工厂/仓库起点）':(st?'🚚 提货（取货点 '+(pickDone(cur)+1)+'/'+pickStops(cur).length+'）':'🚚 提货');
+  if(s==='待提货'){
+    var stp=(cur.transportType||'').startsWith('循环取货')?currentPickStop(cur):null;
+    var label=isDepartureStop(stp)?'🚚 出发确认（工厂/仓库起点）':(stp?'🚚 提货（取货点 '+(pickDone(cur)+1)+'/'+pickStops(cur).length+'）':'🚚 提货');
     bar.innerHTML='<button class="btn-big primary" onclick="openPick()">'+label+'</button>';
+    return;
   }
-  else if(s==='运输中')
-    bar.innerHTML='<button class="btn-big primary" onclick="openSign()">📦 送达</button>';
-  else
-    bar.innerHTML='<div class="noact">当前状态：'+s+'，无待执行动作（结案/撤销由 Web 端承接）</div>';
+  if(s==='运输中'){
+    var req=APPT_REQ[cur.id],ap=APPTS[cur.id],ex=APPT_EXEMPT[cur.id];
+    var valid=ap&&['已预约','已到场'].includes(ap.status);
+    if(req===true&&!valid&&!ex){
+      bar.innerHTML='<div style="width:100%;display:flex;flex-direction:column;gap:6px">'
+        +'<button class="btn-big" style="width:100%" disabled>需入厂预约后方可送达</button>'
+        +'<div class="hintbar" style="color:var(--lc-color-status-danger);text-align:center">请先到工作台「预约」页完成入厂预约（PRD-APP-002/005）</div></div>';
+      return;
+    }
+    bar.innerHTML='<div style="width:100%;display:flex;flex-direction:column;gap:6px">'
+      +'<button class="btn-big primary" style="width:100%" onclick="openSign()">📦 送达</button>'
+      +(ex?'<div class="hintbar" style="text-align:center">已例外放行：'+ex+'</div>':'')+'</div>';
+    return;
+  }
+  bar.innerHTML='<div class="noact">当前状态：'+s+'，无待执行动作（结案/撤销由 Web 端承接）</div>';
 }
 
 /* ================= 提货 ================= */
@@ -667,11 +696,29 @@ function confirmLeave(){
 }
 
 /* 初始化：读取工作台带入的任务号（?task=），无参数默认第一张任务 */
+function fromLocal(d){
+  return {id:d.id,status:d.status,factory:d.factory,dock:d.dock,date:d.date,start:d.start,end:d.end,
+    suggestGate:d.suggestGate||'',gate:d.gate||'',
+    queue:(d.queueNo?{no:d.queueNo,status:d.queueStatus||''}:null)};
+}
 (function(){
+  // 演示：读取 APP-005 预约成功后写入的本地演示数据
+  Object.keys(TASKS).forEach(function(id){
+    try{var raw=localStorage.getItem('TMS_APPT_'+id);if(raw){APPTS[id]=fromLocal(JSON.parse(raw));APPT_REQ[id]=true;}}catch(e){}
+  });
   var qs = new URLSearchParams(location.search);
   var tid = qs.get('task');
   loadTask(TASKS[tid] ? tid : 'TT-20261129-0002');
 })();
+/* 从 APP-005 返回（含 bfcache）时刷新预约/排队状态 */
+window.addEventListener('pageshow', function(){
+  if(!cur) return;
+  var changed=false;
+  Object.keys(TASKS).forEach(function(id){
+    try{var raw=localStorage.getItem('TMS_APPT_'+id);if(raw){APPTS[id]=fromLocal(JSON.parse(raw));APPT_REQ[id]=true;changed=true;}}catch(e){}
+  });
+  if(changed) loadTask(cur.id);
+});
 </script>
 </body>
 </html>

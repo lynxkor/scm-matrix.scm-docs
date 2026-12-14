@@ -35,7 +35,7 @@ LOGIN_SRC = ROOT / "02.原型管理" / "登录门户" / "OTWB-Web登录-原型.h
 OUT_NAME = "OTWB原型演示"
 OUT = HERE / OUT_NAME
 ZIP = HERE / f"{OUT_NAME}.zip"
-PKG_VERSION = "V1.6"
+PKG_VERSION = "V1.7"
 BUILD_DATE = date.today().isoformat()
 
 # ======================= 模块定义（展示顺序） =======================
@@ -63,7 +63,7 @@ MODULES = [
     {
         "code": "APP", "short": "移动端", "name": "司机端 APP", "en": "Driver App",
         "accent": "#094828", "weak": "#E7F5E7",
-        "desc": "司机移动端业务入口：登录与工作台、任务执行移动端承接",
+        "desc": "司机移动端业务入口：登录与工作台（预约/执行/消息/我的）、任务执行、入厂预约与排队扫码",
     },
 ]
 
@@ -149,18 +149,18 @@ CATALOG = [
     {"id": "PRD-TM-004", "module": "TMS", "group": "调度执行", "name": "运输任务",
      "rules": "R-TM33~44、86~87、108~109、116~117",
      "desc": "任务按计划段生成；循环取货-专车/拼车多停靠点、逐点提货；段间交接；四页签详情；提货/签收/回单/结案；更换司机/车辆/收货地址；箱标签继承与按停靠点归属、状态回写与追溯；司机定位记录（提货/送达各一条，打卡复用）；GPS 轨迹与回放"},
-    {"id": "PRD-TM-005", "module": "TMS", "group": "策略管理", "name": "路线匹配规则",
-     "rules": "R-TM47~54、84~85",
-     "desc": "路线匹配策略：显式规则→内置自动匹配→未命中处理；分段路线组成有向图自动拆段（二期预留），循环取货-专车按工厂/仓库命中、拼车按覆盖区域匹配；系统参数在 PRD-TM-007 维护，含匹配测试"},
     {"id": "PRD-TM-006", "module": "TMS", "group": "交付回单", "name": "回单管理",
      "rules": "R-TM55~65、110~111",
      "desc": "回单凭证管理：回单上传/补传/审核、签收状态与关联单据、附件与里程明细、箱标签核对与异常归属、超期未回单提醒"},
     {"id": "PRD-TM-013", "module": "TMS", "group": "交付回单", "name": "箱标签追溯",
      "rules": "R-TM112~115",
      "desc": "以箱标签号为主键，一屏追溯 OMS 订单→运输计划→运输任务→回单全链路；链路时间线、节点明细、关联单据与异常记录；只读实时聚合、不做扫码核对"},
+    {"id": "PRD-TM-024", "module": "TMS", "group": "交付回单", "name": "运输任务对账单",
+     "rules": "R-TM180~R-TM187",
+     "desc": "非金额运输任务对账单：一个任务一张，任务/物料/供应商三视图，里程按毛重分摊（可切体积/数量/均摊），承运商确认/提异议与重发版本；一期不含金额与周期汇总"},
     {"id": "PRD-TM-014", "module": "TMS", "group": "入厂协同", "name": "预约工作台",
-     "rules": "R-TM119~R-TM128",
-     "desc": "入厂预约创建与管理：月台日历窗口、时段容量看板、超容放行、改约/取消、到场/完成/爽约恢复、司机端入厂预约"},
+     "rules": "R-TM119~R-TM128、R-TM148~R-TM154",
+     "desc": "入厂预约创建与管理：月台日历窗口、行=月台/列=时段的容量看板（容量=月台启用道口数）、超容放行、改约/取消、到场排队与叫号、实际道口扫码绑定/释放、PC 释放与任务结束兜底、紧急道口切换、司机端预约/排队/扫码"},
     {"id": "PRD-TM-016", "module": "TMS", "group": "运营监控", "name": "运输异常池",
      "rules": "R-TM140~R-TM147",
      "desc": "TMS 统一异常记录与闭环：承运商/路线未匹配、自动配载失败（拆段组单失败/段间交接差异/部分段取消为二期预留）；异常列表、详情、跳转处理、重试、忽略、自动闭环与导出"},
@@ -184,14 +184,14 @@ CATALOG = [
      "rules": "R-APP01~R-APP10",
      "desc": "账号密码/短信验证码双登录、首次强制改密、协议确认"},
     {"id": "PRD-APP-002", "module": "APP", "group": "司机端", "name": "司机端工作台",
-     "rules": "R-APP11~R-APP21",
-     "desc": "登录后底部导航主框架：任务（当前/待执行）、消息（超时提醒等）、我的（个人信息维护）"},
+     "rules": "R-APP11~R-APP21、R-APP35、R-APP53",
+     "desc": "登录后底部导航：预约（待入厂/排队中、需预约未预约）、执行（执行中/未执行）、消息、我的；执行页待接单任务行内接单；入厂预约与执行分离，预约卡片直达 APP-005 打卡/排队/预约"},
     {"id": "PRD-APP-003", "module": "APP", "group": "司机端", "name": "司机端运输任务",
-     "rules": "R-APP22~R-APP36",
-     "desc": "自送/循环取货-专车/循环取货-拼车任务详情；循环取货按取货点逐点提货（工厂→供应商→工厂）；扫码双重校验+装车照片提货；签收结果+回单照片送达；提货/送达上报定位并写入司机定位记录"},
+     "rules": "R-APP22~R-APP34、R-APP41、R-APP51",
+     "desc": "任务详情与执行动作：自送/循环取货任务详情；取货点逐点提货（扫码双重校验+装车照片）；送达记录送达人/时间；需预约未预约时阻断送达并提示到工作台预约页；提货/送达上报定位与司机定位记录"},
     {"id": "PRD-APP-005", "module": "APP", "group": "司机端", "name": "司机端入厂预约",
-     "rules": "R-APP42~R-APP46",
-     "desc": "司机查看本人入厂预约与入厂指引；任务到达围栏/司机打卡自动到场，手动到场兜底；已取消/爽约只读"},
+     "rules": "R-APP42~R-APP50",
+     "desc": "司机端入厂预约：新建/查看预约、到场登记（电子围栏）、排队详情/叫号、扫码绑定/解绑实际道口、PC 释放兜底；与 APP-002 预约页、APP-003 送达阻断联动"},
 ]
 
 # ======================= 工具函数 =======================
@@ -254,16 +254,21 @@ def group_rank(module: str, group: str) -> tuple[int, str]:
 
 
 def collect_sources() -> tuple[dict[str, Path], dict[str, Path]]:
+    """收集原型与文档；同一 PRD 编号存在多个原型时，首个作为主原型，其余追加 -2/-3 编号。"""
     htmls: dict[str, Path] = {}
     docs: dict[str, Path] = {}
-    for p in SRC_PRD.rglob("*-原型*.html"):
+    by_base: dict[str, list[Path]] = {}
+    for p in sorted(SRC_PRD.rglob("*-原型*.html")):
         if "（delete）" in p.name:
             continue
         m = re.match(r"^(PRD-[A-Z]+-\d+)", p.name)
         if m:
-            if m.group(1) in htmls:
-                sys.exit(f"[错误] 原型编号重复：{m.group(1)}\n  {htmls[m.group(1)]}\n  {p}")
-            htmls[m.group(1)] = p
+            by_base.setdefault(m.group(1), []).append(p)
+    for base, paths in by_base.items():
+        # 主原型优先：文件名不含「二期/周期」的排前面；其余作为扩展原型
+        paths.sort(key=lambda p: (1 if ("二期" in p.name or "周期" in p.name) else 0, p.name))
+        for i, p in enumerate(paths):
+            htmls[base if i == 0 else f"{base}-{i + 1}"] = p
     for p in SRC_PRD.rglob("PRD-*.md"):
         m = re.match(r"^(PRD-[A-Z]+-\d+)", p.name)
         if m and m.group(1) not in docs:
@@ -277,20 +282,34 @@ def build_entries(htmls: dict[str, Path], docs: dict[str, Path]) -> list[dict]:
     entries: list[dict] = []
     known_modules = {m["code"] for m in MODULES}
 
-    for pid, html in htmls.items():
-        md = docs.get(pid)
+    for key, html in htmls.items():
+        fm = re.match(r"^(PRD-[A-Z]+-\d+)", html.name)
+        base_id = fm.group(1) if fm else key
+        md = docs.get(base_id)
         md_meta = parse_md_meta(md)
         rel = html.relative_to(SRC_PRD)
         module = module_of(rel)
-        meta = meta_by_id.get(pid, {})
+        meta = meta_by_id.get(key, {})
         name = meta.get("name") or md_meta["name"] or re.sub(
             r"^PRD-[A-Z]+-\d+-|-原型\.html$", "", html.name)
+        desc = meta.get("desc", "")
+        if key != base_id and not meta.get("name"):
+            suffix = html.stem[len(base_id):].lstrip("-")
+            suffix = re.sub(r"-原型.*$", "", suffix)
+            if md_meta["name"] and suffix.startswith(md_meta["name"]):
+                suffix = suffix[len(md_meta["name"]):].lstrip("-")
+            if "二期" in html.name and "二期" not in suffix:
+                suffix += "（二期）"
+            if suffix:
+                name = md_meta["name"] + " · " + suffix
+                if not desc:
+                    desc = "同编号扩展原型：" + suffix
         entries.append({
-            "id": pid,
+            "id": key,
             "name": name,
             "module": module,
             "group": group_of(rel),
-            "desc": meta.get("desc", ""),
+            "desc": desc,
             "rules": meta.get("rules", ""),
             "version": md_meta["version"],
             "file": html.name,                       # 原型内 navTo 以文件名发送跳转
@@ -374,7 +393,7 @@ def write_readme(entries: list[dict]) -> None:
         "策略与参数：路线匹配规则 → 承运商分配规则 → 系统参数配置",
         "运营监控：运输异常池（异常跟踪与闭环）→ 循环组单监控（组单批次、逐单判定明细与手动组单）",
         "结算：计费规则配置（按重量 / 体积 / 里程 / 趟次）→ 运费试算 → 结算单（任务/计划/订单三视图核对）",
-        "司机端：登录 → 工作台（底部导航：任务 / 消息 / 我的）",
+        "司机端：登录 → 工作台（底部导航：预约 / 执行 / 消息 / 我的）→ 预约（待入厂/排队中、需预约未预约）→ 执行（执行中/未执行）",
         "",
         "五、注意事项",
         "- 登录页为演示 Mock：不校验账号密码，登录态仅写入浏览器 localStorage，不产生真实认证",

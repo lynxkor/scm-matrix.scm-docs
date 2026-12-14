@@ -232,7 +232,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-021 运输需求池 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运输需求池 · V1.8（草稿） · TMS 运输需求统一池化入口（一期仅循环取货-拼车订单入池组单；循环取货-专车与自送发布即按单生成计划、不经池；池内不做合拆与审核，不落独立需求单据） · 覆盖 P1 需求池（默认）/ P2 批次记录 / P3 批次详情 + D1 手动组单；触发方式 DICT-061、未组单原因 DICT-062；R-TM156~R-TM161 以模拟数据实现</div>
+    <div class="pb-sub">运输管理 TMS · 运输需求池 · V1.9（草稿） · TMS 运输需求统一池化入口（一期仅循环取货-拼车订单入池组单；循环取货-专车与自送发布即按单生成计划、不经池；池内不做合拆与审核，不落独立需求单据） · 覆盖 P1 需求池（默认）/ P2 批次记录 / P3 批次详情 + D1 手动组单；触发方式 DICT-061、未组单原因 DICT-062；R-TM156~R-TM161 以模拟数据实现 · V1.9 P1 新增查询条件（运输类型/挂靠线路/要求到货时间/组单状态）</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 需求池</button>
@@ -355,6 +355,29 @@
 
       <!-- ═══════════ P1 需求池（默认） ═══════════ -->
       <section id="screen-p1">
+        <div class="card">
+          <div class="card-b">
+            <div class="qgrid">
+              <div class="qitem"><div class="qlabel">运输类型</div>
+                <select class="sel" id="p1-q-type"><option>全部</option><option>循环取货-拼车</option></select></div>
+              <div class="qitem"><div class="qlabel">挂靠线路</div>
+                <input class="txt mono" id="p1-q-route" placeholder="路线编码/名称"></div>
+              <div class="qitem"><div class="qlabel">要求到货时间</div>
+                <div style="display:flex;gap:6px;align-items:center;width:100%;min-width:0">
+                  <input class="txt" type="datetime-local" id="p1-q-drop-start" style="min-width:0">
+                  <span class="muted">~</span>
+                  <input class="txt" type="datetime-local" id="p1-q-drop-end" style="min-width:0">
+                </div></div>
+              <div class="qitem"><div class="qlabel">组单状态</div>
+                <select class="sel" id="p1-q-state"><option>全部</option><option>待组单</option><option>未组单</option></select></div>
+              <div class="qact" style="margin-top:8px">
+                <button class="btn primary" onclick="renderPending()">查 询</button>
+                <button class="btn" onclick="resetPendingQuery()">重 置</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="card">
           <div class="card-h">需求池 <span class="muted" style="font-weight:400;font-size:11px">P1 默认主界面 · 当前候选池：待组单（等待组单执行）／未组单（无匹配路线）；候选订单撤销发布即移出（R-TM157）</span></div>
           <div class="toolbar">
@@ -798,8 +821,32 @@ function openDetail(batch){
 }
 
 /* ================= P1 需求池 ================= */
+function pendingDropIso(o){ return '2026-' + String(o.drop || '').replace(' ', 'T'); }
+function filteredPending(){
+  const type = $('#p1-q-type').value;
+  const route = $('#p1-q-route').value.trim().toUpperCase();
+  const state = $('#p1-q-state').value;
+  const ds = $('#p1-q-drop-start').value, de = $('#p1-q-drop-end').value;
+  return pending.filter(o => {
+    const rn = (o.route && ROUTES[o.route]) ? ROUTES[o.route].name.toUpperCase() : '';
+    const iso = pendingDropIso(o);
+    return (type === '全部' || o.type === type) &&
+      (!route || (o.route || '').toUpperCase().includes(route) || rn.includes(route)) &&
+      (state === '全部' || o.state === state) &&
+      (!ds || iso >= ds) && (!de || iso <= de);
+  });
+}
+function resetPendingQuery(){
+  $('#p1-q-type').value = '全部';
+  $('#p1-q-route').value = '';
+  $('#p1-q-drop-start').value = '';
+  $('#p1-q-drop-end').value = '';
+  $('#p1-q-state').value = '全部';
+  renderPending();
+}
 function renderPending(){
-  $('#p1-tbody').innerHTML = pending.map(o => `
+  const list = filteredPending();
+  $('#p1-tbody').innerHTML = list.map(o => `
     <tr class="${selP.has(o.no) ? 'selected' : ''}">
       <td class="c-check"><input type="checkbox" class="row-check" ${selP.has(o.no) ? 'checked' : ''} onchange="rowSelP('${esc(o.no)}', this.checked)"></td>
       <td class="mono">${esc(o.no)}</td>
@@ -815,13 +862,15 @@ function renderPending(){
       <td class="mono">${o.exc ? `<a class="link" href="javascript:void(0)" onclick="jumpExc('')">${esc(o.exc)}</a>` : '—'}</td>
       <td class="c-act"><button class="act" onclick="openManual('one','${esc(o.no)}')">手动组单</button></td>
     </tr>`).join('') || `<tr><td colspan="13" class="empty">当前池内无需求</td></tr>`;
-  $('#p1-count').textContent = pending.length;
+  $('#p1-count').textContent = list.length;
   $('#p1-selcount').textContent = selP.size;
   $('#m-checked-n') && ($('#m-checked-n').textContent = selP.size);
 }
 function rowSelP(no, on){ on ? selP.add(no) : selP.delete(no); renderPending(); }
 $('#ck-all-p').addEventListener('change', e => {
-  e.target.checked ? pending.forEach(o => selP.add(o.no)) : selP.clear();
+  const list = filteredPending();
+  if (e.target.checked) list.forEach(o => selP.add(o.no));
+  else list.forEach(o => selP.delete(o.no));
   renderPending();
 });
 
@@ -926,7 +975,7 @@ renderPending();
 <script>
 /* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
 (function(){
-  var REL={"PRD-MD-002-承运商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html","PRD-MD-004-供应商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html","PRD-MD-007-地址主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html","PRD-MD-010-区域主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html","PRD-MD-013-工厂主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html","PRD-MD-003-物料主数据-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html","PRD-MD-009-物料供应商地址映射-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html","PRD-MD-012-包装物料关系-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html","PRD-MD-014-托盘主数据-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html","PRD-OM-006-单据类型-原型.html":"../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html","PRD-OM-003-订单流程配置-原型.html":"../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html","PRD-OM-004-合单规则-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型（二期）.html","PRD-OM-005-合单监控-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型（二期）.html","PRD-OM-001-零部件订单-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-001-零部件订单-原型.html","PRD-OM-007-订单池-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-007-订单池-原型.html","PRD-OM-008-订单全链路监控-原型（二期）.html":"../../02-订单管理OMS/订单中心/PRD-OM-008-订单全链路监控-原型（二期）.html","PRD-APP-001-司机端登录-原型.html":"../TMS-APP/PRD-APP-001-司机端登录-原型.html","PRD-APP-002-司机端工作台-原型.html":"../TMS-APP/PRD-APP-002-司机端工作台-原型.html","PRD-APP-003-司机端运输任务-原型.html":"../TMS-APP/PRD-APP-003-司机端运输任务-原型.html","PRD-APP-004-司机打卡-原型.html":"../TMS-APP/PRD-APP-004-司机打卡-原型.html","PRD-APP-005-司机端入厂预约-原型.html":"../TMS-APP/PRD-APP-005-司机端入厂预约-原型.html","PRD-TM-006-回单管理-原型.html":"../交付回单/PRD-TM-006-回单管理-原型.html","PRD-TM-013-箱标签追溯-原型（二期）.html":"../交付回单/PRD-TM-013-箱标签追溯-原型（二期）.html","PRD-TM-014-预约工作台-原型.html":"../入厂协同/PRD-TM-014-预约工作台-原型.html","PRD-TM-015-承运商分配规则-原型.html":"../策略管理/PRD-TM-015-承运商分配规则-原型.html","PRD-TM-022-定时任务管理-原型.html":"../策略管理/PRD-TM-022-定时任务管理-原型.html","PRD-TM-007-系统参数配置-原型.html":"../系统设置/PRD-TM-007-系统参数配置-原型.html","PRD-TM-002-运输计划-原型.html":"PRD-TM-002-运输计划-原型.html","PRD-TM-021-运输需求池-原型.html":"PRD-TM-021-运输需求池-原型.html","PRD-TM-001-运力池管理-原型.html":"../调度执行/PRD-TM-001-运力池管理-原型.html","PRD-TM-003-配载管理-原型.html":"../调度执行/PRD-TM-003-配载管理-原型.html","PRD-TM-004-运输任务-原型.html":"../调度执行/PRD-TM-004-运输任务-原型.html","PRD-TM-016-运输异常池-原型.html":"../运营监控/PRD-TM-016-运输异常池-原型.html","PRD-TM-008-司机主数据-原型.html":"../运输基础资料/PRD-TM-008-司机主数据-原型.html","PRD-TM-009-车辆主数据-原型.html":"../运输基础资料/PRD-TM-009-车辆主数据-原型.html","PRD-TM-010-路线主数据-原型.html":"../运输基础资料/PRD-TM-010-路线主数据-原型.html","PRD-TM-011-月台日历-原型.html":"../运输基础资料/PRD-TM-011-月台日历-原型.html","PRD-TM-012-车队主数据-原型.html":"../运输基础资料/PRD-TM-012-车队主数据-原型.html","PRD-TM-017-月台主数据-原型.html":"../运输基础资料/PRD-TM-017-月台主数据-原型.html","PRD-TM-018-道口主数据-原型.html":"../运输基础资料/PRD-TM-018-道口主数据-原型.html","PRD-TM-019-路段库-原型.html":"../运输基础资料/PRD-TM-019-路段库-原型.html","PRD-TM-020-供应商组-原型.html":"../运输基础资料/PRD-TM-020-供应商组-原型.html","PRD-BM-001-计费规则配置-原型.html":"../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html","PRD-BM-002-结算单-原型.html":"../../04-结算管理BMS/PRD-BM-002-结算单-原型.html"};
+  var REL={"PRD-MD-002-承运商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-002-承运商主数据-原型.html","PRD-MD-004-供应商主数据-原型.html":"../../01-基础资料MDM/合作伙伴/PRD-MD-004-供应商主数据-原型.html","PRD-MD-007-地址主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-007-地址主数据-原型.html","PRD-MD-010-区域主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-010-区域主数据-原型.html","PRD-MD-013-工厂主数据-原型.html":"../../01-基础资料MDM/地点与设施/PRD-MD-013-工厂主数据-原型.html","PRD-MD-003-物料主数据-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-003-物料主数据-原型.html","PRD-MD-009-物料供应商地址映射-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-009-物料供应商地址映射-原型.html","PRD-MD-012-包装物料关系-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-012-包装物料关系-原型.html","PRD-MD-014-托盘主数据-原型.html":"../../01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html","PRD-OM-006-单据类型-原型.html":"../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html","PRD-OM-003-订单流程配置-原型.html":"../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html","PRD-OM-004-合单规则-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型（二期）.html","PRD-OM-005-合单监控-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型（二期）.html","PRD-OM-001-零部件订单-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-001-零部件订单-原型.html","PRD-OM-007-订单池-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-007-订单池-原型.html","PRD-OM-008-订单全链路监控-原型（二期）.html":"../../02-订单管理OMS/订单中心/PRD-OM-008-订单全链路监控-原型（二期）.html","PRD-APP-001-司机端登录-原型.html":"../TMS-APP/PRD-APP-001-司机端登录-原型.html","PRD-APP-002-司机端工作台-原型.html":"../TMS-APP/PRD-APP-002-司机端工作台-原型.html","PRD-APP-003-司机端运输任务-原型.html":"../TMS-APP/PRD-APP-003-司机端运输任务-原型.html","PRD-APP-005-司机端入厂预约-原型.html":"../TMS-APP/PRD-APP-005-司机端入厂预约-原型.html","PRD-TM-006-回单管理-原型.html":"../交付回单/PRD-TM-006-回单管理-原型.html","PRD-TM-013-箱标签追溯-原型（二期）.html":"../交付回单/PRD-TM-013-箱标签追溯-原型（二期）.html","PRD-TM-014-预约工作台-原型.html":"../入厂协同/PRD-TM-014-预约工作台-原型.html","PRD-TM-015-承运商分配规则-原型.html":"../策略管理/PRD-TM-015-承运商分配规则-原型.html","PRD-TM-022-定时任务管理-原型.html":"../策略管理/PRD-TM-022-定时任务管理-原型.html","PRD-TM-007-系统参数配置-原型.html":"../系统设置/PRD-TM-007-系统参数配置-原型.html","PRD-TM-002-运输计划-原型.html":"PRD-TM-002-运输计划-原型.html","PRD-TM-021-运输需求池-原型.html":"PRD-TM-021-运输需求池-原型.html","PRD-TM-001-运力池管理-原型.html":"../调度执行/PRD-TM-001-运力池管理-原型.html","PRD-TM-003-配载管理-原型.html":"../调度执行/PRD-TM-003-配载管理-原型.html","PRD-TM-004-运输任务-原型.html":"../调度执行/PRD-TM-004-运输任务-原型.html","PRD-TM-016-运输异常池-原型.html":"../运营监控/PRD-TM-016-运输异常池-原型.html","PRD-TM-008-司机主数据-原型.html":"../运输基础资料/PRD-TM-008-司机主数据-原型.html","PRD-TM-009-车辆主数据-原型.html":"../运输基础资料/PRD-TM-009-车辆主数据-原型.html","PRD-TM-010-路线主数据-原型.html":"../运输基础资料/PRD-TM-010-路线主数据-原型.html","PRD-TM-011-月台日历-原型.html":"../运输基础资料/PRD-TM-011-月台日历-原型.html","PRD-TM-012-车队主数据-原型.html":"../运输基础资料/PRD-TM-012-车队主数据-原型.html","PRD-TM-017-月台主数据-原型.html":"../运输基础资料/PRD-TM-017-月台主数据-原型.html","PRD-TM-018-道口主数据-原型.html":"../运输基础资料/PRD-TM-018-道口主数据-原型.html","PRD-TM-019-路段库-原型.html":"../运输基础资料/PRD-TM-019-路段库-原型.html","PRD-TM-020-供应商组-原型.html":"../运输基础资料/PRD-TM-020-供应商组-原型.html","PRD-BM-001-计费规则配置-原型.html":"../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html","PRD-BM-002-结算单-原型.html":"../../04-结算管理BMS/PRD-BM-002-结算单-原型.html"};
   window.navTo=function(f){
     if(window.parent&&window.parent!==window){
       try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}

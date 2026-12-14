@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1650" viewBox="0 0 2200 1650">
+<defs><marker id="ah" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L9,3 L0,6 z" fill="#555555"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+<text x="1100.0" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#0A0E0A">TMS 二期分段运输 · 用户操作流程图</text>
+<rect x="40" y="60" width="700" height="1570" rx="14" fill="#F7F9FC" stroke="#E6E6E5"/>
+<text x="56" y="86" font-size="16" font-weight="700" fill="#0A0E0A">① 需求与订单（MRP / OMS）</text>
+<rect x="760" y="60" width="700" height="1570" rx="14" fill="#F7F9FC" stroke="#E6E6E5"/>
+<text x="776" y="86" font-size="16" font-weight="700" fill="#0A0E0A">② 运输计划与承运商（TMS / 承运商）</text>
+<rect x="1480" y="60" width="680" height="1570" rx="14" fill="#F7F9FC" stroke="#E6E6E5"/>
+<text x="1496" y="86" font-size="16" font-weight="700" fill="#0A0E0A">③ 执行、交接与末端（司机 / Hub / 工厂）</text>
+<rect x="100" y="110" width="260" height="100" rx="12" fill="#E8F0FE" stroke="#2261DD" stroke-width="2"/>
+<text x="112" y="130" font-size="11" fill="#1A3E8C">MRP/计划员</text>
+<text x="230.0" y="147.0" text-anchor="middle" font-size="17" font-weight="700" fill="#1A3E8C">释放 MRP 需求</text>
+<text x="230.0" y="169.0" text-anchor="middle" font-size="14" fill="#3B3E3B">工厂＋物料＋供应商</text>
+<text x="230.0" y="189.0" text-anchor="middle" font-size="14" fill="#3B3E3B">收货日期＋数量</text>
+<rect x="100" y="250" width="260" height="100" rx="12" fill="#E9FAEB" stroke="#009100" stroke-width="2"/>
+<text x="112" y="270" font-size="11" fill="#006B00">OMS订单员</text>
+<text x="230.0" y="307.0" text-anchor="middle" font-size="17" font-weight="700" fill="#006B00">接单、校验需求</text>
+<rect x="100" y="390" width="260" height="100" rx="12" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
+<text x="112" y="410" font-size="11" fill="#7A5200">判断</text>
+<text x="230.0" y="447.0" text-anchor="middle" font-size="17" font-weight="700" fill="#7A5200">校验通过？</text>
+<rect x="420" y="390" width="260" height="100" rx="12" fill="#E9FAEB" stroke="#009100" stroke-width="2"/>
+<text x="432" y="410" font-size="11" fill="#006B00">OMS订单员</text>
+<text x="550.0" y="447.0" text-anchor="middle" font-size="17" font-weight="700" fill="#006B00">退回/异常处理</text>
+<rect x="100" y="530" width="260" height="100" rx="12" fill="#E9FAEB" stroke="#009100" stroke-width="2"/>
+<text x="112" y="550" font-size="11" fill="#006B00">OMS订单员</text>
+<text x="230.0" y="577.0" text-anchor="middle" font-size="17" font-weight="700" fill="#006B00">生成 OMS 订单</text>
+<text x="230.0" y="599.0" text-anchor="middle" font-size="14" fill="#3B3E3B">1 条需求 = 1 张订单</text>
+<rect x="100" y="670" width="260" height="100" rx="12" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
+<text x="112" y="690" font-size="11" fill="#7A5200">判断</text>
+<text x="230.0" y="727.0" text-anchor="middle" font-size="17" font-weight="700" fill="#7A5200">需要合单？</text>
+<rect x="420" y="670" width="260" height="100" rx="12" fill="#E9FAEB" stroke="#009100" stroke-width="2"/>
+<text x="432" y="690" font-size="11" fill="#006B00">OMS订单员</text>
+<text x="550.0" y="716.0" text-anchor="middle" font-size="17" font-weight="700" fill="#006B00">选择可合并订单</text>
+<text x="550.0" y="738.0" text-anchor="middle" font-size="17" font-weight="700" fill="#006B00">执行合单</text>
+<rect x="100" y="810" width="260" height="100" rx="12" fill="#E9FAEB" stroke="#009100" stroke-width="2"/>
+<text x="112" y="830" font-size="11" fill="#006B00">OMS订单员</text>
+<text x="230.0" y="867.0" text-anchor="middle" font-size="17" font-weight="700" fill="#006B00">发布订单</text>
+<rect x="820" y="110" width="260" height="100" rx="12" fill="#FFF4E5" stroke="#C8A12B" stroke-width="2"/>
+<text x="832" y="130" font-size="11" fill="#7A5B00">TMS调度</text>
+<text x="950.0" y="167.0" text-anchor="middle" font-size="17" font-weight="700" fill="#7A5B00">接收已发布订单</text>
+<rect x="820" y="250" width="260" height="100" rx="12" fill="#FFF4E5" stroke="#C8A12B" stroke-width="2"/>
+<text x="832" y="270" font-size="11" fill="#7A5B00">TMS调度</text>
+<text x="950.0" y="297.0" text-anchor="middle" font-size="17" font-weight="700" fill="#7A5B00">创建干线计划</text>
+<text x="950.0" y="319.0" text-anchor="middle" font-size="14" fill="#3B3E3B">Hub → 末端仓</text>
+<rect x="820" y="390" width="260" height="100" rx="12" fill="#FFF4E5" stroke="#C8A12B" stroke-width="2"/>
+<text x="832" y="410" font-size="11" fill="#7A5B00">TMS调度</text>
+<text x="950.0" y="437.0" text-anchor="middle" font-size="17" font-weight="700" fill="#7A5B00">拆末端配送段</text>
+<text x="950.0" y="459.0" text-anchor="middle" font-size="14" fill="#3B3E3B">工厂＋要求到货时间</text>
+<rect x="1160" y="250" width="260" height="100" rx="12" fill="#FFF4E5" stroke="#C8A12B" stroke-width="2"/>
+<text x="1172" y="270" font-size="11" fill="#7A5B00">TMS调度</text>
+<text x="1290.0" y="307.0" text-anchor="middle" font-size="17" font-weight="700" fill="#7A5B00">维护前端集货停靠点</text>
+<rect x="1160" y="390" width="260" height="100" rx="12" fill="#F3E8FF" stroke="#7C4DFF" stroke-width="2"/>
+<text x="1172" y="410" font-size="11" fill="#4A2A99">承运商调度</text>
+<text x="1290.0" y="437.0" text-anchor="middle" font-size="17" font-weight="700" fill="#4A2A99">填写集货模式</text>
+<text x="1290.0" y="459.0" text-anchor="middle" font-size="14" fill="#3B3E3B">直取 / 循环取货</text>
+<rect x="1160" y="530" width="260" height="100" rx="12" fill="#F3E8FF" stroke="#7C4DFF" stroke-width="2"/>
+<text x="1172" y="550" font-size="11" fill="#4A2A99">承运商调度</text>
+<text x="1290.0" y="587.0" text-anchor="middle" font-size="17" font-weight="700" fill="#4A2A99">派前端集货车辆</text>
+<rect x="820" y="530" width="260" height="100" rx="12" fill="#F3E8FF" stroke="#7C4DFF" stroke-width="2"/>
+<text x="832" y="550" font-size="11" fill="#4A2A99">承运商调度</text>
+<text x="950.0" y="576.0" text-anchor="middle" font-size="17" font-weight="700" fill="#4A2A99">承运商选末端段</text>
+<text x="950.0" y="598.0" text-anchor="middle" font-size="17" font-weight="700" fill="#4A2A99">锁段</text>
+<rect x="820" y="670" width="260" height="100" rx="12" fill="#F3E8FF" stroke="#7C4DFF" stroke-width="2"/>
+<text x="832" y="690" font-size="11" fill="#4A2A99">承运商调度</text>
+<text x="950.0" y="716.0" text-anchor="middle" font-size="17" font-weight="700" fill="#4A2A99">选车辆/司机</text>
+<text x="950.0" y="738.0" text-anchor="middle" font-size="17" font-weight="700" fill="#4A2A99">生成末端任务</text>
+<rect x="1520" y="110" width="260" height="100" rx="12" fill="#E0F7FA" stroke="#00838F" stroke-width="2"/>
+<text x="1532" y="130" font-size="11" fill="#005B63">司机</text>
+<text x="1650.0" y="167.0" text-anchor="middle" font-size="17" font-weight="700" fill="#005B63">按停靠点取货</text>
+<rect x="1520" y="250" width="260" height="100" rx="12" fill="#FCE4EC" stroke="#C2185B" stroke-width="2"/>
+<text x="1532" y="270" font-size="11" fill="#8A0F3E">Hub/末端仓</text>
+<text x="1650.0" y="296.0" text-anchor="middle" font-size="17" font-weight="700" fill="#8A0F3E">到达 Hub</text>
+<text x="1650.0" y="318.0" text-anchor="middle" font-size="17" font-weight="700" fill="#8A0F3E">人工交接确认</text>
+<rect x="1520" y="390" width="260" height="100" rx="12" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
+<text x="1532" y="410" font-size="11" fill="#7A5200">判断</text>
+<text x="1650.0" y="447.0" text-anchor="middle" font-size="17" font-weight="700" fill="#7A5200">交接一致？</text>
+<rect x="1840" y="390" width="260" height="100" rx="12" fill="#FCE4EC" stroke="#C2185B" stroke-width="2"/>
+<text x="1852" y="410" font-size="11" fill="#8A0F3E">Hub/末端仓</text>
+<text x="1970.0" y="447.0" text-anchor="middle" font-size="17" font-weight="700" fill="#8A0F3E">记录差异/拍照</text>
+<rect x="1520" y="530" width="260" height="100" rx="12" fill="#FCE4EC" stroke="#C2185B" stroke-width="2"/>
+<text x="1532" y="550" font-size="11" fill="#8A0F3E">Hub/末端仓</text>
+<text x="1650.0" y="587.0" text-anchor="middle" font-size="17" font-weight="700" fill="#8A0F3E">Hub 发运确认</text>
+<rect x="1520" y="670" width="260" height="100" rx="12" fill="#E0F7FA" stroke="#00838F" stroke-width="2"/>
+<text x="1532" y="690" font-size="11" fill="#005B63">司机</text>
+<text x="1650.0" y="727.0" text-anchor="middle" font-size="17" font-weight="700" fill="#005B63">干线运输</text>
+<rect x="1520" y="810" width="260" height="100" rx="12" fill="#FCE4EC" stroke="#C2185B" stroke-width="2"/>
+<text x="1532" y="830" font-size="11" fill="#8A0F3E">Hub/末端仓</text>
+<text x="1650.0" y="856.0" text-anchor="middle" font-size="17" font-weight="700" fill="#8A0F3E">到达末端仓</text>
+<text x="1650.0" y="878.0" text-anchor="middle" font-size="17" font-weight="700" fill="#8A0F3E">人工交接</text>
+<rect x="1520" y="930" width="260" height="100" rx="12" fill="#E0F7FA" stroke="#00838F" stroke-width="2"/>
+<text x="1532" y="950" font-size="11" fill="#005B63">司机</text>
+<text x="1650.0" y="987.0" text-anchor="middle" font-size="17" font-weight="700" fill="#005B63">接收末端配送任务</text>
+<rect x="1520" y="1070" width="260" height="100" rx="12" fill="#E0F7FA" stroke="#00838F" stroke-width="2"/>
+<text x="1532" y="1090" font-size="11" fill="#005B63">司机</text>
+<text x="1650.0" y="1127.0" text-anchor="middle" font-size="17" font-weight="700" fill="#005B63">按工厂配送</text>
+<rect x="1520" y="1210" width="260" height="100" rx="12" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="1532" y="1230" font-size="11" fill="#1B5E20">工厂收货</text>
+<text x="1650.0" y="1267.0" text-anchor="middle" font-size="17" font-weight="700" fill="#1B5E20">工厂收货/签收</text>
+<rect x="1840" y="1210" width="260" height="100" rx="12" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
+<text x="1852" y="1230" font-size="11" fill="#7A5200">判断</text>
+<text x="1970.0" y="1267.0" text-anchor="middle" font-size="17" font-weight="700" fill="#7A5200">签收异常？</text>
+<rect x="1840" y="1350" width="260" height="100" rx="12" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="1852" y="1370" font-size="11" fill="#1B5E20">工厂收货</text>
+<text x="1970.0" y="1407.0" text-anchor="middle" font-size="17" font-weight="700" fill="#1B5E20">记录异常/差异</text>
+<rect x="1520" y="1350" width="260" height="100" rx="12" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="1532" y="1370" font-size="11" fill="#1B5E20">工厂收货</text>
+<text x="1650.0" y="1407.0" text-anchor="middle" font-size="17" font-weight="700" fill="#1B5E20">POD/回单</text>
+<rect x="1520" y="1490" width="260" height="100" rx="12" fill="#F5F5F5" stroke="#757575" stroke-width="2"/>
+<text x="1532" y="1510" font-size="11" fill="#333333">完成</text>
+<text x="1650.0" y="1536.0" text-anchor="middle" font-size="17" font-weight="700" fill="#333333">订单完成</text>
+<text x="1650.0" y="1558.0" text-anchor="middle" font-size="17" font-weight="700" fill="#333333">POD 回写 OMS</text>
+<rect x="1840" y="1490" width="260" height="100" rx="12" fill="#FFEBEE" stroke="#B91919" stroke-width="2"/>
+<text x="1852" y="1510" font-size="11" fill="#7A0E0E">异常处理</text>
+<text x="1970.0" y="1536.0" text-anchor="middle" font-size="17" font-weight="700" fill="#7A0E0E">异常处理</text>
+<text x="1970.0" y="1558.0" text-anchor="middle" font-size="17" font-weight="700" fill="#7A0E0E">Hub差异/错过干线/末端异常</text>
+<polyline points="230.0,210 230.0,250" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="230.0,350 230.0,390" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="360,440.0 420,440.0" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="382.4" y="429.0" width="15.2" height="20" fill="white" opacity="0.92"/>
+<text x="390.0" y="444.0" text-anchor="middle" font-size="12" fill="#3B3E3B">否</text>
+<polyline points="230.0,490 230.0,530" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="222.4" y="499.0" width="15.2" height="20" fill="white" opacity="0.92"/>
+<text x="230.0" y="514.0" text-anchor="middle" font-size="12" fill="#3B3E3B">是</text>
+<polyline points="230.0,630 230.0,670" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="360,720.0 420,720.0" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="382.4" y="709.0" width="15.2" height="20" fill="white" opacity="0.92"/>
+<text x="390.0" y="724.0" text-anchor="middle" font-size="12" fill="#3B3E3B">是</text>
+<polyline points="230.0,770 230.0,810" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="222.4" y="779.0" width="15.2" height="20" fill="white" opacity="0.92"/>
+<text x="230.0" y="794.0" text-anchor="middle" font-size="12" fill="#3B3E3B">否</text>
+<polyline points="420,720.0 390,720.0 390,860.0 360,860.0" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="360,860.0 760,860.0 760,160.0 820,160.0" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="688.8" y="829" width="22.4" height="20" fill="white" opacity="0.92"/>
+<text x="700" y="844" text-anchor="middle" font-size="12" fill="#3B3E3B">发布</text>
+<polyline points="950.0,210 950.0,250" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="950.0,350 950.0,390" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="950.0,490 950.0,530" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="950.0,630 950.0,670" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="1080,160.0 1120,160.0 1120,300.0 1160,300.0" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1101.6" y="219.0" width="36.8" height="20" fill="white" opacity="0.92"/>
+<text x="1120.0" y="234.0" text-anchor="middle" font-size="12" fill="#3B3E3B">前端停靠</text>
+<polyline points="1290.0,350 1290.0,390" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="1290.0,490 1290.0,530" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="1420,580.0 1450,580.0 1450,160.0 1520,160.0" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1378.8" y="569" width="22.4" height="20" fill="white" opacity="0.92"/>
+<text x="1390" y="584" text-anchor="middle" font-size="12" fill="#3B3E3B">派车</text>
+<polyline points="950.0,770 1000,770 1000,980 1520,980.0" fill="none" stroke="#555555" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<rect x="1241.6" y="969.0" width="36.8" height="20" fill="white" opacity="0.92"/>
+<text x="1260.0" y="984.0" text-anchor="middle" font-size="12" fill="#3B3E3B">任务生成</text>
+<polyline points="1650.0,210 1650.0,250" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="1650.0,350 1650.0,390" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="1650.0,490 1650.0,530" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1642.4" y="499.0" width="15.2" height="20" fill="white" opacity="0.92"/>
+<text x="1650.0" y="514.0" text-anchor="middle" font-size="12" fill="#3B3E3B">是</text>
+<polyline points="1780,440.0 1840,440.0" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1802.4" y="429.0" width="15.2" height="20" fill="white" opacity="0.92"/>
+<text x="1810.0" y="444.0" text-anchor="middle" font-size="12" fill="#3B3E3B">否</text>
+<polyline points="2100,440.0 2140,440.0 2140,1540 2100,1540.0" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="1650.0,630 1650.0,670" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="1650.0,770 1650.0,810" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="1650.0,910 1650.0,930" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="1650.0,1030 1650.0,1070" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="1650.0,1170 1650.0,1210" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="1780,1260.0 1840,1260.0" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1795.2" y="1249.0" width="29.599999999999998" height="20" fill="white" opacity="0.92"/>
+<text x="1810.0" y="1264.0" text-anchor="middle" font-size="12" fill="#3B3E3B">异常?</text>
+<polyline points="1970.0,1310 1970.0,1350" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1962.4" y="1319.0" width="15.2" height="20" fill="white" opacity="0.92"/>
+<text x="1970.0" y="1334.0" text-anchor="middle" font-size="12" fill="#3B3E3B">是</text>
+<polyline points="1840,1260.0 1810,1260.0 1810,1350 1780,1400.0" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1802.4" y="1309" width="15.2" height="20" fill="white" opacity="0.92"/>
+<text x="1810" y="1324" text-anchor="middle" font-size="12" fill="#3B3E3B">否</text>
+<polyline points="1650.0,1450 1650.0,1490" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="1970.0,1450 1970.0,1490" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<text x="1100.0" y="1628" text-anchor="middle" font-size="12" fill="#9D9F9D">说明：MRP 需求与 OMS 订单 1:1，不拆单；末端配送段按工厂＋要求到货时间拆分，由承运商手动选择；Hub/末端仓人工交接，无库存/WMS。</text>
+</g></svg>

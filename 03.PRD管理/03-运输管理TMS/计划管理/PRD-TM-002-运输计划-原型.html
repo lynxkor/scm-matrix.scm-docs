@@ -119,7 +119,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-002 运输计划 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运输管理-运输计划 · V1.30（草稿） · 自送 / 循环取货-专车 / 循环取货-拼车（一期）· 分段/循环配送二期预留 · 段与停靠点 · 箱标签快照与追溯 · P2 子 Tab</div>
+    <div class="pb-sub">运输管理 TMS · 运输管理-运输计划 · V1.41（草稿） · 自送 / 循环取货-专车 / 循环取货-拼车（一期）· 分段/循环配送二期预留 · 段与停靠点 · 箱标签快照与追溯 · P2 子 Tab</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" id="tab-p1" onclick="showTab('p1')">运输计划列表</button>
@@ -214,7 +214,7 @@
         <div class="hint" id="p2-label-filter" style="padding:8px 16px"></div>
         <div class="card-b" style="padding:0;overflow:auto">
           <table><thead><tr>
-            <th>箱标签号</th><th>所属计划行</th><th>OMS订单号/行号</th><th>物料</th><th>状态</th><th>所属任务</th><th>备注</th><th>操作</th>
+            <th>箱标签号</th><th>箱内件数</th><th>所属计划行</th><th>OMS订单号/行号</th><th>物料</th><th>状态</th><th>所属任务</th><th>备注</th><th>操作</th>
           </tr></thead><tbody id="p2-labels"></tbody></table>
         </div>
       </div>
@@ -456,8 +456,10 @@ plans.forEach(p=>{
   let total=0;
   p.lines.forEach(l=>{
     const n=Math.min(Number(l.pcs)||0,6); // 演示：每行最多生成 6 个标签
+    const qty=Number(l.qty)||0;
     l.labels=Array.from({length:n},(_,i)=>({
       code:`BL-${l.oms.replace(/[^0-9]/g,'').slice(-6)}-${String(l.oln).padStart(2,'0')}-${String(i+1).padStart(3,'0')}`,
+      qty: i===n-1 ? qty-Math.floor(qty/n)*(n-1) : Math.floor(qty/n),
       status:labelStatus(p,l),
       note:i===0?'首箱（随车清单首项）':''
     }));
@@ -466,6 +468,7 @@ plans.forEach(p=>{
   p.totalLabels=total;
 });
 const totalLabels=p=>(p.lines||[]).reduce((s,l)=>s+((l.labels||[]).length),0);
+const totalLabelQty=p=>(p.lines||[]).reduce((s,l)=>s+((l.labels||[]).reduce((a,x)=>a+(Number(x.qty)||0),0)),0);
 
 let currentId=null;
 let p2TabKey='lines', p2LabelLine=null;
@@ -545,7 +548,7 @@ function renderList(){
       <td>${statusTag(p.status)}</td>
       <td>${planPodTag(planPod(p))}</td>
       <td><div class="mono" style="font-size:12px">${p.allocPcs}/${p.totalPcs}</div><div class="bar" style="width:90px;margin-top:3px"><i style="width:${Math.min(100,Math.round(p.allocPcs/p.totalPcs*100))}%"></i></div></td>
-      <td>${totalLabels(p)?`<a class="link mono" href="javascript:void(0)" onclick="openDetail('${p.id}');setTimeout(()=>p2Tab('labels'),80)">${totalLabels(p)} 个</a>`:'<span class="muted">—</span>'}</td>
+      <td>${totalLabels(p)?`<a class="link mono" href="javascript:void(0)" onclick="openDetail('${p.id}');setTimeout(()=>p2Tab('labels'),80)">${totalLabels(p)} 个 / ${totalLabelQty(p)} 件</a>`:'<span class="muted">—</span>'}</td>
       <td><div class="c-act">
         <button class="act" onclick="openDetail('${p.id}')" title="详情">详情</button>
         <button class="act" onclick="openCarrier('${p.id}')" ${canChange?'':'disabled'} title="${canChange?'变更承运商':'变更承运商（部分/已配载需先取消配载）'}">承运商</button>
@@ -597,7 +600,7 @@ function openDetail(id){
     kv('运输类型',typeTag(p.transportType))+
     kv('立即下发',p.immediate?'<span class="tag green">是（计划生成后自动配载）</span>':'<span class="muted">否</span>')+
     kv('段数 / 停靠点数',`${(p.legs||[]).length} 段 / ${(p.stops||[]).length} 个停靠点`)+
-    kv('总箱标签数',totalLabels(p)?`${totalLabels(p)} 个`:'<span class="muted">—</span>')+
+    kv('总箱标签数',totalLabels(p)?`${totalLabels(p)} 个 / 箱内件数 ${totalLabelQty(p)} 件`:'<span class="muted">—</span>')+
     kv('紧急度',urgencyTag(p.urgency));
   document.getElementById('p2-partners').innerHTML=
     kv('收货工厂',esc(p.factory))+
@@ -656,7 +659,7 @@ function openDetail(id){
     <td>${esc(a.vehicle)}</td><td>${esc(a.driver)}</td><td>${esc(a.carrier)}</td><td>${esc(a.time)}</td><td>${esc(a.op)}</td>
   </tr>`).join(''):'<tr><td class="empty" colspan="10">尚未发生配载</td></tr>';
   document.getElementById('cnt-lines').textContent=`（${p.lines.length} 行）`;
-  document.getElementById('cnt-labels').textContent=`（${totalLabels(p)} 个）`;
+  document.getElementById('cnt-labels').textContent=`（${totalLabels(p)} 个 / ${totalLabelQty(p)} 件）`;
   document.getElementById('cnt-allocs').textContent=`（${p.allocs.length} 条）`;
   p2TabKey='lines'; p2LabelLine=null;
   renderP2Labels(p);
@@ -743,14 +746,14 @@ function renderP2Labels(p){
   const rows=p2LabelLine==null?all:all.filter(x=>x.l.no===p2LabelLine);
   const f=document.getElementById('p2-label-filter');
   if(f)f.innerHTML=p2LabelLine==null
-    ? `共 <b>${all.length}</b> 个箱标签；点击计划明细行的【查看箱标签】可按行过滤`
-    : `仅显示第 <b class="mono">${p2LabelLine}</b> 行的 <b>${rows.length}</b> 个箱标签 <button class="btn sm" style="height:22px;padding:0 8px" onclick="clearLabelFilter()">查看全部</button>`;
+    ? `共 <b>${all.length}</b> 个箱标签 / <b>${all.reduce((a,x)=>a+(Number(x.qty)||0),0)}</b> 件；点击计划明细行的【查看箱标签】可按行过滤`
+    : `仅显示第 <b class="mono">${p2LabelLine}</b> 行的 <b>${rows.length}</b> 个箱标签 / <b>${rows.reduce((a,x)=>a+(Number(x.qty)||0),0)}</b> 件 <button class="btn sm" style="height:22px;padding:0 8px" onclick="clearLabelFilter()">查看全部</button>`;
   document.getElementById('p2-labels').innerHTML=rows.length?rows.map(x=>`<tr>
-    <td class="mono">${esc(x.code)}</td><td>${x.l.no}</td><td><span class="mono">${esc(x.l.oms)}</span> / ${x.l.oln}</td>
+    <td class="mono">${esc(x.code)}</td><td class="mono cell-num"><b>${esc(x.qty)}</b></td><td>${x.l.no}</td><td><span class="mono">${esc(x.l.oms)}</span> / ${x.l.oln}</td>
     <td>${esc(x.l.mat)}</td><td>${tagStatusTag(x.status)}</td><td class="mono">${esc(x.l.tasks||'—')}</td>
     <td>${esc(x.note||'—')}</td>
     <td><a class="link" href="../交付回单/PRD-TM-013-箱标签追溯-原型（二期）.html?label=${encodeURIComponent(x.code)}" target="_blank">追溯</a></td>
-  </tr>`).join(''):`<tr><td class="empty" colspan="8">${p2LabelLine==null?'OMS 未关联箱标签':'该明细行未关联箱标签'}</td></tr>`;
+  </tr>`).join(''):`<tr><td class="empty" colspan="9">${p2LabelLine==null?'OMS 未关联箱标签':'该明细行未关联箱标签'}</td></tr>`;
 }
 function openDlg(id){document.getElementById(id).classList.remove('hidden');}
 function closeDlg(id){document.getElementById(id).classList.add('hidden');}

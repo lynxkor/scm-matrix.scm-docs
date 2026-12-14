@@ -113,7 +113,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-007 系统参数配置 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 系统设置-系统参数配置 · V1.10（草稿） · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 系统设置-系统参数配置 · V1.14（草稿） · 模拟数据</div>
   </div>
   <div class="pb-role">当前角色
     <select id="role-sel" onchange="switchRole(this.value)">
@@ -315,9 +315,9 @@ const params=[
   {code:'TM_APPT_SLOT_MINUTES',name:'预约时段粒度（分钟）',summary:'预约容量看板与时段选择的切分粒度',group:'入厂协同',type:'枚举',value:'30',def:'30',
    options:['15','30','60'],effect:'即时生效',source:'PRD-TM-014 ',range:'15/30/60 分钟',unit:'分钟',
    impact:'预约时段按该粒度切分；修改后看板与新建预约按新粒度，已产生预约保留原时段。'},
-  {code:'TM_APPT_DEFAULT_CAPACITY',name:'默认时段容量（车）',summary:'月台+时段未配置容量时的默认值',group:'入厂协同',type:'整数',value:'2',def:'2',
-   options:[],effect:'即时生效',source:'PRD-TM-014 ',range:'1~99 车',unit:'车',min:1,max:99,
-   impact:'仅对未配置时段容量配置的工厂/月台/时段生效。'},
+  {code:'TM_APPT_DEFAULT_CAPACITY',name:'默认时段容量（车）',summary:'（V1.14 已废止）原月台+时段未配置容量时的默认值',group:'入厂协同',type:'整数',value:'2',def:'2',
+   options:[],effect:'不再生效',source:'PRD-TM-014（已废止） ',range:'1~99 车',unit:'车',min:1,max:99,
+   impact:'已废止：容量改按该月台下启用道口数计算（PRD-TM-018），参数保留登记不再使用。'},
   {code:'TM_APPT_OPEN_DAYS',name:'预约可提前天数',summary:'今日起可预约的未来天数',group:'入厂协同',type:'整数',value:'30',def:'30',
    options:[],effect:'即时生效',source:'PRD-TM-014 ',range:'1~365 天',unit:'天',min:1,max:365,
    impact:'超出天数的日期不可新建预约；已产生预约不受影响。'},
@@ -330,7 +330,7 @@ const params=[
   {code:'TM_APPT_NO_SHOW_MIN',name:'爽约判定分钟数',summary:'时段结束后多久仍未到场判爽约',group:'入厂协同',type:'整数',value:'30',def:'30',
    options:[],effect:'即时生效',source:'PRD-TM-014 ',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
    impact:'系统定时任务按「时段结束＋该分钟数」置已爽约并释放容量。'},
-  {code:'TM_APPT_AUTO_CHECKIN',name:'自动到场开关',summary:'任务到达围栏/司机打卡是否自动到场',group:'入厂协同',type:'开关',value:'启用',def:'启用',
+  {code:'TM_APPT_AUTO_CHECKIN',name:'自动到场开关',summary:'任务到达围栏是否自动到场',group:'入厂协同',type:'开关',value:'启用',def:'启用',
    options:['启用','停用'],effect:'即时生效',source:'PRD-TM-014 ',range:'启用/停用',unit:'',
    impact:'启用时任务到达工厂围栏或司机打卡定位在围栏内自动匹配预约并置已到场；关闭时仅人工登记。'}
 ];
