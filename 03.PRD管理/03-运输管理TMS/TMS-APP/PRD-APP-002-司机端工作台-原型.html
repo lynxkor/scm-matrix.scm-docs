@@ -390,7 +390,7 @@
     <button class="ptab" data-tab="msg" role="tab">消息</button>
     <button class="ptab" data-tab="mine" role="tab">我的</button>
   </div>
-  <span class="pb-ver">V1.24 · 2026-12-15</span>
+  <span class="pb-ver">V1.26 · 2026-12-16</span>
 </div>
 
 <div class="stage">
@@ -470,7 +470,7 @@
                 </div>
               </div>
 
-              <div class="foot">版本 V1.24.0</div>
+              <div class="foot">版本 V1.26.0</div>
             </div>
           </div>
         </div>
@@ -515,7 +515,7 @@
               <p>新任务派发后会在这里展示（空态与加载失败区分）</p>
             </div>
 
-            <div class="foot">版本 V1.24.0</div>
+            <div class="foot">版本 V1.26.0</div>
           </div>
         </div>
 
@@ -604,7 +604,7 @@
               </span>
             </button>
 
-            <div class="foot">版本 V1.24.0</div>
+            <div class="foot">版本 V1.26.0</div>
           </div>
         </div>
 
@@ -748,7 +748,7 @@
     <div class="li">画布 375×812，取色与字号均使用 LC Design L2 Token；V1.16 工作台按参考风格改版：顶部绿色渐变头部（司机/承运商·车牌/刷新）＋待运输任务卡片＋常用功能（入厂预约、运输执行）＋底部三页签</div>
     <div class="li">V1.15：执行中任务卡移除「当前节点」与「车牌号」展示，卡片仅保留路线与计划提货/到货时间</div>
     <div class="li">V1.14：待接单行【接单】按钮样式优化为品牌浅底描边胶囊；修复任务行文字与按钮重叠</div>
-    <div class="li">演示数据：张建国 · 宏图物流 · 沪AD12345；执行中 1 ＋ 未执行 3（待接单 1、待提货 2）；预约页 待入厂/排队中 2 条 ＋ 需预约未预约 1 条；消息 5 条（2 未读：运输超时提醒＋打卡超时提醒）</div>
+    <div class="li">演示数据：张建国 · 宏图物流 · 沪AD12345；执行中 1 ＋ 未执行 3（待接单 1、待提货 2）；预约页 待入厂/排队中 2 条 ＋ 需预约未预约 1 条；消息 4 条（1 未读：运输超时提醒）</div>
     <div class="li">接单：待接单任务卡片（TT-…-0015）【接单】→ 单条接单 → 任务转待提货、提示回写运输计划「已接单」</div>
     <div class="li">预约：入厂预约卡片点击直达 PRD-APP-005（携 `?task=`）；右上角【新建】进入 APP-005 预约列表/新建。</div>
     <div class="li">修改手机号演示验证码 <span class="kbd">123456</span> 单文件、零外部依赖，浏览器直接打开即可演示</div>
@@ -781,8 +781,6 @@
   var APPT_REQ = { 'TT-20261129-0002':true, 'TT-20261129-0005':true, 'TT-20261129-0008':true, 'TT-20261129-0012':true, 'TT-20261129-0016':true, 'TT-20261129-0018':true, 'TT-20261129-0015':false };
 
   var MSGS = [
-    { type:'打卡超时提醒', title:'途经打卡点 金华备件仓 已超时 10 分钟',
-      body:'任务 TT-20261129-0002 的途经打卡点「金华备件仓」计划 11-29 12:00 到达，已超时 10 分钟，请尽快打卡并注意行车安全。', time:'12:10', read:false },
     { type:'运输超时提醒', title:'任务 TT-20261128-0011 已超时',
       body:'您的运输任务 TT-20261128-0011（宁波北仑仓→金华金东一厂）已超出计划到达时间 09:30，请尽快与调度联系并完成运输。', time:'10:32', read:false },
     { type:'任务派发提醒', title:'新任务 TT-20261129-0005',
@@ -795,7 +793,7 @@
 
   var state = { tab:'home', noTask:false, homeExpanded:false, busy:false, codeTimer:null, codeLeft:0 };
 
-  var TYPE_CLS = { '运输超时提醒':'red', '打卡超时提醒':'red', '任务派发提醒':'blue', '系统通知':'gray' };
+  var TYPE_CLS = { '运输超时提醒':'red', '道口分配通知':'green', '任务派发提醒':'blue', '系统通知':'gray' };
   var STATUS_CLS = { '待接单':'yellow', '待提货':'yellow', '运输中':'blue', '已签收':'green', '已完成':'gray', '已取消':'gray' };
 
   function maskPhone(p){ return p ? p.slice(0,3) + '****' + p.slice(-4) : '—'; }
@@ -825,7 +823,7 @@
       [CURRENT].concat(PENDING).forEach(function(t){
         var ap = APPTS[t.id];
         if (ap && (ap.status==='已预约' || ap.status==='已到场')) bookN++;
-        else if (APPT_REQ[t.id] === true && (!ap || ap.status==='已取消' || ap.status==='已爽约')) bookN++;
+        else if (APPT_REQ[t.id] === true && (!ap || ap.status==='已取消')) bookN++;
       });
     }
     return { book:bookN, task:taskN, msg:msgN };
@@ -891,7 +889,7 @@
   function loadLocalAppts(){
     Object.keys(APPT_REQ).forEach(function(id){
       try{
-        var raw = localStorage.getItem('TMS_APPT_' + id);
+        var raw = localStorage.getItem('TMS_APPT_V2_' + id);
         if (!raw) return;
         var d = JSON.parse(raw);
         APPTS[id] = { id:d.id, status:d.status || '已预约', factory:d.factory, dock:d.dock, date:d.date,
@@ -915,7 +913,7 @@
     tasks.forEach(function(t){
       var ap = APPTS[t.id];
       if (ap && (ap.status==='已预约' || ap.status==='已到场')) active.push({ t:t, ap:ap });
-      else if (APPT_REQ[t.id] === true && (!ap || ap.status==='已取消' || ap.status==='已爽约')) required.push({ t:t, ap:ap });
+      else if (APPT_REQ[t.id] === true && (!ap || ap.status==='已取消')) required.push({ t:t, ap:ap });
     });
     var html = '';
     if (active.length){

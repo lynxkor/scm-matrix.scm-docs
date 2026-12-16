@@ -1,0 +1,130 @@
+erDiagram
+  承运商 ||--o{ 司机 : "所属承运商 R-MD44"
+  承运商 ||--o{ 车辆 : "所属承运商 R-MD51"
+  承运商 ||--o{ 车队 : "所属承运商 R-TM98"
+  车辆 ||--o{ 车辆司机关联 : "关联"
+  司机 ||--o{ 车辆司机关联 : "关联 R-MD52"
+  车队 ||--o{ 车队车辆清单 : "包含"
+  车辆 ||--o{ 车队车辆清单 : "入队 R-TM99"
+  工厂 ||--o{ 路线 : "归属工厂/收货地址带出 R-MD151"
+  地址 ||--o{ 路线 : "发货地址 R-MD85"
+  供应商 ||--o{ 路线 : "专车绑定 R-MD153"
+  供应商组 ||--o{ 路线 : "拼车绑定 R-MD139"
+  车队 ||--o{ 路线 : "专车/拼车绑定 R-MD107"
+  路线 ||--|{ 路线路段配置 : "分段有序路段 R-MD154"
+  路段 ||--o{ 路线路段配置 : "被引用"
+  供应商组 ||--|{ 供应商组成员 : "成员 R-TM152"
+  供应商 ||--o{ 供应商组成员 : "入组 R-TM152"
+  工厂 ||--o{ 供应商组 : "取货工厂 R-TM153"
+  工厂 ||--o{ 月台 : "厂内月台 R-MD108"
+  月台 ||--|{ 月台物料供应商绑定 : "供应商+物料 R-MD118"
+  供应商 ||--o{ 月台物料供应商绑定 : "供应商"
+  物料 ||--o{ 月台物料供应商绑定 : "物料(可空)"
+  月台 ||--o{ 道口 : "绑定 R-MD119"
+  工厂 ||--o{ 月台日历 : "月度作息 R-TM89"
+  月台日历 ||--|{ 日历日期明细 : "逐日 R-TM91"
+  地址 ||--o{ 路段 : "起点 R-MD124"
+  地址 ||--o{ 路段 : "终点 R-MD124"
+
+  司机 {
+    string 司机编码 PK
+    string 司机名称
+    string 手机号码 "域内唯一"
+    string 承运商ID FK
+    boolean 是否启用
+  }
+  车辆 {
+    string 车牌号 PK
+    string 车辆识别代码VIN "17位唯一"
+    string 车辆类型 "DICT-009"
+    decimal 核定载质量
+    decimal 车厢容积
+    string 承运商ID FK
+    boolean 危化品运输资质
+    boolean 是否启用
+  }
+  车辆司机关联 {
+    string 车牌号 PK,FK
+    string 司机编码 PK,FK
+    boolean 是否主驾 "同车唯一"
+  }
+  路线 {
+    string 路线编码 PK
+    string 路线名称
+    string 运输类型 "自送/循环取货-专车/循环取货-拼车/分段(二期)"
+    string 工厂编码 FK "归属工厂 R-MD151；全部类型必填、保存后不可改"
+    string 收货地址ID FK "由工厂地址带出（只读）"
+    string 发货地址ID FK "拼车＝收货地址；专车＝供应商取货地址"
+    string 供应商编码 FK "仅循环取货-专车 R-MD153"
+    string 供应商组ID FK "仅循环取货-拼车 R-MD139"
+    string 车队ID FK "循环取货-专车/拼车 R-MD107"
+    boolean 是否启用
+  }
+  路线路段配置 {
+    string 路线编码 PK,FK
+    int 顺序号 PK
+    string 路段编码 FK "引用 PRD-TM-019 路段，R-MD154"
+  }
+  车队 {
+    string 车队编码 PK
+    string 车队名称
+    string 承运商ID FK
+    boolean 是否启用
+  }
+  车队车辆清单 {
+    string 车队编码 PK,FK
+    string 车牌号 PK,FK "一车一队"
+  }
+  月台日历 {
+    string 日历编码 PK
+    string 工厂编码 FK
+    string 日历月份 "YYYY-MM"
+    boolean 是否启用
+  }
+  日历日期明细 {
+    string 日历编码 PK,FK
+    date 日期 PK
+    string 日期类型 "工作日/休息日/节假日/特殊作息"
+  }
+  月台 {
+    string 月台编码 PK
+    string 月台名称
+    string 月台类型
+    string 工厂编码 FK
+    int 月台容量 "每时段可预约车辆数上限，可空=不设人工上限"
+    boolean 是否启用
+  }
+  月台物料供应商绑定 {
+    string 月台编码 PK,FK
+    string 供应商编码 PK,FK
+    string 物料编码 PK,FK "可空=全部物料"
+  }
+  道口 {
+    string 道口编码 PK
+    string 道口名称
+    string 月台编码 FK
+    int 优先级
+    boolean 是否启用
+    string 状态 "空闲/占用/停用 DICT-063"
+  }
+  路段 {
+    string 路段编码 PK
+    string 运输方式
+    string 起点地址ID FK
+    string 终点地址ID FK
+    decimal 距离
+    decimal 时速
+  }
+  供应商组 {
+    string 供应商组编码 PK
+    string 供应商组名称
+    string 供应商组类型 "DICT-064"
+    string 取货工厂编码 FK "引用工厂主数据 PRD-MD-013 R-TM153"
+    boolean 是否启用
+  }
+  供应商组成员 {
+    string 供应商组编码 PK,FK
+    string 供应商编码 PK,FK
+    int 取货顺序
+    boolean 是否启用
+  }

@@ -438,8 +438,6 @@
             <button class="btn" onclick="tb('enable')">启用</button>
             <button class="btn" onclick="tb('disable')">停用</button>
             <span class="sep"></span>
-            <button class="btn" onclick="tb('sync')">分仓同步</button>
-            <span class="sep"></span>
             <button class="btn" onclick="tb('import')">导入</button>
             <button class="btn" onclick="tb('export')">导出</button>
           </div>
@@ -613,9 +611,8 @@
                 <rect x="50" y="194" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="211" fill="#007400" font-weight="700">删除 B03</text>
                 <rect x="50" y="224" width="118" height="26" rx="5" fill="#F8F8F8" stroke="#E6E6E5"/><text x="109" y="241" fill="#9D9F9D" font-weight="700">启用 B07</text>
                 <rect x="50" y="254" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="271" fill="#007400" font-weight="700">停用 B08</text>
-                <rect x="50" y="284" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="301" fill="#007400" font-weight="700">分仓同步 B09</text>
-                <rect x="50" y="314" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="331" fill="#007400" font-weight="700">导入 B05</text>
-                <rect x="50" y="344" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="361" fill="#007400" font-weight="700">导出 B06</text>
+                <rect x="50" y="284" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="301" fill="#007400" font-weight="700">导入 B05</text>
+                <rect x="50" y="314" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="331" fill="#007400" font-weight="700">导出 B06</text>
               </g>
               <text x="180" y="241" font-size="11.5" fill="#9D9F9D">直接执行，无弹窗（B07）</text>
 
@@ -645,18 +642,15 @@
                 <rect x="720" y="272" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
                 <text x="740" y="301" font-weight="800" fill="#0A0E0A">D2 停用确认框</text>
                 <rect x="720" y="332" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
-                <text x="740" y="361" font-weight="800" fill="#0A0E0A">D3 分仓同步确认框</text>
+                <text x="740" y="361" font-weight="800" fill="#0A0E0A">D4 导入弹窗</text>
                 <rect x="720" y="392" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
-                <text x="740" y="421" font-weight="800" fill="#0A0E0A">D4 导入弹窗</text>
-                <rect x="720" y="452" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
-                <text x="740" y="481" font-weight="800" fill="#0A0E0A">D5 导出弹窗</text>
+                <text x="740" y="421" font-weight="800" fill="#0A0E0A">D5 导出弹窗</text>
               </g>
               <g font-size="11" fill="#9D9F9D" text-anchor="end">
                 <text x="1070" y="241">← 删除 B03（工具栏/行内）</text>
                 <text x="1070" y="301">← 停用 B08（工具栏/行内）</text>
-                <text x="1070" y="361">← 分仓同步 B09</text>
-                <text x="1070" y="421">← 导入 B05</text>
-                <text x="1070" y="481">← 导出 B06</text>
+                <text x="1070" y="361">← 导入 B05</text>
+                <text x="1070" y="421">← 导出 B06</text>
               </g>
 
               <!-- 虚线箭头（与按钮 y 对齐；上=工具栏，下=行内操作列） -->
@@ -666,7 +660,6 @@
                 <path d="M168 267 C 430 267, 470 296, 714 296"/>
                 <path d="M168 297 C 430 297, 470 356, 714 356"/>
                 <path d="M168 327 C 430 327, 470 416, 714 416"/>
-                <path d="M168 357 C 430 357, 470 476, 714 476"/>
                 <path d="M168 417 C 430 417, 470 163, 714 163"/>
                 <path d="M298 417 C 450 417, 470 88, 714 88"/>
                 <path d="M168 447 C 430 447, 470 240, 714 240"/>
@@ -678,13 +671,13 @@
               <line x1="50" y1="545" x2="88" y2="545" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4"/>
               <text x="96" y="549" font-size="11.5" fill="#3B3E3B">虚线箭头 = 单击按钮后打开目标弹窗/页面（本原型中均可实际点击体验）</text>
               <text x="50" y="570" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗的按钮：P1【启用 B07】；P2【保存 B10 / 取消 B11 / 新增行·删除行 B12·B13 / 关联 B14】</text>
-              <text x="50" y="588" font-size="11.5" fill="#3B3E3B">P3【编辑 B15 / 返回 B16】；弹窗内【确认 B17~B19】【下载模板 B20】【上传附件 B21】【导出 B22】</text>
+              <text x="50" y="588" font-size="11.5" fill="#3B3E3B">P3【编辑 B15 / 返回 B16】；弹窗内【确认 B17/B18】【下载模板 B20】【上传附件 B21】【导出 B22】</text>
               <text x="50" y="606" font-size="11.5" fill="#3B3E3B">P1 列表每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】（图中蓝色）；编辑 B02 与详情 B04 仅行内提供、工具栏不设；删除/停用/启用与工具栏按钮共用逻辑</text>
             </svg>
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、分仓同步（批量）、导入、导出，勾选记录后执行。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），保存校验依据 R-MD27（物料编码+工厂编码联合唯一，同一工厂下编码不可重复）；工厂编码引用工厂主数据、仅启用工厂可选（R-MD116）；计量单位只读，SAP 下发带出、手工新增默认 EA；物料组可不填；物料长/宽/高（cm）与净重（kg）非必填，填写时须大于 0 且最多 3 位小数（R-MD117）；联合唯一演示：M-30001 已在 F-1000 建档，新增同编码选择 F-2000 可保存、选择 F-1000 则提示"该工厂下物料编码已存在"；【详情】进入 P3 详情页。规则演示数据：M-30001/M-30003/M-30006 已被业务单据引用（删除时触发 R-MD34）；M-30003（第9类 杂项危险物质）、M-30006（第3类 易燃液体）为危险品物料，危险品=是未选类别时保存被拦截（R-MD31），配载按类别匹配车辆资质（R-MD103）。
+          <b>体验路径：</b>P1 每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、导入、导出，勾选记录后执行。【新增/编辑】弹出 P2 表单弹窗（分区纵向展示，点击分区标题栏可折叠/展开），保存校验依据 R-MD27（物料编码+工厂编码联合唯一，同一工厂下编码不可重复）；工厂编码引用工厂主数据、仅启用工厂可选（R-MD116）；计量单位只读，SAP 下发带出、手工新增默认 EA；物料组可不填；物料长/宽/高（cm）与净重（kg）非必填，填写时须大于 0 且最多 3 位小数（R-MD117）；联合唯一演示：M-30001 已在 F-1000 建档，新增同编码选择 F-2000 可保存、选择 F-1000 则提示"该工厂下物料编码已存在"；【详情】进入 P3 详情页。规则演示数据：M-30001/M-30003/M-30006 已被业务单据引用（删除时触发 R-MD34）；M-30003（第9类 杂项危险物质）、M-30006（第3类 易燃液体）为危险品物料，危险品=是未选类别时保存被拦截（R-MD31），配载按类别匹配车辆资质（R-MD103）。
         </div>
       </section>
 
@@ -724,24 +717,6 @@
     <div class="modal-f">
       <button class="btn" onclick="closeModal('dlg-d2')">取消</button>
       <button class="btn primary" onclick="doDisable()">确 认</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════════ D3 分仓同步确认框 ═══════════ -->
-<div class="mask hidden" id="dlg-d3">
-  <div class="modal">
-    <div class="modal-h">分仓同步确认 <span class="dlg-tag">D3 · B19</span>
-      <button class="modal-x" onclick="closeModal('dlg-d3')">✕</button></div>
-    <div class="modal-b"><div class="modal-warn">
-      <div class="warn-ic">!</div>
-      <div>确认将选中的 <b id="d3-count">0</b> 条物料记录同步至外部仓储系统分仓？<br>
-        <span style="color:var(--muted);font-size:11.5px">物料新建保存后，需执行分仓同步才在外部仓储系统分仓显示（R-MD35）。</span>
-        <div id="d3-ids" class="mono" style="margin-top:6px;color:var(--muted)"></div>
-      </div></div></div>
-    <div class="modal-f">
-      <button class="btn" onclick="closeModal('dlg-d3')">取消</button>
-      <button class="btn primary" onclick="doSync()">确 认</button>
     </div>
   </div>
 </div>
@@ -886,7 +861,7 @@ const mlabel = m => `${m.id}（${m.plant}）`;
 
 /* ================= 状态 ================= */
 let sel = new Set();          // P1 勾选的物料唯一键（物料编码@工厂编码）
-let pending = [];             // D1/D2/D3 确认框待操作的物料唯一键（工具栏批量或行内单条）
+let pending = [];             // D1/D2 确认框待操作的物料唯一键（工具栏批量或行内单条）
 let editingKey = null;        // P2 编辑模式物料唯一键（null=新增）
 let draft = null;             // P2 工作副本
 let formDirty = false;        // B11 未保存提示
@@ -961,7 +936,7 @@ $('#ck-all').addEventListener('change', function(){
   renderList();
 });
 
-/* ================= P1 工具栏（批量：B01/B03/B05~B09，作用于勾选记录；B02/B04 仅行内操作列） ================= */
+/* ================= P1 工具栏（批量：B01/B03/B05~B08，作用于勾选记录；B02/B04 仅行内操作列） ================= */
 function tb(action){
   const arr = [...sel].map(key => materials.find(m => mkey(m) === key)).filter(Boolean);
   if (action === 'add') { openForm('new'); return; }
@@ -983,16 +958,13 @@ function tb(action){
       if (!ok.length) { toast('请勾选"是否启用=否"的物料记录', 'error'); return; }
       ok.forEach(m => m.enabled = true); renderList();
       toast(`已启用 ${ok.length} 条物料记录`, 'success'); break; }
-    case 'sync':
-      pending = arr.map(mkey);
-      $('#d3-count').textContent = arr.length; $('#d3-ids').textContent = labels; openModal('dlg-d3'); break;
     case 'export':
       $('#d5-cnt').textContent = sel.size; $('#d5-qcnt').textContent = getFiltered().length;
       openModal('dlg-d5'); break;
   }
 }
 
-/* ---- P1 行内操作列：与工具栏 B02/B03/B04/B07~B09 共用逻辑，对当前行单条执行 ---- */
+/* ---- P1 行内操作列：与工具栏 B02/B03/B04/B07/B08 共用逻辑，对当前行单条执行 ---- */
 function rowAct(action, key){
   const m = materials.find(x => mkey(x) === key); if (!m) return;
   switch (action) {
@@ -1010,7 +982,7 @@ function rowAct(action, key){
   }
 }
 
-/* ================= 弹窗动作（B17~B22，按 pending 目标执行） ================= */
+/* ================= 弹窗动作（B17/B18/B20~B22，按 pending 目标执行） ================= */
 function doDelete(){
   const arr = pending.map(key => materials.find(m => mkey(m) === key)).filter(Boolean);
   const bad = arr.filter(m => m.referenced);
@@ -1027,7 +999,6 @@ function doDisable(){
   closeModal('dlg-d2'); pending = []; renderList();
   toast(`已停用 ${arr.length} 条物料记录`, 'success');
 }
-function doSync(){ closeModal('dlg-d3'); toast('仓库物料信息同步成功', 'success'); }
 function doImport(){
   if (!$('#d4-file').value) { toast('请先选择要导入的文件', 'error'); return; }
   const mode = getRadio('d4-mode');

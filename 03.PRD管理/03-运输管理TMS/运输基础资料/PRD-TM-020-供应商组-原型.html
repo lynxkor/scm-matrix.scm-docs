@@ -282,7 +282,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-020 供应商组 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 基础资料-供应商组 · V1.8（草稿） · 术语统一：「路线类型」更名为「运输类型」 · 取货工厂仅限工厂类地址 · 先选工厂再录编码/名称/组类型 · 组类型 DICT-064（远地/中远地/近地） · 路线侧绑定 · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 基础资料-供应商组 · V1.10（草稿） · 取货工厂改引工厂主数据（PRD-MD-013） · 仅循环取货-拼车绑定供应商组 · 同工厂供应商不可跨组重复 · 路线侧绑定与匹配（自然键） · 模拟数据</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">供应商组列表</button>
@@ -397,7 +397,7 @@
     <div class="topbar">
       <div class="page-head">
         <span class="page-title">供应商组</span>
-        <span class="page-sub">运输管理 / 基础资料 / 供应商组 · 按工厂/仓库维护供应商集合，供循环取货路线绑定与匹配</span>
+        <span class="page-sub">运输管理 / 基础资料 / 供应商组 · 按工厂维护供应商集合（取货工厂引用工厂主数据），供循环取货-拼车路线绑定与匹配</span>
       </div>
       <div class="user-chip"><div class="ava">张</div>主数据管理员 · 张三</div>
     </div>
@@ -409,11 +409,9 @@
         <div class="card">
           <div class="card-b">
             <div class="qgrid">
-              <div class="qitem"><div class="qlabel">取货工厂</div><input class="txt" id="q-addr" placeholder="工厂/仓库地址编码/名称/地区"></div>
+              <div class="qitem"><div class="qlabel">取货工厂</div><input class="txt" id="q-addr" placeholder="工厂编码/名称模糊匹配"></div>
               <div class="qitem"><div class="qlabel">供应商组编码</div><input class="txt" id="q-code" placeholder="支持模糊匹配"></div>
               <div class="qitem"><div class="qlabel">供应商组名称</div><input class="txt" id="q-name" placeholder="支持模糊匹配"></div>
-              <div class="qitem"><div class="qlabel">供应商组类型</div>
-                <select class="sel" id="q-type"><option>全部</option><option>远地</option><option>中远地</option><option>近地</option></select></div>
               <div class="qitem"><div class="qlabel">供应商</div><input class="txt" id="q-sup" placeholder="供应商编码/名称"></div>
               <div class="qitem"><div class="qlabel">是否启用</div>
                 <select class="sel" id="q-enabled"><option>全部</option><option>是</option><option>否</option></select></div>
@@ -442,13 +440,13 @@
           <div class="tbl-scroll">
           <table class="stripe list">
             <colgroup>
-              <col style="width:38px"><col style="width:100px"><col style="width:180px"><col style="width:200px"><col style="width:100px">
+              <col style="width:38px"><col style="width:100px"><col style="width:180px"><col style="width:200px">
               <col style="width:76px"><col style="width:96px"><col style="width:80px"><col style="width:160px"><col style="width:200px">
             </colgroup>
             <thead>
               <tr>
                 <th class="c-check"><input type="checkbox" id="ck-all"></th>
-                <th>取货工厂</th><th>供应商组编码</th><th>供应商组名称</th><th>供应商组类型</th><th>供应商数</th><th>被引用路线数</th><th>是否启用</th><th>最后更新时间</th><th>操作</th>
+                <th>取货工厂</th><th>供应商组编码</th><th>供应商组名称</th><th>供应商数</th><th>被引用路线数</th><th>是否启用</th><th>最后更新时间</th><th>操作</th>
               </tr>
             </thead>
             <tbody id="p1-tbody"></tbody>
@@ -481,21 +479,17 @@
 
           <!-- 分区1 基本信息 -->
           <div class="sec">
-            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>基本信息<span class="cnt">必填：取货工厂、供应商组编码、供应商组名称、供应商组类型</span></div>
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>基本信息<span class="cnt">必填：取货工厂、供应商组编码、供应商组名称</span></div>
             <div class="sec-b">
             <div class="fgrid">
               <div class="fitem span2"><div class="flabel"><span class="req">*</span>取货工厂</div>
                 <div class="fctrl"><select class="sel" id="f-address" onchange="onAddressChange()"></select>
-                <div class="hint" id="f-address-info">先选择工厂地址（引用地址主数据 PRD-MD-007，仅列地址分类=工厂的启用地址）；被路线引用后不可修改，且须与路线收货地址一致</div></div></div>
+                <div class="hint" id="f-address-info">先选择取货工厂（引用工厂主数据 PRD-MD-013，仅列启用工厂）；被路线引用后不可修改，且须与路线工厂编码一致</div></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>供应商组编码</div>
                 <div class="fctrl"><input class="txt mono" id="f-id" maxlength="30" placeholder="如 SG-001，仅字母、数字、-、_" oninput="markDirty()">
                 <div class="hint">组唯一编码，手工录入；域内唯一，保存后不可修改</div></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>供应商组名称</div>
                 <div class="fctrl"><input class="txt" id="f-name" maxlength="120" placeholder="如金东一厂供应商组" oninput="markDirty()"></div></div>
-              <div class="fitem"><div class="flabel"><span class="req">*</span>供应商组类型</div>
-                <div class="fctrl"><select class="sel" id="f-gtype" onchange="markDirty()">
-                  <option value="">请选择</option><option>远地</option><option>中远地</option><option>近地</option></select>
-                <div class="hint">按取货距离分类（DICT-064）；用于分类展示、查询筛选与调度参考，不参与路线匹配（R-TM164）</div></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>是否启用</div>
                 <div class="fctrl">
                   <label class="radio"><input type="radio" name="f-enabled" value="是" checked onchange="markDirty()">是</label>
@@ -643,12 +637,12 @@
               <text x="50" y="592" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗的按钮：【启用】；【保存 / 取消 / 新增行·删除行】；【编辑 / 返回】；弹窗内【确认】【下载模板】【上传附件】【导出】</text>
               <text x="50" y="611" font-size="11.5" fill="#3B3E3B">列表每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】（图中蓝色）；编辑与详情仅行内提供、工具栏不设</text>
               <text x="50" y="630" font-size="11.5" fill="#3B3E3B">组由路线绑定（PRD-TM-010），组本身不存路线；被任何路线引用时不可删除，被启用路线引用时不可停用</text>
-              <text x="50" y="649" font-size="11.5" fill="#3B3E3B">匹配口径：订单供应商须在路线绑定的供应商组内（PRD-TM-010 R-MD134/R-MD139）；组内供应商仅允许启用、组内不重复、允许跨组</text>
+              <text x="50" y="649" font-size="11.5" fill="#3B3E3B">匹配口径：订单供应商须在路线绑定的供应商组内（PRD-TM-010 R-MD134/R-MD139）；组内供应商仅允许启用、组内不重复、同工厂不可跨组重复</text>
             </svg>
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、导入、导出，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出表单弹窗（基本信息 / 供应商清单两分区，点击标题栏可折叠）；取货工厂下拉仅列启用地址，编辑已被路线引用的组时取货工厂只读；供应商清单按编码/名称/简称搜索式下拉选择（仅列启用供应商），已入组后停用的供应商保留展示。规则演示：SG-001 被启用路线 RT-020 引用（删除/停用均被拦截）；SG-003 被启用路线 RT-022 引用；SG-004 为停用组、仅被停用路线 RT-023 引用（可启用、不可删除）；SG-005 未被引用（可删除、可停用）；SG-003 含已停用供应商 S-30005（保留展示、仅禁止新增）。类型演示（DICT-064/R-TM164）：SG-001/SG-002 近地、SG-003/SG-005 中远地、SG-004 远地，可按类型筛选；保存/导入时类型必选且取字典值，不参与路线匹配。
+          <b>体验路径：</b>每行均提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行，无需先勾选（编辑/详情仅行内提供，工具栏不设）；工具栏提供新增、删除、启用、停用、导入、导出，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出表单弹窗（基本信息 / 供应商清单两分区，点击标题栏可折叠）；取货工厂下拉仅列启用工厂（引用工厂主数据 PRD-MD-013），编辑已被路线引用的组时取货工厂只读；供应商清单按编码/名称/简称搜索式下拉选择（仅列启用供应商），已入组后停用的供应商保留展示。规则演示：SG-001 被启用拼车路线 RT-024 引用（删除/停用均被拦截）；SG-003 被启用拼车路线 RT-025 引用；SG-004 为停用组、仅被停用拼车路线 RT-023 引用（可启用、不可删除）；SG-005 未被引用（可删除、可停用）；SG-003 含已停用供应商 S-30005（保留展示、仅禁止新增）；同工厂内供应商跨组重复入组时保存/导入拦截（R-TM152）。
         </div>
       </section>
 
@@ -702,7 +696,7 @@
         <div class="fctrl">
           <label class="radio"><input type="radio" name="d3-mode" value="新增" checked>新增</label>
           <label class="radio"><input type="radio" name="d3-mode" value="更新">更新</label>
-          <div class="hint" style="line-height:32px">新增模式要求组编码唯一；更新模式按组编码匹配覆盖；模板含"组头/供应商清单"两个工作表（组头含供应商组类型，必填且取字典值）</div></div></div>
+          <div class="hint" style="line-height:32px">新增模式要求组编码唯一；更新模式按组编码匹配覆盖；模板含"组头/供应商清单"两个工作表</div></div></div>
       <div class="fitem" style="margin-top:12px"><div class="flabel" style="width:80px">模板文件</div>
         <div class="fctrl"><button class="btn sm" onclick="toast('供应商组导入模板下载中…','info')">⬇ 下载模板</button></div></div>
       <div class="fitem" style="margin-top:12px"><div class="flabel" style="width:80px">选择文件</div>
@@ -710,7 +704,7 @@
       <div id="d3-result" class="result-box hidden">
         导入完成：成功 <b style="color:var(--brand)">5</b> 行，失败 <b style="color:var(--red)">1</b> 行。
         <a href="javascript:;" onclick="toast('失败数据文件下载中…','info')">下载失败数据（含行号与原因）</a>
-        <div class="hint">逐行校验：取货工厂存在、启用且地址分类=工厂、组编码唯一与格式、供应商存在且启用、组内不重复、至少 1 条启用供应商；失败行不入库、其余行正常导入</div>
+        <div class="hint">逐行校验：取货工厂存在且启用（工厂主数据 PRD-MD-013）、组编码唯一与格式、供应商存在且启用、组内不重复、同工厂跨组不重复、至少 1 条启用供应商；失败行不入库、其余行正常导入</div>
       </div>
     </div>
     <div class="modal-f">
@@ -783,6 +777,15 @@ const ADDRESSES = {
   'AD-80014': { name:'上海嘉定仓',           region:'上海市/嘉定区',           enabled:true,  cls:'工厂' }
 };
 
+/* ================= 模拟数据：工厂（引用 PRD-MD-013） ================= */
+const FACTORIES = {
+  'F-1000': { name:'金华金东一厂',       addr:'AD-80003', enabled:true },
+  'F-2000': { name:'金华金东二厂',       addr:'AD-80004', enabled:true },
+  'F-3000': { name:'合肥智造基地一工厂', addr:'AD-80007', enabled:true },
+  'F-4000': { name:'上海安亭园区工厂',   addr:'AD-80001', enabled:true },
+  'F-5000': { name:'上海嘉定仓工厂',     addr:'AD-80014', enabled:true }
+};
+
 /* ================= 模拟数据：供应商（引用 PRD-MD-004） ================= */
 const SUPPLIERS = {
   'S-30001': { name:'宁波海通精密部件有限公司', short:'海通精密', enabled:true },
@@ -796,41 +799,41 @@ const SUPPLIERS = {
 
 /* ================= 模拟数据：引用本组的路线（PRD-TM-010 反查） ================= */
 const ROUTES = {
-  'RT-020': { name:'金东环线取货（Milk Run·专车）', type:'循环取货-专车', group:'SG-001', enabled:true },
+  'RT-024': { name:'金东一厂环线拼车取货（Milk Run·拼车）', type:'循环取货-拼车', group:'SG-001', enabled:true },
   'RT-021': { name:'安亭环线拼车取货（Milk Run·拼车）', type:'循环取货-拼车', group:'SG-002', enabled:true },
-  'RT-022': { name:'金东二厂环线取货（Milk Run·专车）', type:'循环取货-专车', group:'SG-003', enabled:true },
-  'RT-023': { name:'合肥环线取货（试运行·停用）', type:'循环取货-专车', group:'SG-004', enabled:false }
+  'RT-025': { name:'金东二厂环线拼车取货（Milk Run·拼车）', type:'循环取货-拼车', group:'SG-003', enabled:true },
+  'RT-023': { name:'合肥环线拼车取货（试运行·停用）', type:'循环取货-拼车', group:'SG-004', enabled:false }
 };
 
 /* ================= 模拟数据：供应商组 ================= */
 let groups = [
-  { id:'SG-001', name:'金东一厂供应商组', gtype:'近地', address:'AD-80003', enabled:true,
+  { id:'SG-001', name:'金东一厂供应商组', factory:'F-1000', enabled:true,
     note:'金东一厂 Milk Run 取货供应商集合，专车/拼车路线共用', createdAt:'2026-05-08 09:00:00', updateTime:'2026-11-26 10:20:00',
     suppliers:[
       { code:'S-30001', order:1, enabled:true, addedAt:'2026-05-08 09:10:00', note:'' },
       { code:'S-30003', order:2, enabled:true, addedAt:'2026-05-08 09:12:00', note:'' },
       { code:'S-30007', order:3, enabled:true, addedAt:'2026-06-12 14:00:00', note:'周三/周五取货' }
     ] },
-  { id:'SG-002', name:'安亭拼车供应商组', gtype:'近地', address:'AD-80001', enabled:true,
+  { id:'SG-002', name:'安亭拼车供应商组', factory:'F-4000', enabled:true,
     note:'安亭零部件园拼车取货，覆盖华东一区', createdAt:'2026-06-18 09:00:00', updateTime:'2026-11-27 10:35:00',
     suppliers:[
       { code:'S-30002', order:1, enabled:true, addedAt:'2026-06-18 09:10:00', note:'' },
       { code:'S-30004', order:2, enabled:true, addedAt:'2026-07-02 15:20:00', note:'' }
     ] },
-  { id:'SG-003', name:'金东二厂供应商组', gtype:'中远地', address:'AD-80004', enabled:true,
+  { id:'SG-003', name:'金东二厂供应商组', factory:'F-2000', enabled:true,
     note:'含已停用供应商，保留展示、仅禁止新增', createdAt:'2026-07-11 09:00:00', updateTime:'2026-11-20 16:05:00',
     suppliers:[
       { code:'S-30003', order:1, enabled:true, addedAt:'2026-07-11 09:10:00', note:'' },
       { code:'S-30005', order:2, enabled:true, addedAt:'2026-08-01 10:00:00', note:'供应商主数据已停用' },
       { code:'S-30006', order:3, enabled:true, addedAt:'2026-09-05 11:30:00', note:'' }
     ] },
-  { id:'SG-004', name:'合肥试运行供应商组', gtype:'远地', address:'AD-80007', enabled:false,
+  { id:'SG-004', name:'合肥试运行供应商组', factory:'F-3000', enabled:false,
     note:'试运行暂停，仅被停用路线引用', createdAt:'2026-09-20 09:00:00', updateTime:'2026-10-12 09:30:00',
     suppliers:[
       { code:'S-30001', order:1, enabled:true, addedAt:'2026-09-20 09:10:00', note:'' },
       { code:'S-30007', order:2, enabled:true, addedAt:'2026-09-20 09:12:00', note:'' }
     ] },
-  { id:'SG-005', name:'嘉定仓临时取货组', gtype:'中远地', address:'AD-80014', enabled:true,
+  { id:'SG-005', name:'嘉定仓临时取货组', factory:'F-5000', enabled:true,
     note:'临时组，未被任何路线引用', createdAt:'2026-11-02 09:00:00', updateTime:'2026-11-02 09:00:00',
     suppliers:[
       { code:'S-30004', order:1, enabled:true, addedAt:'2026-11-02 09:10:00', note:'' }
@@ -867,13 +870,12 @@ function ensureSec(i){
 /* ================= 列表 ================= */
 function getFiltered(){
   const q = { code: $('#q-code').value.trim().toLowerCase(), name: $('#q-name').value.trim(),
-              type: $('#q-type').value,
               addr: $('#q-addr').value.trim(), sup: $('#q-sup').value.trim(),
               enabled: $('#q-enabled').value, d1: $('#q-date1').value, d2: $('#q-date2').value };
   return groups.filter(g => {
-    const a = ADDRESSES[g.address];
-    const addrHit = !q.addr || g.address.toLowerCase().includes(q.addr.toLowerCase()) ||
-                    (a && (a.name.includes(q.addr) || a.region.includes(q.addr)));
+    const f = FACTORIES[g.factory];
+    const addrHit = !q.addr || (g.factory || '').toLowerCase().includes(q.addr.toLowerCase()) ||
+                    (f && f.name.includes(q.addr));
     const supHit = !q.sup || g.suppliers.some(s => {
       const info = SUPPLIERS[s.code];
       return s.code.toLowerCase().includes(q.sup.toLowerCase()) ||
@@ -881,7 +883,6 @@ function getFiltered(){
     });
     return (!q.code || g.id.toLowerCase().includes(q.code)) &&
       (!q.name || g.name.includes(q.name)) &&
-      (q.type === '全部' || g.gtype === q.type) &&
       addrHit && supHit &&
       (q.enabled === '全部' || (q.enabled === '是') === g.enabled) &&
       (!q.d1 || g.createdAt.slice(0, 10) >= q.d1) &&
@@ -889,9 +890,9 @@ function getFiltered(){
   });
 }
 function addrCell(code){
-  const a = ADDRESSES[code];
-  if (!a) return '<span class="muted">未匹配</span>';
-  return `<span class="ellip" title="${esc(code)} ${esc(a.name)}">${esc(code)} ${esc(a.name)}</span>`;
+  const f = FACTORIES[code];
+  if (!f) return '<span class="muted">未匹配</span>';
+  return `<span class="ellip" title="${esc(code)} ${esc(f.name)}">${esc(code)} ${esc(f.name)}</span>`;
 }
 function renderList(){
   if ($('#q-date1').value && $('#q-date2').value && $('#q-date1').value > $('#q-date2').value)
@@ -905,10 +906,9 @@ function renderList(){
     return `
     <tr data-id="${esc(g.id)}" class="${sel.has(g.id) ? 'selected' : ''}">
       <td class="c-check"><input type="checkbox" ${sel.has(g.id) ? 'checked' : ''}></td>
-      <td>${addrCell(g.address)}</td>
+      <td>${addrCell(g.factory)}</td>
       <td class="mono">${esc(g.id)}</td>
       <td><span class="ellip" title="${esc(g.name)}">${esc(g.name)}</span></td>
-      <td>${g.gtype ? `<span class="status ${g.gtype === '近地' ? 'green' : g.gtype === '中远地' ? 'yellow' : 'blue'}">${esc(g.gtype)}</span>` : '<span class="muted">—</span>'}</td>
       <td class="mono">${supCnt}</td>
       <td class="mono">${refCnt ? `<span class="status blue">${refCnt}</span>` : '<span class="muted">0</span>'}</td>
       <td>${g.enabled ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
@@ -919,7 +919,7 @@ function renderList(){
           : `<button class="act" onclick="event.stopPropagation();rowAct('enable','${esc(g.id)}')">启用</button>`}
       </td>
     </tr>`;
-  }).join('') || `<tr><td colspan="10" class="empty">未查询到符合条件的供应商组</td></tr>`;
+  }).join('') || `<tr><td colspan="9" class="empty">未查询到符合条件的供应商组</td></tr>`;
   $$('#p1-tbody tr[data-id]').forEach(tr =>
     tr.addEventListener('click', () => { const id = tr.dataset.id;
       sel.has(id) ? sel.delete(id) : sel.add(id); renderList(); }));
@@ -927,7 +927,7 @@ function renderList(){
 }
 function resetQuery(){
   ['q-code','q-name','q-addr','q-sup','q-date1','q-date2'].forEach(id => $('#'+id).value = '');
-  $('#q-enabled').value = '全部'; $('#q-type').value = '全部'; renderList();
+  $('#q-enabled').value = '全部'; renderList();
 }
 $('#ck-all').addEventListener('change', function(){
   const list = getFiltered();
@@ -1029,41 +1029,40 @@ function openForm(mode, id){
   editingId = mode === 'edit' ? id : null;
   const src = mode === 'edit' ? groups.find(g => g.id === id) : null;
   draft = src ? JSON.parse(JSON.stringify(src))
-              : { id:'', name:'', gtype:'', address:'', enabled:true, note:'', suppliers:[] };
+              : { id:'', name:'', factory:'', enabled:true, note:'', suppliers:[] };
   if (!draft.suppliers) draft.suppliers = [];
   origSuppliers = new Set((src ? src.suppliers : []).map(s => s.code));
   $('#p2-title').textContent = mode === 'edit' ? `编辑供应商组 · ${draft.id}` : '新增供应商组';
   $('#p2-tag').textContent = mode === 'edit' ? '编辑模式' : '新增模式';
   $('#f-id').disabled = mode === 'edit';
-  $('#f-address').innerHTML = addrOptions(draft.address);
+  $('#f-address').innerHTML = factoryOptions(draft.factory);
   const referenced = src && refRoutes(src.id).length;
   $('#f-address').disabled = !!referenced;
   $('#f-address-info').innerHTML = referenced
-    ? `该组已被路线 ${refRoutes(src.id).join('、')} 引用，取货工厂不可修改；地址须与引用路线一致`
-    : '取货工厂（地址分类=工厂），引用地址主数据（PRD-MD-007）；被路线引用后不可修改，且须与路线收货地址一致';
+    ? `该组已被路线 ${refRoutes(src.id).join('、')} 引用，取货工厂不可修改；工厂编码须与引用路线一致`
+    : '取货工厂引用工厂主数据（PRD-MD-013），仅列启用工厂；被路线引用后不可修改，且须与路线工厂编码一致';
   fillForm();
   $$('#dlg-p2 .sec').forEach(s => s.classList.remove('closed'));
   const mb = $('#dlg-p2 .modal-b'); if (mb) mb.scrollTop = 0;
   formDirty = false; openModal('dlg-p2');
 }
-function addrOptions(selected){
-  let opts = '<option value="">请选择取货工厂</option>' + Object.keys(ADDRESSES)
-    .filter(k => ADDRESSES[k].enabled && ADDRESSES[k].cls === '工厂')
-    .map(k => `<option value="${k}" ${k === selected ? 'selected' : ''}>${k} ${esc(ADDRESSES[k].name)}</option>`).join('');
-  if (selected && ADDRESSES[selected] && (!ADDRESSES[selected].enabled || ADDRESSES[selected].cls !== '工厂')) {
-    opts = `<option value="${selected}" selected>${selected} ${esc(ADDRESSES[selected].name)}（不符合：停用/非工厂）</option>` + opts;
+function factoryOptions(selected){
+  let opts = '<option value="">请选择取货工厂</option>' + Object.keys(FACTORIES)
+    .filter(k => FACTORIES[k].enabled)
+    .map(k => `<option value="${k}" ${k === selected ? 'selected' : ''}>${k} ${esc(FACTORIES[k].name)}</option>`).join('');
+  if (selected && FACTORIES[selected] && !FACTORIES[selected].enabled) {
+    opts = `<option value="${selected}" selected>${selected} ${esc(FACTORIES[selected].name)}（停用）</option>` + opts;
   }
   return opts;
 }
 function fillForm(){
   $('#f-id').value = draft.id; $('#f-name').value = draft.name || '';
-  $('#f-gtype').value = draft.gtype || '';
   $('#f-note').value = draft.note || '';
   setRadio('f-enabled', draft.enabled ? '是' : '否');
   renderSuppliers();
 }
 function onAddressChange(){
-  draft.address = $('#f-address').value;
+  draft.factory = $('#f-address').value;
   formDirty = true;
 }
 
@@ -1090,7 +1089,7 @@ function supCombo(i, s){
   </div>`;
 }
 function otherGroups(code){
-  return groups.filter(g => g.id !== editingId && g.suppliers.some(s => s.code === code));
+  return groups.filter(g => g.id !== editingId && g.factory === draft.factory && g.suppliers.some(s => s.code === code));
 }
 function showSupList(i){
   const inp = document.getElementById('sup-input-' + i), list = document.getElementById('sup-list-' + i);
@@ -1175,6 +1174,8 @@ function validateSuppliers(){
   const dis = codes.filter(c => !SUPPLIERS[c].enabled && !origSuppliers.has(c));
   if (dis.length) return { sec:1, msg:`供应商 ${dis.join('、')} 未启用，不可新增` };
   if (new Set(codes).size !== codes.length) return { sec:1, msg:'同一供应商不可在当前组重复' };
+  const cross = codes.find(c => otherGroups(c).length);
+  if (cross) return { sec:1, msg:`该供应商 ${cross} 已在同工厂的供应商组 ${otherGroups(cross).map(g => g.id).join('、')} 中，不可重复入组（R-TM152）` };
   const orders = list.map(s => Number(s.order)).filter(v => v);
   if (orders.some(v => !Number.isInteger(v) || v < 1 || v > 999)) return { sec:1, msg:'取货顺序须为 1~999 的正整数（或留空）' };
   if (!list.some(s => s.enabled)) return { sec:1, msg:'请至少保留 1 条启用的供应商' };
@@ -1185,25 +1186,21 @@ function validateSuppliers(){
 function saveForm(){
   const id = $('#f-id').value.trim();
   const name = $('#f-name').value.trim();
-  const address = $('#f-address').value;
-  if (!address) { ensureSec(0); toast('请先选择取货工厂', 'error'); return; }
-  if (!ADDRESSES[address] || !ADDRESSES[address].enabled) { ensureSec(0); toast('取货工厂地址未启用，不可选择', 'error'); return; }
-  if (ADDRESSES[address].cls !== '工厂') { ensureSec(0); toast('取货工厂须选择地址分类为工厂的地址（DICT-056）', 'error'); return; }
+  const factory = $('#f-address').value;
+  if (!factory) { ensureSec(0); toast('请先选择取货工厂', 'error'); return; }
+  if (!FACTORIES[factory] || !FACTORIES[factory].enabled) { ensureSec(0); toast('工厂未启用，不可选择', 'error'); return; }
   if (!id) { ensureSec(0); $('#f-id').focus(); toast('请填写供应商组编码', 'error'); return; }
   if (!/^[A-Za-z0-9_-]+$/.test(id)) { ensureSec(0); toast('供应商组编码仅允许字母、数字、-、_', 'error'); return; }
   if (!editingId && groups.some(g => g.id === id)) { ensureSec(0); toast('供应商组编码已存在', 'error'); return; }
   if (!name) { ensureSec(0); $('#f-name').focus(); toast('请填写供应商组名称', 'error'); return; }
-  const gtype = $('#f-gtype').value;
-  if (!gtype) { ensureSec(0); $('#f-gtype').focus(); toast('请选择供应商组类型', 'error'); return; }
-  if (!['远地', '中远地', '近地'].includes(gtype)) { ensureSec(0); toast('供应商组类型取值不合法', 'error'); return; }
   if (editingId && refRoutes(editingId).length) {
     const old = groups.find(g => g.id === editingId);
-    if (old && old.address !== address) { ensureSec(0); toast('该组已被路线引用，取货工厂不可修改', 'error'); return; }
+    if (old && old.factory !== factory) { ensureSec(0); toast('该组已被路线引用，取货工厂不可修改', 'error'); return; }
   }
   const verr = validateSuppliers();
   if (verr) { ensureSec(verr.sec); toast(verr.msg, 'error'); return; }
   const codes = draft.suppliers.map(s => (s.code || '').trim());
-  draft.id = id; draft.name = name; draft.gtype = gtype; draft.address = address;
+  draft.id = id; draft.name = name; draft.factory = factory;
   draft.note = $('#f-note').value.trim();
   draft.enabled = getRadio('f-enabled') === '是';
   draft.suppliers.forEach((s, i) => {
@@ -1229,7 +1226,8 @@ function leaveConfirm(){ closeModal('dlg-leave'); closeModal('dlg-p2'); editingI
 function openDetail(id){
   currentDetailId = id;
   const g = groups.find(x => x.id === id); if (!g) return;
-  const a = ADDRESSES[g.address];
+  const f = FACTORIES[g.factory];
+  const a = f ? ADDRESSES[f.addr] : null;
   const refs = refRoutes(g.id);
   const supCnt = g.suppliers.filter(s => s.enabled).length;
   $('#p3-title').textContent = `供应商组详情 · ${g.id} ${g.name}`;
@@ -1237,11 +1235,10 @@ function openDetail(id){
     (g.enabled ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') +
     (refs.length ? ` <span class="status blue">被 ${refs.length} 条路线引用</span>` : ' <span class="status gray">未被引用</span>');
   $('#p3-base').innerHTML = [
-    ['取货工厂', `${esc(g.address)} ${a ? esc(a.name) : '—'}`],
-    ['地址分类', a ? esc(a.cls || '—') : '—'],
+    ['取货工厂（工厂编码）', `${esc(g.factory || '—')} ${f ? esc(f.name) : '—'}`],
+    ['工厂地址', a ? `${esc(f.addr)} ${esc(a.name)}` : '—'],
     ['供应商组编码', `<span class="mono">${esc(g.id)}</span>`],
     ['供应商组名称', esc(g.name)],
-    ['供应商组类型', g.gtype ? esc(g.gtype) : '—'],
     ['地区', a ? esc(a.region) : '—'],
     ['供应商数（启用）', `<span class="mono">${supCnt}</span>`],
     ['被引用路线数', `<span class="mono">${refs.length}</span>`],

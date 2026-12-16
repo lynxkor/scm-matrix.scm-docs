@@ -113,7 +113,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-007 系统参数配置 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 系统设置-系统参数配置 · V1.17（草稿） · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 系统设置-系统参数配置 · V1.19（草稿） · 模拟数据</div>
   </div>
   <div class="pb-role">当前角色
     <select id="role-sel" onchange="switchRole(this.value)">
@@ -258,7 +258,7 @@ const params=[
   {code:'TM_ROUTE_MATCH_ENABLED',name:'路线匹配策略开关',summary:'路线匹配总开关；停用后新计划不做任何匹配',group:'计划与策略',type:'开关',value:'启用',def:'启用',
    options:['启用','停用'],effect:'新计划生效',source:'PRD-TM-007 R-TM72',range:'启用/停用',unit:'',
    impact:'停用后新生成运输计划不执行任何路线匹配，路线留空并按未命中处理参数执行；历史计划不回刷。'},
-  {code:'TM_ROUTE_MISS_HANDLING',name:'未命中处理',summary:'匹配不到路线时：留空放行或进异常池',group:'计划与策略',type:'枚举',value:'留空放行',def:'留空放行',
+  {code:'TM_ROUTE_MISS_HANDLING',name:'未命中处理',summary:'路线自然键匹配不到路线时：留空放行或进异常池',group:'计划与策略',type:'枚举',value:'留空放行',def:'留空放行',
    options:['留空放行','进异常池'],effect:'新计划生效',source:'PRD-TM-010 R-MD134、PRD-TM-016',range:'留空放行/进异常池',unit:'',
    impact:'留空放行=路线留空、不进异常池、不阻断配载；进异常池=写入运输异常池（ROUTE_MISSING），处理闭环后方可配载。'},
   {code:'TM_ROUTE_MATCH_NOTE',name:'路线匹配配置说明',summary:'记录参数调整背景，不参与计算',group:'计划与策略',type:'文本',value:'',def:'',
@@ -273,9 +273,9 @@ const params=[
   {code:'TM_SPLIT_ENABLED',name:'自动拆段开关',summary:'运输类型=分段时是否自动拆段（二期预留）',group:'计划与策略',type:'开关',value:'启用',def:'启用',
    options:['启用','停用'],effect:'新计划生效',source:'PRD-TM-002 R-TM79/R-TM83',range:'启用/停用',unit:'',
    impact:'停用后分段计划不自动拆段，整单转异常池由人工拆段（二期预留）；自送/循环取货-专车/循环取货-拼车不受影响。'},
-  {code:'TM_SPLIT_STRATEGY',name:'拆段策略',summary:'多条可行路径时按什么目标选路（二期预留）',group:'计划与策略',type:'枚举',value:'最少段',def:'最少段',
-   options:['最少段','最快时效','路线优先级'],effect:'新计划生效',source:'PRD-TM-002 R-TM79/R-TM83',range:'最少段/最快时效/路线优先级',unit:'',
-   impact:'决定有向图选路权重；直达优先另行由 TM_SPLIT_DIRECT_FIRST 控制。'},
+  {code:'TM_SPLIT_STRATEGY',name:'拆段策略',summary:'多条可行路径时按什么目标选路（二期预留；分段优先取路段配置路线，本策略为兜底）',group:'计划与策略',type:'枚举',value:'最少段',def:'最少段',
+   options:['最少段','最快时效'],effect:'新计划生效',source:'PRD-TM-002 R-TM79/R-TM83',range:'最少段/最快时效',unit:'',
+   impact:'分段优先取已配置路段配置的路线，本策略为无配置路线时的兜底；决定有向图选路权重，直达优先另行由 TM_SPLIT_DIRECT_FIRST 控制；原「路线优先级」选项随 PRD-TM-010 V4.0 优先级废止移除。'},
   {code:'TM_SPLIT_MAX_LEGS',name:'最大拆分段数',summary:'一张计划最多拆成几段（二期预留）',group:'计划与策略',type:'整数',value:'3',def:'3',
    options:[],effect:'新计划生效',source:'PRD-TM-002 R-TM79/R-TM83',range:'2~10 个',unit:'段',min:2,max:10,
    impact:'超过上限不自动拆段，转异常池由人工指定；循环取货固定 1 段不受此限。'},
@@ -333,16 +333,16 @@ const params=[
   {code:'TM_APPT_ARRIVE_LATE_MIN',name:'可迟到到场分钟数',summary:'时段结束后多少分钟内仍可登记到场',group:'入厂协同',type:'整数',value:'30',def:'30',
    options:[],effect:'即时生效',source:'PRD-TM-014 R-TM124',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
    impact:'晚于可到场结束时间需调度确认。'},
-  {code:'TM_APPT_NO_SHOW_MIN',name:'爽约判定分钟数',summary:'时段结束后多久仍未到场判爽约',group:'入厂协同',type:'整数',value:'30',def:'30',
-   options:[],effect:'即时生效',source:'PRD-TM-014 R-TM124',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
-   impact:'系统定时任务按「时段结束＋该分钟数」置已爽约并释放容量。'},
+  {code:'TM_APPT_NO_SHOW_MIN',name:'爽约判定分钟数',summary:'（V1.18 已废止）原爽约判定阈值',group:'入厂协同',type:'整数',value:'30',def:'30',
+   options:[],effect:'不再生效',source:'PRD-TM-014 R-TM124（已废止）',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
+   impact:'已废止：预约不再设爽约状态（PRD-TM-014 V1.22），参数保留登记不再使用。'},
   {code:'TM_APPT_AUTO_CHECKIN',name:'自动到场开关',summary:'任务到达围栏是否自动到场',group:'入厂协同',type:'开关',value:'启用',def:'启用',
    options:['启用','停用'],effect:'即时生效',source:'PRD-TM-014 R-TM125、PRD-APP-005 R-APP43',range:'启用/停用',unit:'',
    impact:'启用时任务到达工厂围栏自动匹配预约并置已到场；关闭时仅人工登记。'},
   {code:'TM_APPT_AUTO_BOOK_PICKUP',name:'取货任务自动入厂预约',summary:'生成取货任务时按工厂自动创建入厂预约',group:'入厂协同',type:'多选',value:'',def:'',
    options:['F-20001 上海青浦工厂','F-20002 合肥·智造基地一工厂','F-20003 金华金东一厂','F-20004 南京·智造基地二工厂','F-20005 杭州钱塘工厂'],
    effect:'即时生效',source:'PRD-TM-014 R-TM190、PRD-TM-003 R-TM28',range:'多选启用工厂（PRD-MD-013）；可为空，空=全部工厂关闭；仅可选启用工厂、不允许重复',unit:'',
-   impact:'按工厂级别生效：仅清单内工厂在配载确认生成取货任务（循环取货-专车/循环取货-拼车）且该工厂地址「需要预约」=是时，按任务计划到货时间自动匹配月台、时段与建议道口并创建入厂预约（来源=运输任务、作业类型=卸货），占用容量并回写任务/停靠点预约单号；任一校验不通过（无当月日历、未匹配月台、无可用道口、时段满额、超窗/超可预约天数、车辆时间重叠）时不创建预约、不阻断任务生成，保留人工/司机预约；未勾选工厂不自动预约；已生成任务不回刷。'}
+   impact:'按工厂级别生效：仅清单内工厂在配载确认生成取货任务（循环取货-专车/循环取货-拼车）且该工厂地址「需要预约」=是时，按任务计划到货时间自动匹配月台、时段并预选分配道口（无可预选道口时不预选、不阻断，叫号时自动分配）并创建入厂预约（来源=运输任务、作业类型=卸货），占用容量并回写任务/停靠点预约单号；任一校验不通过（无当月日历、未匹配月台、时段满额、超窗/超可预约天数、车辆时间重叠）时不创建预约、不阻断任务生成，保留人工/司机预约；未勾选工厂不自动预约；已生成任务不回刷。'}
 ];
 let history={
   TM_CAPACITY_REFRESH_SECONDS:[

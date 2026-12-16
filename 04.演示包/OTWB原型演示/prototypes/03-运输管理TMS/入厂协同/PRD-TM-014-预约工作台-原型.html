@@ -146,8 +146,8 @@
 <body>
 <div class="proto-bar">
   <div>
-    <div class="pb-t">PRD-TM-014 预约工作台 · 高保真交互原型<span class="pb-code">V1.16</span></div>
-    <div class="pb-sub">运输管理 → 入厂协同 → 预约工作台 · 月台日历窗口 + 时段容量日历视图（单工厂当日 · 行=月台 · 列=时段 · 容量=月台启用道口数） + 到场管理 · 演示基准日 2026-12-01</div>
+    <div class="pb-t">PRD-TM-014 预约工作台 · 高保真交互原型<span class="pb-code">V1.23</span></div>
+    <div class="pb-sub">运输管理 → 入厂协同 → 预约工作台 · 月台日历窗口 + 时段容量日历视图 + 到场与排队管理（叫号自动分配道口、取消排队、分配/改派道口） · 演示基准日 2026-12-01</div>
   </div>
   <div class="role-wrap">视角
     <select id="role" onchange="switchRole()">
@@ -180,7 +180,7 @@
           <div class="fitem"><div class="flabel">工厂</div><select class="sel" id="q-factory" onchange="onQueryFactory()"></select></div>
           <div class="fitem"><div class="flabel">月台</div><select class="sel" id="q-dock" onchange="renderAll()"></select></div>
           <div class="fitem"><div class="flabel">预约状态</div>
-            <select class="sel" id="q-status" onchange="renderList()"><option value="">全部</option><option>已预约</option><option>已到场</option><option>已完成</option><option>已取消</option><option>已爽约</option></select></div>
+            <select class="sel" id="q-status" onchange="renderList()"><option value="">全部</option><option>已预约</option><option>已到场</option><option>已完成</option><option>已取消</option></select></div>
           <div class="fitem"><div class="flabel">作业类型</div>
             <select class="sel" id="q-op" onchange="renderList()"><option value="">全部</option><option>提货</option><option>卸货</option><option>装卸</option></select></div>
           <div class="fitem"><div class="flabel">预约来源</div>
@@ -216,7 +216,7 @@
       <div class="card hidden" id="pane-list" style="margin-bottom:0">
         <div class="card-h">预约列表 <span class="muted" id="list-count" style="font-weight:400"></span>
           <span style="flex:1"></span>
-          <span class="hint">按预约日期＋时段排序；已取消/已爽约保留记录</span></div>
+          <span class="hint">按预约日期＋时段排序；已取消保留记录</span></div>
         <div class="card-b p0" style="overflow:auto">
           <table>
             <thead><tr>
@@ -229,15 +229,15 @@
       </div>
 
       <div class="card hidden" id="pane-queue" style="margin-bottom:0">
-        <div class="card-h">排队看板 <span class="muted" style="font-weight:400">预约后到场取号；基地物流/调度叫号、入场、过号、重新排队</span></div>
+        <div class="card-h">排队看板 <span class="muted" style="font-weight:400">按工厂＋月台分队列展示（各月台独立顺位）；排队号按月台独立流水（<月台编码>-Q流水，如 D-01-Q0001）；基地物流/调度在所属月台队列内叫号（未分配道口时自动分配并推送「道口分配通知」）、入场、过号（保留排队号）、取消排队（V1.22，原因必填留痕）、分配/改派道口、调整顺序（R-TM192）</span></div>
         <div class="card-b p0" style="overflow:auto">
-          <table><thead><tr><th>排队号</th><th>状态</th><th>预约号</th><th>车牌/司机</th><th>工厂/月台</th><th>预约时段</th><th>到场时间</th><th>叫号时间</th><th>操作</th></tr></thead><tbody id="queue-body"></tbody></table>
+          <table><thead><tr><th>顺位</th><th>排队号</th><th>状态</th><th>预约号</th><th>车牌/司机</th><th>工厂/月台</th><th>预约时段</th><th>要求到货时间</th><th>到场时间</th><th>叫号时间</th><th>操作</th></tr></thead><tbody id="queue-body"></tbody></table>
         </div>
       </div>
     </div>
 
     <div class="note" style="margin-top:12px">
-      演示说明：⓪「时段容量看板 / 预约列表」以子 Tab 切换，默认看板；①时段容量看板为<b>日历视图</b>（单工厂＋当日）：<b>行=该工厂启用月台、列=可预约时段</b>，时段取月台日历窗口并按 30 分钟切分，窗口间隔显示「非作业窗口」列；格子展示已约/容量与状态——可预约（绿）/已满（红）/超容（橙）/已过（灰），<b>容量=该月台下启用道口数</b>（停用道口不计）；点击格子打开 D8 时段明细，可查看该月台该时段预约（点击预约号跳详情）并直接【新建预约】；②默认 2026-12-01（周二）上海青浦工厂：D-01 启用道口 1 个（容量 1），08:00~09:30 三个时段均为 1/1（已过时段显示「已过」）；D-02 启用道口 2 个（容量 2）；③南京·智造基地二工厂未维护 2026-12 日历，日历显示「未维护日历」并阻断新建，提示先到月台日历维护；若月台无启用道口，格子显示「无启用道口」且不可预约；④演示数据覆盖已预约、已到场、已完成、已取消、已爽约五种状态；⑤调度可超容放行与爽约恢复；基地物流不可超容；承运商只读本承运商；⑥切换紧急道口演示：将查询工厂切换为 F-20003，打开 APT-20261201-0009（D-04 已预约，切换建议道口）或 APT-20261201-0008（D-04 已到场，切换实际道口），P3【切换紧急道口】选择 GT-4002（D-04 应急道口）；D-01/D-02 无紧急道口时会提示先维护。
+      演示说明：⓪「时段容量看板 / 预约列表」以子 Tab 切换，默认看板；<b>APT-20261201-0010（上海青浦工厂 · 1号卸货月台 · 10:30~11:00 · 已预约）为可到厂登记演示数据</b>，当前演示时间 10:30 落在可到场窗口内，可在预约列表行内【到场】或详情【到场登记】演示（D2）；①时段容量看板为<b>日历视图</b>（单工厂＋当日）：<b>行=该工厂启用月台、列=可预约时段</b>，时段取月台日历窗口并按 30 分钟切分，窗口间隔显示「非作业窗口」列；格子展示已约/容量与状态——可预约（绿）/已满（红）/超容（橙）/已过（灰），<b>容量=该月台下启用道口数</b>（停用道口不计）；点击格子打开 D8 时段明细，可查看该月台该时段预约（点击预约号跳详情）并直接【新建预约】；②默认 2026-12-01（周二）上海青浦工厂：D-01 启用道口 1 个（容量 1），08:00~09:30 三个时段均为 1/1（已过时段显示「已过」）；D-02 启用道口 2 个（容量 2）；③南京·智造基地二工厂未维护 2026-12 日历，日历显示「未维护日历」并阻断新建，提示先到月台日历维护；若月台无启用道口，格子显示「无启用道口」且不可预约；④演示数据覆盖已预约、已到场、已完成、已取消四种状态；超时未到场不设爽约状态（保持已预约，可由调度改约或取消，V1.22）；⑤调度可超容放行；基地物流不可超容；承运商只读本承运商；⑥切换紧急道口演示（V1.23：仅司机预约并到场排队后可切换）：将查询工厂切换为 F-20003，打开 APT-20261201-0009（已到场未绑定实际道口，切换→仅更新分配道口为 GT-4002）或 APT-20261201-0008（已到场已绑定实际道口 GT-4001，切换→释放原实际道口并绑定 GT-4002、置占用）；仅已预约未到场的预约提示到场排队后再切换；D-01/D-02 无紧急道口时会提示先维护；⑦排队演示（切换排队看板子 Tab）：叫号时未分配道口的预约（如 APT-0001）自动分配空闲启用道口并推送「道口分配通知」；已叫号可【分配道口】改派（D12）；过号保留排队号；有效排队记录可【取消排队】（D11，原因必填，状态→放弃）；⑧P2 道口为选填：默认预选首个启用非紧急道口，可清空为不分配（叫号时自动分配）。
     </div>
   </section>
 
@@ -275,6 +275,8 @@
           <div class="hint">来源=运输任务时必选；自动带出车牌/司机/承运商/供应商/货物</div></div>
         <div class="form-row"><label><span class="req">*</span>工厂</label><select class="sel" id="f-factory" onchange="onFormFactory()"></select></div>
         <div class="form-row"><label><span class="req">*</span>月台</label><select class="sel" id="f-dock" onchange="onFormFactory()"></select></div>
+        <div class="form-row"><label>道口（分配道口，选填）</label><select class="sel" id="f-gate" onchange="onGateSelect()"></select>
+          <div class="hint">选填：默认预选首个启用非紧急道口，可清空为不分配（叫号时系统自动分配空闲启用道口）；紧急道口不参与预约分配（仅到场排队后发现紧急物料时经 D9 切换，R-TM153）</div></div>
         <div class="form-row"><label><span class="req">*</span>预约日期</label><input class="txt" type="date" id="f-date" onchange="refreshSlots()"></div>
         <div class="form-row"><label><span class="req">*</span>时段</label><select class="sel" id="f-slot" onchange="refreshCap()"></select></div>
         <div class="form-row"><label><span class="req">*</span>作业类型</label><select class="sel" id="f-op"><option>卸货</option><option>提货</option><option>装卸</option></select></div>
@@ -309,13 +311,28 @@
   </div>
 </div>
 
+<!-- D10 调整排队顺序 -->
+<div class="mask hidden" id="dlg-qorder">
+  <div class="modal" style="width:460px">
+    <div class="modal-h">调整排队顺序 <span class="dlg-tag">D10 · R-TM192</span><button class="modal-x" onclick="closeModal('dlg-qorder')">✕</button></div>
+    <div class="modal-b">
+      <div class="kv"><div class="k">排队号 / 车牌</div><div class="v" id="d10-info"></div></div>
+      <div class="kv"><div class="k">当前顺位</div><div class="v mono" id="d10-cur"></div></div>
+      <div class="form-row"><label><span class="req">*</span>调整后顺位</label><input class="txt" type="number" id="d10-pos" min="1" step="1"></div>
+      <div class="form-row"><label><span class="req">*</span>调整原因</label><textarea class="txt" id="d10-reason" maxlength="200" placeholder="必填，≤200 字（R-TM192）"></textarea></div>
+      <div class="hint">保存后该记录插入目标顺位，原/目标顺位间记录顺次移位；排队号不变；调整记录写入预约操作日志。</div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeModal('dlg-qorder')">取消</button><button class="btn primary" onclick="doQOrder()">确认调整</button></div>
+  </div>
+</div>
+
 <!-- D1 取消 -->
 <div class="mask hidden" id="dlg-cancel">
   <div class="modal" style="width:460px">
     <div class="modal-h">取消预约<span class="mono muted" id="d1-id" style="font-weight:400"></span><button class="modal-x" onclick="closeModal('dlg-cancel')">✕</button></div>
     <div class="modal-b">
       <div class="form-row"><label><span class="req">*</span>取消原因</label><textarea class="txt" id="d1-reason" maxlength="200" placeholder="必填，≤200 字；取消后释放时段容量"></textarea></div>
-      <div class="hint">仅已预约可取消；已到场/已完成/已爽约不可取消；取消记录保留。</div>
+      <div class="hint">仅已预约可取消；已到场/已完成不可取消；取消记录保留；超时未到场不设爽约状态，保持已预约、可取消或改约。</div>
     </div>
     <div class="modal-f"><button class="btn" onclick="closeModal('dlg-cancel')">返回</button><button class="btn primary" onclick="doCancel()">确认取消</button></div>
   </div>
@@ -327,6 +344,7 @@
     <div class="modal-h">到场登记<span class="mono muted" id="d2-id" style="font-weight:400"></span><button class="modal-x" onclick="closeModal('dlg-checkin')">✕</button></div>
     <div class="modal-b">
       <div class="form-row"><label><span class="req">*</span>实际到场时间</label><input class="txt" type="datetime-local" id="d2-time"></div>
+      <div class="form-row"><label><span class="req">*</span>到场来源</label><select class="sel" id="d2-source"><option>人工登记</option><option>任务到达</option></select></div>
       <div class="form-row"><label>备注</label><textarea class="txt" id="d2-remark" maxlength="200" placeholder="选填"></textarea></div>
       <div class="hint" id="d2-window"></div>
     </div>
@@ -372,18 +390,7 @@
   </div>
 </div>
 
-<!-- D7 恢复到场 -->
-<div class="mask hidden" id="dlg-restore">
-  <div class="modal" style="width:460px">
-    <div class="modal-h">恢复到场<span class="mono muted" id="d7-id" style="font-weight:400"></span><button class="modal-x" onclick="closeModal('dlg-restore')">✕</button></div>
-    <div class="modal-b">
-      <div class="warn">仅调度可恢复已爽约预约；恢复不回占已释放容量。</div>
-      <div class="form-row" style="margin-top:10px"><label><span class="req">*</span>实际到场时间</label><input class="txt" type="datetime-local" id="d7-time"></div>
-      <div class="form-row"><label><span class="req">*</span>恢复原因</label><textarea class="txt" id="d7-reason" maxlength="200" placeholder="必填，≤200 字；留痕"></textarea></div>
-    </div>
-    <div class="modal-f"><button class="btn" onclick="closeModal('dlg-restore')">取消</button><button class="btn primary" onclick="doRestore()">确认恢复</button></div>
-  </div>
-</div>
+<!-- D7 恢复到场已随 V1.22 爽约状态移除废止，编号保留不复用 -->
 
 <!-- D6 容量配置编辑已于 V1.14 移除（容量改按月台启用道口数计算） -->
 
@@ -413,12 +420,12 @@
       <div class="grid2">
         <div class="form-row"><label>预约号</label><input class="txt mono" id="emg-id" disabled></div>
         <div class="form-row"><label>工厂 / 月台</label><input class="txt" id="emg-dock" disabled></div>
-        <div class="form-row"><label>当前建议道口</label><input class="txt mono" id="emg-suggest" disabled></div>
+        <div class="form-row"><label>当前分配道口</label><input class="txt mono" id="emg-suggest" disabled></div>
         <div class="form-row"><label>当前实际道口</label><input class="txt mono" id="emg-actual" disabled></div>
       </div>
       <div class="form-row"><label><span class="req">*</span>紧急道口</label>
         <select class="sel" id="emg-gate"></select>
-        <div class="hint">仅列出同月台「启用＋紧急」道口；紧急道口不参与自动匹配。</div>
+        <div class="hint">仅列出同月台「启用＋紧急」道口；仅已到场（已排队）可切换，预约/改派不分配紧急道口（V1.23）。</div>
       </div>
       <div class="form-row"><label><span class="req">*</span>切换原因</label>
         <textarea class="txt" id="emg-reason" maxlength="200" placeholder="如：线下识别紧急货物，需切换应急道口"></textarea></div>
@@ -428,6 +435,40 @@
       <button class="btn" onclick="closeModal('dlg-emg')">取消</button>
       <button class="btn primary" onclick="doEmergency()">确认切换</button>
     </div>
+  </div>
+</div>
+
+<!-- D11 取消排队 -->
+<div class="mask hidden" id="dlg-qcancel">
+  <div class="modal" style="width:460px">
+    <div class="modal-h">取消排队 <span class="dlg-tag">D11 · R-TM193</span><button class="modal-x" onclick="closeModal('dlg-qcancel')">✕</button></div>
+    <div class="modal-b">
+      <div class="kv"><div class="k">排队号 / 车牌</div><div class="v" id="d11-info"></div></div>
+      <div class="kv"><div class="k">当前排队状态</div><div class="v" id="d11-st"></div></div>
+      <div class="form-row"><label><span class="req">*</span>取消原因</label><textarea class="txt" id="d11-reason" maxlength="200" placeholder="必填，≤200 字（R-TM193）"></textarea></div>
+      <div class="hint">确认后排队状态→放弃并留痕；取消排队仅退出队列，不改变预约状态；需终止入厂请另行【取消预约】。</div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeModal('dlg-qcancel')">取消</button><button class="btn primary" onclick="doQAbandon()">确认取消排队</button></div>
+  </div>
+</div>
+
+<!-- D12 分配/改派道口 -->
+<div class="mask hidden" id="dlg-assign">
+  <div class="modal" style="width:520px">
+    <div class="modal-h">分配/改派道口 <span class="dlg-tag">D12 · R-TM149/R-TM151</span><button class="modal-x" onclick="closeModal('dlg-assign')">✕</button></div>
+    <div class="modal-b">
+      <div class="grid2">
+        <div class="form-row"><label>预约号</label><input class="txt mono" id="d12-id" disabled></div>
+        <div class="form-row"><label>工厂 / 月台</label><input class="txt" id="d12-dock" disabled></div>
+      </div>
+      <div class="form-row"><label>当前分配道口</label><input class="txt mono" id="d12-cur" disabled></div>
+      <div class="form-row"><label><span class="req">*</span>目标道口</label>
+        <select class="sel" id="d12-gate"></select>
+        <div class="hint">仅列所选月台启用非紧急道口（紧急道口须司机到场排队后经 D9 切换，V1.23）；目标道口须未停用且未被其他任务有效绑定。</div>
+      </div>
+      <div class="form-row"><label><span class="req">*</span>分配原因</label><textarea class="txt" id="d12-reason" maxlength="200" placeholder="必填，≤200 字；改派后再次推送「道口分配通知」"></textarea></div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeModal('dlg-assign')">取消</button><button class="btn primary" onclick="doAssign()">确认分配</button></div>
   </div>
 </div>
 
@@ -487,7 +528,8 @@ const TASKS=[
   {id:'TT-20261129-0005',plate:'沪AD12345',driver:'张建国',carrier:'宏图物流',supplier:'宁波华翔电子',factory:'F-20001',pcs:120,vol:24.5,wt:1800,status:'待提货',op:'卸货'},
   {id:'TT-20261129-0008',plate:'沪AE11111',driver:'吴刚',carrier:'宏图物流',supplier:'上海延锋座椅系统',factory:'F-20002',pcs:80,vol:16.0,wt:1200,status:'待提货',op:'卸货'},
   {id:'TT-20261129-0012',plate:'沪AH66666',driver:'蒋涛',carrier:'宏图物流',supplier:'宁波华翔电子',factory:'F-20003',pcs:60,vol:12.0,wt:900,status:'运输中',op:'卸货'},
-  {id:'TT-20261129-0015',plate:'沪AG33333',driver:'李师傅',carrier:'金开运输',supplier:'杭州弹簧厂',factory:'F-20001',pcs:40,vol:9.0,wt:600,status:'待提货',op:'卸货'}
+  {id:'TT-20261129-0015',plate:'沪AG33333',driver:'李师傅',carrier:'金开运输',supplier:'杭州弹簧厂',factory:'F-20001',pcs:40,vol:9.0,wt:600,status:'待提货',op:'卸货'},
+  {id:'TT-20261129-0018',plate:'沪AH12345',driver:'何俊',carrier:'宏图物流',supplier:'上海延锋座椅系统',factory:'F-20001',pcs:70,vol:15.5,wt:1000,status:'待提货',op:'卸货'}
 ];
 const factoryName=c=>(FACTORIES.find(f=>f.code===c)||{}).name||c;
 const dockName=c=>(DOCKS.find(d=>d.code===c)||{}).name||c;
@@ -527,23 +569,25 @@ let APTS=[
    logs:[{type:'创建',before:'',after:'2026-12-01 09:00~09:30',reason:'',by:'张调度',at:'2026-11-30 15:00'}]},
   {id:'APT-20261201-0004',status:'已完成',source:'运输任务',factory:'F-20002',dock:'D-03',date:'2026-12-01',start:'09:00',end:'09:30',op:'卸货',plate:'沪AE11111',driver:'吴刚',carrier:'宏图物流',supplier:'上海延锋座椅系统',tasks:['TT-20261129-0008'],pcs:80,vol:16,wt:1200,eta:'2026-12-01T08:45',arrive:'2026-12-01 09:05',arriveSource:'任务到达',complete:'2026-12-01 09:40',change:0,cancelReason:'',createBy:'李调度',createAt:'2026-11-30 11:00',
    logs:[{type:'创建',before:'',after:'2026-12-01 09:00~09:30',reason:'',by:'李调度',at:'2026-11-30 11:00'},{type:'到场',before:'已预约',after:'已到场',reason:'任务到达工厂围栏',by:'系统',at:'2026-12-01 09:05'},{type:'完成',before:'已到场',after:'已完成',reason:'',by:'吴刚',at:'2026-12-01 09:40'}]},
-  {id:'APT-20261201-0005',status:'已爽约',source:'运输任务',factory:'F-20003',dock:'D-04',date:'2026-12-01',start:'10:00',end:'10:30',op:'卸货',plate:'沪AH66666',driver:'蒋涛',carrier:'宏图物流',supplier:'宁波华翔电子',tasks:['TT-20261129-0012'],pcs:60,vol:12,wt:900,eta:'2026-12-01T09:50',arrive:'',arriveSource:'',complete:'',change:0,cancelReason:'',createBy:'李调度',createAt:'2026-11-30 14:00',
-   logs:[{type:'创建',before:'',after:'2026-12-01 10:00~10:30',reason:'',by:'李调度',at:'2026-11-30 14:00'},{type:'爽约',before:'已预约',after:'已爽约',reason:'超过时段结束＋30 分钟未到场',by:'系统',at:'2026-12-01 11:00'}]},
+  {id:'APT-20261201-0005',status:'已预约',source:'运输任务',factory:'F-20003',dock:'D-04',date:'2026-12-01',start:'10:00',end:'10:30',op:'卸货',plate:'沪AH66666',driver:'蒋涛',carrier:'宏图物流',supplier:'宁波华翔电子',tasks:['TT-20261129-0012'],pcs:60,vol:12,wt:900,eta:'2026-12-01T09:50',arrive:'',arriveSource:'',complete:'',change:0,cancelReason:'',createBy:'李调度',createAt:'2026-11-30 14:00',
+   logs:[{type:'创建',before:'',after:'2026-12-01 10:00~10:30',reason:'',by:'李调度',at:'2026-11-30 14:00'},{type:'超时未到场',before:'已预约',after:'已预约',reason:'超过时段结束仍未到场，不设爽约状态（V1.22）；保持已预约，可由调度改约或取消',by:'系统',at:'2026-12-01 11:00'}]},
   {id:'APT-20261201-0006',status:'已取消',source:'运输任务',factory:'F-20001',dock:'D-02',date:'2026-12-01',start:'13:00',end:'13:30',op:'卸货',plate:'沪AD67890',driver:'韩磊',carrier:'宏图物流',supplier:'上海延锋座椅系统',tasks:['TT-20261129-0008'],pcs:80,vol:16,wt:1200,eta:'2026-12-01T12:45',arrive:'',arriveSource:'',complete:'',change:0,cancelReason:'任务取消',createBy:'张调度',createAt:'2026-11-30 16:00',
    logs:[{type:'创建',before:'',after:'2026-12-01 13:00~13:30',reason:'',by:'张调度',at:'2026-11-30 16:00'},{type:'取消',before:'已预约',after:'已取消',reason:'任务取消',by:'张调度',at:'2026-11-30 17:10'}]},
   {id:'APT-20261201-0007',status:'已预约',source:'运输任务',factory:'F-20001',dock:'D-02',date:'2026-12-01',start:'13:30',end:'14:00',op:'卸货',plate:'沪AF22222',driver:'郑晓峰',carrier:'宏图物流',supplier:'宁波华翔电子',tasks:['TT-20261129-0005'],pcs:60,vol:14,wt:900,eta:'2026-12-01T13:15',arrive:'',arriveSource:'',complete:'',change:0,cancelReason:'',createBy:'系统',createAt:'2026-11-30 16:20',
    logs:[{type:'创建',before:'',after:'2026-12-01 13:30~14:00',reason:'取货任务自动入厂预约（PRD-TM-014 R-TM190）',by:'系统',at:'2026-11-30 16:20'}]},
-  {id:'APT-20261201-0008',status:'已到场',source:'运输任务',factory:'F-20003',dock:'D-04',date:'2026-12-01',start:'10:30',end:'11:00',op:'卸货',plate:'沪AK12345',driver:'周师傅',carrier:'宏图物流',supplier:'宁波华翔电子',tasks:['TT-20261129-0012'],pcs:50,vol:10,wt:800,eta:'2026-12-01T10:20',arrive:'2026-12-01 10:25',arriveSource:'任务到达',complete:'',change:0,cancelReason:'',createBy:'李调度',createAt:'2026-11-30 15:30',suggestGate:'GT-4001',gate:'GT-4001',
+  {id:'APT-20261201-0008',status:'已到场',source:'运输任务',factory:'F-20003',dock:'D-04',date:'2026-12-01',start:'10:30',end:'11:00',op:'卸货',plate:'沪AK12345',driver:'周师傅',carrier:'宏图物流',supplier:'宁波华翔电子',tasks:['TT-20261129-0012'],pcs:50,vol:10,wt:800,eta:'2026-12-01T10:20',arrive:'2026-12-01 10:25',arriveSource:'任务到达',complete:'',change:0,cancelReason:'',createBy:'李调度',createAt:'2026-11-30 15:30',assignGate:'GT-4001',gate:'GT-4001',
    logs:[{type:'创建',before:'',after:'2026-12-01 10:30~11:00',reason:'',by:'李调度',at:'2026-11-30 15:30'},{type:'到场',before:'已预约',after:'已到场',reason:'任务到达工厂围栏自动到场',by:'系统',at:'2026-12-01 10:25'}]},
-  {id:'APT-20261201-0009',status:'已预约',source:'运输任务',factory:'F-20003',dock:'D-04',date:'2026-12-01',start:'09:00',end:'09:30',op:'卸货',plate:'沪AL12345',driver:'钱师傅',carrier:'宏图物流',supplier:'宁波华翔电子',tasks:['TT-20261129-0012'],pcs:40,vol:8,wt:600,eta:'2026-12-01T08:50',arrive:'',arriveSource:'',complete:'',change:0,cancelReason:'',createBy:'李调度',createAt:'2026-11-30 15:40',suggestGate:'GT-4001',gate:'',
-   logs:[{type:'创建',before:'',after:'2026-12-01 09:00~09:30',reason:'',by:'李调度',at:'2026-11-30 15:40'}]}
+  {id:'APT-20261201-0009',status:'已到场',source:'运输任务',factory:'F-20003',dock:'D-04',date:'2026-12-01',start:'09:00',end:'09:30',op:'卸货',plate:'沪AL12345',driver:'钱师傅',carrier:'宏图物流',supplier:'宁波华翔电子',tasks:['TT-20261129-0012'],pcs:40,vol:8,wt:600,eta:'2026-12-01T08:50',arrive:'2026-12-01 08:55',arriveSource:'人工登记',complete:'',change:0,cancelReason:'',createBy:'李调度',createAt:'2026-11-30 15:40',assignGate:'GT-4001',gate:'',
+   logs:[{type:'创建',before:'',after:'2026-12-01 09:00~09:30',reason:'',by:'李调度',at:'2026-11-30 15:40'},{type:'到场',before:'已预约',after:'已到场',reason:'人工到场登记（到场排队后演示 D9 紧急道口切换）',by:'李调度',at:'2026-12-01 08:55'}]},
+  {id:'APT-20261201-0010',status:'已预约',source:'运输任务',factory:'F-20001',dock:'D-01',date:'2026-12-01',start:'10:30',end:'11:00',op:'卸货',plate:'沪AH12345',driver:'何俊',carrier:'宏图物流',supplier:'上海延锋座椅系统',tasks:['TT-20261129-0018'],pcs:70,vol:15.5,wt:1000,eta:'2026-12-01T10:20',arrive:'',arriveSource:'',complete:'',change:0,cancelReason:'',createBy:'王调度',createAt:'2026-11-30 17:00',assignGate:'GT-1001',gate:'',
+   logs:[{type:'创建',before:'',after:'2026-12-01 10:30~11:00',reason:'',by:'王调度',at:'2026-11-30 17:00'}]}
 ];
 let role='sched';
 let currentId=null;
 let draft=null, editingId=null;
 
 function statusTag(s){
-  const m={'已预约':'blue','已到场':'green','已完成':'gray','已取消':'gray','已爽约':'red'};
+  const m={'已预约':'blue','已到场':'green','已完成':'gray','已取消':'gray'};
   return `<span class="tag ${m[s]||'gray'}">${esc(s)}</span>`;
 }
 function sourceTag(s){
@@ -599,27 +643,164 @@ function switchP1Tab(k){
 
 /* ================= P1 列表 ================= */
 let QSTATE={};
-function qNo(a){const i=APTS.indexOf(a)+1;return QSTATE[a.id]?.no||('Q-'+String(i).padStart(4,'0'));}
+let QORDER=null;
+let qOrderId=null;
+function qGroupOf(a){return a.factory+'|'+a.dock+'|'+a.date;}
+/* 要求到货时间：取关联运输任务的计划到货时间（PRD-TM-002 R-TM15 经任务带出）；演示按任务映射，无任务/未维护展示— */
+const REQ_ARRIVE={'TT-20261129-0005':'2026-12-01 13:20','TT-20261129-0008':'2026-12-01 12:40','TT-20261129-0012':'2026-12-01 13:10','TT-20261129-0015':'2026-12-01 10:40','TT-20261129-0016':'2026-12-01 11:20','TT-20261129-0002':'2026-12-01 12:20','TT-20261129-0018':'2026-12-01 11:10'};
+function reqArriveOf(a){
+  const v=(a.tasks||[]).map(t=>REQ_ARRIVE[t]).filter(Boolean);
+  if(v.length)return esc(v[0])+(v.length>1?' <span class="hint">等'+v.length+'任务</span>':'');
+  return '<span class="muted">—</span>';
+}
+function qNo(a){
+  if(QSTATE[a.id]?.no) return QSTATE[a.id].no;
+  const peers=APTS.filter(x=>x.factory===a.factory&&x.dock===a.dock&&x.date===a.date)
+    .slice().sort((x,y)=>((x.date+' '+(x.arrive||x.start)).localeCompare(y.date+' '+(y.arrive||y.start)))||x.id.localeCompare(y.id));
+  const i=peers.findIndex(x=>x.id===a.id)+1;
+  return a.dock+'-Q'+String(Math.max(1,i)).padStart(4,'0');
+}
 function qStatus(a){return QSTATE[a.id]?.status||(a.status==='已到场'?'已入场':'待入场');}
+function isQActive(a){const st=qStatus(a);return st==='待入场'||st==='排队中';}
 function setQ(a,st){QSTATE[a.id]=QSTATE[a.id]||{no:qNo(a),called:''};QSTATE[a.id].status=st;if(st==='已叫号')QSTATE[a.id].called=nowText();}
 function nowText(){return '2026-12-01 12:50';}
+function queueBase(){return APTS.filter(a=>['已预约','已到场'].includes(a.status)).sort((a,b)=>(a.date+a.start+(a.arrive||'')).localeCompare(b.date+b.start+(b.arrive||'')));}
+function queueList(){
+  const base=queueBase();
+  if(!QORDER) QORDER=base.map(a=>a.id);
+  QORDER=QORDER.filter(id=>base.some(a=>a.id===id));
+  base.forEach(a=>{if(!QORDER.includes(a.id))QORDER.push(a.id);});
+  return QORDER.map(id=>base.find(a=>a.id===id));
+}
 function renderQueue(){
-  const list=APTS.filter(a=>['已预约','已到场'].includes(a.status));
+  const list=queueList();
   $('#queue-count').textContent=`（${list.length}）`;
-  $('#queue-body').innerHTML=list.length?list.map(a=>{const st=qStatus(a);return `<tr>
-    <td class="mono">${esc(qNo(a))}</td><td>${st==='已入场'?'<span class="tag green">已入场</span>':statusTag(st)}</td>
+  if(!list.length){$('#queue-body').innerHTML='<tr><td colspan="11" class="empty">暂无排队车辆</td></tr>';return;}
+  const groups=new Map();
+  list.forEach(a=>{const k=qGroupOf(a); if(!groups.has(k))groups.set(k,{factory:a.factory,dock:a.dock,date:a.date,rows:[]}); groups.get(k).rows.push(a);});
+  const gs=Array.from(groups.values()).sort((a,b)=>(factoryName(a.factory)+dockName(a.dock)+a.date).localeCompare(factoryName(b.factory)+dockName(b.dock)+b.date));
+  $('#queue-body').innerHTML=gs.map(g=>{
+    const activeRows=g.rows.filter(isQActive);
+    const head='<tr style="background:var(--line-soft)"><td colspan="11" style="font-weight:600">'
+      +esc(factoryName(g.factory))+' · '+esc(dockName(g.dock))+' <span class="mono muted" style="font-weight:400">('+esc(g.dock)+')</span>'
+      +' <span class="hint" style="font-weight:400">'+esc(g.date)+' · 有效排队 '+activeRows.length+' 条 · 排队号按月台独立流水（'+esc(g.dock)+'-Q0001 起）</span></td></tr>';
+    let pos=0;
+    const rows=g.rows.map(a=>{const st=qStatus(a);const active=isQActive(a);if(active)pos++;return `<tr>
+    <td class="mono">${active?pos:'—'}</td><td class="mono">${esc(qNo(a))}</td><td>${st==='已入场'?'<span class="tag green">已入场</span>':st==='已叫号'?'<span class="tag yellow">已叫号</span>':st==='过号'?'<span class="tag orange">过号</span>':st==='放弃'?'<span class="tag gray">放弃</span>':'<span class="tag blue">'+esc(st)+'</span>'}</td>
     <td class="mono"><a class="link" href="javascript:void(0)" onclick="openDetail('${a.id}')">${esc(a.id)}</a></td>
-    <td>${esc(a.plate)} / ${esc(a.driver||'—')}</td><td>${esc(factoryName(a.factory))} · ${esc(dockName(a.dock))}</td>
-    <td class="mono">${esc(a.date)} ${a.start}~${a.end}</td><td class="mono">${esc(a.arrive||'—')}</td><td class="mono">${esc(QSTATE[a.id]?.called||'—')}</td>
-    <td><div class="c-act">${st==='待入场'?`<button class="act" onclick="qAct('${a.id}','call')">叫号</button>`:''}${st==='已叫号'?`<button class="act" onclick="qAct('${a.id}','enter')">入场</button><button class="act danger" onclick="qAct('${a.id}','over')">过号</button>`:''}${st==='过号'?`<button class="act" onclick="qAct('${a.id}','requeue')">重新排队</button>`:''}${st==='排队中'?`<button class="act" onclick="qAct('${a.id}','call')">叫号</button>`:''}</div></td></tr>`}).join(''):'<tr><td colspan="9" class="empty">暂无排队车辆</td></tr>';
+    <td>${esc(a.plate)} / ${esc(a.driver||'—')}</td><td>${esc(dockName(a.dock))}</td>
+    <td class="mono">${esc(a.date)} ${a.start}~${a.end}</td><td class="mono">${esc(reqArriveOf(a))}</td><td class="mono">${esc(a.arrive||'—')}</td><td class="mono">${esc(QSTATE[a.id]?.called||'—')}</td>
+    <td><div class="c-act">${active?`<button class="act" onclick="qAct('${a.id}','call')">叫号</button><button class="act" onclick="openQOrder('${a.id}')">调整顺序</button><button class="act" onclick="openAssign('${a.id}')">分配道口</button><button class="act danger" onclick="openQAbandon('${a.id}')">取消排队</button>`:''}${st==='已叫号'?`<button class="act" onclick="qAct('${a.id}','enter')">入场</button><button class="act danger" onclick="qAct('${a.id}','over')">过号</button><button class="act" onclick="openAssign('${a.id}')">分配道口</button><button class="act danger" onclick="openQAbandon('${a.id}')">取消排队</button>`:''}${st==='过号'?`<button class="act" onclick="openAssign('${a.id}')">分配道口</button><button class="act danger" onclick="openQAbandon('${a.id}')">取消排队</button>`:''}</div></td></tr>`;}).join('');
+    return head+rows;
+  }).join('');
 }
 function qAct(id,act){
   const a=APTS.find(x=>x.id===id);if(!a)return;
-  if(act==='call')setQ(a,'已叫号');
-  if(act==='enter'){setQ(a,'已入场');a.status='已到场';a.arrive=a.arrive||nowText();}
-  if(act==='over')setQ(a,'过号');
-  if(act==='requeue')setQ(a,'待入场');
+  if(act==='call'){
+    setQ(a,'已叫号');
+    const called=QSTATE[a.id]?.called||nowText();
+    if(a.assignGate){
+      a.logs.push({type:'分配道口',before:a.assignGate,after:a.assignGate,reason:'叫号推送「道口分配通知」（沿用已分配的分配道口）',by:'系统',at:called});
+      renderQueue();renderList();toast(`已叫号，沿用分配道口 ${a.assignGate} 并推送「道口分配通知」`,'ok');return;
+    }
+    const busy=c=>APTS.some(x=>x.id!==a.id&&x.gate===c&&(x.status==='已到场'||QSTATE[x.id]?.status==='已入场'));
+    const g=GATES.filter(x=>x.dock===a.dock&&x.enabled&&!x.urgent&&!busy(x.code)).sort((p,q)=>p.code.localeCompare(q.code))[0];
+    if(g){a.assignGate=g.code;a.logs.push({type:'分配道口',before:'—',after:g.code,reason:'叫号自动分配道口（空闲启用、非紧急）+ 推送「道口分配通知」',by:'系统',at:called});toast(`已叫号，自动分配道口 ${g.code} 并推送「道口分配通知」`,'ok');}
+    else{toast('该月台暂无空闲启用道口，请手工分配或改派','warn');}
+  }
+  if(act==='enter'){setQ(a,'已入场');a.status='已到场';a.arrive=a.arrive||nowText();if(!a.gate)a.gate=a.assignGate||((gatesOf(a.dock)[0]||{}).code||'');}
+  if(act==='over'){setQ(a,'过号');}
   renderQueue();renderList();toast('排队状态已更新');
+}
+/* ================= D10 调整排队顺序（R-TM192） ================= */
+function openQOrder(id){
+  const a=APTS.find(x=>x.id===id);if(!a)return;
+  const active=queueList().filter(x=>isQActive(x)&&qGroupOf(x)===qGroupOf(a));
+  const cur=active.findIndex(x=>x.id===id)+1;
+  if(!cur){toast('仅待入场/排队中记录可调整顺序（R-TM192）','err');return;}
+  qOrderId=id;
+  $('#d10-info').textContent=`${qNo(a)} / ${a.plate} · ${factoryName(a.factory)} ${dockName(a.dock)}（${a.dock}）`;
+  $('#d10-cur').textContent=`第 ${cur} 位（${dockName(a.dock)} 月台队列有效排队共 ${active.length} 条）`;
+  $('#d10-pos').max=active.length;$('#d10-pos').value=cur;
+  $('#d10-reason').value='';
+  openModal('dlg-qorder');
+}
+function doQOrder(){
+  const a=APTS.find(x=>x.id===qOrderId);if(!a)return;
+  const reason=$('#d10-reason').value.trim();
+  const active=queueList().filter(x=>isQActive(x)&&qGroupOf(x)===qGroupOf(a));
+  const cur=active.findIndex(x=>x.id===a.id)+1;
+  const raw=$('#d10-pos').value.trim();
+  const pos=Number(raw);
+  if(cur<1){toast('仅待入场/排队中记录可调整顺序（R-TM192）','err');return;}
+  if(!/^[1-9]\d*$/.test(raw)||pos<1||pos>active.length){toast(`调整后顺位须在 1~${active.length} 之间（该月台队列，R-TM192）`,'err');return;}
+  if(pos===cur){toast('调整后顺位与当前顺位相同（R-TM192）','err');return;}
+  if(!reason){toast('请填写调整原因（R-TM192）','err');return;}
+  const newActive=active.map(x=>x.id).filter(id=>id!==a.id);
+  newActive.splice(pos-1,0,a.id);
+  let ai=0;QORDER=QORDER.map(id=>active.some(x=>x.id===id)?newActive[ai++]:id);
+  active.forEach(x=>{if(x.id===a.id)return;});
+  a.logs.push({type:'调整排队顺序',before:`第 ${cur} 位`,after:`第 ${pos} 位`,reason,by:role==='base'?'基地物流':'调度',at:nowText()});
+  closeModal('dlg-qorder');qOrderId=null;
+  renderQueue();renderList();if(!$('#screen-p3').classList.contains('hidden')&&currentId)openDetail(currentId);
+  toast(`排队顺序已调整：第 ${cur} 位 → 第 ${pos} 位（原因已留痕）`);
+}
+/* ================= D11 取消排队（R-TM193） ================= */
+let qAbandonId=null;
+function openQAbandon(id){
+  const a=APTS.find(x=>x.id===id);if(!a)return;
+  const st=qStatus(a);
+  if(!['待入场','排队中','已叫号','过号'].includes(st)){toast('仅待入场/排队中/已叫号/过号记录可取消排队（R-TM193）','err');return;}
+  if(!canOperate(a)){toast('无取消排队权限','err');return;}
+  qAbandonId=id;
+  $('#d11-info').textContent=`${qNo(a)} / ${a.plate} · ${factoryName(a.factory)} ${dockName(a.dock)}（${a.dock}）`;
+  $('#d11-st').textContent=st;
+  $('#d11-reason').value='';
+  openModal('dlg-qcancel');
+}
+function doQAbandon(){
+  const a=APTS.find(x=>x.id===qAbandonId);if(!a)return;
+  const reason=$('#d11-reason').value.trim();
+  const st=qStatus(a);
+  if(!['待入场','排队中','已叫号','过号'].includes(st)){toast('仅待入场/排队中/已叫号/过号记录可取消排队（R-TM193）','err');return;}
+  if(!reason){toast('请填写取消原因（R-TM193）','err');return;}
+  QSTATE[a.id]=QSTATE[a.id]||{no:qNo(a),called:''};
+  QSTATE[a.id].status='放弃';
+  a.logs.push({type:'取消排队',before:st,after:'放弃',reason,by:role==='base'?'基地物流':'调度',at:nowText()});
+  closeModal('dlg-qcancel');qAbandonId=null;
+  renderQueue();renderList();if(!$('#screen-p3').classList.contains('hidden')&&currentId)openDetail(currentId);
+  toast('已取消排队（原因已留痕），预约状态不受影响','ok');
+}
+/* ================= D12 分配/改派道口（R-TM149/R-TM151） ================= */
+let assignId=null;
+function openAssign(id){
+  const a=APTS.find(x=>x.id===id);if(!a)return;
+  if(!canOperate(a)){toast('无分配道口权限','err');return;}
+  if(!['已预约','已到场'].includes(a.status)){toast('当前状态不可分配道口','err');return;}
+  assignId=id;
+  const gs=GATES.filter(g=>g.dock===a.dock&&g.enabled&&!g.urgent).sort((p,q)=>p.code.localeCompare(q.code));
+  $('#d12-id').value=a.id;
+  $('#d12-dock').value=factoryName(a.factory)+' / '+dockName(a.dock);
+  $('#d12-cur').value=a.assignGate||'—（未分配）';
+  $('#d12-gate').innerHTML=gs.map(g=>`<option value="${g.code}" ${g.code===a.assignGate?'selected':''}>${g.code} ${esc(g.name)}</option>`).join('')||'<option value="">该月台无启用非紧急道口</option>';
+  $('#d12-reason').value='';
+  openModal('dlg-assign');
+}
+function doAssign(){
+  const a=APTS.find(x=>x.id===assignId);if(!a)return;
+  const target=$('#d12-gate').value,reason=$('#d12-reason').value.trim();
+  const g=GATES.find(x=>x.code===target);
+  if(!g||g.dock!==a.dock||!g.enabled){toast('请选择所选月台启用道口','err');return;}
+  if(g.urgent){toast('紧急道口须在司机到场排队后经【切换紧急道口】D9 操作，不可分配/改派选择','err');return;}
+  if(!reason){toast('请填写分配原因（R-TM149/R-TM151）','err');return;}
+  const busy=APTS.some(x=>x.id!==a.id&&x.gate===target&&(x.status==='已到场'||QSTATE[x.id]?.status==='已入场'));
+  if(busy){toast('该道口已被其他任务绑定，不可选择','err');return;}
+  const old=a.assignGate||'—（未分配）';
+  a.assignGate=target;
+  a.logs.push({type:'分配道口',before:old,after:target+(g.urgent?'（紧急）':''),reason,by:role==='base'?'基地物流':'调度',at:nowText()});
+  closeModal('dlg-assign');assignId=null;
+  renderQueue();renderList();if(!$('#screen-p3').classList.contains('hidden')&&currentId)openDetail(currentId);
+  toast(`已分配/改派道口 ${target}，再次推送「道口分配通知」`,'ok');
 }
 function renderAll(){renderBoard();renderList();renderQueue();}
 function filtered(){
@@ -650,9 +831,9 @@ function renderList(){
       acts.push(`<button class="act" onclick="openForm('${a.id}')">改约</button>`);
       acts.push(`<button class="act danger" onclick="openCancel('${a.id}')">取消</button>`);
       acts.push(`<button class="act" onclick="openCheckin('${a.id}')">到场</button>`);
+      acts.push(`<button class="act" onclick="openAssign('${a.id}')">分配道口</button>`);
     }
-    if(a.status==='已到场'&&canOperate(a))acts.push(`<button class="act" onclick="openComplete('${a.id}')">完成</button>`);
-    if(a.status==='已爽约'&&canSched())acts.push(`<button class="act" onclick="openRestore('${a.id}')">恢复到场</button>`);
+    if(a.status==='已到场'&&canOperate(a)){acts.push(`<button class="act" onclick="openComplete('${a.id}')">完成</button>`);acts.push(`<button class="act" onclick="openRelease('${a.id}')">释放道口</button>`);acts.push(`<button class="act" onclick="openAssign('${a.id}')">分配道口</button>`);}
     return `<tr>
       <td class="mono"><a class="link" href="javascript:void(0)" onclick="openDetail('${a.id}')">${esc(a.id)}</a></td>
       <td>${statusTag(a.status)}</td>
@@ -774,6 +955,7 @@ function openForm(id,preset){
   $('#f-factory').innerHTML=FACTORIES.map(f=>`<option value="${f.code}" ${f.code===draft.factory?'selected':''}>${f.code} ${esc(f.name)}</option>`).join('');
   syncDocks('f-factory','f-dock',false);
   $('#f-dock').innerHTML=docksOf(draft.factory).map(d=>`<option value="${d.code}" ${d.code===draft.dock?'selected':''}>${d.code} ${esc(d.name)}</option>`).join('');
+  syncGateSelect(id?draft.assignGate:undefined);
   $('#f-date').value=draft.date;
   $('#f-op').value=draft.op;
   $('#f-plate').value=draft.plate||'';
@@ -805,8 +987,20 @@ function onTaskChange(){
   $('#f-op').value=t.op;$('#f-cargo').value=`${t.pcs} 件 · ${t.vol} m³ · ${t.wt} kg`;
   $('#f-factory').value=t.factory; syncDocks('f-factory','f-dock',false);
   if(docksOf(t.factory).length)$('#f-dock').value=docksOf(t.factory)[0].code;
+  syncGateSelect(undefined);
   refreshSlots(); refreshCap();
 }
+function syncGateSelect(keep){
+  const dk=$('#f-dock').value;
+  const gs=GATES.filter(g=>g.dock===dk&&g.enabled&&!g.urgent).sort((p,q)=>p.code.localeCompare(q.code));
+  $('#f-gate').innerHTML='<option value="">不分配（叫号时自动分配）</option>'+gs.map(g=>`<option value="${g.code}">${g.code} ${esc(g.name)}</option>`).join('');
+  let v=keep;
+  if(v===undefined) v=(gs.find(g=>!g.urgent)||{}).code||'';
+  if(v&&!gs.some(g=>g.code===v)) v='';
+  $('#f-gate').value=v;
+  draft.assignGate=v;
+}
+function onGateSelect(){draft.assignGate=$('#f-gate').value;}
 function onFormFactory(){
   const f=$('#f-factory').value;
   const cur=$('#f-dock').value;
@@ -816,6 +1010,7 @@ function onFormFactory(){
   if(!ds.some(d=>d.code===cur))$('#f-dock').value=ds[0]?.code||'';
   draft.dock=$('#f-dock').value;
   draft.overbook=false;
+  syncGateSelect(undefined);
   refreshSlots(); refreshCap();
 }
 function refreshSlots(){
@@ -890,7 +1085,7 @@ function saveForm(){
     status:'已预约',source:src,factory:f,dock:dk,date:d,start:slot.start,end:slot.end,op:op,
     plate:plate,driver:$('#f-driver').value.trim(),carrier:$('#f-carrier').value.trim(),supplier:$('#f-supplier').value.trim(),
     tasks:src==='运输任务'?[$('#f-task').value]:[],pcs:Number(draft.pcs)||0,vol:Number(draft.vol)||0,wt:Number(draft.wt)||0,
-    eta:$('#f-eta').value,remark:$('#f-remark').value.trim()
+    eta:$('#f-eta').value,remark:$('#f-remark').value.trim(),assignGate:$('#f-gate').value||''
   };
   if(editingId){
     const a=APTS.find(x=>x.id===editingId);
@@ -921,7 +1116,7 @@ function openDetail(id){
     kv('货物摘要',`${a.pcs} 件 · ${a.vol} m³ · ${a.wt} kg`)+kv('预计到场',esc(a.eta||'—'))+
     kv('实际到场',a.arrive?`${esc(a.arrive)} <span class="muted">（${esc(a.arriveSource||'—')}）</span>`:'<span class="muted">—</span>')+
     kv('完成时间',esc(a.complete||'—'))+kv('改约次数',a.change)+kv('取消原因',esc(a.cancelReason||'—'))+
-    kv('建议道口',esc(a.suggestGate||'GT-01'))+kv('实际道口',esc(a.gate||'—'))+kv('排队号/状态',esc(qNo(a))+' / '+esc(qStatus(a)))+kv('创建人/时间',`${esc(a.createBy)} · ${esc(a.createAt)}`);
+    kv('分配道口',a.assignGate?`<span class="mono">${esc(a.assignGate)}</span>`:'<span class="muted">待分配（叫号时自动分配）</span>')+kv('实际道口',esc(a.gate||'—'))+kv('排队号/状态',esc(qNo(a))+' / '+esc(qStatus(a)))+kv('创建人/时间',`${esc(a.createBy)} · ${esc(a.createAt)}`);
   $('#p3-tasks').innerHTML=a.tasks.length?a.tasks.map(tid=>{
     const t=taskById(tid)||{id:tid,plate:'—',status:'—',pcs:a.pcs,vol:a.vol,wt:a.wt};
     return `<tr><td class="mono">${esc(t.id)}</td><td>${esc(tid)}</td><td>${esc(t.status)}</td><td>${t.pcs}</td><td>${t.vol}</td><td>${t.wt}</td></tr>`;
@@ -931,11 +1126,10 @@ function openDetail(id){
   if(a.status==='已预约'&&canOperate(a)){
     acts.push('<button class="btn" onclick="openForm(\''+a.id+'\')">改约</button>');
     acts.push('<button class="btn" onclick="openCheckin(\''+a.id+'\')">到场登记</button>');
-    acts.push('<button class="btn" onclick="openEmergency(\''+a.id+'\')">切换紧急道口</button>');
+    acts.push('<button class="btn" onclick="openAssign(\''+a.id+'\')">分配道口</button>');
     acts.push('<button class="btn danger" onclick="openCancel(\''+a.id+'\')">取消预约</button>');
   }
-  if(a.status==='已到场'&&canOperate(a)){acts.push('<button class="btn primary" onclick="openComplete(\''+a.id+'\')">完成</button>');acts.push('<button class="btn" onclick="openRelease(\''+a.id+'\')">释放道口</button>');acts.push('<button class="btn" onclick="openEmergency(\''+a.id+'\')">切换紧急道口</button>');}
-  if(a.status==='已爽约'&&canSched())acts.push('<button class="btn" onclick="openRestore(\''+a.id+'\')">恢复到场</button>');
+  if(a.status==='已到场'&&canOperate(a)){acts.push('<button class="btn primary" onclick="openComplete(\''+a.id+'\')">完成</button>');acts.push('<button class="btn" onclick="openRelease(\''+a.id+'\')">释放道口</button>');acts.push('<button class="btn" onclick="openAssign(\''+a.id+'\')">分配道口</button>');acts.push('<button class="btn" onclick="openEmergency(\''+a.id+'\')">切换紧急道口</button>');}
   acts.push('<button class="btn" onclick="showScreen(\'p1\')">返回</button>');
   $('#p3-acts').innerHTML=acts.join('');
   showScreen('p3');
@@ -978,34 +1172,37 @@ let emgCtx=null;
 function openEmergency(id){
   const a=APTS.find(x=>x.id===id); if(!a) return;
   if(!canOperate(a)){toast('无切换紧急道口权限','err');return;}
+  if(a.status!=='已到场'){toast('仅已到场（已排队）预约可切换紧急道口（V1.23）','err');return;}
   const gs=GATES.filter(g=>g.dock===a.dock&&g.enabled&&g.urgent);
   if(!gs.length){toast('该月台无启用紧急道口，请先到道口主数据维护','err');return;}
   emgCtx=id;
   $('#emg-id').value=a.id;
   $('#emg-dock').value=factoryName(a.factory)+' / '+dockName(a.dock);
-  $('#emg-suggest').value=a.suggestGate||'—';
+  $('#emg-suggest').value=a.assignGate||'—';
   $('#emg-actual').value=a.gate||'—';
   $('#emg-gate').innerHTML=gs.map(g=>`<option value="${g.code}">${g.code} ${esc(g.name)}</option>`).join('');
   $('#emg-reason').value='';
-  $('#emg-hint').textContent=a.status==='已预约'
-    ?'当前为已预约：仅更新建议道口，不绑定、不占用道口。'
-    :'当前为已到场：将释放原实际道口（如已绑定）并绑定紧急道口，置「占用」。';
+  $('#emg-hint').textContent=a.gate
+    ?'当前已到场已绑定实际道口：将释放原实际道口并绑定紧急道口，置「占用」。'
+    :'当前已到场未绑定实际道口（已排队）：仅更新分配道口，不绑定、不占用道口。';
   openModal('dlg-emg');
 }
 function doEmergency(){
   const a=APTS.find(x=>x.id===emgCtx); if(!a) return;
+  if(a.status!=='已到场'){toast('仅已到场（已排队）预约可切换紧急道口（V1.23）','err');return;}
   const target=$('#emg-gate').value, reason=$('#emg-reason').value.trim();
   const g=GATES.find(x=>x.code===target);
   if(!g||g.dock!==a.dock||!g.enabled||!g.urgent){toast('请选择同月台启用紧急道口','err');return;}
   if(!reason){toast('请填写切换原因','err');return;}
   if(APTS.some(x=>x.id!==a.id&&x.gate===target&&x.status==='已到场')){toast('该紧急道口已被其他任务绑定','err');return;}
-  const old=a.status==='已预约'?(a.suggestGate||'—'):(a.gate||a.suggestGate||'—');
-  if(a.status==='已预约'){a.suggestGate=target;}
-  else{a.suggestGate=target;a.gate=target;}
+  const bound=!!a.gate;
+  const old=bound?a.gate:(a.assignGate||'—');
+  a.assignGate=target;
+  if(bound)a.gate=target;
   a.logs.push({type:'切换紧急道口',before:old,after:target,reason,by:role==='base'?'基地物流':'调度',at:nowText()});
   closeModal('dlg-emg');renderAll();
   if(!$('#screen-p3').classList.contains('hidden'))openDetail(a.id);
-  toast(`已切换紧急道口 ${target}（同月台${a.status==='已预约'?'，仅更新建议道口':''}）`,'ok');
+  toast(`已切换紧急道口 ${target}（同月台${bound?'，已释放原实际道口并绑定紧急道口':'，仅更新分配道口'}）`,'ok');
 }
 function openComplete(id){
   const a=APTS.find(x=>x.id===id); if(!a)return;
@@ -1021,23 +1218,6 @@ function doComplete(){
   closeModal('dlg-complete');renderAll();if(!$('#screen-p3').classList.contains('hidden'))openDetail(a.id);
   toast('预约已完成','ok');
 }
-function openRestore(id){
-  if(!canSched()){toast('无爽约恢复权限，仅调度可操作','err');return;}
-  const a=APTS.find(x=>x.id===id); if(!a)return;
-  if(a.status!=='已爽约'){toast('仅已爽约可恢复','err');return;}
-  currentId=id;$('#d7-id').textContent=id;$('#d7-time').value='2026-12-01T11:10';$('#d7-reason').value='';openModal('dlg-restore');
-}
-function doRestore(){
-  const a=APTS.find(x=>x.id===currentId); if(!a)return;
-  const t=$('#d7-time').value.replace('T',' '),r=$('#d7-reason').value.trim();
-  if(!t){toast('请填写实际到场时间','err');return;}
-  if(!r){toast('请填写恢复原因','err');return;}
-  a.status='已到场';a.restored=true;a.arrive=t;a.arriveSource='人工登记';
-  a.logs.push({type:'爽约恢复',before:'已爽约',after:'已到场',reason:r,by:'王调度',at:fmtNow()});
-  closeModal('dlg-restore');renderAll();if(!$('#screen-p3').classList.contains('hidden'))openDetail(a.id);
-  toast('已恢复为已到场（不回占容量）','ok');
-}
-
 function openExport(){openModal('dlg-export');}
 function doExport(){closeModal('dlg-export');toast('已加入导出队列，完成后在下载中心获取','ok');}
 

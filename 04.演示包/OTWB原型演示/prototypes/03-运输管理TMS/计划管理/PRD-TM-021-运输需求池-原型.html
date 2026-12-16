@@ -232,7 +232,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-021 运输需求池 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运输需求池 · V1.11（草稿） · 一期只做线路与承运商校验、不组单：拼车订单入池校验，通过后按单生成 1 张循环取货-拼车计划并触发自动配载（R-TM157/R-TM188/R-TM189）；组单（到期组单/手动组单/批次记录/批次详情）整体二期预留（R-TM156/R-TM158/R-TM159/R-TM162）；覆盖 P1 需求池校验池（一期）＋ P2 批次记录 / P3 批次详情 / D1 手动组单（二期预留预览）；校验状态 DICT-065、未通过原因 DICT-062（一期线路三值）</div>
+    <div class="pb-sub">运输管理 TMS · 运输需求池 · V1.12（草稿） · 一期只做线路与承运商校验、不组单：拼车订单入池校验，通过后按单生成 1 张循环取货-拼车计划并触发自动配载（R-TM157/R-TM188/R-TM189）；组单（到期组单/手动组单/批次记录/批次详情）整体二期预留（R-TM156/R-TM158/R-TM159/R-TM162）；覆盖 P1 需求池校验池（一期）＋ P2 批次记录 / P3 批次详情 / D1 手动组单（二期预留预览）；校验状态 DICT-065、未通过原因 DICT-062（一期线路三值）</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 需求池</button>
@@ -611,7 +611,7 @@ let exceptions = [
     closeNote:'' },
   { id:'EX-20261206-0015', code:'LOOP_GROUP_FAIL', order:'OM-20261206-0110', batch:'',
     level:'警告', times:1, status:'待处理',
-    desc:'订单未匹配到循环取货路线，未组单；请到路线主数据维护匹配条件（PRD-TM-010）',
+    desc:'订单未匹配到循环取货路线，未组单；请到路线主数据维护路线（PRD-TM-010）',
     closeNote:'' },
   { id:'EX-20261205-0088', code:'LOOP_GROUP_FAIL', order:'OM-20261205-0085', batch:'LB-20261205-0031',
     level:'警告', times:1, status:'已处理',

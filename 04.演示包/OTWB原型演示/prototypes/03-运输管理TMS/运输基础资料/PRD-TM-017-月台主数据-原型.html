@@ -260,7 +260,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-017 月台主数据 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 基础资料-月台 · V1.8（草稿） · 实现 P1/P2/P3/P9 + D1~D2，按钮 B01~B04、B07~B10、B13~B16、B20~B21（B05/B06/B17~B19、B11/B12 已取消，编号不复用）与规则 R-MD66~R-MD67、R-MD69~R-MD70、R-MD108、R-MD118 以模拟数据实现，可点击体验</div>
+    <div class="pb-sub">运输管理 TMS · 基础资料-月台 · V1.10（草稿） · 实现 P1/P2/P3/P9 + D1~D2，按钮 B01~B04、B07~B10、B13~B16、B20~B21（B05/B06/B17~B19、B11/B12 已取消，编号不复用）与规则 R-MD66~R-MD67、R-MD69~R-MD70、R-MD108、R-MD118、R-MD150 以模拟数据实现，可点击体验</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 月台列表</button>
@@ -418,7 +418,7 @@
             <thead>
               <tr>
                 <th class="c-check"><input type="checkbox" id="ck-all"></th>
-                <th>工厂编码</th><th>月台编码</th><th>月台名称</th><th>月台类型</th><th>地址名称</th><th>物料供应商</th>
+                <th>工厂编码</th><th>月台编码</th><th>月台名称</th><th>月台类型</th><th>优先级</th><th>地址名称</th><th>月台容量</th><th>物料供应商</th>
                 <th>是否启用</th><th>最后更新时间</th><th style="width:180px">操作</th>
               </tr>
             </thead>
@@ -451,7 +451,7 @@
 
           <!-- 分区1 基本信息 -->
           <div class="sec">
-            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>基本信息<span class="cnt">必填：工厂编码、月台编码、月台名称、月台类型</span></div>
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>基本信息<span class="cnt">必填：工厂编码、月台编码、月台名称、月台类型、优先级</span></div>
             <div class="sec-b">
             <div class="fgrid">
               <div class="fitem"><div class="flabel"><span class="req">*</span>工厂编码</div>
@@ -468,8 +468,14 @@
                   <option>装货月台</option><option>卸货月台</option><option>装卸两用</option>
                   <option>退货月台</option><option>危险品月台</option>
                 </select><div class="hint">数据字典：月台类型</div></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>优先级</div>
+                <div class="fctrl"><input class="txt" id="f-pri" type="number" min="1" max="999" step="1" placeholder="1~999，数字越小优先级越高" oninput="markDirty()">
+                <div class="hint">卸货优先级：数值越小优先级越高（默认 100）；运输任务存在多月台卸货时，优先预约优先级高的月台（R-MD150）；同优先级按月台编码升序</div></div></div>
               <div class="fitem"><div class="flabel">地址名称</div>
                 <div class="fctrl"><input class="txt" id="f-addr-name" readonly placeholder="选择工厂后自动带出工厂地址"></div></div>
+              <div class="fitem"><div class="flabel">月台容量</div>
+                <div class="fctrl"><input class="txt" id="f-cap" type="number" min="1" step="1" placeholder="选填，如 4" oninput="markDirty()">
+                <div class="hint">每时段可预约车辆数上限（车/时段），正整数；为空表示不设人工上限，按该月台启用道口数计算（R-MD149）；生效容量=min(月台容量, 启用道口数)</div></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>是否启用</div>
                 <div class="fctrl">
                   <label class="radio"><input type="radio" name="f-enabled" value="是" checked onchange="markDirty()">是</label>
@@ -569,7 +575,7 @@
 
               <rect x="720" y="36" width="370" height="78" rx="10" fill="#FAF6EA" stroke="#E0C98F"/>
               <text x="740" y="64" font-size="14" font-weight="800" fill="#0A0E0A">P2 新增/编辑月台（弹窗表单）</text>
-              <text x="740" y="84" font-size="11" fill="#3B3E3B">两分区：基本信息（工厂/编码/名称/类型/地址/启用）</text>
+              <text x="740" y="84" font-size="11" fill="#3B3E3B">两分区：基本信息（工厂/编码/名称/类型/优先级/地址/容量/启用）</text>
               <text x="740" y="102" font-size="11" fill="#3B3E3B">物料供应商（供应商必填 / 物料选填，多行绑定）</text>
               <text x="1070" y="64" font-size="11" fill="#9D9F9D" text-anchor="end">← 新增 B01 / 行内编辑 B02</text>
 
@@ -604,12 +610,12 @@
               <text x="50" y="542" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗：P1【启用 B07】；P2【保存 B09 / 取消 B10】</text>
               <text x="50" y="561" font-size="11.5" fill="#3B3E3B">P3【编辑 B13 / 返回 B14】；弹窗内【确认 B15/B16】</text>
               <text x="50" y="580" font-size="11.5" fill="#3B3E3B">P1 列表每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】（图中蓝色）；编辑 B02 与详情 B04 仅行内提供、工具栏不设</text>
-              <text x="50" y="599" font-size="11.5" fill="#3B3E3B">工厂编码必填，选择后自动带出工厂地址作为地址名称（R-MD108）；物料供应商分区维护供应商/物料绑定（R-MD118），供入厂协同匹配月台；月台明细已删除，预约时段由预约模块维护</text>
+              <text x="50" y="599" font-size="11.5" fill="#3B3E3B">工厂编码必填，选择后自动带出工厂地址作为地址名称（R-MD108）；优先级为卸货优先级，数值越小优先级越高，运输任务存在多月台卸货时优先预约优先级高的月台（R-MD150）；月台容量为每时段可预约车辆数上限，选填正整数，为空按启用道口数计算（R-MD149）；物料供应商分区维护供应商/物料绑定（R-MD118），供入厂协同匹配月台；月台明细已删除，预约时段由预约模块维护</text>
             </svg>
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2（两分区：基本信息 / 物料供应商），基本信息字段依次为工厂编码、月台编码、月台名称、月台类型、地址名称、是否启用；选择工厂后自动带出工厂地址作为地址名称；物料供应商分区支持新增行/删除行，供应商必填、物料选填，物料按月台所属工厂过滤，保存校验供应商必填与组合不重复（R-MD118）。保存校验：月台编码唯一（R-MD66）、工厂必选且须为启用工厂（R-MD108）。规则演示数据：DK-90001/DK-90003/DK-90005 已被预约引用（删除触发 R-MD70）；DK-90008 为停用状态；DK-90001/90003/90004/90005 已维护物料供应商绑定。
+          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2（两分区：基本信息 / 物料供应商），基本信息字段依次为工厂编码、月台编码、月台名称、月台类型、优先级、地址名称、月台容量、是否启用；优先级为卸货优先级，1~999 正整数（默认 100，数值越小优先级越高；运输任务存在多月台卸货时，优先预约优先级高的月台，同优先级按月台编码升序，R-MD150）；选择工厂后自动带出工厂地址作为地址名称；月台容量选填正整数（车/时段），为空表示不设人工上限、按启用道口数计算，生效容量=min(月台容量, 启用道口数)（R-MD149）；物料供应商分区支持新增行/删除行，供应商必填、物料选填，物料按月台所属工厂过滤，保存校验供应商必填与组合不重复（R-MD118）。保存校验：月台编码唯一（R-MD66）、工厂必选且须为启用工厂（R-MD108）、优先级须为 1~999 的正整数（R-MD150）、月台容量须为正整数（R-MD149）。规则演示数据：DK-90001/DK-90003/DK-90005 已被预约引用（删除触发 R-MD70）；DK-90008 为停用状态；DK-90001/90003/90004/90005 已维护物料供应商绑定。
         </div>
       </section>
 
@@ -729,21 +735,21 @@ const MATERIALS = [
 
 /* ================= 模拟数据：月台 ================= */
 let docks = [
-  { id:'DK-90001', name:'1号装货月台', type:'装货月台', addr:'AD-80001', factory:'F-90001', enabled:true, referenced:true,
+  { id:'DK-90001', name:'1号装货月台', type:'装货月台', addr:'AD-80001', factory:'F-90001', priority:10, cap:4, enabled:true, referenced:true,
     updateTime:'2026-11-18 14:22:31' },
-  { id:'DK-90002', name:'2号装货月台', type:'装货月台', addr:'AD-80001', factory:'F-90001', enabled:true, referenced:false,
+  { id:'DK-90002', name:'2号装货月台', type:'装货月台', addr:'AD-80001', factory:'F-90001', priority:20, cap:3, enabled:true, referenced:false,
     updateTime:'2026-11-16 09:05:12' },
-  { id:'DK-90003', name:'1号卸货月台', type:'卸货月台', addr:'AD-80001', factory:'F-90001', enabled:true, referenced:true,
+  { id:'DK-90003', name:'1号卸货月台', type:'卸货月台', addr:'AD-80001', factory:'F-90001', priority:10, cap:6, enabled:true, referenced:true,
     updateTime:'2026-11-10 16:44:03' },
-  { id:'DK-90004', name:'A区装卸月台', type:'装卸两用', addr:'AD-80002', factory:'F-90002', enabled:true, referenced:false,
+  { id:'DK-90004', name:'A区装卸月台', type:'装卸两用', addr:'AD-80002', factory:'F-90002', priority:10, cap:4, enabled:true, referenced:false,
     updateTime:'2026-11-19 11:30:45' },
-  { id:'DK-90005', name:'冷链月台1', type:'卸货月台', addr:'AD-80003', factory:'F-90003', enabled:true, referenced:true,
+  { id:'DK-90005', name:'冷链月台1', type:'卸货月台', addr:'AD-80003', factory:'F-90003', priority:10, cap:2, enabled:true, referenced:true,
     updateTime:'2026-11-12 10:18:26' },
-  { id:'DK-90006', name:'危化月台', type:'危险品月台', addr:'AD-80004', factory:'F-90004', enabled:true, referenced:false,
+  { id:'DK-90006', name:'危化月台', type:'危险品月台', addr:'AD-80004', factory:'F-90004', priority:10, cap:null, enabled:true, referenced:false,
     updateTime:'2026-11-20 09:55:33' },
-  { id:'DK-90007', name:'退货月台', type:'退货月台', addr:'AD-80006', factory:'F-90005', enabled:true, referenced:false,
+  { id:'DK-90007', name:'退货月台', type:'退货月台', addr:'AD-80006', factory:'F-90005', priority:10, cap:1, enabled:true, referenced:false,
     updateTime:'2026-11-17 15:02:57' },
-  { id:'DK-90008', name:'备用月台', type:'装货月台', addr:'AD-80007', factory:'F-90006', enabled:false, referenced:false,
+  { id:'DK-90008', name:'备用月台', type:'装货月台', addr:'AD-80007', factory:'F-90006', priority:50, cap:null, enabled:false, referenced:false,
     updateTime:'2026-11-05 13:40:19' }
 ];
 
@@ -834,7 +840,9 @@ function renderList(){
       <td class="mono">${esc(c.id)}</td>
       <td>${esc(c.name)}</td>
       <td>${esc(c.type)}</td>
+      <td>${esc(c.priority)}</td>
       <td>${esc(addrName(c.addr))}</td>
+      <td>${c.cap ? `${c.cap} 车/时段` : '<span class="muted">—</span>'}</td>
       <td title="${esc(bindFull(c))}">${esc(bindLabel(c))}</td>
       <td>${c.enabled ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
       <td class="muted mono">${esc(c.updateTime)}</td>
@@ -843,7 +851,7 @@ function renderList(){
           ? `<button class="act" onclick="event.stopPropagation();rowAct('disable','${esc(c.id)}')">停用</button>`
           : `<button class="act" onclick="event.stopPropagation();rowAct('enable','${esc(c.id)}')">启用</button>`}
       </td>
-    </tr>`).join('') || `<tr><td colspan="10" class="empty">未查询到符合条件的月台记录</td></tr>`;
+    </tr>`).join('') || `<tr><td colspan="12" class="empty">未查询到符合条件的月台记录</td></tr>`;
   $$('#p1-tbody tr[data-id]').forEach(tr =>
     tr.addEventListener('click', () => { const id = tr.dataset.id;
       sel.has(id) ? sel.delete(id) : sel.add(id); renderList(); }));
@@ -977,7 +985,7 @@ function openForm(mode, id){
   editingId = mode === 'edit' ? id : null;
   const src = mode === 'edit' ? docks.find(c => c.id === id) : null;
   draft = src ? JSON.parse(JSON.stringify(src))
-              : { id:'', name:'', type:'', factory:'', addr:'', enabled:true, referenced:false, bindings:[] };
+              : { id:'', name:'', type:'', factory:'', addr:'', priority:100, cap:null, enabled:true, referenced:false, bindings:[] };
   draft.factory = draft.factory || '';
   draft.addr = factoryAddr(draft.factory);
   draft.bindings = draft.bindings || [];
@@ -994,6 +1002,8 @@ function openForm(mode, id){
 function fillForm(){
   $('#f-id').value = draft.id; $('#f-name').value = draft.name;
   $('#f-type').value = draft.type || '';
+  $('#f-pri').value = draft.priority;
+  $('#f-cap').value = (draft.cap === null || draft.cap === undefined) ? '' : draft.cap;
   setRadio('f-enabled', draft.enabled ? '是' : '否');
   renderBindRows();
 }
@@ -1005,6 +1015,10 @@ function saveForm(){
   if (!editingId && docks.some(c => c.id === id)) { ensureSec(0); toast('月台编码已存在（R-MD66）', 'error'); return; }
   if (!name) { ensureSec(0); $('#f-name').focus(); toast('请填写月台名称', 'error'); return; }
   if (!type) { ensureSec(0); toast('请选择月台类型', 'error'); return; }
+  const priRaw = $('#f-pri').value.trim(), pri = Number(priRaw);
+  if (!priRaw || !Number.isInteger(pri) || pri < 1 || pri > 999) { ensureSec(0); $('#f-pri').focus(); toast('优先级须为 1~999 的正整数（R-MD150）', 'error'); return; }
+  const capRaw = $('#f-cap').value.trim();
+  if (capRaw && !/^[1-9]\d*$/.test(capRaw)) { ensureSec(0); $('#f-cap').focus(); toast('月台容量须为正整数（R-MD149）', 'error'); return; }
   if (!factory) { ensureSec(0); $('#f-fact').focus(); toast('请选择工厂（R-MD108）', 'error'); return; }
   const orig = editingId ? docks.find(c => c.id === editingId) : null;
   if (!FACTORIES[factory]) { ensureSec(0); toast('工厂不存在，不可选择（R-MD108）', 'error'); return; }
@@ -1028,6 +1042,8 @@ function saveForm(){
     }
   }
   draft.id = id; draft.name = name; draft.type = type; draft.addr = addr; draft.factory = factory;
+  draft.priority = pri;
+  draft.cap = capRaw ? Number(capRaw) : null;
   draft.enabled = getRadio('f-enabled') === '是';
   draft.updateTime = now(); if (!draft.createdAt) draft.createdAt = now();
   if (editingId) { const i = docks.findIndex(c => c.id === editingId); draft.referenced = docks[i].referenced; docks[i] = draft; }
@@ -1055,7 +1071,9 @@ function openDetail(id){
     ['月台编码', `<span class="mono">${esc(c.id)}</span>`],
     ['月台名称', esc(c.name)],
     ['月台类型', esc(c.type)],
+    ['优先级', esc(c.priority)],
     ['地址名称', esc(addrName(c.addr))],
+    ['月台容量', c.cap ? `${c.cap} 车/时段` : '<span class="muted">—（不设人工上限，按启用道口数计算）</span>'],
     ['是否启用', c.enabled ? '是' : '否'],
     ['最后更新时间', `<span class="mono">${esc(c.updateTime)}</span>`]
   ].map(([k, v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');

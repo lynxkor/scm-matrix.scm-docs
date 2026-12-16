@@ -119,7 +119,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-002 运输计划 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运输管理-运输计划 · V1.43（草稿） · 自送 / 循环取货-专车 / 循环取货-拼车（一期）· 分段/循环配送二期预留 · 段与停靠点 · 箱标签快照与追溯 · P2 子 Tab</div>
+    <div class="pb-sub">运输管理 TMS · 运输管理-运输计划 · V1.45（草稿） · 自送 / 循环取货-专车 / 循环取货-拼车（一期）· 分段/循环配送二期预留 · 段与停靠点 · 箱标签快照与追溯 · P2 子 Tab</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" id="tab-p1" onclick="showTab('p1')">运输计划列表</button>
@@ -269,7 +269,7 @@
       <div class="form-row"><label><span class="req">*</span>新路线</label><select class="sel" id="d5-new"></select>
         <div class="hint">仅列出启用且与计划运输类型匹配的路线（一期：自送/循环取货；分段/循环配送为二期预留）；选择"清空"恢复未匹配</div></div>
       <div class="form-row"><label><span class="req">*</span>变更原因</label><textarea class="txt" id="d5-reason" maxlength="200" placeholder="必填，≤200 字；记录变更前后值、操作人与时间"></textarea></div>
-      <div class="hint">自动匹配在计划生成时由路线匹配策略执行，规则配置与匹配测试请前往策略原型体验。待配载/部分配载/已配载可变更，已发运/已完成/已取消不可；变更留痕、不回写 OMS、不联动配载；变更后匹配来源=人工变更。</div>
+      <div class="hint">自动匹配在计划生成时由路线自然键匹配执行（PRD-TM-010 R-MD134：工厂编码＋运输类型＋自然键查找，无匹配条件/优先级/区域兜底），路线配置与匹配测试请前往路线主数据原型体验。待配载/部分配载/已配载可变更，已发运/已完成/已取消不可；变更留痕、不回写 OMS、不联动配载；变更后匹配来源=人工变更。</div>
     </div>
     <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-route')">取消</button><button class="btn primary" onclick="saveRoute()">确认变更</button></div>
   </div>
@@ -292,7 +292,7 @@ let plans=[
     from:'宁波北仑仓', to:'金华金东一厂', startDate:'2026-11-27', pickupDate:'2026-11-27', deliveryDate:'2026-11-27',
     ps:'2026-11-27T08:00', pe:'2026-11-27T10:00', ds:'2026-11-27T14:00', de:'2026-11-27T16:00',
     urgency:'高', status:'部分配载', changeCount:1, lastChangeBy:'张调度', lastChangeAt:'2026-11-26 17:20',
-    routeSource:'规则命中', routeNote:'规则 R-RT-01 北仑→金东一厂专线规则',
+    routeSource:'自动匹配', routeNote:'自然键：工厂+发货地址',
     totalPcs:120, allocPcs:80, totalVol:45.6, totalGw:3200, totalNw:2900,
     lines:[
       {no:1,oms:'OM-20261126-0012',oln:1,mat:'MAT-10021 前保险杠',qty:400,unit:'件',pkg:'PKG-001 周转箱',pcs:40,pallet:'PLT-001',palletQty:2,vol:15.2,nw:960,gw:1100,st:'已配载',ap:40,tasks:'TT-20261126-0007'},
@@ -310,7 +310,7 @@ let plans=[
     from:'上海嘉定仓', to:'金华金东二厂', startDate:'2026-11-28', pickupDate:'2026-11-28', deliveryDate:'2026-11-28',
     ps:'2026-11-28T09:00', pe:'2026-11-28T11:00', ds:'2026-11-28T16:00', de:'2026-11-28T18:00',
     urgency:'中', status:'待配载', changeCount:0, lastChangeBy:'', lastChangeAt:'',
-    routeSource:'内置自动匹配', routeNote:'内置·区域兜底',
+    routeSource:'自动匹配', routeNote:'自然键：工厂+发货地址',
     totalPcs:80, allocPcs:0, totalVol:28.4, totalGw:2100, totalNw:1900,
     lines:[{no:1,oms:'OM-20261126-0021',oln:1,mat:'MAT-20011 电驱总成',qty:80,unit:'台',pkg:'PKG-010 专用料架',pcs:80,pallet:'PLT-001',palletQty:4,vol:28.4,nw:1900,gw:2100,st:'未配载',ap:0,tasks:''}],
     allocs:[]
@@ -321,7 +321,7 @@ let plans=[
     from:'金华金东一厂', to:'杭州钱塘工厂', startDate:'2026-11-27', pickupDate:'2026-11-27', deliveryDate:'2026-11-28',
     ps:'2026-11-27T13:00', pe:'2026-11-27T15:00', ds:'2026-11-28T09:00', de:'2026-11-28T11:00',
     urgency:'低', status:'已配载', changeCount:0, lastChangeBy:'', lastChangeAt:'',
-    routeSource:'规则命中', routeNote:'规则 R-RT-02 金义→杭州调拨专线规则',
+    routeSource:'自动匹配', routeNote:'自然键：工厂+发货地址',
     totalPcs:200, allocPcs:200, totalVol:62.0, totalGw:5200, totalNw:4800,
     lines:[
       {no:1,oms:'OM-20261126-0033',oln:1,mat:'MAT-30001 KD散件A',qty:500,unit:'件',pkg:'PKG-020 纸箱',pcs:100,pallet:'PLT-001',palletQty:5,vol:32.0,nw:2400,gw:2600,st:'已配载',ap:100,tasks:'TT-20261126-0012'},
@@ -335,7 +335,7 @@ let plans=[
     from:'杭州萧山仓', to:'金华备件仓', startDate:'2026-11-25', pickupDate:'2026-11-26', deliveryDate:'2026-11-26',
     ps:'2026-11-26T07:00', pe:'2026-11-26T09:00', ds:'2026-11-26T13:00', de:'2026-11-26T15:00',
     urgency:'紧急', status:'已发运', changeCount:0, lastChangeBy:'', lastChangeAt:'',
-    routeSource:'内置自动匹配', routeNote:'内置·发货/收货地址精确',
+    routeSource:'自动匹配', routeNote:'自然键：工厂+发货地址',
     totalPcs:100, allocPcs:100, totalVol:30, totalGw:2100, totalNw:1800,
     lines:[{no:1,supp:'杭州弹簧厂',oms:'OM-20261125-0088',oln:1,mat:'MAT-40008 螺旋弹簧',qty:500,unit:'件',pkg:'PKG-030 编织袋',pcs:50,pallet:'PLT-003',palletQty:5,vol:12.5,nw:800,gw:900,st:'已配载',ap:50,tasks:'TT-20261126-0015'}],
     allocs:[{task:'TT-20261126-0015',supp:'循环批次多供应商（见计划明细）',pcs:100,vol:30,gw:2100,vehicle:'浙A·88888',driver:'赵师傅',carrier:'金开运输',time:'2026-11-26 07:30',op:'李调度'}]
@@ -346,7 +346,7 @@ let plans=[
     from:'上海嘉定仓', to:'金华金东二厂', startDate:'2026-11-28', pickupDate:'2026-11-28', deliveryDate:'2026-11-28',
     ps:'2026-11-28T13:00', pe:'2026-11-28T15:00', ds:'2026-11-28T19:00', de:'2026-11-28T21:00',
     urgency:'高', status:'已接单', changeCount:0, lastChangeBy:'', lastChangeAt:'',
-    routeSource:'规则命中', routeNote:'规则 R-RT-03 售后备件工厂专线规则',
+    routeSource:'自动匹配', routeNote:'自然键：工厂+发货地址',
     totalPcs:60, allocPcs:60, totalVol:18.0, totalGw:1300, totalNw:1200,
     lines:[{no:1,oms:'OM-20261126-0051',oln:1,mat:'MAT-20031 座椅总成',qty:60,unit:'台',pkg:'PKG-010 专用料架',pcs:60,pallet:'PLT-001',palletQty:3,vol:18.0,nw:1200,gw:1300,st:'已配载',ap:60,tasks:'TT-20261128-0016'}],
     allocs:[{task:'TT-20261128-0016',pcs:60,vol:18.0,gw:1300,vehicle:'沪A·12345',driver:'王师傅',carrier:'一汽物流',time:'2026-11-28 10:30',op:'张调度'}]
@@ -436,7 +436,7 @@ plans.forEach(p => Object.assign(p, LEG_DATA[p.id] || { transportType:'自送', 
 Object.assign(plans.find(p => p.id === 'TP-20261126-0004'), {
   factory:'零跑汽车（钱塘工厂）', supplier:'循环取货批次（3 家供应商）', carrier:'CY-10008',
   route:'RT-004 钱塘环线（循环取货-专车）', from:'杭州钱塘工厂', to:'杭州钱塘工厂',
-  routeSource:'规则命中', routeNote:'循环取货规则：工厂/仓库＋运输类型命中（专车不限取货区域）', mode:'公路'
+  routeSource:'自动匹配', routeNote:'自然键：工厂+供应商（专车）', mode:'公路'
 });
 /* V1.18 行级供应商（循环取货计划行间不同；其余计划行级=计划头，由渲染回退） */
 Object.assign(plans.find(p => p.id === 'TP-20261126-0004').lines[0], {supp:'杭州弹簧厂'});
@@ -474,12 +474,11 @@ const totalLabelQty=p=>(p.lines||[]).reduce((s,l)=>s+((l.labels||[]).reduce((a,x
 let currentId=null;
 let p2TabKey='lines', p2LabelLine=null;
 
-/* 路线匹配执行主体见 PRD-TM-005 路线匹配规则（策略可配置、可测试、可感知）；
+/* 路线匹配执行主体见 PRD-TM-010 路线主数据 R-MD134（V4.0 自然键匹配：工厂编码＋运输类型＋自然键）；
    本原型仅展示计划侧结果：路线、匹配来源与人工变更 */
 /* 路线档案（模拟，引用）：D5 人工变更下拉与匹配来源展示用 */
 const ROUTES=[
   {code:'RT-001',name:'北仑→金东一厂干线',type:'自送',enabled:true},
-  {code:'RT-012',name:'北仑→金东一厂加班线',type:'自送',enabled:true},
   {code:'RT-011',name:'上海西北→金义区域线',type:'自送',enabled:true},
   {code:'RT-003',name:'金东→钱塘调拨线',type:'自送',enabled:true},
   {code:'RT-004',name:'钱塘环线（循环取货-专车）',type:'循环取货-专车',enabled:true},
@@ -614,7 +613,7 @@ function openDetail(id){
     kv('发货地址 → 收货地址',`${esc(p.from)} → ${esc(p.to)}`)+
     kv('运输方式',esc(p.mode))+
     kv('路线',p.route?`${esc(p.route)} <span class="muted" style="font-size:11px">（可变更）</span>`:'<span class="tag gray">未匹配</span>')+
-    kv('路线匹配来源',`<span class="tag ${p.routeSource==='规则命中'?'green':p.routeSource==='内置自动匹配'?'blue':p.routeSource==='人工变更'?'yellow':'gray'}">${esc(p.routeSource||'未匹配')}</span>${p.routeNote?` <span class="muted" style="font-size:11px">${esc(p.routeNote)}</span>`:''} <span class="muted" style="font-size:11px">（匹配逻辑见）</span>`)+
+    kv('路线匹配来源',`<span class="tag ${p.routeSource==='自动匹配'?'blue':p.routeSource==='人工变更'?'yellow':'gray'}">${esc(p.routeSource||'未匹配')}</span>${p.routeNote?` <span class="muted" style="font-size:11px">${esc(p.routeNote)}</span>`:''}`)+
     kv('计划开始日期',esc(p.startDate))+
     kv('要求提货 / 到货',`${esc(p.pickupDate)} / ${esc(p.deliveryDate)}`)+
     kv('计划提货时间（OMS 继承）',`${fmt(p.ps)}`)+

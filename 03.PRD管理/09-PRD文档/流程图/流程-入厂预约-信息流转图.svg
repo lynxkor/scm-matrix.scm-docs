@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1250" viewBox="0 0 2400 1250">
+<defs><marker id="ah" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L9,3 L0,6 z" fill="#555555"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+<text x="1200.0" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#0A0E0A">入厂预约 · 系统信息流转图（V1.23 · 2026-12-16）</text>
+<rect x="40" y="60" width="480" height="1120" rx="14" fill="#F7F9FC" stroke="#E6E6E5"/>
+<text x="56" y="86" font-size="16" font-weight="700" fill="#0A0E0A">① 数据来源与主数据（TMS / MDM / 参数）</text>
+<rect x="560" y="60" width="1820" height="1120" rx="14" fill="#F7F9FC" stroke="#E6E6E5"/>
+<text x="576" y="86" font-size="16" font-weight="700" fill="#0A0E0A">② 入厂协同服务、司机端与下游（TMS 预约工作台 / APP / 现场 / 监控）</text>
+<rect x="70" y="110" width="420" height="90" rx="12" fill="#FFF4E5" stroke="#C8A12B" stroke-width="2"/>
+<text x="82" y="130" font-size="11" fill="#7A5B00">调度/基地物流</text>
+<text x="280.0" y="145.5" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5B00">月台日历（PRD-TM-011）</text>
+<text x="280.0" y="166.5" text-anchor="middle" font-size="13" fill="#3B3E3B">工厂＋月份：可预约窗口；按 TM_APPT_SLOT_MINUTES 切分（R-</text>
+<text x="280.0" y="185.5" text-anchor="middle" font-size="13" fill="#3B3E3B">TM93）</text>
+<rect x="70" y="225" width="420" height="95" rx="12" fill="#FFF4E5" stroke="#C8A12B" stroke-width="2"/>
+<text x="82" y="245" font-size="11" fill="#7A5B00">调度/基地物流</text>
+<text x="280.0" y="263.0" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5B00">月台主数据（PRD-TM-017）</text>
+<text x="280.0" y="284.0" text-anchor="middle" font-size="13" fill="#3B3E3B">启用/所属工厂 · 供应商+物料绑定 · 优先级(R-MD150) · 月台容量(R-</text>
+<text x="280.0" y="303.0" text-anchor="middle" font-size="13" fill="#3B3E3B">MD149)</text>
+<rect x="70" y="345" width="420" height="95" rx="12" fill="#FFF4E5" stroke="#C8A12B" stroke-width="2"/>
+<text x="82" y="365" font-size="11" fill="#7A5B00">调度/基地物流</text>
+<text x="280.0" y="383.0" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5B00">道口主数据（PRD-TM-018）</text>
+<text x="280.0" y="404.0" text-anchor="middle" font-size="13" fill="#3B3E3B">所属月台 · 优先级 · 是否紧急(R-MD143) · 启用 · 状态(空闲/占用/停</text>
+<text x="280.0" y="423.0" text-anchor="middle" font-size="13" fill="#3B3E3B">用)；紧急道口仅到场排队后 D9 切换</text>
+<rect x="70" y="465" width="420" height="95" rx="12" fill="#FFF4E5" stroke="#C8A12B" stroke-width="2"/>
+<text x="82" y="485" font-size="11" fill="#7A5B00">调度/基地物流</text>
+<text x="280.0" y="512.5" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5B00">地址主数据（PRD-MD-007）</text>
+<text x="280.0" y="533.5" text-anchor="middle" font-size="13" fill="#3B3E3B">工厂地址 · 需要预约=是(R-MD64) · 电子围栏(半径/中心)</text>
+<rect x="70" y="585" width="420" height="95" rx="12" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
+<text x="82" y="605" font-size="11" fill="#7A5200">参数/配置</text>
+<text x="280.0" y="623.0" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5200">系统参数 / 定时任务（TM-007/022）</text>
+<text x="280.0" y="644.0" text-anchor="middle" font-size="13" fill="#3B3E3B">TM_APPT_* 8 项（默认容量、爽约判定已废止）；APPT_NO_SHO</text>
+<text x="280.0" y="663.0" text-anchor="middle" font-size="13" fill="#3B3E3B">W 废止（V1.18）</text>
+<rect x="70" y="705" width="420" height="120" rx="12" fill="#FFF4E5" stroke="#C8A12B" stroke-width="2"/>
+<text x="82" y="725" font-size="11" fill="#7A5B00">调度/基地物流</text>
+<text x="280.0" y="755.5" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5B00">运输任务（PRD-TM-003 / 004）</text>
+<text x="280.0" y="776.5" text-anchor="middle" font-size="13" fill="#3B3E3B">任务头/卸货点：车牌·司机·承运商·供应商·工厂·货物·计划到货时间</text>
+<text x="280.0" y="795.5" text-anchor="middle" font-size="13" fill="#3B3E3B">需预约(R-TM155) ↔ 回写入厂预约单号 / 预约状态</text>
+<rect x="600" y="110" width="460" height="140" rx="12" fill="#FFF4E5" stroke="#C8A12B" stroke-width="2"/>
+<text x="612" y="130" font-size="11" fill="#7A5B00">调度/基地物流</text>
+<text x="830.0" y="161.0" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5B00">入厂预约单（APT）</text>
+<text x="830.0" y="182.0" text-anchor="middle" font-size="13" fill="#3B3E3B">预约号 APT+YYYYMMDD+4位流水；状态(已预约/已到场/已完成/已取消)</text>
+<text x="830.0" y="201.0" text-anchor="middle" font-size="13" fill="#3B3E3B">工厂·月台·时段·作业类型·分配道口·实际道口·排队号/状态</text>
+<text x="830.0" y="220.0" text-anchor="middle" font-size="13" fill="#3B3E3B">来源(运输任务/手工/承运商申请)·关联任务·取消原因</text>
+<rect x="600" y="280" width="460" height="95" rx="12" fill="#FFF4E5" stroke="#C8A12B" stroke-width="2"/>
+<text x="612" y="300" font-size="11" fill="#7A5B00">调度/基地物流</text>
+<text x="830.0" y="318.0" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5B00">容量占用（月台×日期×时段）</text>
+<text x="830.0" y="339.0" text-anchor="middle" font-size="13" fill="#3B3E3B">占用=已预约/已到场/已完成；容量=min(月台容量, 启用道口数)；超容/超</text>
+<text x="830.0" y="358.0" text-anchor="middle" font-size="13" fill="#3B3E3B">窗放行留痕</text>
+<rect x="600" y="405" width="460" height="115" rx="12" fill="#FFF4E5" stroke="#C8A12B" stroke-width="2"/>
+<text x="612" y="425" font-size="11" fill="#7A5B00">调度/基地物流</text>
+<text x="830.0" y="443.5" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5B00">排队队列（工厂＋月台＋预约日期）</text>
+<text x="830.0" y="464.5" text-anchor="middle" font-size="13" fill="#3B3E3B">排队号 &lt;月台编码&gt;-Q4位流水 · 顺位 · 状态(待入场/排队中/已叫号/已入场</text>
+<text x="830.0" y="483.5" text-anchor="middle" font-size="13" fill="#3B3E3B">/过号/放弃)</text>
+<text x="830.0" y="502.5" text-anchor="middle" font-size="13" fill="#3B3E3B">到场/叫号/入场/过号时间 · 取消原因</text>
+<rect x="600" y="550" width="460" height="115" rx="12" fill="#FFF4E5" stroke="#C8A12B" stroke-width="2"/>
+<text x="612" y="570" font-size="11" fill="#7A5B00">调度/基地物流</text>
+<text x="830.0" y="588.5" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5B00">道口分配与绑定记录</text>
+<text x="830.0" y="609.5" text-anchor="middle" font-size="13" fill="#3B3E3B">分配道口(预约手工/叫号自动/改派，均非紧急) · 紧急切换(D9，到场排队后)</text>
+<text x="830.0" y="628.5" text-anchor="middle" font-size="13" fill="#3B3E3B"> · 实际道口绑定/解绑</text>
+<text x="830.0" y="647.5" text-anchor="middle" font-size="13" fill="#3B3E3B">释放方式 · 差异标记；道口状态联动：绑定→占用；释放→空闲(R-MD123)</text>
+<rect x="600" y="695" width="460" height="90" rx="12" fill="#FFF4E5" stroke="#C8A12B" stroke-width="2"/>
+<text x="612" y="715" font-size="11" fill="#7A5B00">调度/基地物流</text>
+<text x="830.0" y="730.5" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5B00">变更 / 操作记录（logs）</text>
+<text x="830.0" y="751.5" text-anchor="middle" font-size="13" fill="#3B3E3B">创建/改约/取消/到场/完成/超容放行/任务联动/调整排队顺序/分配道口/取</text>
+<text x="830.0" y="770.5" text-anchor="middle" font-size="13" fill="#3B3E3B">消排队</text>
+<rect x="600" y="815" width="460" height="100" rx="12" fill="#FFF4E5" stroke="#C8A12B" stroke-width="2"/>
+<text x="612" y="835" font-size="11" fill="#7A5B00">调度/基地物流</text>
+<text x="830.0" y="855.5" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5B00">预约工作台（PC）</text>
+<text x="830.0" y="876.5" text-anchor="middle" font-size="13" fill="#3B3E3B">调度/基地物流按工厂·基地范围操作；P1 看板/列表/排队看板·P2·P3·D1~D</text>
+<text x="830.0" y="895.5" text-anchor="middle" font-size="13" fill="#3B3E3B">5/D8~D12；承运商只读</text>
+<rect x="1180" y="110" width="480" height="125" rx="12" fill="#E0F7FA" stroke="#00838F" stroke-width="2"/>
+<text x="1192" y="130" font-size="11" fill="#005B63">司机 APP / 消息</text>
+<text x="1420.0" y="163.0" text-anchor="middle" font-size="16" font-weight="700" fill="#005B63">司机端 APP（PRD-APP-005）</text>
+<text x="1420.0" y="184.0" text-anchor="middle" font-size="13" fill="#3B3E3B">P1 四分组(未预约/待入厂/排队中/历史) · P2 详情 · P5 排队详情</text>
+<text x="1420.0" y="203.0" text-anchor="middle" font-size="13" fill="#3B3E3B">D1 到场登记(围栏定位) · D4 扫码绑定/解绑；仅本人任务</text>
+<rect x="1180" y="265" width="480" height="105" rx="12" fill="#E0F7FA" stroke="#00838F" stroke-width="2"/>
+<text x="1192" y="285" font-size="11" fill="#005B63">司机 APP / 消息</text>
+<text x="1420.0" y="308.0" text-anchor="middle" font-size="16" font-weight="700" fill="#005B63">消息推送（DICT-036）</text>
+<text x="1420.0" y="329.0" text-anchor="middle" font-size="13" fill="#3B3E3B">「道口分配通知」→ APP：预约号/排队号/月台/分配道口；改派再次推送（厂</text>
+<text x="1420.0" y="348.0" text-anchor="middle" font-size="13" fill="#3B3E3B">商通道）</text>
+<rect x="1180" y="400" width="480" height="95" rx="12" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="1192" y="420" font-size="11" fill="#1B5E20">工厂/道口现场</text>
+<text x="1420.0" y="447.5" text-anchor="middle" font-size="16" font-weight="700" fill="#1B5E20">道口二维码（R-MD144）</text>
+<text x="1420.0" y="468.5" text-anchor="middle" font-size="13" fill="#3B3E3B">内容=道口唯一标识；扫码校验预约有效·同月台·未占用</text>
+<rect x="1180" y="525" width="480" height="100" rx="12" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="1192" y="545" font-size="11" fill="#1B5E20">工厂/道口现场</text>
+<text x="1420.0" y="575.0" text-anchor="middle" font-size="16" font-weight="700" fill="#1B5E20">工厂电子围栏 / 任务到达节点</text>
+<text x="1420.0" y="596.0" text-anchor="middle" font-size="13" fill="#3B3E3B">任务到达→自动到场(R-TM124/R-APP43)；司机定位在围栏内(D1 人工登记)</text>
+<rect x="1180" y="655" width="480" height="105" rx="12" fill="#E6F4EA" stroke="#009100" stroke-width="2"/>
+<text x="1192" y="675" font-size="11" fill="#006B00">WMS / 签收</text>
+<text x="1420.0" y="698.0" text-anchor="middle" font-size="16" font-weight="700" fill="#006B00">WMS 收货回传 / 回单 / 任务签收</text>
+<text x="1420.0" y="719.0" text-anchor="middle" font-size="13" fill="#3B3E3B">卸货：WMS 收货/回单兜底；签收→自动释放道口并置已完成（APP/Web 签</text>
+<text x="1420.0" y="738.0" text-anchor="middle" font-size="13" fill="#3B3E3B">收）</text>
+<rect x="1740" y="110" width="560" height="115" rx="12" fill="#FFF4E5" stroke="#C8A12B" stroke-width="2"/>
+<text x="1752" y="130" font-size="11" fill="#7A5B00">调度/基地物流</text>
+<text x="2020.0" y="158.0" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5B00">运输任务回写（PRD-TM-004）</text>
+<text x="2020.0" y="179.0" text-anchor="middle" font-size="13" fill="#3B3E3B">任务头/卸货点「入厂预约单号」「预约状态」；车牌变更/任务取消→同步预约(R-TM125)</text>
+<text x="2020.0" y="198.0" text-anchor="middle" font-size="13" fill="#3B3E3B">送达校验：Web 按有效预约（宽松，异常补偿）/ APP 已到场+已入场（R-APP51）</text>
+<rect x="1740" y="255" width="560" height="110" rx="12" fill="#FFEBEE" stroke="#B91919" stroke-width="2"/>
+<text x="1752" y="275" font-size="11" fill="#7A0E0E">异常处理</text>
+<text x="2020.0" y="300.5" text-anchor="middle" font-size="16" font-weight="700" fill="#7A0E0E">运输异常池（PRD-TM-016）</text>
+<text x="2020.0" y="321.5" text-anchor="middle" font-size="13" fill="#3B3E3B">APPT_RELEASE_PENDING（对象=入厂预约）：PC 释放未同步完成写入；重扫/补完成/关</text>
+<text x="2020.0" y="340.5" text-anchor="middle" font-size="13" fill="#3B3E3B">闭→自动闭环</text>
+<rect x="1740" y="395" width="560" height="90" rx="12" fill="#ECEFF1" stroke="#546E7A" stroke-width="2"/>
+<text x="1752" y="415" font-size="11" fill="#37474F">BMS</text>
+<text x="2020.0" y="440.0" text-anchor="middle" font-size="16" font-weight="700" fill="#37474F">BMS 结算（只读）</text>
+<text x="2020.0" y="461.0" text-anchor="middle" font-size="13" fill="#3B3E3B">只读查询预约与到场数据（结算参考）</text>
+<rect x="1740" y="515" width="560" height="95" rx="12" fill="#F3E8FF" stroke="#7C4DFF" stroke-width="2"/>
+<text x="1752" y="535" font-size="11" fill="#4A2A99">承运商</text>
+<text x="2020.0" y="562.5" text-anchor="middle" font-size="16" font-weight="700" fill="#4A2A99">承运商 / 供应商视图</text>
+<text x="2020.0" y="583.5" text-anchor="middle" font-size="13" fill="#3B3E3B">承运商操作员：仅查看本承运商预约与看板/D8（只读）；供应商不可见</text>
+<rect x="1740" y="640" width="560" height="250" rx="12" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
+<text x="1752" y="660" font-size="11" fill="#7A5200">参数/配置</text>
+<text x="2020.0" y="698.5" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5200">关键信息口径</text>
+<text x="2020.0" y="719.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• 一车一预约：同车同时段仅 1 张有效预约（R-TM119）；预约占容量、取消释放</text>
+<text x="2020.0" y="738.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• 道口不锁定：分配道口仅供引导与通知，实际以司机扫码绑定为准（R-TM152）</text>
+<text x="2020.0" y="757.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• 预约/改派不分配紧急道口；紧急道口仅司机到场排队后发现紧急物料时经 D9 切换</text>
+<text x="2020.0" y="776.5" text-anchor="middle" font-size="13" fill="#3B3E3B">  （未绑定→更新分配道口；已绑定→释放原实际道口并绑紧急道口，V1.23）</text>
+<text x="2020.0" y="795.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• 排队号按月台每日独立流水；取消排队仅退队列、不改预约状态（R-TM193）</text>
+<text x="2020.0" y="814.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• 不设爽约状态（V1.22）：超时未到场保持已预约，由调度改约或取消</text>
+<text x="2020.0" y="833.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• 双端送达校验允许不一致：APP 从严、Web 较宽松（用于异常后补偿数据）</text>
+<text x="2020.0" y="852.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• 取货任务自动预约失败不写异常池、不阻断任务同步 SRM（R-TM190）</text>
+<polyline points="490,155 600,155" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="510.0" y="144.0" width="70" height="20" fill="white" opacity="0.92"/>
+<text x="545.0" y="159.0" text-anchor="middle" font-size="12" fill="#3B3E3B">可预约窗口</text>
+<polyline points="490,272 550,272 550,200 600,200" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="497.5" y="261" width="95.0" height="20" fill="white" opacity="0.92"/>
+<text x="545" y="276" text-anchor="middle" font-size="12" fill="#3B3E3B">月台/绑定/容量</text>
+<polyline points="490,392 535,392 535,600 600,600" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="487.5" y="485" width="95.0" height="20" fill="white" opacity="0.92"/>
+<text x="535" y="500" text-anchor="middle" font-size="12" fill="#3B3E3B">道口/紧急/状态</text>
+<polyline points="490,512 528,512 528,790 1100,790 1100,575 1180,575" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="763.75" y="779" width="112.5" height="20" fill="white" opacity="0.92"/>
+<text x="820" y="794" text-anchor="middle" font-size="12" fill="#3B3E3B">电子围栏/需要预约</text>
+<polyline points="490,632 540,632 540,865 600,865" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="507.75" y="749" width="64.5" height="20" fill="white" opacity="0.92"/>
+<text x="540" y="764" text-anchor="middle" font-size="12" fill="#3B3E3B">参数/阈值</text>
+<polyline points="490,765 552,765 552,120 600,120" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="482.75" y="754" width="76.5" height="20" fill="white" opacity="0.92"/>
+<text x="521" y="769" text-anchor="middle" font-size="12" fill="#3B3E3B">任务/需预约</text>
+<polyline points="830,250 830,280" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="830,520 830,550" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="830,665 830,695" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="600,865 585,865 585,180 600,180" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="551.25" y="509" width="53.5" height="20" fill="white" opacity="0.92"/>
+<text x="578" y="524" text-anchor="middle" font-size="12" fill="#3B3E3B">PC 操作</text>
+<polyline points="1060,165 1180,165" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1060.5" y="154.0" width="119.0" height="20" fill="white" opacity="0.92"/>
+<text x="1120.0" y="169.0" text-anchor="middle" font-size="12" fill="#3B3E3B">预约/排队/道口状态</text>
+<polyline points="1180,220 1060,220" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1057.25" y="225" width="125.5" height="20" fill="white" opacity="0.92"/>
+<text x="1120" y="240" text-anchor="middle" font-size="12" fill="#3B3E3B">预约/改约/取消/到场</text>
+<polyline points="1180,205 1105,205 1105,607 1060,607" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1060.75" y="419" width="88.5" height="20" fill="white" opacity="0.92"/>
+<text x="1105" y="434" text-anchor="middle" font-size="12" fill="#3B3E3B">扫码绑定/解绑</text>
+<polyline points="1660,447 1700,447 1700,88 1450,88 1450,110" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1523.0" y="77" width="94" height="20" fill="white" opacity="0.92"/>
+<text x="1570" y="92" text-anchor="middle" font-size="12" fill="#3B3E3B">道口二维码标识</text>
+<polyline points="1420,265 1420,235" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1379.0" y="239" width="82" height="20" fill="white" opacity="0.92"/>
+<text x="1420" y="254" text-anchor="middle" font-size="12" fill="#3B3E3B">道口分配通知</text>
+<polyline points="1180,545 1120,545 1120,462 1060,462" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1051.75" y="484" width="136.5" height="20" fill="white" opacity="0.92"/>
+<text x="1120" y="499" text-anchor="middle" font-size="12" fill="#3B3E3B">到场（围栏/任务到达）</text>
+<polyline points="1180,720 1090,720 1090,255 1000,255 1000,250" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1087.5" y="784" width="95.0" height="20" fill="white" opacity="0.92"/>
+<text x="1135" y="799" text-anchor="middle" font-size="12" fill="#3B3E3B">收货/回单/签收</text>
+<polyline points="1020,110 1020,88 1800,88 1800,110" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1287.75" y="77" width="124.5" height="20" fill="white" opacity="0.92"/>
+<text x="1350" y="92" text-anchor="middle" font-size="12" fill="#3B3E3B">回写：预约单号/状态</text>
+<polyline points="1060,620 1140,620 1140,800 1680,800 1680,310 1740,310" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1243.0" y="789" width="154" height="20" fill="white" opacity="0.92"/>
+<text x="1320" y="804" text-anchor="middle" font-size="12" fill="#3B3E3B">释放未同步完成（异常码）</text>
+<polyline points="1020,110 1020,88 1700,88 1700,440 1740,440" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1670.0" y="194" width="60.0" height="20" fill="white" opacity="0.92"/>
+<text x="1700" y="209" text-anchor="middle" font-size="12" fill="#3B3E3B">BMS 只读</text>
+<polyline points="1020,110 1020,88 1720,88 1720,560 1740,560" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1190.0" y="77" width="70" height="20" fill="white" opacity="0.92"/>
+<text x="1225" y="92" text-anchor="middle" font-size="12" fill="#3B3E3B">承运商只读</text>
+<text x="1200.0" y="1228" text-anchor="middle" font-size="12" fill="#9D9F9D">依据：PRD-TM-014 V1.23（预约工作台）· PRD-APP-005 V1.20（司机端）· PRD-APP-003 V1.30（送达前置）· PRD-TM-004 V1.40（任务联动）· PRD-TM-018 V1.7（道口）· 字典 V1.64（DICT-048~052/036/063）。</text>
+</g></svg>

@@ -265,7 +265,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-019 路段库 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 基础资料-路段库 · V1.10（草稿） · 距离按经纬度自动计算（时速可改） · 实现 P1/P2/P3/P9 + D1~D4，按钮 B01~B18（B13 已废止）与规则 R-MD123~R-MD128、R-MD131、R-MD140~R-MD142 以模拟数据实现，可点击体验</div>
+    <div class="pb-sub">运输管理 TMS · 基础资料-路段库 · V1.12（草稿） · 距离按经纬度自动计算（时速可改） · 分段路线可通过路段配置有序引用路段（R-MD154，被引用不可删除 R-MD128） · 供应商组取货工厂改引工厂主数据（PRD-MD-013） · 实现 P1/P2/P3/P9 + D1~D4，按钮 B01~B18（B13 已废止）与规则 R-MD123~R-MD128、R-MD131、R-MD140~R-MD142 以模拟数据实现，可点击体验</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 路段库列表</button>
@@ -843,10 +843,10 @@ const SUPPLIERS = {
   'S-30007': { name:'武汉长丰汽车零部件有限公司', pickup:'AD-80010' }
 };
 const SUPPLIER_GROUPS = {
-  'SG-001': { name:'金东一厂供应商组', factory:'AD-80003', enabled:true, suppliers:['S-30001','S-30003','S-30007'] },
-  'SG-002': { name:'安亭拼车供应商组', factory:'AD-80001', enabled:true, suppliers:['S-30002','S-30004'] },
-  'SG-003': { name:'金东二厂供应商组', factory:'AD-80004', enabled:true, suppliers:['S-30003','S-30005','S-30006'] },
-  'SG-004': { name:'合肥试运行供应商组', factory:'AD-80007', enabled:false, suppliers:['S-30001','S-30007'] }
+  'SG-001': { name:'金东一厂供应商组', factory:'F-1000', enabled:true, suppliers:['S-30001','S-30003','S-30007'] },
+  'SG-002': { name:'安亭拼车供应商组', factory:'F-4000', enabled:true, suppliers:['S-30002','S-30004'] },
+  'SG-003': { name:'金东二厂供应商组', factory:'F-2000', enabled:true, suppliers:['S-30003','S-30005','S-30006'] },
+  'SG-004': { name:'合肥试运行供应商组', factory:'F-3000', enabled:false, suppliers:['S-30001','S-30007'] }
 };
 
 /* ================= 模拟数据：路段（路段库） ================= */

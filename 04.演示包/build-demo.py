@@ -1037,6 +1037,39 @@ def write_login() -> None:
     (OUT / "index.html").write_text(html, encoding="utf-8")
 
 
+def clean_stale(entries: list[dict]) -> None:
+    """原地清理：删除本次产物之外的文件与空目录，保持输出目录始终可用。"""
+    expected: set[Path] = set()
+    for e in entries:
+        expected.add((OUT / "prototypes" / e["path"]).resolve())
+        if e["_src_md"]:
+            expected.add((OUT / "docs" / e["doc"]).resolve())
+    expected.update([
+        (OUT / "index.html").resolve(),
+        (OUT / "app.html").resolve(),
+        (OUT / "README.txt").resolve(),
+    ])
+    removed = 0
+    for sub in ("prototypes", "docs"):
+        base = OUT / sub
+        if not base.exists():
+            continue
+        for f in sorted(base.rglob("*"), reverse=True):
+            if f.is_file() and f.resolve() not in expected:
+                f.unlink()
+                removed += 1
+        for d in sorted((x for x in base.rglob("*") if x.is_dir()), key=lambda x: len(x.parts), reverse=True):
+            try:
+                d.rmdir()
+            except OSError:
+                pass
+    for f in OUT.iterdir():
+        if f.is_file() and f.resolve() not in expected:
+            f.unlink()
+            removed += 1
+    print(f"[清理] 原地更新完成，移除过期文件 {removed} 个")
+
+
 def main() -> None:
     if not SRC_PRD.exists():
         sys.exit(f"[错误] 未找到源目录：{SRC_PRD}")
@@ -1045,14 +1078,14 @@ def main() -> None:
         sys.exit("[错误] 未发现任何 *-原型.html 文件")
 
     entries = build_entries(htmls, docs)
-    if OUT.exists():
-        print(f"[清理] 删除旧产物：{OUT}")
-        shutil.rmtree(OUT)
-    OUT.mkdir(parents=True)
+    # V1.8：改为「原地覆盖 + 清理过期文件」，不再整目录删除重建——
+    # 避免构建瞬间目录消失导致已打开的 index.html / 浏览器标签出现“无法访问您的文件”。
+    OUT.mkdir(parents=True, exist_ok=True)
     copy_assets(entries)
     write_index(entries)
     write_login()
     write_readme(entries)
+    clean_stale(entries)
     write_zip()
 
     print("")
