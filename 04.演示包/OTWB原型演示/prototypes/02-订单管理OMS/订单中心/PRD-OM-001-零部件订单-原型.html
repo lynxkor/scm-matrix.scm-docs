@@ -303,7 +303,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-OM-001 零部件订单 · 高保真交互原型</div>
-    <div class="pb-sub">订单管理 OMS · 订单中心-零部件订单 · V1.60（草稿） · 订单明细与箱标签明细「件数」更名「数量」 · 明细「箱标签」列更名「箱数」；箱标签明细新增外部订单号/批次号 · 模块更名：订单管理→零部件订单 · P2 基本信息原有两列表单布局 · P3 基本信息/系统信息四列字段卡片 · 运输类型可维护（手工选择/上游按 MD-009 匹配取首条；一期仅三类） · 立即下发 · 承运商由 TMS 匹配 · 收货工厂 + 包装物料关系（PRD-MD-012）· V1.53 发货工厂（调拨单）+ 明细供应商（调拨单按明细行，其他类型表头同步） · 订单明细「箱数」+ 箱标签明细（D7，含外部订单号/批次号）· 主表新增「收货仓库」（选填，仅记录） · P3 明细/箱标签/流程子 Tab · 自送/循环取货-专车/循环取货-拼车（循环配送/分段二期预留） · 原型 P1/P2/P3 + D1~D7 · V1.60 P1 表头「要求到货日期」改为「要求到货时间」（列表展示日期+时间）</div>
+    <div class="pb-sub">订单管理 OMS · 订单中心-零部件订单 · V1.63（草稿） · 批次号归属订单明细（箱标签不再维护批次号） · 订单明细与箱标签明细「件数」更名「数量」 · 明细「箱标签」列更名「箱数」 · 模块更名：订单管理→零部件订单 · P2 基本信息原有两列表单布局 · P3 基本信息/系统信息四列字段卡片 · 运输类型可维护（手工选择/上游按 MD-009 匹配取首条；一期仅三类） · 立即下发 · 承运商由 TMS 匹配 · 收货工厂 + 包装物料关系（PRD-MD-012）· V1.53 发货工厂（调拨单）+ 明细供应商（调拨单按明细行，其他类型表头同步） · 订单明细「箱数」+ 箱标签明细（D7，含外部订单号/批次号）· 主表新增「收货仓库」（选填，仅记录） · P3 明细/箱标签/流程子 Tab · 自送/循环取货-专车/循环取货-拼车（循环配送/分段二期预留） · 原型 P1/P2/P3 + D1~D7 · V1.60 P1 表头「要求到货日期」改为「要求到货时间」（列表展示日期+时间）</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 订单列表</button>
@@ -682,7 +682,7 @@
           <div class="sub-tb-bar">
             <button class="btn sm primary" onclick="lineAdd()">＋ 新增行</button>
             <button class="btn sm" onclick="lineDel()">删除行</button>
-            <span class="hint">选择物料后按收货工厂+物料匹配包装物料关系，带出包装器具/装箱数量；录入数量后自动计算数量/体积/净重/毛重（R-OM07），可手工覆盖；「箱数」列展示该行已关联箱标签数量；按行【查看箱标签】只读打开 D7、【维护】编辑子表；箱标签号订单内唯一、同明细行箱内件数合计≤行数量（R-OM52，不满箱按实际件数）；箱标签明细维护外部订单号与批次号与箱内件数</span>
+            <span class="hint">选择物料后按收货工厂+物料匹配包装物料关系，带出包装器具/装箱数量；录入数量后自动计算数量/体积/净重/毛重（R-OM07），可手工覆盖；「箱数」列展示该行已关联箱标签数量；按行【查看箱标签】只读打开 D7、【维护】编辑子表；箱标签号订单内唯一、同明细行箱内件数合计≤行数量（R-OM52，不满箱按实际件数）；箱标签明细维护外部订单号与箱内件数，批次号在订单明细行维护；明细新增「器具编码/器具数量」，器具编码引用托盘主数据（PRD-MD-014），按箱托比例自动换算（不整除向上取整），缺失可为空、一期不报错（R-OM82）</span>
           </div>
           <div class="sub-tb-wrap">
             <table class="sub-tb">
@@ -694,8 +694,8 @@
                   <th style="width:170px">供应商</th>
                   <th style="width:90px">订单数量</th><th style="width:170px">包装物料关系</th>
                   <th style="width:70px">数量</th><th style="width:95px">包装体积(m³)</th><th style="width:95px">净重(kg)</th><th style="width:95px">毛重(kg)</th>
-                  <th style="width:120px">箱数</th>
-                  <th style="width:130px">外部订单号</th><th style="width:95px">外部订单行号</th>
+                  <th style="width:120px">箱数</th><th style="width:130px">器具编码</th><th style="width:90px">器具数量</th>
+                  <th style="width:120px">批次号</th><th style="width:130px">外部订单号</th><th style="width:95px">外部订单行号</th>
                 </tr>
               </thead>
               <tbody id="line-tbody"></tbody>
@@ -767,7 +767,7 @@
     <div class="modal-h">导入订单 <span class="dlg-tag">B11→D4</span>
       <button class="modal-x" onclick="closeModal('dlg-d4')">✕</button></div>
     <div class="modal-b">
-      <div class="hint" style="margin-bottom:12px">导入模板含「订单」与「订单明细」两个工作表，按 OMS 订单号＋行号关联，明细工作表含箱标签列（多个以分号分隔，导入时拆分为箱标签子表记录；外部订单号/批次号在 D7 箱标签明细中维护）；导入校验同手工新建（含 R-OM52 箱标签唯一与数量校验），校验失败的单据整单不入库（R-OM16）</div>
+      <div class="hint" style="margin-bottom:12px">导入模板含「订单」与「订单明细」两个工作表，按 OMS 订单号＋行号关联，明细工作表含箱标签列（多个以分号分隔，导入时拆分为箱标签子表记录；外部订单号在 D7 箱标签明细中维护；批次号在订单明细行维护（与物料明细相关，选填）；器具编码/器具数量在明细中维护，可空）；导入校验同手工新建（含 R-OM52 箱标签唯一与数量校验），校验失败的单据整单不入库（R-OM16）</div>
       <div class="upload-box" id="d4-box">
         将文件拖到此处，或
         <button class="btn sm" onclick="doImport()">点击上传</button>
@@ -834,13 +834,13 @@
       <div class="sub-tb-bar" style="margin-top:12px" id="d7-bar">
         <button class="btn sm primary" id="d7-add" onclick="tagAdd()">＋ 新增行</button>
         <button class="btn sm" id="d7-del" onclick="tagDel()">删除行</button>
-        <span class="hint">箱标签号由 WMS/标签打印系统生成，扫码或手工输入；箱内件数默认满箱（标准装箱数量），不满箱时调小；外部订单号默认带出明细行值，批次号为供应商生产/来料批次（均选填）；订单内唯一，同明细行箱内件数合计≤行数量（R-OM52）</span>
+        <span class="hint">箱标签号由 WMS/标签打印系统生成，扫码或手工输入；箱内件数默认满箱（标准装箱数量），不满箱时调小；外部订单号默认带出明细行值（选填）；订单内唯一，同明细行箱内件数合计≤行数量（R-OM52）</span>
       </div>
       <div class="sub-tb-wrap">
         <table class="sub-tb" style="min-width:0">
           <thead><tr>
             <th class="c-check"><input type="checkbox" onchange="toggleAll(this,'#tag-tbody')"></th>
-            <th style="width:56px">序号</th><th style="width:200px">箱标签号 *</th><th style="width:90px">箱内件数 *</th><th style="width:170px">外部订单号</th><th style="width:140px">批次号</th><th>备注</th>
+            <th style="width:56px">序号</th><th style="width:200px">箱标签号 *</th><th style="width:90px">箱内件数 *</th><th style="width:170px">外部订单号</th><th>备注</th>
           </tr></thead>
           <tbody id="tag-tbody"></tbody>
         </table>
@@ -945,6 +945,11 @@ const REL = {
   'M-30007': { id:'PR-M30007', name:'纸箱（中）', stdQty:24, volPer:0.036, netPer:0.31,  tare:0.35 }
 };
 /* 物料主数据（PRD-MD-003；不维护规格/净重/包装） */
+const PALLETS = {
+  'PLT-001': { name:'标准托盘 1200×1000', ratio:20 },
+  'PLT-002': { name:'重型托盘 1200×1200', ratio:16 },
+  'PLT-003': { name:'出口托盘 1100×1100', ratio:12 }
+};
 const MATERIALS = {
   'M-30001': { name:'无线蓝牙耳机 X3 Pro', unit:'件' },
   'M-30002': { name:'智能温控柜 800L',     unit:'台' },
@@ -1070,9 +1075,9 @@ let orders = [
     remark:'SRM 推送，含 3 个物料行', creator:'李四', updater:'李四',
     createTime:'2026-11-20 09:12:33', updateTime:'2026-11-21 08:30:00',
     lines:[
-      { no:10, mat:'M-30001', qty:240, pkg:'PKG-002', tags:[{code:'BX-20261120-0001',extNo:'SRM-ASN-2026-118203',batchNo:'B20261120-01',remark:''},{code:'BX-20261120-0002',extNo:'SRM-ASN-2026-118203',batchNo:'B20261120-01',remark:''}], extNo:'SRM-ASN-2026-118203', extLine:'10' },
-      { no:20, mat:'M-30003', qty:48,  pkg:'PKG-002', tags:[{code:'BX-20261120-0003',extNo:'SRM-ASN-2026-118203',batchNo:'B20261120-02',remark:''},{code:'BX-20261120-0004',extNo:'SRM-ASN-2026-118203',batchNo:'B20261120-02',remark:''}], extNo:'SRM-ASN-2026-118203', extLine:'20' },
-      { no:30, mat:'M-30007', qty:600, pkg:'PKG-002', tags:[{code:'BX-20261120-0005',extNo:'SRM-ASN-2026-118203',batchNo:'B20261120-03',remark:''},{code:'BX-20261120-0006',extNo:'SRM-ASN-2026-118203',batchNo:'B20261120-03',remark:''}], extNo:'SRM-ASN-2026-118203', extLine:'30' }
+      { no:10, mat:'M-30001', qty:240, pkg:'PKG-002', pallet:'PLT-001', batchNo:'B20261120-01', tags:[{code:'BX-20261120-0001',extNo:'SRM-ASN-2026-118203',remark:''},{code:'BX-20261120-0002',extNo:'SRM-ASN-2026-118203',remark:''}], extNo:'SRM-ASN-2026-118203', extLine:'10' },
+      { no:20, mat:'M-30003', qty:48,  pkg:'PKG-002', batchNo:'B20261120-02', tags:[{code:'BX-20261120-0003',extNo:'SRM-ASN-2026-118203',remark:''},{code:'BX-20261120-0004',extNo:'SRM-ASN-2026-118203',remark:''}], extNo:'SRM-ASN-2026-118203', extLine:'20' },
+      { no:30, mat:'M-30007', qty:600, pkg:'PKG-002', batchNo:'B20261120-03', tags:[{code:'BX-20261120-0005',extNo:'SRM-ASN-2026-118203',remark:''},{code:'BX-20261120-0006',extNo:'SRM-ASN-2026-118203',remark:''}], extNo:'SRM-ASN-2026-118203', extLine:'30' }
     ] },
   { id:'OM-20261121-0002', poNo:'', extNo:'TWD-PULL-88271', source:'WMS', scene:'零部件', type:'TWD拉动单',
     supp:'S-20001', carr:'CY-10002', from:'AD-80002', to:'AD-80006',
@@ -1082,8 +1087,8 @@ let orders = [
     remark:'产线紧急拉动，优先排车', creator:'王五', updater:'系统(TMS事件)',
     createTime:'2026-11-21 14:05:47', updateTime:'2026-11-24 10:20:11',
     lines:[
-      { no:10, mat:'M-30004', qty:36, pkg:'PKG-001', tags:[{code:'BX-20261121-0001',extNo:'TWD-PULL-88271',batchNo:'B20261121-01',remark:''},{code:'BX-20261121-0002',extNo:'TWD-PULL-88271',batchNo:'B20261121-01',remark:''},{code:'BX-20261121-0003',extNo:'TWD-PULL-88271',batchNo:'B20261121-01',remark:''}], extNo:'TWD-PULL-88271', extLine:'10' },
-      { no:20, mat:'M-30005', qty:90, pkg:'PKG-005', tags:[{code:'BX-20261121-0004',extNo:'TWD-PULL-88271',batchNo:'B20261121-02',remark:''},{code:'BX-20261121-0005',extNo:'TWD-PULL-88271',batchNo:'B20261121-02',remark:''},{code:'BX-20261121-0006',extNo:'TWD-PULL-88271',batchNo:'B20261121-02',remark:''}], extNo:'TWD-PULL-88271', extLine:'20' }
+      { no:10, mat:'M-30004', qty:36, pkg:'PKG-001', batchNo:'B20261121-01', tags:[{code:'BX-20261121-0001',extNo:'TWD-PULL-88271',remark:''},{code:'BX-20261121-0002',extNo:'TWD-PULL-88271',remark:''},{code:'BX-20261121-0003',extNo:'TWD-PULL-88271',remark:''}], extNo:'TWD-PULL-88271', extLine:'10' },
+      { no:20, mat:'M-30005', qty:90, pkg:'PKG-005', batchNo:'B20261121-02', tags:[{code:'BX-20261121-0004',extNo:'TWD-PULL-88271',remark:''},{code:'BX-20261121-0005',extNo:'TWD-PULL-88271',remark:''},{code:'BX-20261121-0006',extNo:'TWD-PULL-88271',remark:''}], extNo:'TWD-PULL-88271', extLine:'20' }
     ] },
   { id:'OM-20261122-0003', poNo:'', extNo:'', source:'手工录入', scene:'零部件', type:'ASN',
     supp:'S-20002', carr:'', from:'AD-80007', to:'AD-80003',
@@ -1558,6 +1563,8 @@ function renderLines(){
     const matOpts = '<option value="">请选择物料</option>' +
       Object.keys(MATERIALS).map(k => `<option value="${k}" ${ln.mat === k ? 'selected' : ''}>${k} ${esc(MATERIALS[k].name)}</option>`).join('');
     const r = relOf(ln.mat);
+    const pal = ln.pallet && PALLETS[ln.pallet] ? PALLETS[ln.pallet] : null;
+    const palQty = pal && pal.ratio > 0 ? Math.ceil(Number(v.pcs) / pal.ratio) : '';
     /* V1.53（R-OM81）：调拨单按明细行维护供应商；其他类型由表头供应商同步、只读 */
     const suppCell = isTransferType(draft.type)
       ? `<select class="sel sm" onchange="onLineSupp(${i}, this.value)"><option value="">请选择供应商</option>` +
@@ -1577,10 +1584,13 @@ function renderLines(){
       <td><input class="txt sm mono cell-num" type="number" min="0" step="0.001" value="${v.net}" onchange="onManual(${i}, 'net', this.value)"></td>
       <td><input class="txt sm mono cell-num" type="number" min="0" step="0.001" value="${v.gross}" onchange="onManual(${i}, 'gross', this.value)"></td>
       <td>${(ln.tags || []).length ? `<span class="mono">${ln.tags.length}</span> 箱 <button class="btn sm" style="height:22px;padding:0 6px" onclick="openTagDlg(${i}, true)">查看箱标签</button> <button class="btn sm" style="height:22px;padding:0 6px" onclick="openTagDlg(${i}, false)">维护</button>` : `<span class="muted mono">0</span> 箱 <button class="btn sm" style="height:22px;padding:0 8px" onclick="openTagDlg(${i}, false)">关联箱标签</button>`}</td>
+      <td><select class="sel sm" onchange="onPallet(${i}, this.value)"><option value="">—</option>${Object.keys(PALLETS).map(k => `<option value="${k}" ${ln.pallet === k ? 'selected' : ''}>${esc(k)} ${esc(PALLETS[k].name)}</option>`).join('')}</select></td>
+      <td><div class="cell-ro cell-num">${palQty === '' ? '—' : palQty}</div></td>
+      <td><input class="txt sm mono" value="${esc(ln.batchNo || '')}" maxlength="50" onchange="onLineField(${i}, 'batchNo', this.value)" placeholder="供应商批次号（选填）"></td>
       <td><input class="txt sm mono" value="${esc(ln.extNo || '')}" onchange="onLineField(${i}, 'extNo', this.value)" placeholder="默认带出主表"></td>
       <td><input class="txt sm mono" value="${esc(ln.extLine || '')}" onchange="onLineField(${i}, 'extLine', this.value)"></td>
     </tr>`;
-  }).join('') || `<tr><td colspan="15" class="empty">暂无明细行，点击【＋ 新增行】维护订单明细</td></tr>`;
+  }).join('') || `<tr><td colspan="18" class="empty">暂无明细行，点击【＋ 新增行】维护订单明细</td></tr>`;
   $('#sec-line-cnt').textContent = `${draft.lines.length} 行`;
   renderTotals();
 }
@@ -1591,9 +1601,10 @@ function renderTotals(){
     `<span>净重 <b>${t.net}</b> kg</span><span>毛重 <b>${t.gross}</b> kg</span>` +
     `<span class="muted" style="margin-left:auto">行合计口径（R-OM07），配载吨位/体积约束依据</span>`;
 }
+function onPallet(i, val){ draft.lines[i].pallet = val; formDirty = true; renderLines(); }
 function nextLineNo(){ return draft.lines.length ? Math.max(...draft.lines.map(l => l.no)) + 10 : 10; }
 function lineAdd(){
-  draft.lines.push({ no: nextLineNo(), mat:'', qty:'', pkg:'', supp: isTransferType($('#f-type').value) ? '' : ($('#f-supp').value || ''), tags:[], extNo: $('#f-extno').value.trim(), extLine:'' });
+  draft.lines.push({ no: nextLineNo(), mat:'', qty:'', pkg:'', supp: isTransferType($('#f-type').value) ? '' : ($('#f-supp').value || ''), tags:[], pallet:'', extNo: $('#f-extno').value.trim(), extLine:'' });
   formDirty = true; renderLines();
   const rows = $$('#line-tbody tr'); if (rows.length) rows[rows.length - 1].scrollIntoView({ block: 'nearest' });
 }
@@ -1626,7 +1637,7 @@ function openTagDlg(i, view){
   if (view && !(ln.tags || []).length) { toast('该明细行尚未关联箱标签', 'warn'); return; }
   tagLineIdx = i; tagViewMode = !!view;
   const std = (relOf(ln.mat) || {}).stdQty || 1;
-  tagDraft = (ln.tags || []).map(t => ({ code: t.code || '', qty: t.qty != null ? t.qty : std, extNo: t.extNo || ln.extNo || '', batchNo: t.batchNo || '', remark: t.remark || '' }));
+  tagDraft = (ln.tags || []).map(t => ({ code: t.code || '', qty: t.qty != null ? t.qty : std, extNo: t.extNo || ln.extNo || '', remark: t.remark || '' }));
   $('#d7-title').textContent = tagViewMode ? '箱标签查看' : '箱标签维护';
   $('#d7-tag').textContent = tagViewMode ? 'B32→D7' : 'B28→D7';
   $('#d7-add').classList.toggle('hidden', tagViewMode);
@@ -1648,9 +1659,8 @@ function renderTagDlg(){
     <td><input class="txt sm mono" value="${esc(t.code)}" ${ro} oninput="tagDraft[${i}].code=this.value" placeholder="扫码/输入箱标签号"></td>
     <td><input class="txt sm mono" type="number" min="1" max="${(relOf(ln.mat)||{}).stdQty||1}" value="${esc(t.qty)}" ${ro} oninput="tagDraft[${i}].qty=this.value" title="默认满箱，不满箱调小"></td>
     <td><input class="txt sm mono" value="${esc(t.extNo || '')}" ${ro} oninput="tagDraft[${i}].extNo=this.value" placeholder="默认明细行外部订单号"></td>
-    <td><input class="txt sm mono" value="${esc(t.batchNo || '')}" ${ro} oninput="tagDraft[${i}].batchNo=this.value" placeholder="供应商批次号（选填）"></td>
     <td><input class="txt sm" value="${esc(t.remark)}" ${ro} oninput="tagDraft[${i}].remark=this.value" placeholder="选填"></td>
-  </tr>`).join('') || `<tr><td colspan="7" class="empty">尚未关联箱标签：点击【新增行】扫码或输入箱标签号</td></tr>`;
+  </tr>`).join('') || `<tr><td colspan="6" class="empty">尚未关联箱标签：点击【新增行】扫码或输入箱标签号</td></tr>`;
   const qsum = tagDraft.reduce((a,t)=>a+Number(t.qty||0),0);
   $('#d7-cnt').innerHTML = `已关联 <b>${tagDraft.length}</b> 个 / 箱内件数 <b>${qsum}</b> / 行数量 <b>${pcs}</b>；箱标签号须在订单内唯一，箱内件数合计≤行数量（R-OM52）${tagViewMode ? '；当前为只读查看模式' : ''}`;
 }
@@ -1661,7 +1671,7 @@ function tagAdd(){
   const used = tagDraft.reduce((a,t)=>a+Number(t.qty||0),0);
   const remain = Math.max(0, pcs - used);
   if (remain <= 0) { toast(`箱内件数合计已达行数量（${pcs}），不可再新增箱标签（R-OM52）`, 'error'); return; }
-  tagDraft.push({ code:'', qty: Math.min(std, remain), extNo: (draft.lines[tagLineIdx] || {}).extNo || '', batchNo:'', remark:'' });
+  tagDraft.push({ code:'', qty: Math.min(std, remain), extNo: (draft.lines[tagLineIdx] || {}).extNo || '', remark:'' });
   renderTagDlg();
   const trs = $$('#tag-tbody tr'); const last = trs[trs.length - 1]; const inp = last && last.querySelector('input.txt'); if (inp) inp.focus();
 }
@@ -1694,7 +1704,7 @@ function saveTagDlg(){
     qsum += q;
   }
   if (qsum > pcs) { toast(`箱内件数合计 ${qsum} 不可大于行数量 ${pcs}（R-OM52）`, 'error'); return; }
-  ln.tags = tagDraft.map(t => ({ code: (t.code || '').trim(), qty: Number(t.qty), extNo: (t.extNo || '').trim(), batchNo: (t.batchNo || '').trim(), remark: (t.remark || '').trim() }));
+  ln.tags = tagDraft.map(t => ({ code: (t.code || '').trim(), qty: Number(t.qty), extNo: (t.extNo || '').trim(), remark: (t.remark || '').trim() }));
   formDirty = true;
   closeModal('dlg-d7'); renderLines();
   toast(`第 ${ln.no} 行箱标签已更新（${ln.tags.length} 个）`, 'success');
@@ -1826,7 +1836,7 @@ function openDetail(id){
   $('#p3-lines').innerHTML = `
     <thead><tr>
       <th>行号</th><th>物料编码</th><th>物料名称</th><th>计量单位</th><th>供应商</th><th>订单数量</th><th>包装代码</th>
-      <th>数量</th><th>包装体积(m³)</th><th>净重(kg)</th><th>毛重(kg)</th><th>箱数</th><th>外部订单号</th><th>外部订单行号</th>
+      <th>数量</th><th>包装体积(m³)</th><th>净重(kg)</th><th>毛重(kg)</th><th>箱数</th><th>器具编码</th><th>器具数量</th><th>批次号</th><th>外部订单号</th><th>外部订单行号</th>
     </tr></thead>
     <tbody>` + o.lines.map(ln => {
       const m = MATERIALS[ln.mat] || {}, r = relOf(ln.mat), v = lineVal(ln);
@@ -1843,6 +1853,9 @@ function openDetail(id){
         <td class="mono cell-num">${esc(v.net)}</td>
         <td class="mono cell-num">${esc(v.gross)}</td>
         <td class="mono">${(ln.tags || []).length ? `${ln.tags.length} 箱 <a href="javascript:;" onclick="p3Tab('tags', ${ln.no})" style="font-size:11px">查看</a>` : '<span class="muted">—</span>'}</td>
+        <td class="mono">${ln.pallet ? esc(ln.pallet) + ' ' + esc((PALLETS[ln.pallet]||{}).name||'') : '—'}</td>
+        <td class="mono cell-num">${ln.pallet && (PALLETS[ln.pallet]||{}).ratio ? Math.ceil(Number(v.pcs)/(PALLETS[ln.pallet].ratio)) : '—'}</td>
+        <td class="mono">${dash(ln.batchNo)}</td>
         <td class="mono">${dash(ln.extNo)}</td>
         <td class="mono">${dash(ln.extLine)}</td>
       </tr>`;
@@ -1900,18 +1913,18 @@ function renderP3Tags(){
   o.lines.forEach(ln => {
     if (p3TagLineNo != null && ln.no !== p3TagLineNo) return;
     const std = (relOf(ln.mat) || {}).stdQty || 1;
-    (ln.tags || []).forEach(t => rows.push({ no: ln.no, mat: ln.mat, pcs: lineVal(ln).pcs, qty: t.qty != null ? t.qty : std, code: t.code, extNo: t.extNo || ln.extNo || '', batchNo: t.batchNo || '', remark: t.remark }));
+    (ln.tags || []).forEach(t => rows.push({ no: ln.no, mat: ln.mat, pcs: lineVal(ln).pcs, qty: t.qty != null ? t.qty : std, code: t.code, extNo: t.extNo || ln.extNo || '', remark: t.remark }));
   });
   $('#p3-tag-cnt').textContent = `（${rows.length} 个）`;
   $('#p3-tag-filter').innerHTML = p3TagLineNo == null ? '' :
     `<div class="hint" style="margin-bottom:8px">仅显示第 <b class="mono">${esc(p3TagLineNo)}</b> 行的箱标签 <button class="btn sm" style="height:22px;padding:0 8px" onclick="p3TagFilter(null)">查看全部</button></div>`;
-  $('#p3-tags').innerHTML = `<thead><tr><th style="width:100px">所属明细行</th><th>物料</th><th style="width:70px">行数量</th><th style="width:80px">箱内件数</th><th>箱标签号</th><th style="width:150px">外部订单号</th><th style="width:120px">批次号</th><th>备注</th><th style="width:60px">操作</th></tr></thead><tbody>` +
+  $('#p3-tags').innerHTML = `<thead><tr><th style="width:100px">所属明细行</th><th>物料</th><th style="width:70px">行数量</th><th style="width:80px">箱内件数</th><th>箱标签号</th><th style="width:150px">外部订单号</th><th>备注</th><th style="width:60px">操作</th></tr></thead><tbody>` +
     (rows.map(t => `<tr><td class="mono">第 ${esc(t.no)} 行</td><td>${esc((MATERIALS[t.mat] || {}).name || t.mat)}</td>
       <td class="mono cell-num">${esc(t.pcs)}</td><td class="mono cell-num"><b>${esc(t.qty)}</b></td><td class="mono">${esc(t.code)}</td>
-      <td class="mono">${esc(t.extNo || '—')}</td><td class="mono">${esc(t.batchNo || '—')}</td>
+      <td class="mono">${esc(t.extNo || '—')}</td>
       <td>${t.remark ? esc(t.remark) : '—'}</td>
       <td><a class="link" href="../../03-运输管理TMS/交付回单/PRD-TM-013-箱标签追溯-原型（二期）.html?label=${encodeURIComponent(t.code)}" target="_blank">追溯</a></td></tr>`).join('') ||
-      '<tr><td colspan="9" class="empty">未关联箱标签</td></tr>') + '</tbody>';
+      '<tr><td colspan="8" class="empty">未关联箱标签</td></tr>') + '</tbody>';
 }
 function p3Edit(){ if (currentDetailId) openForm('edit', currentDetailId); }
 

@@ -232,12 +232,12 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-021 运输需求池 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运输需求池 · V1.9（草稿） · TMS 运输需求统一池化入口（一期仅循环取货-拼车订单入池组单；循环取货-专车与自送发布即按单生成计划、不经池；池内不做合拆与审核，不落独立需求单据） · 覆盖 P1 需求池（默认）/ P2 批次记录 / P3 批次详情 + D1 手动组单；触发方式 DICT-061、未组单原因 DICT-062；R-TM156~R-TM161 以模拟数据实现 · V1.9 P1 新增查询条件（运输类型/挂靠线路/要求到货时间/组单状态）</div>
+    <div class="pb-sub">运输管理 TMS · 运输需求池 · V1.11（草稿） · 一期只做线路与承运商校验、不组单：拼车订单入池校验，通过后按单生成 1 张循环取货-拼车计划并触发自动配载（R-TM157/R-TM188/R-TM189）；组单（到期组单/手动组单/批次记录/批次详情）整体二期预留（R-TM156/R-TM158/R-TM159/R-TM162）；覆盖 P1 需求池校验池（一期）＋ P2 批次记录 / P3 批次详情 / D1 手动组单（二期预留预览）；校验状态 DICT-065、未通过原因 DICT-062（一期线路三值）</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 需求池</button>
-    <button class="ptab" data-k="p2">P2 批次记录</button>
-    <button class="ptab" data-k="p3">P3 批次详情</button>
+    <button class="ptab" data-k="p2">P2 批次记录（二期预留）</button>
+    <button class="ptab" data-k="p3">P3 批次详情（二期预留）</button>
   </div>
 </div>
 
@@ -346,14 +346,14 @@
     <div class="topbar">
       <div class="page-head">
         <span class="page-title">运输需求池</span>
-        <span class="page-sub">运输管理 / 运输需求池 · 待组单需求池（默认）、组单批次执行记录与逐单判定明细（R-TM156~R-TM161）</span>
+        <span class="page-sub">运输管理 / 运输需求池 · 一期校验池（线路校验＋承运商校验，通过后按单生成计划、不组单，R-TM157/R-TM188/R-TM189）；组单能力二期预留</span>
       </div>
       <div class="user-chip"><div class="ava">赵</div>调度 · 赵调度</div>
     </div>
 
     <div class="content">
 
-      <!-- ═══════════ P1 需求池（默认） ═══════════ -->
+      <!-- ═══════════ P1 需求池（默认，一期校验池） ═══════════ -->
       <section id="screen-p1">
         <div class="card">
           <div class="card-b">
@@ -368,8 +368,8 @@
                   <span class="muted">~</span>
                   <input class="txt" type="datetime-local" id="p1-q-drop-end" style="min-width:0">
                 </div></div>
-              <div class="qitem"><div class="qlabel">组单状态</div>
-                <select class="sel" id="p1-q-state"><option>全部</option><option>待组单</option><option>未组单</option></select></div>
+              <div class="qitem"><div class="qlabel">校验状态</div>
+                <select class="sel" id="p1-q-state"><option>全部</option><option>待校验</option><option>校验通过</option><option>校验不通过</option></select></div>
               <div class="qact" style="margin-top:8px">
                 <button class="btn primary" onclick="renderPending()">查 询</button>
                 <button class="btn" onclick="resetPendingQuery()">重 置</button>
@@ -379,21 +379,22 @@
         </div>
 
         <div class="card">
-          <div class="card-h">需求池 <span class="muted" style="font-weight:400;font-size:11px">P1 默认主界面 · 当前候选池：待组单（等待组单执行）／未组单（无匹配路线）；候选订单撤销发布即移出（R-TM157）</span></div>
+          <div class="card-h">需求池（校验池） <span class="muted" style="font-weight:400;font-size:11px">P1 默认主界面（一期）· 拼车订单入池即校验：线路校验＋承运商校验；通过→按单生成 1 张循环计划（关联计划号）并触发自动配载（R-TM188）；不通过→留池显示原因、写异常、支持重新校验（R-TM189）；一期不组单</span></div>
           <div class="toolbar">
-            <button class="btn primary" onclick="openManual('checked')">按勾选组单</button>
-            <button class="btn" onclick="openManual('all')">全部未组单</button>
+            <button class="btn primary" onclick="revalidateBatch()">批量重新校验</button>
+            <button class="btn" onclick="tbExport()">导 出</button>
             <span class="sep"></span>
-            <span class="hint" style="margin:0">勾选同批次键订单发起手动组单（跨批次键提示分批执行）；「组单截止时点」＝批次内最早要求提货时间−240 分钟（R-TM158）</span>
+            <span class="hint" style="margin:0">勾选待校验/校验不通过订单批量重新校验（B11）；重新校验按「先线路、后承运商」重跑，通过后按单生成计划、关联异常自动闭环（PRD-TM-016 R-TM144）</span>
           </div>
           <div class="tbl-wrap">
-            <table class="stripe sticky-act" style="min-width:1520px">
+            <table class="stripe sticky-act" style="min-width:1780px">
               <thead>
                 <tr>
                   <th class="c-check"><input type="checkbox" id="ck-all-p"></th>
                   <th>订单号</th><th>运输类型</th><th>收货工厂/仓库</th><th>挂靠路线</th>
                   <th>供应商</th><th>取货地址</th><th>要求提货</th><th>要求到货</th>
-                  <th>组单截止时点</th><th>组单状态</th><th>关联异常</th><th style="width:110px">操作</th>
+                  <th>校验状态</th><th>承运商</th><th>校验时间</th><th>校验未通过原因</th>
+                  <th>关联异常</th><th>关联计划号</th><th style="width:110px">操作</th>
                 </tr>
               </thead>
               <tbody id="p1-tbody"></tbody>
@@ -412,12 +413,13 @@
         </div>
 
         <div class="note-strip">
-          <b>演示导引：</b>①「未组单」订单（0110）未匹配到循环取货路线，不进入候选集、逐单写异常池 LOOP_GROUP_FAIL，需先到路线主数据维护匹配条件（R-TM157）；②勾选 0115（要求到货与批次簇相差 140 分钟、超出容差 120）发起手动组单——不覆盖容差时仍未组单，勾选「临时覆盖到货容差」输入 ≥141 后已组单（R-TM159，仅本次生效并留痕）；③勾选 0097 组单始终不已组单——供应商 S-20005 不在路线 RT-021 绑定的供应商组 SG-002 内，硬条件不放宽，需先维护供应商组。
+          <b>演示导引（一期）：</b>①入池即校验——0118 线路＋承运商校验通过，按单生成 1 张循环取货-拼车计划 TP-20261206-0118（1 段、1 个取货停靠点），生成后触发自动配载（PRD-TM-003 R-TM131）；②校验不通过留池——0115 未匹配承运商（CARR_MISSING，对象=OMS 订单，不阻断）；0112 供应商不在供应商组内、0108 运输类型与路线不符、0110 未匹配循环取货路线（均 LOOP_GROUP_FAIL，对象=OMS 订单）；③重新校验——演示中 0110（视为路线主数据已维护）点击【重新校验】→校验通过生成 TP-20261206-0110、关联异常自动闭环（R-TM189/R-TM144）；其余未维护的订单重新校验仍不通过，异常去重累计次数（R-TM141）；④P2/P3/D1 为二期预留（组单启用后生效），一期不展示手动组单入口。
         </div>
       </section>
 
-      <!-- ═══════════ P2 批次记录 ═══════════ -->
+      <!-- ═══════════ P2 批次记录（二期预留） ═══════════ -->
       <section id="screen-p2" class="hidden">
+        <div class="note-strip" style="background:#fff7e6;border-color:#f5c26b"><b>二期预留（组单启用后生效，一期不启用）：</b>以下批次记录、批次详情与手动组单为二期组单能力预览；一期需求池只做线路与承运商校验并按单生成计划（见 P1）。</div>
         <div class="card">
           <div class="card-b">
             <div class="qgrid">
@@ -448,10 +450,9 @@
         <div class="card">
           <div class="card-h">组单批次记录 <span class="muted" style="font-weight:400;font-size:11px">P2 页签 · 每次组单生成一条批次记录，参与订单逐单留痕判定结果（R-TM156）</span></div>
           <div class="toolbar">
-            <button class="btn primary" onclick="openManual('all')">手动组单</button>
             <button class="btn" onclick="tbExport()">导 出</button>
             <span class="sep"></span>
-            <span class="hint" style="margin:0">点击批次号查看详情；异常数跳转运输异常池并按批次过滤；批次记录仅系统写入，不提供新增/修改/删除</span>
+            <span class="hint" style="margin:0">二期预留：点击批次号查看详情；异常数跳转运输异常池并按批次过滤；批次记录仅系统写入，不提供新增/修改/删除</span>
           </div>
           <div class="tbl-wrap">
             <table class="stripe sticky-act" style="min-width:1560px">
@@ -479,17 +480,17 @@
         </div>
 
         <div class="note-strip">
-          <b>演示导引：</b>①R-TM158 三类触发——「到期组单」于组单截止时点（最早要求提货时间−`TM_LOOP_GROUP_LEAD_MIN`，默认 240 分钟）自动执行；「立即下发」发布即组、不等待后续订单（R-TM130）；「手动组单」见 D1；②R-TM156 逐单留痕——批次 LB-20261206-0002 详情可见 5 张候选订单中 3 张已组单、2 张未组单及各自原因（DICT-062）；③R-TM160 异常联动——未组单订单逐单写异常池 LOOP_GROUP_FAIL（对象=OMS 订单），已组单后自动闭环（LB-20261206-0004 容差覆盖组入 0092 后，EX-20261206-0011 已自动闭环）；④R-TM159 硬条件不放宽——供应商不在路线供应商组内的订单（0097）手动组单也不会已组单；⑤入池范围——一期仅循环取货-拼车入池；循环取货-专车与自送发布即按单生成计划、不进入需求池（R-TM157）。
+          <b>演示导引（二期预留预览）：</b>①R-TM158 三类触发——「到期组单」于组单截止时点（最早要求提货时间−`TM_LOOP_GROUP_LEAD_MIN`，默认 240 分钟）自动执行；「立即下发」发布即组、不等待后续订单（R-TM130）；「手动组单」见 D1；②R-TM156 逐单留痕——批次 LB-20261206-0002 详情可见 5 张候选订单中 3 张已组单、2 张未组单及各自原因（DICT-062）；③R-TM160 异常联动——未组单订单逐单写异常池 LOOP_GROUP_FAIL（对象=OMS 订单），已组单后自动闭环（LB-20261206-0004 容差覆盖组入 0092 后，EX-20261206-0011 已自动闭环）；④R-TM159 硬条件不放宽——供应商不在路线供应商组内的订单（0097）手动组单也不会已组单；⑤一期不组单：需求池 P1 只做线路与承运商校验，通过后按单生成计划（R-TM157/R-TM188）。
         </div>
       </section>
 
-      <!-- ═══════════ P3 批次详情 ═══════════ -->
+      <!-- ═══════════ P3 批次详情（二期预留） ═══════════ -->
       <section id="screen-p3" class="hidden">
+        <div class="note-strip" style="background:#fff7e6;border-color:#f5c26b"><b>二期预留（组单启用后生效，一期不启用）：</b>批次详情为二期组单能力预览，一期不启用。</div>
         <div class="p3-head">
           <span class="ttl" id="p3-title">批次详情</span>
           <span id="p3-status"></span>
           <div class="acts">
-            <button class="btn primary" onclick="openManual('all')">手动组单</button>
             <button class="btn" onclick="switchScreen('p2')">返回</button>
           </div>
         </div>
@@ -584,6 +585,7 @@ const TRIGGER_CLS = { '到期组单':'gray', '立即下发':'blue', '手动组�
 const TYPE_CLS = { '循环取货-拼车':'yellow' };
 const LEVEL_CLS = { '严重':'red', '警告':'yellow', '提示':'gray' };
 const STATUS_CLS = { '待处理':'yellow', '处理中':'blue', '已处理':'green', '已忽略':'gray' };
+const STATE_CLS = { '待校验':'yellow', '校验通过':'green', '校验不通过':'red' };
 /* 未组单原因（DICT-062，固定枚举） */
 const REASONS = {
   WINDOW_TOLERANCE:  '到货时间超容差',
@@ -618,7 +620,24 @@ let exceptions = [
   { id:'EX-20261205-0089', code:'LOOP_GROUP_FAIL', order:'OM-20261205-0086', batch:'LB-20261205-0031',
     level:'警告', times:1, status:'已处理',
     desc:'订单供应商 S-20005 不在路线 RT-021 绑定的供应商组 SG-002 内，无法组单',
-    closeNote:'供应商组维护后手动组单成功，异常闭环' }
+    closeNote:'供应商组维护后手动组单成功，异常闭环' },
+  /* 一期校验池异常（对象=OMS 订单，不阻断） */
+  { id:'EX-20261206-0021', code:'CARR_MISSING', order:'OM-20261206-0115', batch:'',
+    level:'警告', times:1, status:'待处理',
+    desc:'承运商校验未通过：未匹配承运商分配规则',
+    closeNote:'' },
+  { id:'EX-20261206-0022', code:'LOOP_GROUP_FAIL', order:'OM-20261206-0112', batch:'',
+    level:'警告', times:1, status:'待处理',
+    desc:'线路校验未通过：供应商不在路线绑定的供应商组 SG-002 内',
+    closeNote:'' },
+  { id:'EX-20261206-0023', code:'LOOP_GROUP_FAIL', order:'OM-20261206-0110', batch:'',
+    level:'警告', times:1, status:'待处理',
+    desc:'线路校验未通过：未匹配到循环取货路线',
+    closeNote:'' },
+  { id:'EX-20261206-0024', code:'LOOP_GROUP_FAIL', order:'OM-20261206-0108', batch:'',
+    level:'警告', times:1, status:'待处理',
+    desc:'线路校验未通过：运输类型与路线不符',
+    closeNote:'' }
 ];
 
 /* ================= 模拟批次记录（R-TM156 逐单留痕） ================= */
@@ -663,28 +682,34 @@ let records = [
     ] }
 ];
 
-/* ================= 模拟需求池订单（P3 候选池） ================= */
+/* ================= 模拟需求池校验池订单（一期：线路＋承运商校验） ================= */
 let pending = [
-  { no:'OM-20261205-0097', type:'循环取货-拼车', factory:'零跑汽车（钱塘工厂）', route:'RT-021',
-    supplier:'S-20005 广州晟达电子有限公司', addr:'广州市黄埔区科丰路 31 号',
-    pick:'12-07 09:00', drop:'12-07 18:00', cutoff:'12-07 05:00', state:'待组单',
-    exc:'EX-20261206-0012', hard:true, needOverride:false, gap:0 },
-  { no:'OM-20261206-0105', type:'循环取货-拼车', factory:'零跑汽车（钱塘工厂）', route:'RT-021',
+  { no:'OM-20261206-0118', type:'循环取货-拼车', factory:'零跑汽车（钱塘工厂）', route:'RT-021',
     supplier:'S-20001 上海联创供应链有限公司', addr:'上海市嘉定区兴邦路 55 号',
-    pick:'12-07 08:00', drop:'12-07 16:30', cutoff:'12-07 04:00', state:'待组单',
-    exc:'', hard:false, needOverride:false, gap:0 },
-  { no:'OM-20261206-0110', type:'循环取货-拼车', factory:'零跑汽车（钱塘工厂）', route:'',
-    supplier:'S-20004 广州启润零部件有限公司', addr:'广州市黄埔区开源大道 3 号',
-    pick:'12-08 09:00', drop:'12-08 18:00', cutoff:'—', state:'未组单',
-    exc:'EX-20261206-0015', hard:false, needOverride:false, gap:0 },
-  { no:'OM-20261206-0112', type:'循环取货-拼车', factory:'零跑汽车（钱塘工厂）', route:'RT-021',
-    supplier:'S-20003 北京中科华立电子有限公司', addr:'北京市大兴区亦庄科创十二街 8 号',
-    pick:'12-07 11:00', drop:'12-07 19:00', cutoff:'12-07 07:00', state:'待组单',
-    exc:'', hard:false, needOverride:false, gap:0 },
+    pick:'12-07 08:00', drop:'12-07 16:30', state:'校验通过', carrier:'CY-10002 安吉物流',
+    time:'2026-12-06 09:12:08', reason:'', reasonCode:'', exc:'', excCode:'', plan:'TP-20261206-0118', fixable:false },
   { no:'OM-20261206-0115', type:'循环取货-拼车', factory:'零跑汽车（钱塘工厂）', route:'RT-021',
     supplier:'S-20001 上海联创供应链有限公司', addr:'上海市嘉定区兴邦路 55 号',
-    pick:'12-07 09:40', drop:'12-07 20:20', cutoff:'12-07 05:40', state:'待组单',
-    exc:'', hard:false, needOverride:true, gap:140 }
+    pick:'12-07 09:40', drop:'12-07 18:20', state:'校验不通过', carrier:'',
+    time:'2026-12-06 09:14:22', reason:'未匹配承运商', reasonCode:'CARR_MISSING', exc:'EX-20261206-0021', excCode:'CARR_MISSING', plan:'', fixable:false },
+  { no:'OM-20261206-0112', type:'循环取货-拼车', factory:'零跑汽车（钱塘工厂）', route:'',
+    supplier:'S-20003 北京中科华立电子有限公司', addr:'北京市大兴区亦庄科创十二街 8 号',
+    pick:'12-07 11:00', drop:'12-07 19:00', state:'校验不通过', carrier:'',
+    time:'2026-12-06 09:15:03', reason:'供应商不在供应商组内', reasonCode:'SUPP_NOT_IN_GROUP', exc:'EX-20261206-0022', excCode:'LOOP_GROUP_FAIL', plan:'', fixable:false },
+  { no:'OM-20261206-0110', type:'循环取货-拼车', factory:'零跑汽车（钱塘工厂）', route:'',
+    supplier:'S-20004 广州启润零部件有限公司', addr:'广州市黄埔区开源大道 3 号',
+    pick:'12-08 09:00', drop:'12-08 18:00', state:'校验不通过', carrier:'',
+    time:'2026-12-06 09:16:40', reason:'未匹配循环取货路线', reasonCode:'NO_ROUTE', exc:'EX-20261206-0023', excCode:'LOOP_GROUP_FAIL', plan:'', fixable:true,
+    fix:{ route:'RT-021', carrier:'CY-10008 宏图物流', plan:'TP-20261206-0110' } },
+  { no:'OM-20261206-0108', type:'循环取货-拼车', factory:'零跑汽车（钱塘工厂）', route:'',
+    supplier:'S-20002 苏州恒远精密制造有限公司', addr:'苏州市工业园区星塘街 8 号',
+    pick:'12-07 10:00', drop:'12-07 17:00', state:'校验不通过', carrier:'',
+    time:'2026-12-06 09:17:11', reason:'运输类型与路线不符', reasonCode:'TYPE_MISMATCH', exc:'EX-20261206-0024', excCode:'LOOP_GROUP_FAIL', plan:'', fixable:false },
+  { no:'OM-20261206-0105', type:'循环取货-拼车', factory:'零跑汽车（钱塘工厂）', route:'',
+    supplier:'S-20001 上海联创供应链有限公司', addr:'上海市嘉定区兴邦路 55 号',
+    pick:'12-07 08:00', drop:'12-07 16:30', state:'待校验', carrier:'',
+    time:'—', reason:'', reasonCode:'', exc:'', excCode:'', plan:'', fixable:true,
+    fix:{ route:'RT-021', carrier:'CY-10002 安吉物流', plan:'TP-20261206-0105' } }
 ];
 
 /* ================= 状态 ================= */
@@ -757,7 +782,7 @@ function jumpPlan(){
   setTimeout(() => navTo('PRD-TM-002-运输计划-原型.html'), 400);
 }
 function jumpExc(batch){
-  toast(`跳转运输异常池并按批次 ${batch} 过滤（PRD-TM-016）…`, 'info');
+  toast(`跳转运输异常池并按订单/批次过滤（PRD-TM-016）…`, 'info');
   setTimeout(() => navTo('PRD-TM-016-运输异常池-原型.html'), 400);
 }
 
@@ -820,7 +845,7 @@ function openDetail(batch){
   switchScreen('p3');
 }
 
-/* ================= P1 需求池 ================= */
+/* ================= P1 需求池（一期校验池） ================= */
 function pendingDropIso(o){ return '2026-' + String(o.drop || '').replace(' ', 'T'); }
 function filteredPending(){
   const type = $('#p1-q-type').value;
@@ -846,9 +871,12 @@ function resetPendingQuery(){
 }
 function renderPending(){
   const list = filteredPending();
-  $('#p1-tbody').innerHTML = list.map(o => `
+  $('#p1-tbody').innerHTML = list.map(o => {
+    const canRevalidate = o.state !== '校验通过';
+    const carrierCell = o.carrier ? esc(o.carrier) : (o.reasonCode === 'CARR_MISSING' ? '<span class="bad">未匹配承运商</span>' : '<span class="muted">—</span>');
+    return `
     <tr class="${selP.has(o.no) ? 'selected' : ''}">
-      <td class="c-check"><input type="checkbox" class="row-check" ${selP.has(o.no) ? 'checked' : ''} onchange="rowSelP('${esc(o.no)}', this.checked)"></td>
+      <td class="c-check"><input type="checkbox" class="row-check" ${canRevalidate ? '' : 'disabled'} ${selP.has(o.no) ? 'checked' : ''} onchange="rowSelP('${esc(o.no)}', this.checked)"></td>
       <td class="mono">${esc(o.no)}</td>
       <td><span class="status ${TYPE_CLS[o.type]}">${esc(o.type)}</span></td>
       <td>${esc(o.factory)}</td>
@@ -857,22 +885,67 @@ function renderPending(){
       <td>${esc(o.addr)}</td>
       <td class="mono">${esc(o.pick)}</td>
       <td class="mono">${esc(o.drop)}</td>
-      <td class="mono">${esc(o.cutoff)}</td>
-      <td>${o.state === '待组单' ? '<span class="status green">待组单</span>' : '<span class="status yellow">未组单</span>'}</td>
+      <td><span class="status ${STATE_CLS[o.state] || 'gray'}">${esc(o.state)}</span></td>
+      <td>${carrierCell}</td>
+      <td class="mono" style="white-space:nowrap">${esc(o.time || '—')}</td>
+      <td style="max-width:200px">${o.reason ? esc(o.reason) : '—'}</td>
       <td class="mono">${o.exc ? `<a class="link" href="javascript:void(0)" onclick="jumpExc('')">${esc(o.exc)}</a>` : '—'}</td>
-      <td class="c-act"><button class="act" onclick="openManual('one','${esc(o.no)}')">手动组单</button></td>
-    </tr>`).join('') || `<tr><td colspan="13" class="empty">当前池内无需求</td></tr>`;
+      <td class="mono">${o.plan ? `<a class="link" href="javascript:void(0)" onclick="jumpPlan()">${esc(o.plan)}</a>` : '<span class="muted">—</span>'}</td>
+      <td class="c-act">${canRevalidate ? `<button class="act" onclick="revalidateOne('${esc(o.no)}')">重新校验</button>` : '<span class="muted">—</span>'}</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="16" class="empty">当前池内无需求</td></tr>`;
   $('#p1-count').textContent = list.length;
   $('#p1-selcount').textContent = selP.size;
-  $('#m-checked-n') && ($('#m-checked-n').textContent = selP.size);
 }
 function rowSelP(no, on){ on ? selP.add(no) : selP.delete(no); renderPending(); }
 $('#ck-all-p').addEventListener('change', e => {
-  const list = filteredPending();
+  const list = filteredPending().filter(o => o.state !== '校验通过');
   if (e.target.checked) list.forEach(o => selP.add(o.no));
   else list.forEach(o => selP.delete(o.no));
   renderPending();
 });
+
+/* ================= 重新校验（R-TM189，一期） ================= */
+function revalidateOrders(nos){
+  const targets = pending.filter(o => nos.includes(o.no) && o.state !== '校验通过');
+  if (!targets.length) { toast('当前无待校验订单（仅待校验/校验不通过订单可重新校验）', 'warn'); return; }
+  const fixed = [];
+  targets.forEach(o => {
+    o.time = now();
+    if (o.fixable) {
+      const fx = o.fix || {};
+      if (fx.route) o.route = fx.route;
+      o.carrier = fx.carrier || 'CY-10002 安吉物流';
+      o.plan = fx.plan || ('TP-20261206-' + String(100 + pending.length).padStart(4, '0'));
+      o.state = '校验通过';
+      o.reason = ''; o.reasonCode = '';
+      if (o.exc) {
+        const ex = exceptions.find(x => x.id === o.exc);
+        if (ex) {
+          ex.status = '已处理';
+          ex.closeNote = `需求池重新校验通过后系统自动闭环（R-TM144/R-TM189）`;
+        }
+        o.exc = ''; o.excCode = '';
+      }
+      fixed.push(o);
+    } else {
+      const ex = exceptions.find(x => x.id === o.exc);
+      if (ex) ex.times++;
+    }
+  });
+  selP.clear();
+  renderPending();
+  if (fixed.length) {
+    toast(`重新校验完成：${fixed.length} 张校验通过并按单生成计划（${fixed.map(o => o.plan).join('、')}），${targets.length - fixed.length} 张仍未通过；关联异常自动闭环（R-TM189）`, 'success');
+  } else {
+    toast(`重新校验未通过：${targets.length} 张订单仍未通过，未通过原因已刷新，关联异常累计次数（R-TM141）`, 'warn');
+  }
+}
+function revalidateOne(no){ revalidateOrders([no]); }
+function revalidateBatch(){
+  if (!selP.size) { toast('请先勾选待校验订单', 'warn'); return; }
+  revalidateOrders(Array.from(selP));
+}
 
 /* ================= D1 手动组单 ================= */
 function openManual(scope, one){
@@ -951,7 +1024,7 @@ function confirmManual(){
 
 /* ================= 导出 ================= */
 function tbExport(){
-  toast('已创建导出任务（含批次清单与逐单判定明细，导出留痕 R-TM161）', 'success');
+  toast('已创建导出任务（含校验池清单、校验结果、未通过原因、关联异常与关联计划号，导出留痕 R-TM161）', 'success');
 }
 
 /* ================= 顶部页签切换 ================= */

@@ -113,7 +113,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-007 系统参数配置 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 系统设置-系统参数配置 · V1.14（草稿） · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 系统设置-系统参数配置 · V1.17（草稿） · 模拟数据</div>
   </div>
   <div class="pb-role">当前角色
     <select id="role-sel" onchange="switchRole(this.value)">
@@ -133,7 +133,7 @@
     </div>
 
     <div class="stats">
-      <div class="stat"><div class="n" id="st-total">26</div><div class="l">参数总数</div><div class="d">5 个分组 · 首批 26 项</div></div>
+      <div class="stat"><div class="n" id="st-total">29</div><div class="l">参数总数</div><div class="d">5 个分组 · 首批 29 项</div></div>
       <div class="stat"><div class="n" id="st-changed">0</div><div class="l">已调整</div><div class="d">当前值≠默认值</div></div>
       <div class="stat"><div class="n" id="st-last" style="font-size:15px;line-height:1.6">—</div><div class="l">最近变更</div><div class="d" id="st-last-by">—</div></div>
     </div>
@@ -181,7 +181,7 @@
       <b>演示说明：</b>①参数由系统预置，不支持新增/删除；当前值与默认值不一致时展示「已调整」；
       ②【编辑】按数据类型渲染控件并校验取值范围，变更原因必填；策略开关停用、未命中处理切「进异常池」会二次确认；
       ③【恢复默认】仅对已调整参数开放，默认值不可编辑；【变更历史】只读；
-      ④演示数据：运力池自动刷新间隔=60 秒、GPS 信号异常阈值=3 小时为已调整项，可体验恢复默认；
+      ④演示数据：运力池自动刷新间隔=60 秒、GPS 信号异常阈值=3 小时为已调整项，可体验恢复默认；入厂协同「取货任务自动入厂预约」为多选工厂清单（默认空=全部工厂关闭），可在 D1 多选启用工厂；
       ⑤右上角切换角色可演示权限：策略管理员仅可编辑「计划与策略」组，调度主管只读，调度员不可见本菜单。
     </div>
   </section>
@@ -256,83 +256,93 @@ let CURRENT_ROLE='系统管理员';
 const GROUP_ORDER=['计划与策略','配载与装载','运力监控','在途跟踪','入厂协同'];
 const params=[
   {code:'TM_ROUTE_MATCH_ENABLED',name:'路线匹配策略开关',summary:'路线匹配总开关；停用后新计划不做任何匹配',group:'计划与策略',type:'开关',value:'启用',def:'启用',
-   options:['启用','停用'],effect:'新计划生效',source:'PRD-TM-005 ',range:'启用/停用',unit:'',
-   impact:'停用后新生成运输计划不执行任何路线匹配，路线留空并按「未命中处理」参数执行；历史计划不回刷。'},
-  {code:'TM_ROUTE_BUILTIN_ENABLED',name:'内置自动匹配开关',summary:'仅控制算法兜底层，不影响显式规则',group:'计划与策略',type:'开关',value:'启用',def:'启用',
-   options:['启用','停用'],effect:'新计划生效',source:'PRD-TM-005 ',range:'启用/停用',unit:'',
-   impact:'仅控制第②层内置自动匹配（发货/收货地址精确→区域兜底）；显式规则与未命中处理不受影响。'},
+   options:['启用','停用'],effect:'新计划生效',source:'PRD-TM-007 R-TM72',range:'启用/停用',unit:'',
+   impact:'停用后新生成运输计划不执行任何路线匹配，路线留空并按未命中处理参数执行；历史计划不回刷。'},
   {code:'TM_ROUTE_MISS_HANDLING',name:'未命中处理',summary:'匹配不到路线时：留空放行或进异常池',group:'计划与策略',type:'枚举',value:'留空放行',def:'留空放行',
-   options:['留空放行','进异常池'],effect:'新计划生效',source:'PRD-TM-005 ',range:'留空放行/进异常池',unit:'',
-   impact:'留空放行=路线留空、不进异常池、不阻断配载；进异常池=生成「路线未匹配」异常，处理闭环后方可配载。'},
+   options:['留空放行','进异常池'],effect:'新计划生效',source:'PRD-TM-010 R-MD134、PRD-TM-016',range:'留空放行/进异常池',unit:'',
+   impact:'留空放行=路线留空、不进异常池、不阻断配载；进异常池=写入运输异常池（ROUTE_MISSING），处理闭环后方可配载。'},
   {code:'TM_ROUTE_MATCH_NOTE',name:'路线匹配配置说明',summary:'记录参数调整背景，不参与计算',group:'计划与策略',type:'文本',value:'',def:'',
-   options:[],effect:'即时生效',source:'PRD-TM-005 ',range:'≤200 字',unit:'',maxlen:200,
+   options:[],effect:'即时生效',source:'PRD-TM-007 R-TM72',range:'≤200 字',unit:'',maxlen:200,
    impact:'仅记录参数调整背景，不参与匹配计算。'},
   {code:'TM_PLAN_RETRY_TIMES',name:'计划生成失败自动重试次数',summary:'OMS 推单后生成失败时自动重试几次',group:'计划与策略',type:'整数',value:'3',def:'3',
-   options:[],effect:'即时生效',source:'PRD-TM-002 Q05',range:'0~10；0=不自动重试',unit:'次',min:0,max:10,
+   options:[],effect:'即时生效',source:'PRD-TM-002 Q05/R-TM22',range:'0~10；0=不自动重试',unit:'次',min:0,max:10,
    impact:'控制 OMS 推送成功后 TMS 生成计划失败时的自动重试次数；0 时仅保留手动【重推】。'},
   {code:'TM_PLAN_RETRY_INTERVALS',name:'计划生成失败重试间隔',summary:'每次重试前等待的分钟数',group:'计划与策略',type:'文本',value:'1/5/15',def:'1/5/15',
-   options:[],effect:'即时生效',source:'PRD-TM-002 Q05',range:'斜杠分隔正整数，单位分钟，1~120/段，最多 10 段',unit:'',maxlen:60,
-   impact:'按重试序号取间隔；段数少于重试次数时按最后一段重复。保存后新发生的失败按新间隔执行，已在等待的重试不重排。'},
-  {code:'TM_SPLIT_ENABLED',name:'自动拆段开关',summary:'分段计划是否自动拆段（二期预留）',group:'计划与策略',type:'开关',value:'启用',def:'启用',
-   options:['启用','停用'],effect:'新计划生效',source:'PRD-TM-002 R-TM79',range:'启用/停用',unit:'',
+   options:[],effect:'即时生效',source:'PRD-TM-002 Q05',range:'斜杠分隔正整数，单位分钟，单值 1~120，最多 10 段；段数少于重试次数时按最后一段重复',unit:'',maxlen:60,
+   impact:'按重试序号取间隔；保存后新发生的失败按新间隔执行，已在等待的重试不重排。'},
+  {code:'TM_SPLIT_ENABLED',name:'自动拆段开关',summary:'运输类型=分段时是否自动拆段（二期预留）',group:'计划与策略',type:'开关',value:'启用',def:'启用',
+   options:['启用','停用'],effect:'新计划生效',source:'PRD-TM-002 R-TM79/R-TM83',range:'启用/停用',unit:'',
    impact:'停用后分段计划不自动拆段，整单转异常池由人工拆段（二期预留）；自送/循环取货-专车/循环取货-拼车不受影响。'},
-  {code:'TM_SPLIT_STRATEGY',name:'拆段策略',summary:'多条路径可选时按最少段/最快/优先级选路（二期预留）',group:'计划与策略',type:'枚举',value:'最少段',def:'最少段',
-   options:['最少段','最快时效','路线优先级'],effect:'新计划生效',source:'PRD-TM-002 R-TM79',range:'最少段/最快时效/路线优先级',unit:'',
-   impact:'决定有向图选路权重；直达优先另由「直达优先」参数控制。'},
+  {code:'TM_SPLIT_STRATEGY',name:'拆段策略',summary:'多条可行路径时按什么目标选路（二期预留）',group:'计划与策略',type:'枚举',value:'最少段',def:'最少段',
+   options:['最少段','最快时效','路线优先级'],effect:'新计划生效',source:'PRD-TM-002 R-TM79/R-TM83',range:'最少段/最快时效/路线优先级',unit:'',
+   impact:'决定有向图选路权重；直达优先另行由 TM_SPLIT_DIRECT_FIRST 控制。'},
   {code:'TM_SPLIT_MAX_LEGS',name:'最大拆分段数',summary:'一张计划最多拆成几段（二期预留）',group:'计划与策略',type:'整数',value:'3',def:'3',
-   options:[],effect:'新计划生效',source:'PRD-TM-002 R-TM79',range:'2~10 段',unit:'段',min:2,max:10,
-   impact:'超过上限不自动拆段，转异常池人工指定；循环取货固定 1 段不受此限。'},
-  {code:'TM_SPLIT_DIRECT_FIRST',name:'直达优先',summary:'有直达路线时优先不拆段（二期预留）',group:'计划与策略',type:'开关',value:'启用',def:'启用',
-   options:['启用','停用'],effect:'新计划生效',source:'PRD-TM-002 R-TM79',range:'启用/停用',unit:'',
-   impact:'启用=有 A→C 直达即 1 段；停用=允许按拆段策略选择更快的拆分方案。'},
-  {code:'TM_SPLIT_TRANSFER_BUFFER_MIN',name:'段间交接缓冲',summary:'前段到达与后段发车预留分钟数（二期预留）',group:'计划与策略',type:'整数',value:'30',def:'30',
-   options:[],effect:'新计划生效',source:'PRD-TM-002 R-TM79',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
+   options:[],effect:'新计划生效',source:'PRD-TM-002 R-TM79/R-TM83',range:'2~10 个',unit:'段',min:2,max:10,
+   impact:'超过上限不自动拆段，转异常池由人工指定；循环取货固定 1 段不受此限。'},
+  {code:'TM_SPLIT_DIRECT_FIRST',name:'直达优先',summary:'有直达路线时是否优先不拆段（二期预留）',group:'计划与策略',type:'开关',value:'启用',def:'启用',
+   options:['启用','停用'],effect:'新计划生效',source:'PRD-TM-002 R-TM79/R-TM83',range:'启用/停用',unit:'',
+   impact:'启用=有 A→C 直达即 1 段；停用=允许按策略选择更快的拆段方案。'},
+  {code:'TM_SPLIT_TRANSFER_BUFFER_MIN',name:'段间交接缓冲',summary:'前段到达与后段发车之间预留的分钟数（二期预留）',group:'计划与策略',type:'整数',value:'30',def:'30',
+   options:[],effect:'新计划生效',source:'PRD-TM-002 R-TM79/R-TM83',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
    impact:'拆段时间窗推导时加到前段到达时间上，避免交接时间不足。'},
-  {code:'TM_SPLIT_ALLOW_MANUAL',name:'允许人工调整段',summary:'是否允许调度增删段、改路线/时间窗（二期预留）',group:'计划与策略',type:'开关',value:'启用',def:'启用',
-   options:['启用','停用'],effect:'即时生效',source:'PRD-TM-002 R-TM83',range:'启用/停用',unit:'',
-   impact:'停用后仅系统拆段；异常池人工处理不受影响。'},
-  {code:'TM_LOOP_GROUP_WINDOW_MIN',name:'循环取货组单容差',summary:'要求到货时间相差多少分钟内可组同一环线',group:'计划与策略',type:'整数',value:'120',def:'120',
-   options:[],effect:'新计划生效',source:'PRD-TM-002 R-TM80',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
-   impact:'超出容差不组同一循环计划，按多个环线批次处理。'},
-  {code:'TM_LOOP_MAX_STOPS',name:'环线最大停靠点数',summary:'单条循环计划最多几个取货停靠点',group:'计划与策略',type:'整数',value:'10',def:'10',
-   options:[],effect:'新计划生效',source:'PRD-TM-002 R-TM80',range:'2~50 个',unit:'个',min:2,max:50,
-   impact:'超过上限拆为多个循环任务/计划，仍须返回工厂/仓库。'},
-  {code:'TM_LOAD_VOLUME_MAX_PCT',name:'自动配载容积率上限',summary:'自动配载组车时单车容积利用率的上限',group:'配载与装载',type:'整数',value:'95',def:'95',
+  {code:'TM_SPLIT_ALLOW_MANUAL',name:'允许人工调整段',summary:'是否允许调度人工增删段、改段路线/时间窗/承运商（二期预留）',group:'计划与策略',type:'开关',value:'启用',def:'启用',
+   options:['启用','停用'],effect:'即时生效',source:'PRD-TM-002 R-TM79/R-TM83',range:'启用/停用',unit:'',
+   impact:'停用后仅系统拆段；异常池仍需人工处理，二者不冲突。'},
+  {code:'TM_LOOP_GROUP_WINDOW_MIN',name:'循环取货组单容差（二期预留）',summary:'多张订单要求到货时间相差多少分钟内可组同一环线（二期预留，一期不启用）',group:'计划与策略',type:'整数',value:'120',def:'120',
+   options:[],effect:'新计划生效',source:'PRD-TM-002 R-TM80/R-TM83',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
+   impact:'二期组单启用后：超出容差不组同一循环计划，按多个环线批次处理；一期按单生成计划不使用本参数。'},
+  {code:'TM_LOOP_MAX_STOPS',name:'环线最大停靠点数',summary:'单条循环取货计划最多几个取货停靠点',group:'计划与策略',type:'整数',value:'10',def:'10',
+   options:[],effect:'新计划生效',source:'PRD-TM-002 R-TM80/R-TM83、PRD-TM-003 R-TM131',range:'2~50 个',unit:'个',min:2,max:50,
+   impact:'一期：按单生成计划仅 1 个取货停靠点，本参数用于自动配载继续配载合并停靠点上限（PRD-TM-003 R-TM131）；二期组单启用后：超过上限拆为多个循环任务/计划，仍须返回工厂/仓库。'},
+  {code:'TM_LOOP_GROUP_LEAD_MIN',name:'循环组单截止提前期（二期预留）',summary:'批次候选集于组单截止时点到期自动组单：批次内最早要求提货时间前多少分钟停止等待后续订单（二期预留，组单启用后生效，一期不启用）',group:'计划与策略',type:'整数',value:'240',def:'240',
+   options:[],effect:'新批次生效',source:'PRD-TM-002 R-TM80/R-TM83、PRD-TM-021 R-TM158',range:'30~1440 分钟',unit:'分钟',min:30,max:1440,
+   impact:'二期组单启用后：发布时已过自身截止时点的订单发布后立即自成一批（PRD-TM-021 R-TM158）；手动组单不受截止时点限制；一期按单生成计划不使用本参数。'},
+  {code:'TM_DELIV_GROUP_WINDOW_MIN',name:'循环配送组单容差',summary:'多张订单送达时间窗相差多少分钟内可组同一配送链路（二期预留）',group:'计划与策略',type:'整数',value:'120',def:'120',
+   options:[],effect:'新计划生效',source:'PRD-TM-002 R-TM104/R-TM83',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
+   impact:'超出容差不组同一循环配送计划，按多个配送批次处理（二期预留）。'},
+  {code:'TM_DELIV_MAX_STOPS',name:'配送最大停靠点数',summary:'单条循环配送计划最多几个卸货停靠点（不含装货点，二期预留）',group:'计划与策略',type:'整数',value:'10',def:'10',
+   options:[],effect:'新计划生效',source:'PRD-TM-002 R-TM104/R-TM83',range:'2~50 个',unit:'个',min:2,max:50,
+   impact:'超过上限拆为多个配送任务/计划，仍保持单一装货点（二期预留）。'},
+  {code:'TM_LOAD_VOLUME_MAX_PCT',name:'自动配载容积率上限',summary:'自动配载选车时单车容积利用率的上限',group:'配载与装载',type:'整数',value:'95',def:'95',
    options:[],effect:'即时生效',source:'PRD-TM-003（自动配载）',range:'50~100 %',unit:'%',min:50,max:100,
-   impact:'自动配载并入 OMS 订单后任务容积利用率不得超过该值，超出则不再并入、另组车辆；单张订单自身超上限时仍整单配载并提示人工确认；车厢容积未维护时跳过容积判断；手动配载不受限制。'},
+   impact:'自动配载在候选目标（空闲车辆新建任务/待接单任务继续配载）上试算追加后的容积利用率（合计体积÷车厢容积×100%），不得超过该值；超出即终止自动配载、计划保持待配载并转人工，不另组车辆；车厢容积未维护或计划体积缺失时不参与自动配载；载重不参与自动配载过滤、排序或阻断；手动配载不受该参数约束（仍按 PRD-TM-003 R-TM26 超容预警不阻断）。'},
   {code:'TM_CAPACITY_REFRESH_SECONDS',name:'运力池自动刷新间隔',summary:'运力池列表多久自动刷新一次',group:'运力监控',type:'整数',value:'60',def:'30',
-   options:[],effect:'下次刷新生效',source:'PRD-TM-001 ',range:'10~300 秒',unit:'秒',min:10,max:300,
-   impact:'控制运力池自动刷新周期；手动【刷新】不受影响。间隔调整在下一个刷新周期生效，不立即触发刷新。'},
+   options:[],effect:'下次刷新生效',source:'PRD-TM-001 R-TM09',range:'10~300 秒',unit:'秒',min:10,max:300,
+   impact:'控制运力池自动刷新周期；手动【刷新】不受影响。'},
   {code:'TM_CAPACITY_AUTO_REFRESH',name:'运力池自动刷新默认状态',summary:'进入运力池时自动刷新默认开/关',group:'运力监控',type:'开关',value:'开启',def:'开启',
-   options:['开启','关闭'],effect:'下次进入生效',source:'PRD-TM-001 ',range:'开启/关闭',unit:'',
-   impact:'用户下次进入运力池时自动刷新开关的初始状态；页面内仍可临时关闭，不写回参数。'},
+   options:['开启','关闭'],effect:'下次进入生效',source:'PRD-TM-001 R-TM09',range:'开启/关闭',unit:'',
+   impact:'用户下次进入运力池时自动刷新开关的初始状态；页面内仍可临时关闭。'},
   {code:'TM_TRACK_GPS_TIMEOUT_HOURS',name:'GPS 信号异常阈值',summary:'定位多久未更新就标「信号异常」',group:'在途跟踪',type:'整数',value:'3',def:'2',
-   options:[],effect:'即时生效',source:'PRD-TM-004 ',range:'1~72 小时',unit:'小时',min:1,max:72,
+   options:[],effect:'即时生效',source:'PRD-TM-004 R-TM36',range:'1~72 小时',unit:'小时',min:1,max:72,
    impact:'最新定位时间距当前超过该阈值，运输任务展示「信号异常」；不改变任务状态、不阻断流转。'},
   {code:'TM_TRACK_RETENTION_DAYS',name:'轨迹回放保留天数',summary:'轨迹回放最多可查多少天',group:'在途跟踪',type:'整数',value:'90',def:'90',
-   options:[],effect:'即时生效',source:'PRD-TM-004 ',range:'7~365 天',unit:'天',min:7,max:365,
+   options:[],effect:'即时生效',source:'PRD-TM-004 R-TM36',range:'7~365 天',unit:'天',min:7,max:365,
    impact:'控制轨迹回放可查询范围；不得超过 GPS 平台实际留存天数，超出部分按实际可查数据展示。'},
   {code:'TM_APPT_SLOT_MINUTES',name:'预约时段粒度（分钟）',summary:'预约容量看板与时段选择的切分粒度',group:'入厂协同',type:'枚举',value:'30',def:'30',
-   options:['15','30','60'],effect:'即时生效',source:'PRD-TM-014 ',range:'15/30/60 分钟',unit:'分钟',
+   options:['15','30','60'],effect:'即时生效',source:'PRD-TM-014 R-TM120',range:'15/30/60 分钟',unit:'分钟',
    impact:'预约时段按该粒度切分；修改后看板与新建预约按新粒度，已产生预约保留原时段。'},
   {code:'TM_APPT_DEFAULT_CAPACITY',name:'默认时段容量（车）',summary:'（V1.14 已废止）原月台+时段未配置容量时的默认值',group:'入厂协同',type:'整数',value:'2',def:'2',
-   options:[],effect:'不再生效',source:'PRD-TM-014（已废止） ',range:'1~99 车',unit:'车',min:1,max:99,
+   options:[],effect:'不再生效',source:'PRD-TM-014 R-TM121（已废止）',range:'1~99 车',unit:'车',min:1,max:99,
    impact:'已废止：容量改按该月台下启用道口数计算（PRD-TM-018），参数保留登记不再使用。'},
   {code:'TM_APPT_OPEN_DAYS',name:'预约可提前天数',summary:'今日起可预约的未来天数',group:'入厂协同',type:'整数',value:'30',def:'30',
-   options:[],effect:'即时生效',source:'PRD-TM-014 ',range:'1~365 天',unit:'天',min:1,max:365,
+   options:[],effect:'即时生效',source:'PRD-TM-014 R-TM120',range:'1~365 天',unit:'天',min:1,max:365,
    impact:'超出天数的日期不可新建预约；已产生预约不受影响。'},
   {code:'TM_APPT_ARRIVE_EARLY_MIN',name:'可提前到场分钟数',summary:'时段开始前多少分钟可登记到场',group:'入厂协同',type:'整数',value:'30',def:'30',
-   options:[],effect:'即时生效',source:'PRD-TM-014 ',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
+   options:[],effect:'即时生效',source:'PRD-TM-014 R-TM124',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
    impact:'早于可到场开始时间需调度确认；自动到场同样受此窗口约束。'},
   {code:'TM_APPT_ARRIVE_LATE_MIN',name:'可迟到到场分钟数',summary:'时段结束后多少分钟内仍可登记到场',group:'入厂协同',type:'整数',value:'30',def:'30',
-   options:[],effect:'即时生效',source:'PRD-TM-014 ',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
+   options:[],effect:'即时生效',source:'PRD-TM-014 R-TM124',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
    impact:'晚于可到场结束时间需调度确认。'},
   {code:'TM_APPT_NO_SHOW_MIN',name:'爽约判定分钟数',summary:'时段结束后多久仍未到场判爽约',group:'入厂协同',type:'整数',value:'30',def:'30',
-   options:[],effect:'即时生效',source:'PRD-TM-014 ',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
+   options:[],effect:'即时生效',source:'PRD-TM-014 R-TM124',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
    impact:'系统定时任务按「时段结束＋该分钟数」置已爽约并释放容量。'},
   {code:'TM_APPT_AUTO_CHECKIN',name:'自动到场开关',summary:'任务到达围栏是否自动到场',group:'入厂协同',type:'开关',value:'启用',def:'启用',
-   options:['启用','停用'],effect:'即时生效',source:'PRD-TM-014 ',range:'启用/停用',unit:'',
-   impact:'启用时任务到达工厂围栏或司机打卡定位在围栏内自动匹配预约并置已到场；关闭时仅人工登记。'}
+   options:['启用','停用'],effect:'即时生效',source:'PRD-TM-014 R-TM125、PRD-APP-005 R-APP43',range:'启用/停用',unit:'',
+   impact:'启用时任务到达工厂围栏自动匹配预约并置已到场；关闭时仅人工登记。'},
+  {code:'TM_APPT_AUTO_BOOK_PICKUP',name:'取货任务自动入厂预约',summary:'生成取货任务时按工厂自动创建入厂预约',group:'入厂协同',type:'多选',value:'',def:'',
+   options:['F-20001 上海青浦工厂','F-20002 合肥·智造基地一工厂','F-20003 金华金东一厂','F-20004 南京·智造基地二工厂','F-20005 杭州钱塘工厂'],
+   effect:'即时生效',source:'PRD-TM-014 R-TM190、PRD-TM-003 R-TM28',range:'多选启用工厂（PRD-MD-013）；可为空，空=全部工厂关闭；仅可选启用工厂、不允许重复',unit:'',
+   impact:'按工厂级别生效：仅清单内工厂在配载确认生成取货任务（循环取货-专车/循环取货-拼车）且该工厂地址「需要预约」=是时，按任务计划到货时间自动匹配月台、时段与建议道口并创建入厂预约（来源=运输任务、作业类型=卸货），占用容量并回写任务/停靠点预约单号；任一校验不通过（无当月日历、未匹配月台、无可用道口、时段满额、超窗/超可预约天数、车辆时间重叠）时不创建预约、不阻断任务生成，保留人工/司机预约；未勾选工厂不自动预约；已生成任务不回刷。'}
 ];
 let history={
   TM_CAPACITY_REFRESH_SECONDS:[
@@ -355,6 +365,7 @@ function canEdit(p){
 }
 function canView(){return CURRENT_ROLE!=='调度员';}
 function fmtVal(p,v){
+  if(p.type==='多选'&&(v===''||v===undefined||v===null))return '未选择（全部工厂关闭）';
   if(v===''||v===undefined||v===null)return '—';
   if(p.type==='整数'&&p.unit)return esc(v)+' '+p.unit;
   return esc(v);
@@ -367,6 +378,10 @@ function valTag(p,which){
   }
   if(p.code==='TM_ROUTE_MISS_HANDLING'){
     return `<span class="tag ${v==='进异常池'?'red':'green'}">${esc(v)}</span>`;
+  }
+  if(p.type==='多选'){
+    if(!v)return '<span class="tag gray">未选择</span>';
+    return String(v).split('、').map(x=>`<span class="tag blue">${esc(x)}</span>`).join(' ');
   }
   return `<span class="mono">${fmtVal(p,v)}</span>`;
 }
@@ -436,6 +451,12 @@ function openEdit(code){
     if(p.type==='整数'){
       return `<div class="fctrl"><input class="txt" id="e-val" type="number" step="1" min="${p.min}" max="${p.max}" value="${esc(p.value)}" style="max-width:200px"><span class="hint">${esc(p.unit)}</span></div>`;
     }
+    if(p.type==='多选'){
+      const cur=String(p.value||'').split('、').filter(Boolean);
+      return `<div class="fctrl" style="height:auto;flex-wrap:wrap;gap:8px 4px">`+p.options.map(o=>
+        `<label class="radio" style="min-width:180px"><input type="checkbox" name="e-val" value="${esc(o)}" ${cur.includes(o)?'checked':''}>${esc(o)}</label>`).join('')+
+        `<div class="hint" style="width:100%">选项取启用工厂（PRD-MD-013）；全部不选=不自动预约。保存后仅对后续新生成的取货任务生效，已生成任务不回刷。</div></div>`;
+    }
     return `<input class="txt" id="e-val" maxlength="${p.maxlen||200}" value="${esc(p.value)}" style="max-width:100%">`;
   };
   $('#d1-body').innerHTML=`
@@ -462,6 +483,9 @@ function editValue(){
   const p=getParam(EDIT.code);
   if(p.type==='开关'||p.type==='枚举'){
     const x=document.querySelector('input[name="e-val"]:checked');return x?x.value:'';
+  }
+  if(p.type==='多选'){
+    return Array.from(document.querySelectorAll('input[name="e-val"]:checked')).map(x=>x.value).join('、');
   }
   return $('#e-val').value.trim();
 }

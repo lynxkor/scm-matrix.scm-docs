@@ -119,7 +119,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-003 配载管理 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运输管理-配载 · V1.24（草稿） · 自送 / 循环取货-专车 / 循环取货-拼车（一期）· 分段/循环配送二期预留 · 同段校验 · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 运输管理-配载 · V1.30（草稿） · 自送 / 循环取货-专车 / 循环取货-拼车（一期）· 分段/循环配送二期预留 · 同段校验 · 模拟数据</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" id="tab-p1" onclick="showTab('p1')">配载工作台</button>
@@ -284,7 +284,7 @@
       <div style="overflow:auto">
         <table>
           <thead><tr>
-            <th>运输计划号</th><th>行号</th><th>OMS订单/行</th><th>物料</th><th>危险品</th><th>包装器具</th>
+            <th>运输计划号</th><th>行号</th><th>OMS订单/行</th><th>物料</th><th>危险品</th><th>包装器具</th><th>器具编码</th><th>器具数量</th>
             <th>行件数</th><th>未配载件数</th><th>本次配载件数</th><th>本次体积(m³)</th><th>本次毛重(kg)</th>
           </tr></thead>
           <tbody id="p2-lines"></tbody>
@@ -383,26 +383,26 @@ const plans=[
  {id:'TP-20261127-0001',oms:'OMS-20261126-0101',type:'ASN',supp:'上海苏威尔汽车系统',
   from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'高',
   twPick:'11-28 08:00',twArrive:'11-28 20:00',lines:[
-   {no:1,oms:'OMS-20261126-0101',omsLine:10,mat:'MAT-30021',matName:'前端模块总成',danger:false,pkg:'周转型料架',qty:60,vol:18.0,wt:2400},
-   {no:2,oms:'OMS-20261126-0101',omsLine:20,mat:'MAT-30045',matName:'车门内衬板',danger:false,pkg:'塑料围板箱',qty:40,vol:8.0,wt:640},
+   {no:1,oms:'OMS-20261126-0101',omsLine:10,mat:'MAT-30021',matName:'前端模块总成',danger:false,pkg:'周转型料架',qty:60,pallet:'PLT-001',palletQty:3,vol:18.0,wt:2400},
+   {no:2,oms:'OMS-20261126-0101',omsLine:20,mat:'MAT-30045',matName:'车门内衬板',danger:false,pkg:'塑料围板箱',qty:40,pallet:'PLT-002',palletQty:3,vol:8.0,wt:640},
    {no:3,oms:'OMS-20261126-0102',omsLine:10,mat:'MAT-31022',matName:'锂电池模组',danger:true,dangerCls:'第9类杂项危险物质',pkg:'专用危包箱',qty:20,vol:4.0,wt:360}]},
  {id:'TP-20261127-0002',oms:'OMS-20261126-0103',type:'ASN',supp:'苏州联达精密紧固件',
   from:'上海·安亭零部件园',to:'南京·智造基地二工厂',urg:'中',
   twPick:'11-28 14:00',twArrive:'11-29 12:00',lines:[
-   {no:1,oms:'OMS-20261126-0103',omsLine:10,mat:'MAT-30100',matName:'仪表板骨架',danger:false,pkg:'金属料箱',qty:30,vol:9.0,wt:900}]},
+   {no:1,oms:'OMS-20261126-0103',omsLine:10,mat:'MAT-30100',matName:'仪表板骨架',danger:false,pkg:'金属料箱',qty:30,pallet:'PLT-001',palletQty:2,vol:9.0,wt:900}]},
  {id:'TP-20261127-0003',oms:'OMS-20261126-0105',type:'ASN',supp:'上海苏威尔汽车系统',
   from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'中',
   twPick:'11-28 08:00',twArrive:'11-28 20:00',lines:[
-   {no:1,oms:'OMS-20261126-0105',omsLine:10,mat:'MAT-30212',matName:'座椅滑轨总成',danger:false,pkg:'金属托盘',qty:120,vol:36.0,wt:3600},
-   {no:2,oms:'OMS-20261126-0105',omsLine:20,mat:'MAT-30230',matName:'线束总成',danger:false,pkg:'周转箱',qty:60,vol:6.0,wt:300}]},
+   {no:1,oms:'OMS-20261126-0105',omsLine:10,mat:'MAT-30212',matName:'座椅滑轨总成',danger:false,pkg:'金属托盘',qty:120,pallet:'PLT-001',palletQty:6,vol:36.0,wt:3600},
+   {no:2,oms:'OMS-20261126-0105',omsLine:20,mat:'MAT-30230',matName:'线束总成',danger:false,pkg:'周转箱',qty:60,pallet:'PLT-002',palletQty:4,vol:6.0,wt:300}]},
  {id:'TP-20261127-0004',oms:'OMS-20261126-0108',type:'ASN',supp:'安徽精工钢结构',
   from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'紧急',
   twPick:'11-27 16:00',twArrive:'11-28 10:00',lines:[
-   {no:1,oms:'OMS-20261126-0108',omsLine:10,mat:'MAT-32005',matName:'电池包钢制托盘',danger:false,pkg:'钢制托架',qty:300,vol:60.0,wt:12000}]},
+   {no:1,oms:'OMS-20261126-0108',omsLine:10,mat:'MAT-32005',matName:'电池包钢制托盘',danger:false,pkg:'钢制托架',qty:300,pallet:'PLT-003',palletQty:25,vol:60.0,wt:12000}]},
  {id:'TP-20261126-0005',oms:'OMS-20261125-0031',type:'ASN',supp:'上海苏威尔汽车系统',
   from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'低',
   twPick:'11-29 08:00',twArrive:'11-29 20:00',lines:[
-   {no:1,oms:'OMS-20261125-0031',omsLine:10,mat:'MAT-30301',matName:'排气管总成',danger:false,pkg:'金属料架',qty:40,vol:12.0,wt:1600}]},
+   {no:1,oms:'OMS-20261125-0031',omsLine:10,mat:'MAT-30301',matName:'排气管总成',danger:false,pkg:'金属料架',qty:40,pallet:'PLT-001',palletQty:2,vol:12.0,wt:1600}]},
  {id:'TP-20261125-0006',oms:'OMS-20261124-0021',type:'调拨单',supp:'宁波华翔内饰件',
   from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'中',statusLock:'已发运',
   twPick:'11-25 08:00',twArrive:'11-25 20:00',lines:[
@@ -414,13 +414,13 @@ const plans=[
  {id:'TP-20261127-0008',oms:'OMS-20261127-0120',type:'ASN',supp:'上海延锋座椅系统',
   from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'高',
   twPick:'11-27 18:00',twArrive:'11-28 12:00',lines:[
-   {no:1,oms:'OMS-20261127-0120',omsLine:10,mat:'MAT-30610',matName:'座椅骨架总成',danger:false,pkg:'金属料架',qty:80,vol:24.0,wt:2000},
-   {no:2,oms:'OMS-20261127-0120',omsLine:20,mat:'MAT-30622',matName:'安全带总成',danger:false,pkg:'周转箱',qty:120,vol:6.0,wt:600},
+   {no:1,oms:'OMS-20261127-0120',omsLine:10,mat:'MAT-30610',matName:'座椅骨架总成',danger:false,pkg:'金属料架',qty:80,pallet:'PLT-001',palletQty:4,vol:24.0,wt:2000},
+   {no:2,oms:'OMS-20261127-0120',omsLine:20,mat:'MAT-30622',matName:'安全带总成',danger:false,pkg:'周转箱',qty:120,pallet:'PLT-002',palletQty:8,vol:6.0,wt:600},
    {no:3,oms:'OMS-20261127-0125',omsLine:10,mat:'MAT-30633',matName:'座椅头枕总成',danger:false,pkg:'周转箱',qty:50,vol:3.0,wt:250}]},
  {id:'TP-20261127-0009',oms:'OMS-20261127-0121',type:'ASN',supp:'上海苏威尔汽车系统',
   from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'中',
   twPick:'11-28 08:00',twArrive:'11-28 20:00',lines:[
-   {no:1,oms:'OMS-20261127-0121',omsLine:10,mat:'MAT-30701',matName:'仪表台总成',danger:false,pkg:'专用料架',qty:60,vol:12.0,wt:1800}]},
+   {no:1,oms:'OMS-20261127-0121',omsLine:10,mat:'MAT-30701',matName:'仪表台总成',danger:false,pkg:'专用料架',qty:60,pallet:'PLT-001',palletQty:3,vol:12.0,wt:1800}]},
  {id:'TP-20261127-0010',oms:'OMS-20261127-0122',type:'ASN',supp:'苏州联达精密紧固件',
   from:'昆山·配送中心',to:'合肥·智造基地一工厂',urg:'中',
   twPick:'11-29 08:00',twArrive:'11-29 18:00',lines:[
@@ -434,11 +434,11 @@ const plans=[
  {id:'TP-20261127-0012',oms:'OMS-20261127-0124',type:'ASN',supp:'安徽精工钢结构',
   from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'紧急',
   twPick:'11-27 20:00',twArrive:'11-28 12:00',lines:[
-   {no:1,oms:'OMS-20261127-0124',omsLine:10,mat:'MAT-32011',matName:'后桥总成',danger:false,pkg:'钢制托架',qty:120,vol:24.0,wt:7200}]},
+   {no:1,oms:'OMS-20261127-0124',omsLine:10,mat:'MAT-32011',matName:'后桥总成',danger:false,pkg:'钢制托架',qty:120,pallet:'PLT-003',palletQty:10,vol:24.0,wt:7200}]},
  {id:'TP-20261126-0013',oms:'OMS-20261126-0131',type:'调拨单',supp:'宁波华翔内饰件',
   from:'杭州湾·宁波华翔工厂',to:'合肥·智造基地一工厂',urg:'中',
   twPick:'11-29 08:00',twArrive:'11-29 20:00',lines:[
-   {no:1,oms:'OMS-20261126-0131',omsLine:10,mat:'MAT-31050',matName:'顶棚内衬',danger:false,pkg:'专用料架',qty:40,vol:16.0,wt:800}]},
+   {no:1,oms:'OMS-20261126-0131',omsLine:10,mat:'MAT-31050',matName:'顶棚内衬',danger:false,pkg:'专用料架',qty:40,pallet:'PLT-001',palletQty:2,vol:16.0,wt:800}]},
  {id:'TP-20261124-0014',oms:'OMS-20261123-0090',type:'ASN',supp:'上海延锋座椅系统',
   from:'上海·安亭零部件园',to:'合肥·智造基地一工厂',urg:'中',statusLock:'已完成',
   twPick:'11-24 08:00',twArrive:'11-24 20:00',lines:[
@@ -735,7 +735,7 @@ function buildP2(){
     const remQty=g.rows.reduce((s,x)=>s+x.r.rem,0);
     const remWt=round3(g.rows.reduce((s,x)=>s+x.r.remWt,0));
     const allChecked=g.rows.every(x=>x.r.checked);
-    return '<tr style="background:#F5F8FF"><td colspan="11">'
+    return '<tr style="background:#F5F8FF"><td colspan="13">'
       +'<label style="display:flex;align-items:center;gap:8px;font-weight:600">'
       +'<input type="checkbox" class="ordchk" data-oid="'+esc(g.oid)+'" '+(allChecked?'checked':'')
       +' onchange="toggleOrder(\''+esc(g.oid)+'\',this.checked)">整单配载：'
@@ -746,10 +746,10 @@ function buildP2(){
           +'<td>'+r.l.no+'</td><td class="mono">'+r.l.oms+' / '+r.l.omsLine+'</td>'
           +'<td><span class="mono">'+r.l.mat+'</span> '+esc(r.l.matName)+'</td>'
           +'<td>'+(r.l.danger?'<span class="tag red">危险品</span>':'—')+'</td>'
-          +'<td>'+esc(r.l.pkg)+'</td><td>'+fmtN(r.l.qty)+'</td><td class="b">'+fmtN(r.rem)+'</td>'
+          +'<td>'+esc(r.l.pkg)+'</td><td class="mono">'+(r.l.pallet?esc(r.l.pallet):'<span class="muted">—</span>')+'</td><td>'+(r.l.palletQty==null?'<span class="muted">—</span>':r.l.palletQty)+'</td><td>'+fmtN(r.l.qty)+'</td><td class="b">'+fmtN(r.rem)+'</td>'
           +'<td class="mono" id="ldq-'+i+'">'+fmtN(r.qty)+'</td>'
           +'<td class="mono" id="ldv-'+i+'">—</td><td class="mono" id="ldw-'+i+'">—</td></tr>';}).join('');
-  }).join(''):'<tr><td class="empty" colspan="11">所选计划无未配载行</td></tr>';
+  }).join(''):'<tr><td class="empty" colspan="13">所选计划无未配载行</td></tr>';
   $('#ld-remark').value=LD.mode==='append'&&LD.task?LD.task.remark||'':'';}
 
 function driverSelect(){const v=vehByPlate(LD.plate);
@@ -891,7 +891,7 @@ function openDetail(id){const t=tasks.find(x=>x.id===id);const v=vehByPlate(t.pl
   const rows=t.allocs.map(a=>{const p=planById(a.plan),l=lineOf(p,a.line);
     return '<tr><td class="mono">'+a.plan+'</td><td>'+a.line+'</td><td class="mono">'+l.oms+' / '+l.omsLine+'</td>'
       +'<td><span class="mono">'+l.mat+'</span> '+esc(l.matName)+(l.danger?' <span class="tag red">危险品</span>':'')+'</td>'
-      +'<td>'+esc(l.pkg)+'</td><td class="b">'+a.qty+'</td><td class="mono">'+a.vol.toFixed(3)+'</td><td class="mono">'+a.wt.toFixed(3)+'</td></tr>';}).join('');
+      +'<td>'+esc(l.pkg)+'</td><td class="mono">'+(l.pallet?esc(l.pallet):'<span class="muted">—</span>')+'</td><td>'+(l.palletQty==null?'<span class="muted">—</span>':l.palletQty)+'</td><td class="b">'+a.qty+'</td><td class="mono">'+a.vol.toFixed(3)+'</td><td class="mono">'+a.wt.toFixed(3)+'</td></tr>';}).join('');
   const kvb=(k,val)=>'<div class="kv"><div class="k">'+k+'</div><div class="v">'+val+'</div></div>';
   const loadRate=tWt(t)/v.load*100;
   const volRate=v.vol===''?null:tVol(t)/v.vol*100;
@@ -916,7 +916,7 @@ function openDetail(id){const t=tasks.find(x=>x.id===id);const v=vehByPlate(t.pl
     +(t.status==='已取消'?kvb('取消',''+esc(t.cancelReason||'')+'（'+esc(t.cancelBy||'')+' · '+(t.cancelAt||'')+'）'):'')
     +'</div>'
     +'<div class="sec-t" style="margin-top:12px">配载明细（唯一明细来源， 3.2.5）</div>'
-    +'<div style="overflow:auto"><table><thead><tr><th>运输计划号</th><th>计划行号</th><th>OMS订单/行</th><th>物料</th><th>包装器具</th>'
+    +'<div style="overflow:auto"><table><thead><tr><th>运输计划号</th><th>计划行号</th><th>OMS订单/行</th><th>物料</th><th>包装器具</th><th>器具编码</th><th>器具数量</th>'
     +'<th>配载件数</th><th>配载体积(m³)</th><th>配载毛重(kg)</th></tr></thead><tbody>'+(rows||'')+'</tbody></table></div>';
   openModal('dlg-d2');}
 

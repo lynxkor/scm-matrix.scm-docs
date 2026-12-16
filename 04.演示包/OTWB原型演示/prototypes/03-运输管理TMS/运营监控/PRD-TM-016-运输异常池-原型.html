@@ -107,7 +107,7 @@
   <div class="page-head">
     <div>
       <div class="page-title">运输异常池</div>
-      <div class="page-sub">PRD-TM-016 · V1.3 · 统一记录计划生成、承运商/路线匹配、组单、自动配载等异常（拆段/交接/部分段取消二期预留）</div>
+      <div class="page-sub">PRD-TM-016 · V1.12 · 统一记录计划生成、承运商/路线匹配、组单、自动配载、运输任务异常上报等异常（拆段/交接/部分段取消二期预留）</div>
     </div>
     <div class="right"><button class="btn primary" onclick="toast('异常由系统自动生成，无需手工新增（演示）','ok')">异常生成说明</button></div>
   </div>
@@ -167,18 +167,19 @@
 <script>
 /* ================= 异常码（DICT-053 / PRD-TM-016 3.2.5） ================= */
 const EXC = {
-  CARR_MISSING:        {name:'承运商未匹配', level:'警告', source:'承运商匹配', blocking:'是', sug:'跳转计划指派承运商，指派后自动闭环'},
+  CARR_MISSING:        {name:'承运商未匹配', level:'警告', source:'承运商匹配', blocking:'计划级是／OMS 订单否', sug:'计划：跳转计划指派承运商；需求池校验订单：维护承运商分配规则后到需求池重新校验；条件恢复/重新校验通过后自动闭环'},
   ROUTE_MISSING:       {name:'路线未匹配',   level:'警告', source:'路线匹配',   blocking:'否', sug:'跳转计划变更路线或维护路线规则'},
   SPLIT_FAILED:        {name:'拆段失败（二期预留）',     level:'严重', source:'拆段组单',   blocking:'是', sug:'人工指定段或调整路线'},
   SPLIT_TIME_INFEASIBLE:{name:'拆段时间不可行（二期预留）',level:'严重',source:'拆段组单',  blocking:'是', sug:'调整计划时间或人工指定段'},
   STOP_LIMIT:          {name:'停靠点超限',   level:'警告', source:'拆段组单',   blocking:'是', sug:'调整停靠点上限或拆任务'},
-  LOOP_GROUP_FAIL:     {name:'循环组单不满足',level:'警告', source:'拆段组单',  blocking:'是', sug:'调整订单或人工组单'},
+  LOOP_GROUP_FAIL:     {name:'循环组单不满足',level:'警告', source:'拆段组单',  blocking:'订单级否／计划级是', sug:'一期：维护路线/供应商组后到运输需求池重新校验；二期：调整订单或人工组单；通过后自动闭环'},
   AUTO_LOAD_FAIL:      {name:'自动配载失败', level:'严重', source:'自动配载',   blocking:'是', sug:'跳转配载人工处理或重试'},
   HANDOVER_DIFF:       {name:'段间交接差异（二期预留）', level:'严重', source:'段间交接',   blocking:'是', sug:'核对交接件数/箱标签后放行'},
   POD_OVERDUE:         {name:'回单超期未回传', level:'警告', source:'回单回传', blocking:'否', sug:'跟进 WMS 回传；回传后自动闭环'},
   PARTIAL_CANCEL:      {name:'部分段取消（二期预留）',   level:'严重', source:'执行',       blocking:'是', sug:'重排、补段或关闭计划'},
   PLAN_GEN_FAIL:       {name:'计划生成失败', level:'严重', source:'计划生成',   blocking:'是', sug:'重推或修正主数据后重试'},
-  WINDOW_MISSING:      {name:'计划时间缺失',   level:'警告', source:'计划生成',   blocking:'是', sug:'维护计划提货/计划到货时间'}
+  WINDOW_MISSING:      {name:'计划时间缺失',   level:'警告', source:'计划生成',   blocking:'是', sug:'维护计划提货/计划到货时间'},
+  TASK_EXCEPTION:      {name:'运输任务异常上报', level:'警告', source:'执行', blocking:'否', sug:'跳转运输任务详情核实处理；处理完成后由调度/运营在异常池关闭或忽略（不自动闭环）'}
 };
 
 /* ================= 演示数据 ================= */
@@ -197,6 +198,8 @@ let exceptions = [
    desc:'OMS 推单后计划生成失败：物料主数据缺少包装信息', times:1, first:'2026-12-02 11:05:02', last:'2026-12-02 11:05:02', status:'处理中', handler:'王调度', handleTime:'2026-12-02 11:20:00', handleNote:'已修正物料包装后重推', logs:[{t:'2026-12-02 11:05:02',by:'系统',act:'生成',note:'物料包装信息缺失，计划生成失败'},{t:'2026-12-02 11:20:00',by:'王调度',act:'跳转维护',note:'打开物料主数据维护'}]},
   {id:'EX-20261202-0007', code:'STOP_LIMIT', objType:'运输计划', objNo:'TP-20261126-0004', oms:'OM-20261126-0061', orders:'OM-20261126-0061、OM-20261126-0062、OM-20261126-0063', carrier:'CY-10008', factory:'零跑汽车（钱塘工厂）', from:'杭州钱塘工厂', to:'杭州钱塘工厂', transportType:'循环取货-专车',
    desc:'循环取货停靠点 8 个，超过参数上限 6 个', times:1, first:'2026-12-02 07:45:10', last:'2026-12-02 07:45:10', status:'已处理', handler:'赵调度', handleTime:'2026-12-02 08:30:00', handleNote:'已拆为两批循环任务', logs:[{t:'2026-12-02 07:45:10',by:'系统',act:'生成',note:'停靠点超限'},{t:'2026-12-02 08:30:00',by:'赵调度',act:'关闭',note:'已拆为两批任务，异常闭环'}]},
+  {id:'EX-20261215-0001', code:'TASK_EXCEPTION', objType:'运输任务', objNo:'TT-20261125-0008', oms:'OM-20261125-0008', orders:'OM-20261125-0008', carrier:'宏图物流', factory:'合肥·智造基地一工厂', from:'上海·安亭零部件园', to:'合肥·智造基地一工厂', transportType:'自送',
+   desc:'途中发现轮胎胎压异常，已就近检查（仅上报，未更换资源）', times:1, first:'2026-11-28 09:05:00', last:'2026-11-28 09:05:00', status:'待处理', handler:'', handleTime:'', handleNote:'', logs:[{t:'2026-11-28 09:05:00',by:'王调度',act:'生成',note:'运输任务【异常上报】提交并写入异常池（TASK_EXCEPTION）'}]},
   {id:'EX-20261202-0008', code:'WINDOW_MISSING', objType:'运输计划', objNo:'TP-20261126-0005', oms:'OM-20261126-0070', orders:'OM-20261126-0070', carrier:'CY-10005', factory:'零跑汽车（金东二厂）', from:'上海嘉定仓', to:'金华金东二厂', transportType:'自送',
    desc:'计划提货时间缺失，进入配载前被阻断', times:2, first:'2026-12-02 09:00:00', last:'2026-12-02 09:15:00', status:'已忽略', handler:'王调度', handleTime:'2026-12-02 09:18:00', handleNote:'该计划为测试数据，暂不维护', logs:[{t:'2026-12-02 09:00:00',by:'系统',act:'生成',note:'计划时间缺失'},{t:'2026-12-02 09:18:00',by:'王调度',act:'忽略',note:'该计划为测试数据，暂不维护'}]}
 ];

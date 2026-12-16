@@ -31,6 +31,7 @@
     --lc-color-text-danger:var(--lc-color-red);
     --lc-color-brand:var(--lc-color-brand-1);
     --lc-color-brand-light:rgba(0,145,0,.10);
+    --lc-color-brand-edge:rgba(0,145,0,.26);
     --lc-color-divider-primary:var(--lc-color-gray-2);
     --lc-color-status-danger:var(--lc-color-red);
     --lc-color-status-danger-light:rgba(213,73,65,.10);
@@ -101,17 +102,18 @@
     box-shadow:0 24px 60px rgba(16,16,18,.24),0 4px 14px rgba(16,16,18,.16)}
   .device::after{content:"";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);
     width:118px;height:4px;border-radius:999px;background:rgba(255,255,255,.5)}
-  .screen{position:relative;width:100%;height:100%;overflow:hidden;background:var(--lc-color-bg-primary);
+  .screen{position:relative;width:100%;height:100%;overflow:hidden;background:#F6F7F6;
     border-radius:34px;display:flex;flex-direction:column}
   .view{display:flex;flex-direction:column;height:100%;min-height:0}
   .view[hidden]{display:none!important}
 
   .statusbar{flex:none;height:44px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;
-    font-size:13px;font-weight:var(--lc-font-weight-semibold)}
+    font-size:13px;font-weight:var(--lc-font-weight-semibold);background:#fff}
   .sb-icons{display:flex;align-items:center;gap:5px}
   .sb-icons svg{display:block}
 
-  .navbar{flex:none;height:44px;display:flex;align-items:center;padding:0 8px 0 4px;gap:4px}
+  .navbar{flex:none;height:44px;display:flex;align-items:center;padding:0 8px 0 4px;gap:4px;background:#fff;
+    border-bottom:.5px solid var(--lc-color-divider-primary)}
   .nav-btn{height:44px;min-width:44px;display:grid;place-items:center;color:var(--lc-color-text-primary);border-radius:var(--lc-radius-md)}
   .nav-btn:active{background:var(--lc-color-bg-secondary)}
   .nav-title{flex:1;text-align:center;font-size:var(--lc-typo-title-font-size);
@@ -125,19 +127,69 @@
   .page{flex:1;min-height:0;display:flex;flex-direction:column}
   .page[hidden]{display:none!important}
   .scroll{flex:1;min-height:0;overflow-y:auto;padding:0 var(--lc-padding-basic-24)}
+  .scroll.plain{padding:0}
 
-  /* ================= 任务页签 ================= */
-  .hello{padding:14px 0 4px}
-  .hello h1{font-size:var(--lc-font-size-24);line-height:var(--lc-font-lineheight-33);
-    font-weight:var(--lc-font-weight-semibold);color:var(--lc-color-text-primary);letter-spacing:.2px}
-  .hello p{margin-top:4px;font-size:var(--lc-typo-body-sm-font-size);line-height:var(--lc-typo-body-sm-line-height);
-    color:var(--lc-color-text-secondary)}
-  .hello .dot{margin:0 6px;color:var(--lc-color-text-placeholder)}
+  /* ================= 工作台首页 · 天气头部 ================= */
+  .hero{position:relative;overflow:hidden;padding:14px 20px 42px;
+    background:linear-gradient(135deg,#08502A 0%,#0B7A33 46%,#0FA33F 100%);
+    color:#fff;border-radius:0 0 22px 22px}
+  .hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
+  .hero::before{width:190px;height:190px;right:-70px;top:-80px}
+  .hero::after{width:120px;height:120px;left:-46px;bottom:-52px}
+  .hw-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .hw-pos{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:rgba(255,255,255,.9)}
+  .hw-date{font-size:11.5px;color:rgba(255,255,255,.72)}
+  .hw-main{position:relative;z-index:1;display:flex;align-items:center;gap:14px;margin-top:12px}
+  .hw-icon{width:48px;height:48px;flex:none;display:grid;place-items:center;
+    background:rgba(255,255,255,.14);border-radius:14px;color:#FFE27A}
+  .hw-temp{font-size:40px;line-height:44px;font-weight:var(--lc-font-weight-semibold);letter-spacing:-.5px}
+  .hw-temp small{font-size:16px;font-weight:400;margin-left:2px;vertical-align:top}
+  .hw-cond{flex:1;min-width:0}
+  .hw-cond .c1{font-size:16px;font-weight:var(--lc-font-weight-medium);line-height:22px}
+  .hw-cond .c2{margin-top:2px;font-size:12px;color:rgba(255,255,255,.82)}
+  .hw-tip{position:relative;z-index:1;margin-top:10px;display:inline-flex;align-items:center;height:24px;
+    padding:0 10px;border-radius:999px;background:rgba(255,255,255,.14);font-size:11.5px;color:rgba(255,255,255,.92)}
 
-  .section-head{display:flex;align-items:center;justify-content:space-between;
-    padding:22px 0 8px;border-bottom:var(--lc-border-width) solid var(--lc-color-divider-primary)}
-  .section-head h2{font-size:var(--lc-font-size-16);font-weight:var(--lc-font-weight-medium);color:var(--lc-color-text-primary)}
-  .section-head span{font-size:var(--lc-font-size-12);color:var(--lc-color-text-tertiary)}
+  .home-body{position:relative;z-index:2;margin-top:-22px;padding:0 14px 6px}
+
+  /* 通用白色卡片 */
+  .hcard{background:#fff;border-radius:14px;padding:14px 15px;margin-bottom:12px;
+    box-shadow:0 3px 12px rgba(12,40,22,.06)}
+  .hcard-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .hcard-h h2{flex:1;font-size:16px;font-weight:var(--lc-font-weight-semibold);color:var(--lc-color-text-primary)}
+  .hcard-h .cnt{font-size:12px;color:var(--lc-color-text-tertiary)}
+  .more-link{flex:none;font-size:12.5px;color:var(--lc-color-brand);padding:2px 0}
+
+  /* 待运输任务卡（纵向平铺，超过 2 条折叠） */
+  .tlist{display:block}
+  .tcard{display:block;width:100%;text-align:left;margin-top:9px;padding:12px 13px 11px;
+    border:var(--lc-border-width) solid var(--lc-color-divider-primary);border-radius:12px;background:#FAFBFA;
+    transition:background var(--lc-duration-fast)}
+  .tcard:first-child{margin-top:6px}
+  .tcard:active{background:var(--lc-color-bg-secondary)}
+  .tcard.run{background:#F2FBF3;border-color:var(--lc-color-brand-edge)}
+  .tc-top{display:flex;align-items:center;gap:6px}
+  .tc-id{margin-left:auto;font-family:"SF Mono",Consolas,monospace;font-size:10.5px;color:var(--lc-color-text-tertiary)}
+  .tc-route{margin-top:7px;font-size:14.5px;font-weight:var(--lc-font-weight-semibold);
+    line-height:21px;color:var(--lc-color-text-primary)}
+  .tc-route .arr{margin:0 4px;color:var(--lc-color-text-placeholder);font-weight:400}
+  .tc-foot{margin-top:7px;display:flex;align-items:center;gap:8px}
+  .tc-time{flex:1;min-width:0;font-size:11.5px;color:var(--lc-color-text-tertiary);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tc-chev{flex:none;color:var(--lc-color-text-placeholder);display:grid;place-items:center}
+  .appt-mini{flex:none;display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;
+    font-size:10.5px;font-weight:var(--lc-font-weight-medium);white-space:nowrap}
+  .appt-mini.unbooked{background:var(--lc-color-status-danger-light);color:var(--lc-color-status-danger)}
+  .appt-mini.booked{background:var(--lc-color-status-info-light);color:var(--lc-color-status-info)}
+  .appt-mini.queue{background:var(--lc-color-brand-light);color:var(--lc-color-brand)}
+  .task-more{width:100%;margin-top:8px;height:28px;border-radius:8px;background:transparent;
+    color:var(--lc-color-brand);font-size:11.5px;font-weight:var(--lc-font-weight-medium);
+    display:flex;align-items:center;justify-content:center;gap:4px}
+  .task-more:active{background:var(--lc-color-brand-light)}
+  .task-more svg{transition:transform var(--lc-duration-fast)}
+  .task-more.up svg{transform:rotate(180deg)}
+
+  .task-empty{padding:18px 0 10px;text-align:center;font-size:13px;color:var(--lc-color-text-tertiary)}
 
   .tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:var(--lc-radius-full);
     font-size:11px;font-weight:var(--lc-font-weight-medium);white-space:nowrap}
@@ -146,6 +198,34 @@
   .tag.green{background:var(--lc-color-brand-light);color:var(--lc-color-brand)}
   .tag.red{background:var(--lc-color-status-danger-light);color:var(--lc-color-status-danger)}
   .tag.gray{background:var(--lc-color-bg-secondary);color:var(--lc-color-text-secondary)}
+
+  .row-btn{flex:none;min-width:58px;height:28px;padding:0 12px;border-radius:var(--lc-radius-full);
+    background:var(--lc-color-brand-light);border:var(--lc-border-width) solid rgba(0,145,0,.34);
+    color:var(--lc-color-brand);font-size:12.5px;font-weight:var(--lc-font-weight-medium);
+    line-height:27px;text-align:center;transition:background var(--lc-duration-fast)}
+  .row-btn:active{background:rgba(0,145,0,.22)}
+
+  /* 常用功能 */
+  .func-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 4px;padding:10px 0 4px}
+  .func-item{display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px 0;position:relative}
+  .func-ic{width:46px;height:46px;border-radius:13px;background:var(--lc-color-brand-light);color:var(--lc-color-brand);
+    display:grid;place-items:center}
+  .func-item:active .func-ic{background:rgba(0,145,0,.18)}
+  .func-label{font-size:12.5px;color:var(--lc-color-text-primary);line-height:16px;text-align:center}
+  .func-badge{position:absolute;top:0;left:calc(50% + 8px);min-width:16px;height:16px;padding:0 4px;
+    border-radius:var(--lc-radius-full);background:var(--lc-color-status-danger);color:#fff;
+    font-size:10px;font-weight:var(--lc-font-weight-medium);display:inline-flex;align-items:center;justify-content:center}
+
+  /* ================= 运输执行二级页 ================= */
+  .hello{padding:14px 0 4px}
+  .hello h1{font-size:var(--lc-font-size-20);line-height:28px;font-weight:var(--lc-font-weight-semibold);color:var(--lc-color-text-primary)}
+  .hello p{margin-top:4px;font-size:12.5px;color:var(--lc-color-text-secondary)}
+  .hello .dot{margin:0 6px;color:var(--lc-color-text-placeholder)}
+
+  .section-head{display:flex;align-items:center;justify-content:space-between;
+    padding:16px 0 8px;border-bottom:var(--lc-border-width) solid var(--lc-color-divider-primary)}
+  .section-head h2{font-size:var(--lc-font-size-16);font-weight:var(--lc-font-weight-medium);color:var(--lc-color-text-primary)}
+  .section-head span{font-size:var(--lc-font-size-12);color:var(--lc-color-text-tertiary)}
 
   .cur-card{width:100%;display:block;text-align:left;margin-top:10px;padding:14px;
     border:var(--lc-border-width) solid var(--lc-color-divider-primary);border-radius:var(--lc-radius-lg);
@@ -165,25 +245,14 @@
   .task-row{width:100%;display:flex;align-items:center;gap:10px;padding:13px 0;text-align:left;
     border-bottom:var(--lc-border-width) solid var(--lc-color-divider-primary)}
   .task-row:active{background:var(--lc-color-bg-secondary)}
-  .task-row .t-main{flex:1;min-width:0}
-  .task-row .t-route{font-size:var(--lc-font-size-14);font-weight:var(--lc-font-weight-medium);color:var(--lc-color-text-primary);
+  .task-row .t-main{flex:1;min-width:0;overflow:hidden}
+  .task-row .t-route{display:block;font-size:var(--lc-font-size-14);font-weight:var(--lc-font-weight-medium);color:var(--lc-color-text-primary);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .task-row .t-route .arr{margin:0 3px;color:var(--lc-color-text-placeholder)}
-  .task-row .t-sub{margin-top:2px;font-size:11px;color:var(--lc-color-text-tertiary);white-space:nowrap;
+  .task-row .t-sub{display:block;margin-top:2px;font-size:11px;color:var(--lc-color-text-tertiary);white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis}
   .task-row .chev{flex:none;color:var(--lc-color-text-placeholder)}
-  .task-row .row-btn{flex:none;min-width:56px;height:30px;padding:0 10px;border-radius:6px;background:var(--lc-color-brand);
-    color:#fff;font-size:13px;font-weight:500;line-height:30px;text-align:center}
-  .task-row .row-btn:active{background:var(--lc-color-brand-2)}
-  .checkin-card{display:flex;align-items:center;gap:10px;background:#fff;border-radius:var(--lc-radius-lg);
-    padding:12px 14px;margin-bottom:12px}
-  .checkin-card .ck-main{flex:1;min-width:0}
-  .checkin-card .ck-t{font-size:14px;font-weight:600;color:var(--lc-color-text-primary)}
-  .checkin-card .ck-sub{margin-top:3px;font-size:11.5px;color:var(--lc-color-text-tertiary);
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .checkin-card .ck-btn{flex:none;height:30px;padding:0 16px;border-radius:15px;background:var(--lc-color-brand);
-    color:#fff;font-size:12.5px;font-weight:500}
-  .checkin-card .ck-btn:active{opacity:.85}
+  .task-row .row-btn{min-width:64px;height:32px;padding:0 14px;font-size:13px;line-height:31px}
 
   .empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:56px 0 0}
   .empty-icon{width:64px;height:64px;border-radius:var(--lc-radius-full);display:grid;place-items:center;
@@ -192,6 +261,12 @@
   .empty p{margin-top:6px;font-size:var(--lc-font-size-13);line-height:var(--lc-font-lineheight-20);color:var(--lc-color-text-tertiary);max-width:260px}
 
   .foot{padding:20px 0 8px;text-align:center;font-size:var(--lc-font-size-12);color:var(--lc-color-text-placeholder)}
+
+  /* ================= 预约二级页 ================= */
+  .cur-card.apt{margin-top:9px;border-radius:11px;padding:12px 13px}
+  .cur-card.apt .cur-route{margin-top:6px;font-size:14px}
+  .cur-card.apt .cur-meta{margin-top:7px;gap:6px 14px}
+  .cur-card.apt .cur-go{margin-top:8px;padding-top:8px}
 
   /* ================= 消息页签 ================= */
   .msg-row{width:100%;display:flex;align-items:flex-start;gap:10px;padding:13px 0;text-align:left;
@@ -231,7 +306,7 @@
   .cell.static:active{background:none}
 
   /* ================= 底部导航 ================= */
-  .tabbar{flex:none;display:flex;background:rgba(255,255,255,.96);
+  .tabbar{flex:none;display:flex;background:rgba(255,255,255,.98);
     border-top:var(--lc-border-width) solid var(--lc-color-divider-primary);
     padding:6px 0 22px}
   .tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:4px;
@@ -307,22 +382,21 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-APP-002 司机端工作台 · 高保真交互原型</div>
-    <div class="pb-sub">OTWB 运输管理 TMS · 司机端 APP · 登录后主框架（底部导航：预约/执行/消息/我的） · LC Design 移动端规范 · 模拟数据</div>
+    <div class="pb-sub">OTWB 运输管理 TMS · 司机端 APP · 底部导航：工作台/消息/我的 · 待运输任务卡片置于首页顶部 · 常用功能：入厂预约 / 运输执行 · LC Design 移动端规范 · 模拟数据</div>
   </div>
   <div class="ptabs" role="tablist" aria-label="原型页面">
-    <button class="ptab" data-tab="book" role="tab">预约</button>
-    <button class="ptab active" data-tab="task" role="tab">执行</button>
+    <button class="ptab active" data-tab="home" role="tab">工作台</button>
+    <button class="ptab" data-tab="exec" role="tab">运输执行</button>
     <button class="ptab" data-tab="msg" role="tab">消息</button>
     <button class="ptab" data-tab="mine" role="tab">我的</button>
   </div>
-  <span class="pb-ver">V1.13 · 2026-12-13</span>
+  <span class="pb-ver">V1.24 · 2026-12-15</span>
 </div>
 
 <div class="stage">
   <div class="device">
     <div class="screen">
 
-      <!-- ================= 主框架（唯一屏幕，三页签共用底部导航） ================= -->
       <div class="view">
         <div class="statusbar">
           <span>9:41</span>
@@ -333,28 +407,83 @@
           </span>
         </div>
 
-        <!-- ========== 预约页签 ========== -->
-        <div class="page" data-page="book" hidden>
-          <div class="navbar">
-            <span class="nav-spacer"></span>
-            <div class="nav-title">预约</div>
-            <button class="nav-text" data-action="new-appt">新建</button>
-          </div>
-          <div class="scroll">
-            <div class="hello">
-              <h1>入厂预约</h1>
-              <p>查看待入厂、排队中与需预约未预约的任务</p>
+        <!-- ========== 工作台（默认落地） ========== -->
+        <div class="page" data-page="home">
+          <div class="scroll plain">
+            <div class="hero">
+              <div class="hw-top">
+                <span class="hw-pos">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/>
+                  </svg>
+                  上海 · 青浦区
+                </span>
+                <span class="hw-date">12月15日 周二</span>
+              </div>
+              <div class="hw-main">
+                <div class="hw-icon">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M18.6 5.4l-1.5 1.5M6.9 17.1l-1.5 1.5"/>
+                  </svg>
+                </div>
+                <div class="hw-temp">18<small>°C</small></div>
+                <div class="hw-cond">
+                  <div class="c1">晴</div>
+                  <div class="c2">12° ~ 20° · 东南风 3 级</div>
+                </div>
+              </div>
+              <div class="hw-tip">天气适宜行车，注意安全</div>
             </div>
-            <div data-appt-list></div>
-            <div class="foot">预约详情、到场与扫码入口：PRD-APP-005</div>
+
+            <div class="home-body">
+              <!-- 待运输任务（卡片） -->
+              <div class="hcard">
+                <div class="hcard-h">
+                  <h2>待运输任务</h2>
+                  <span class="cnt" data-home-count>共 0 条</span>
+                </div>
+                <div class="tlist" data-home-tasks></div>
+              </div>
+
+              <!-- 常用功能 -->
+              <div class="hcard">
+                <div class="hcard-h"><h2>常用功能</h2></div>
+                <div class="func-grid">
+                  <button class="func-item" data-action="open-book">
+                    <span class="func-ic">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="5" width="18" height="16" rx="2.4"/><path d="M7 3v4M17 3v4M3 10h18"/><path d="M8 14h3M8 17h6"/>
+                      </svg>
+                    </span>
+                    <span class="func-label">入厂预约</span>
+                    <span class="func-badge" data-tab-badge="book" hidden>0</span>
+                  </button>
+                  <button class="func-item" data-action="open-exec">
+                    <span class="func-ic">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1.5 5.5h11v10h-11z"/><path d="M12.5 9h4l3 3v3.5h-7z"/><circle cx="5.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>
+                      </svg>
+                    </span>
+                    <span class="func-label">运输执行</span>
+                    <span class="func-badge" data-tab-badge="task" hidden>0</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="foot">版本 V1.24.0</div>
+            </div>
           </div>
         </div>
 
-        <!-- ========== 执行页签（默认落地） ========== -->
-        <div class="page" data-page="task">
+        <!-- ========== 入厂预约（由常用功能直接跳转 PRD-APP-005，本册不再维护预约页） ========== -->
+
+        <!-- ========== 运输执行（二级页） ========== -->
+        <div class="page" data-page="exec" hidden>
           <div class="navbar">
-            <span class="nav-spacer"></span>
-            <div class="nav-title">执行</div>
+            <button class="nav-btn" data-action="go-home" aria-label="返回工作台">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+            </button>
+            <div class="nav-title">运输执行</div>
             <button class="nav-btn" data-action="refresh" aria-label="刷新">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 11.5a8 8 0 1 1-2.3-5.6"/><path d="M20 4.5v5h-5"/>
@@ -362,11 +491,6 @@
             </button>
           </div>
           <div class="scroll">
-            <div class="hello">
-              <h1 data-greeting>张建国，早上好</h1>
-              <p>宏图物流<span class="dot">·</span>沪AD12345</p>
-            </div>
-
             <div data-task-wrap>
               <div class="section-head">
                 <h2>执行中</h2>
@@ -391,7 +515,7 @@
               <p>新任务派发后会在这里展示（空态与加载失败区分）</p>
             </div>
 
-            <div class="foot">版本 V1.13.0</div>
+            <div class="foot">版本 V1.24.0</div>
           </div>
         </div>
 
@@ -480,32 +604,25 @@
               </span>
             </button>
 
-            <div class="foot">版本 V1.13.0</div>
+            <div class="foot">版本 V1.24.0</div>
           </div>
         </div>
 
         <!-- ========== 底部导航（三页签固定栏） ========== -->
         <nav class="tabbar" aria-label="底部导航">
-          <button class="tab-item" data-tab-btn="book" aria-label="预约页签">
+          <button class="tab-item active" data-tab-btn="home" aria-label="工作台页签">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="5" width="18" height="16" rx="2.4"/><path d="M7 3v4M17 3v4M3 10h18"/><path d="M8 14h3M8 17h6"/>
+              <path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5.5h5V20"/>
             </svg>
-            <span class="t-label">预约</span>
-            <span class="tab-badge" data-tab-badge="book">2</span>
-          </button>
-          <button class="tab-item active" data-tab-btn="task" aria-label="执行页签">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1.5 5.5h11v10h-11z"/><path d="M12.5 9h4l3 3v3.5h-7z"/><circle cx="5.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>
-            </svg>
-            <span class="t-label">执行</span>
-            <span class="tab-badge" data-tab-badge="task">3</span>
+            <span class="t-label">工作台</span>
+            <span class="tab-badge" data-tab-badge="task" hidden>0</span>
           </button>
           <button class="tab-item" data-tab-btn="msg" aria-label="消息页签">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
               <path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/>
             </svg>
             <span class="t-label">消息</span>
-            <span class="tab-badge" data-tab-badge="msg">1</span>
+            <span class="tab-badge" data-tab-badge="msg" hidden>0</span>
           </button>
           <button class="tab-item" data-tab-btn="mine" aria-label="我的页签">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -599,11 +716,11 @@
     <h4>演示控制</h4>
     <button class="ctrl-btn" data-console="push-msg">
       <b>模拟新消息推送</b>
-      消息列表插入 1 条未读「运输超时提醒」，消息角标＋1
+      模拟厂商推送到达：消息列表插入 1 条未读「运输超时提醒」，消息角标＋1
     </button>
     <button class="ctrl-btn" data-console="no-task">
-      <b>切换执行空态 / 恢复数据</b>
-      验证「今日暂无待执行运单」空态
+      <b>切换待运输任务空态 / 恢复数据</b>
+      验证工作台「待运输任务」与运输执行空态
     </button>
     <button class="ctrl-btn" data-console="denied">
       <b>触发未授权提示</b>
@@ -611,22 +728,30 @@
     </button>
 
     <h4>规则对照</h4>
-    <div class="li">登录成功默认进入「执行」页签</div>
-    <div class="li">页签由服务端「配置∩权限点」下发，一期固定预约/执行/消息/我的</div>
-    <div class="li">执行角标＝执行中＋未执行（待接单＋待提货＋运输中）；预约角标＝待入厂/排队中＋需预约未预约；消息角标＝未读数；0 隐藏、99+ 封顶</div>
+    <div class="li">登录成功默认进入「工作台」页签</div>
+    <div class="li">底部导航固定「工作台 / 消息 / 我的」三页签；入厂预约、运输执行由工作台「常用功能」进入二级页（顶部返回）</div>
+    <div class="li">工作台页签角标＝执行中＋未执行（待接单＋待提货＋运输中）；入厂预约角标＝待入厂/排队中＋需预约未预约；消息角标＝未读数；0 隐藏、99+ 封顶</div>
+    <div class="li">待运输任务以卡片置于工作台顶部：运输中任务卡片高亮，待接单卡片带【接单】按钮；点击卡片进入 PRD-APP-003 任务详情</div>
+    <div class="li">跳转地图：工作台卡片 / 运输执行行 → APP-003 任务详情（携 `?task=`，从执行页进入带 `&ret=exec` 返回直达执行页）；常用功能「入厂预约」→ APP-005；APP-003「入厂预约」卡按钮 → APP-005（携 `?task=` 与 `#checkin`/`#queue`）；APP-005 返回 → 工作台首页；APP-003 返回 → 工作台（或执行页）</div>
     <div class="li">点击消息查看详情并自动置为已读</div>
     <div class="li">个人信息仅头像与手机号可维护，改手机号须验证码</div>
     <div class="li">空态与加载失败严格区分</div>
 
     <h4>说明</h4>
-    <div class="li">画布 375×812，内容边距 24px，取色与字号均使用 LC Design L2 Token</div>
-    <div class="li">执行卡片/任务行点击进入 PRD-APP-003 任务详情（携带任务号）；提货/送达在该册执行</div>
-    <div class="li">V1.12：底部导航调整为「预约 / 执行 / 消息 / 我的」，默认进入执行；原任务页签更名为执行，按「执行中 / 未执行」分组展示运单。V1.13：预约页不再展示无需预约任务；已预约未打卡卡片点击直达 APP-005 打卡排队。</div>
-    <div class="li">入厂预约已剥离到「预约」页签：仅展示「待入厂/排队中」与「需预约未预约」，无需预约任务不展示；已预约未打卡卡片点击直达 PRD-APP-005 打卡排队，已到场卡片查看排队/扫码，需预约未预约卡片去预约。</div>
+    <div class="li">V1.24：**接入厂商推送通道**（APNs/华为/小米等，含到达率监控）——「道口分配通知」（PRD-APP-005 叫号自动分配）等时效消息实时推送，推送到达本地累加角标；离线重连下拉刷新兜底</div>
+    <div class="li">V1.22：演示数据对齐——预约工厂=任务目的地、任务时间统一到 12-01/12-02；配合 APP-005 V1.19 道口改「叫号时自动分配」（卡片显示"分配道口：叫号后自动分配/具体道口"）</div>
+    <div class="li">V1.21：工作台待运输任务卡片增加入厂预约状态小标（未预约红 / 待入厂蓝 / 排队中绿），无需预约任务不显示；数据与 PRD-APP-005 同源</div>
+    <div class="li">V1.20：入厂预约统一收口——常用功能「入厂预约」直接跳转 PRD-APP-005 入厂预约页（未预约/待入厂/排队中/历史预约四分组在 APP-005 P1 展示）；本册移除原「入厂预约」二级页与新建预约入口</div>
+    <div class="li">V1.19：工作台「待运输任务」改为**纵向平铺**；**超过 2 条时默认折叠展示前 2 条**，底部显示「查看更多（剩余 N 条）」，点击展开全部并变为「收起」；运输执行二级页仍可查看全部任务；查看更多/收起为透明底文字按钮、字号 11.5px</div>
+    <div class="li">V1.18：工作台顶部去掉司机头像/姓名/承运商·车牌/刷新按钮与问候语，**改为显示天气**（定位 + 日期 + 天气图标 + 温度 + 天气状况/温度区间/风向风力 + 出行提示，当前为模拟数据）</div>
+    <div class="li">V1.17：工作台「待运输任务」改为**卡片横向滑动切换**（左右滑动、scroll-snap 逐卡吸附，底部圆点指示当前卡片并支持点击切换），不再纵向平铺展开；卡片区右上【查看全部】仍进入运输执行列表</div>
+    <div class="li">画布 375×812，取色与字号均使用 LC Design L2 Token；V1.16 工作台按参考风格改版：顶部绿色渐变头部（司机/承运商·车牌/刷新）＋待运输任务卡片＋常用功能（入厂预约、运输执行）＋底部三页签</div>
+    <div class="li">V1.15：执行中任务卡移除「当前节点」与「车牌号」展示，卡片仅保留路线与计划提货/到货时间</div>
+    <div class="li">V1.14：待接单行【接单】按钮样式优化为品牌浅底描边胶囊；修复任务行文字与按钮重叠</div>
     <div class="li">演示数据：张建国 · 宏图物流 · 沪AD12345；执行中 1 ＋ 未执行 3（待接单 1、待提货 2）；预约页 待入厂/排队中 2 条 ＋ 需预约未预约 1 条；消息 5 条（2 未读：运输超时提醒＋打卡超时提醒）</div>
-    <div class="li">接单：待接单任务行（TT-…-0015）右侧【接单】→ 单条接单 → 任务转待提货、角标不变、提示回写运输计划「已接单」</div>
-    <div class="li">预约：预约页卡片点击直达 PRD-APP-005（携 `?task=`）；右上角【新建】进入 APP-005 预约列表/新建。</div>
-    <div class="li">修改手机号演示验证码 <span class="kbd">123456</span>单文件、零外部依赖，浏览器直接打开即可演示</div>
+    <div class="li">接单：待接单任务卡片（TT-…-0015）【接单】→ 单条接单 → 任务转待提货、提示回写运输计划「已接单」</div>
+    <div class="li">预约：入厂预约卡片点击直达 PRD-APP-005（携 `?task=`）；右上角【新建】进入 APP-005 预约列表/新建。</div>
+    <div class="li">修改手机号演示验证码 <span class="kbd">123456</span> 单文件、零外部依赖，浏览器直接打开即可演示</div>
   </aside>
 </div>
 
@@ -641,19 +766,19 @@
   var DRIVER = { name:'张建国', carrier:'宏图物流', plate:'沪AD12345', phone:'13900001001' };
 
   var CURRENT = { id:'TT-20261129-0002', status:'运输中', from:'宁波北仑仓', to:'金华金东一厂',
-    pick:'11-29 08:00~10:00', drop:'11-29 16:00~18:00', node:'运输在途' };
+    pick:'12-01 08:00~10:00', drop:'12-01 16:00~18:00' };
   var PENDING = [
-    { id:'TT-20261129-0015', status:'待接单', from:'上海嘉定仓', to:'金华金东二厂', pick:'11-30 08:00~10:00' },
-    { id:'TT-20261129-0005', status:'待提货', from:'宁波北仑仓', to:'金华金东二厂', pick:'11-29 14:00~16:00' },
-    { id:'TT-20261129-0008', status:'待提货', from:'杭州萧山仓', to:'金华备件仓', pick:'11-29 18:00~20:00' }
+    { id:'TT-20261129-0015', status:'待接单', from:'上海嘉定仓', to:'零跑汽车（金东二厂）', pick:'12-02 08:00~10:00' },
+    { id:'TT-20261129-0005', status:'待提货', from:'宁波北仑仓', to:'金华金东二厂', pick:'12-01 14:00~16:00' },
+    { id:'TT-20261129-0008', status:'待提货', from:'杭州萧山仓', to:'零跑汽车（合肥一厂）', pick:'12-01 18:00~20:00' }
   ];
 
   /* 入厂预约（与 PRD-APP-003/APP-005 演示数据对齐） */
   var APPTS = {
-    'TT-20261129-0002': { id:'APT-20261201-0002', status:'已到场', factory:'上海青浦工厂', dock:'2号卸货月台', date:'2026-12-01', start:'12:00', end:'12:30', suggestGate:'GT-2001', gate:'GT-2001', queueNo:'Q-0003', queueStatus:'排队中' },
-    'TT-20261129-0005': { id:'APT-20261201-0001', status:'已预约', factory:'上海青浦工厂', dock:'1号卸货月台', date:'2026-12-01', start:'13:00', end:'13:30', suggestGate:'GT-1001', gate:'', queueNo:'', queueStatus:'' }
+    'TT-20261129-0002': { id:'APT-20261201-0002', status:'已到场', factory:'金华金东一厂', dock:'2号卸货月台', date:'2026-12-01', start:'12:00', end:'12:30', assignedGate:'', gate:'GT-2001', queueNo:'Q-0003', queueStatus:'排队中' },
+    'TT-20261129-0005': { id:'APT-20261201-0001', status:'已预约', factory:'金华金东二厂', dock:'1号卸货月台', date:'2026-12-01', start:'13:00', end:'13:30', assignedGate:'', gate:'', queueNo:'', queueStatus:'' }
   };
-  var APPT_REQ = { 'TT-20261129-0002':true, 'TT-20261129-0005':true, 'TT-20261129-0008':true, 'TT-20261129-0015':false };
+  var APPT_REQ = { 'TT-20261129-0002':true, 'TT-20261129-0005':true, 'TT-20261129-0008':true, 'TT-20261129-0012':true, 'TT-20261129-0016':true, 'TT-20261129-0018':true, 'TT-20261129-0015':false };
 
   var MSGS = [
     { type:'打卡超时提醒', title:'途经打卡点 金华备件仓 已超时 10 分钟',
@@ -668,12 +793,13 @@
       body:'您有新运输任务 TT-20261129-0002（宁波北仑仓→金华金东一厂）已派发，计划提货时间 11-29 08:00~10:00。', time:'11-27 18:20', read:true }
   ];
 
-  var state = { tab:'task', noTask:false, busy:false, codeTimer:null, codeLeft:0 };
+  var state = { tab:'home', noTask:false, homeExpanded:false, busy:false, codeTimer:null, codeLeft:0 };
 
   var TYPE_CLS = { '运输超时提醒':'red', '打卡超时提醒':'red', '任务派发提醒':'blue', '系统通知':'gray' };
   var STATUS_CLS = { '待接单':'yellow', '待提货':'yellow', '运输中':'blue', '已签收':'green', '已完成':'gray', '已取消':'gray' };
 
   function maskPhone(p){ return p ? p.slice(0,3) + '****' + p.slice(-4) : '—'; }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
 
   /* ============ 工具 ============ */
   var toastTimer = null;
@@ -684,12 +810,15 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
   }
-  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
 
   /* ============ 角标 ============ */
+  function taskCount(){
+    if (state.noTask) return 0;
+    return PENDING.filter(function(t){return t.status==='待接单' || t.status==='待提货';}).length
+      + (CURRENT && CURRENT.status==='运输中' ? 1 : 0);
+  }
   function badgeVal(){
-    var taskN = state.noTask ? 0 : (PENDING.filter(function(t){return t.status==='待接单' || t.status==='待提货';}).length
-      + (CURRENT && CURRENT.status==='运输中' ? 1 : 0));
+    var taskN = taskCount();
     var msgN = MSGS.filter(function(m){ return !m.read; }).length;
     var bookN = 0;
     if (!state.noTask){
@@ -704,14 +833,61 @@
   function renderBadges(){
     var v = badgeVal();
     [['book', v.book], ['task', v.task], ['msg', v.msg]].forEach(function(pair){
-      var el = $('[data-tab-badge="' + pair[0] + '"]');
-      if (!el) return;
-      if (pair[1] > 0){ el.hidden = false; el.textContent = pair[1] > 99 ? '99+' : String(pair[1]); }
-      else el.hidden = true;
+      $$('[data-tab-badge="' + pair[0] + '"]').forEach(function(el){
+        if (pair[1] > 0){ el.hidden = false; el.textContent = pair[1] > 99 ? '99+' : String(pair[1]); }
+        else el.hidden = true;
+      });
     });
   }
 
-  /* ============ 预约页签 ============ */
+  /* ============ 工作台首页待运输任务卡片 ============ */
+  function apptMiniHtml(id){
+    if (APPT_REQ[id] !== true) return '';
+    var ap = APPTS[id];
+    if (!ap || (ap.status!=='已预约' && ap.status!=='已到场')) return '<span class="appt-mini unbooked">未预约</span>';
+    if (ap.status === '已预约') return '<span class="appt-mini booked">待入厂</span>';
+    if (ap.status === '已到场') return '<span class="appt-mini queue">' + esc(ap.queueStatus || '已到场') + '</span>';
+    return '';
+  }
+  function taskCardHtml(t, isCurrent){
+    var cls = isCurrent ? 'tcard run' : 'tcard';
+    var time = '提货 ' + esc(t.pick) + (t.drop ? ' · 到货 ' + esc(t.drop) : '');
+    return '<div class="' + cls + '" data-action="open-task" data-id="' + esc(t.id) + '">'
+      + '<div class="tc-top"><span class="tag ' + (STATUS_CLS[t.status] || 'blue') + '">' + esc(t.status) + '</span>'
+      + '<span class="tc-id">' + esc(t.id) + '</span></div>'
+      + '<div class="tc-route">' + esc(t.from) + '<span class="arr">→</span>' + esc(t.to) + '</div>'
+      + '<div class="tc-foot"><span class="tc-time">' + time + '</span>'
+      + apptMiniHtml(t.id)
+      + (t.status === '待接单'
+        ? '<button class="row-btn" data-action="accept" data-id="' + esc(t.id) + '">接单</button>'
+        : '<span class="tc-chev"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>')
+      + '</div></div>';
+  }
+  var HOME_VISIBLE = 2;   /* 折叠时展示条数 */
+  function renderHomeTasks(){
+    var box = $('[data-home-tasks]');
+    var cnt = $('[data-home-count]');
+    if (state.noTask){
+      cnt.textContent = '共 0 条';
+      box.innerHTML = '<div class="task-empty">今日暂无待运输任务</div>';
+      renderBadges();
+      return;
+    }
+    var all = [CURRENT].concat(PENDING);
+    cnt.textContent = '共 ' + all.length + ' 条';
+    var show = (state.homeExpanded || all.length <= HOME_VISIBLE) ? all : all.slice(0, HOME_VISIBLE);
+    var html = show.map(function(t){ return taskCardHtml(t, t === CURRENT); }).join('');
+    if (all.length > HOME_VISIBLE){
+      html += '<button class="task-more' + (state.homeExpanded ? ' up' : '') + '" data-action="toggle-tasks">'
+        + (state.homeExpanded ? '收起' : ('查看更多（剩余 ' + (all.length - HOME_VISIBLE) + ' 条）'))
+        + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>'
+        + '</button>';
+    }
+    box.innerHTML = html;
+    renderBadges();
+  }
+
+  /* ============ 入厂预约（二级页） ============ */
   function loadLocalAppts(){
     Object.keys(APPT_REQ).forEach(function(id){
       try{
@@ -719,7 +895,7 @@
         if (!raw) return;
         var d = JSON.parse(raw);
         APPTS[id] = { id:d.id, status:d.status || '已预约', factory:d.factory, dock:d.dock, date:d.date,
-          start:d.start, end:d.end, suggestGate:d.suggestGate || '', gate:d.gate || '',
+          start:d.start, end:d.end, assignedGate:d.assignedGate || '', gate:d.gate || '',
           queueNo:d.queueNo || '', queueStatus:d.queueStatus || '' };
       }catch(e){}
     });
@@ -751,13 +927,13 @@
         var queue = ap.queueNo ? (ap.queueNo + ' · ' + ap.queueStatus) : '未取号';
         var action = ap.status==='已预约' ? 'checkin' : 'queue';
         var go = ap.status==='已预约' ? '去打卡排队' : '查看排队 / 扫码';
-        return '<button class="cur-card" data-action="open-appt" data-task="' + esc(t.id) + '" data-appt-action="' + action + '">'
+        return '<button class="cur-card apt" data-action="open-appt" data-task="' + esc(t.id) + '" data-appt-action="' + action + '">'
           + '<div class="cur-top"><span class="tag ' + cls + '">' + esc(label) + '</span><span class="tid">' + esc(t.id) + '</span></div>'
           + '<div class="cur-route">' + esc(ap.factory) + ' · ' + esc(ap.dock) + '</div>'
           + '<div class="cur-meta">'
           +   '<div><div class="k">预约时段</div><div class="v">' + esc(ap.date) + ' ' + esc(ap.start) + '~' + esc(ap.end) + '</div></div>'
           +   '<div><div class="k">排队号 / 状态</div><div class="v">' + esc(queue) + '</div></div>'
-          +   '<div><div class="k">建议道口</div><div class="v">' + esc(ap.suggestGate || '—') + '</div></div>'
+          +   '<div><div class="k">分配道口</div><div class="v">' + esc(ap.assignedGate || '叫号后自动分配') + '</div></div>'
           +   '<div><div class="k">实际道口</div><div class="v">' + esc(ap.gate || '—') + '</div></div>'
           + '</div>'
           + '<div class="cur-go"><span>' + go + '</span><span>›</span></div>'
@@ -770,7 +946,7 @@
         var t = x.t, ap = x.ap;
         var label = ap ? ap.status : '未预约';
         var go = ap ? '重新预约' : '去预约';
-        return '<button class="cur-card" data-action="open-appt" data-task="' + esc(t.id) + '" data-appt-action="book" style="border-color:var(--lc-color-status-danger)">'
+        return '<button class="cur-card apt" data-action="open-appt" data-task="' + esc(t.id) + '" data-appt-action="book" style="border-color:var(--lc-color-status-danger)">'
           + '<div class="cur-top"><span class="tag red">' + esc(label) + '</span><span class="tid">' + esc(t.id) + '</span></div>'
           + '<div class="cur-route">' + esc(t.from) + '<span class="arr">→</span>' + esc(t.to) + '</div>'
           + '<div class="cur-meta">'
@@ -786,7 +962,7 @@
     renderBadges();
   }
 
-  /* ============ 执行页签 ============ */
+  /* ============ 运输执行（二级页） ============ */
   function renderTasks(){
     var wrap = $('[data-task-wrap]');
     var empty = $('[data-empty-task]');
@@ -803,8 +979,6 @@
         '<div class="cur-meta">' +
           '<div><div class="k">计划提货时间</div><div class="v">' + esc(CURRENT.pick) + '</div></div>' +
           '<div><div class="k">计划到货时间</div><div class="v">' + esc(CURRENT.drop) + '</div></div>' +
-          '<div><div class="k">当前节点</div><div class="v">' + esc(CURRENT.node) + '</div></div>' +
-          '<div><div class="k">车牌号</div><div class="v">' + esc(DRIVER.plate) + '</div></div>' +
         '</div>' +
         '<div class="cur-go"><span>点击查看任务详情</span><span>›</span></div>' +
       '</button>';
@@ -851,17 +1025,19 @@
 
   /* ============ 页签切换 ============ */
   function setTab(name){
+    if (['home','exec','msg','mine'].indexOf(name) < 0) name = 'home';
     state.tab = name;
     $$('.page').forEach(function(p){ p.hidden = p.dataset.page !== name; });
-    $$('[data-tab-btn]').forEach(function(b){ b.classList.toggle('active', b.dataset.tabBtn === name); });
+    var navKey = (name === 'exec') ? 'home' : name;
+    $$('[data-tab-btn]').forEach(function(b){ b.classList.toggle('active', b.dataset.tabBtn === navKey); });
     $$('.ptab').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === name); });
-    if (name === 'book') renderAppts();
+    if (name === 'exec') renderTasks();
   }
 
   /* ============ 弹层 ============ */
   function openDialog(name){ var m = $('[data-dialog="' + name + '"]'); if (m) m.classList.add('show'); }
   function closeDialogs(){ $$('.dialog-mask').forEach(function(m){ m.classList.remove('show'); }); }
-  function openSheet(m){ $('[data-sheet="msg"]').classList.add('show'); }
+  function openSheet(){ $('[data-sheet="msg"]').classList.add('show'); }
   function closeSheet(){ $('[data-sheet="msg"]').classList.remove('show'); }
 
   function openMsgSheet(m){
@@ -877,12 +1053,12 @@
   function refresh(){
     if (state.busy) return;
     state.busy = true;
-    var btn = $('[data-action="refresh"]');
-    if (btn) btn.classList.add('spin');
+    var btns = $$('[data-action="refresh"]');
+    btns.forEach(function(b){ b.classList.add('spin'); });
     setTimeout(function(){
-      if (btn) btn.classList.remove('spin');
+      btns.forEach(function(b){ b.classList.remove('spin'); });
       state.busy = false;
-      renderTasks(); renderMsgs();
+      renderHomeTasks(); renderTasks(); renderMsgs();
       toast('已更新（任务与角标随刷新拉取）');
     }, 600);
   }
@@ -893,12 +1069,13 @@
     toast('已全部置为已读');
   }
 
-  /* 待接单：任务行内单条接单（R-APP35，回写 PRD-TM-004 R-TM116） */
+  /* 待接单：任务卡片/行内单条接单（R-APP35，回写 PRD-TM-004 R-TM116） */
   function acceptOne(id){
     var t = PENDING.filter(function(x){ return x.id===id; })[0];
     if (!t || t.status!=='待接单'){ toast('任务状态已变更，请刷新后重试'); return; }
     t.status='待提货';
     t.acceptTime='刚刚';
+    renderHomeTasks();
     renderTasks();
     toast('已接单 ' + id + '，已回写运输计划「已接单」');
   }
@@ -911,9 +1088,10 @@
   }
 
   function openTask(id){
-    /* 跳转 PRD-APP-003 任务详情（权限点校验通过后）；携带任务号，详情页按参数加载 */
+    /* 跳转 PRD-APP-003 任务详情（权限点校验通过后）；携带任务号；从运输执行页进入时带 &ret=exec，返回直达执行页 */
     if (!id) { toast('未获取到任务号'); return; }
-    window.location.href = 'PRD-APP-003-司机端运输任务-原型.html?task=' + encodeURIComponent(id);
+    var ret = state.tab==='exec' ? '&ret=exec' : '';
+    window.location.href = 'PRD-APP-003-司机端运输任务-原型.html?task=' + encodeURIComponent(id) + ret;
   }
 
   function openPhoneDialog(){
@@ -971,9 +1149,9 @@
           break;
         case 'no-task':
           state.noTask = !state.noTask;
-          renderTasks();
-          toast(state.noTask ? '已切换为空态：今日暂无待执行运单' : '已恢复演示数据');
-          consoleBtn.querySelector('b').textContent = state.noTask ? '恢复执行演示数据' : '切换执行空态 / 恢复数据';
+          renderHomeTasks(); renderTasks();
+          toast(state.noTask ? '已切换为空态：今日暂无待运输任务' : '已恢复演示数据');
+          consoleBtn.querySelector('b').textContent = state.noTask ? '恢复任务演示数据' : '切换待运输任务空态 / 恢复数据';
           break;
         case 'denied':
           openDialog('denied');
@@ -998,6 +1176,10 @@
       case 'open-task': openTask(action.dataset.id); break;
       case 'open-appt': openAppt(action.dataset.task, action.dataset.apptAction); break;
       case 'new-appt': openAppt(null); break;
+      case 'toggle-tasks': state.homeExpanded = !state.homeExpanded; renderHomeTasks(); break;
+      case 'open-book': window.location.href = 'PRD-APP-005-司机端入厂预约-原型.html'; break;
+      case 'open-exec': setTab('exec'); break;
+      case 'go-home': setTab('home'); break;
       case 'open-msg': openMsg(+action.dataset.idx); break;
       case 'edit-phone': openPhoneDialog(); break;
       case 'send-code': sendCode(); break;
@@ -1013,22 +1195,17 @@
     m.addEventListener('click', function(e){ if (e.target === m) closeDialogs(); });
   });
 
-  /* ============ 问候语按本地时间 ============ */
-  function applyGreeting(){
-    var h = new Date().getHours();
-    var g = h < 12 ? '早上好' : (h < 18 ? '下午好' : '晚上好');
-    var el = $('[data-greeting]');
-    if (el) el.textContent = DRIVER.name + '，' + g;
-  }
-
-  applyGreeting();
+  /* ============ 初始化 ============ */
   loadLocalAppts();
+  renderHomeTasks();
   renderTasks();
   renderMsgs();
   renderMine();
   renderAppts();
   var tabParam = new URLSearchParams(location.search).get('tab');
-  setTab((tabParam === 'book' || tabParam === 'msg' || tabParam === 'mine') ? tabParam : 'task');
+  if (tabParam === 'task') tabParam = 'exec';
+  if (tabParam === 'book') tabParam = 'home';
+  setTab((['home','exec','msg','mine'].indexOf(tabParam) >= 0) ? tabParam : 'home');
 
   /* 从 APP-005 返回时刷新预约页签与角标 */
   window.addEventListener('pageshow', function(){

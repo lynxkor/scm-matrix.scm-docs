@@ -426,6 +426,8 @@
               <div class="qitem"><div class="qlabel">取货地址</div><input class="txt" id="q-addr" placeholder="地址名称，模糊匹配"></div>
               <div class="qitem"><div class="qlabel">运输类型</div>
                 <select class="sel" id="q-tt"><option>全部</option><option>自送</option><option>循环取货-专车</option><option>循环取货-拼车</option></select></div>
+              <div class="qitem"><div class="qlabel">是否取货</div>
+                <select class="sel" id="q-pickup"><option>全部</option><option>是</option><option>否</option></select></div>
               <div class="qitem"><div class="qlabel">是否启用</div>
                 <select class="sel" id="q-enabled"><option>全部</option><option>是</option><option>否</option></select></div>
               <div class="qitem"><div class="qlabel">创建时间</div>
@@ -451,12 +453,12 @@
             <button class="btn" onclick="tb('export')">导出</button>
           </div>
           <div class="tbl-wrap" style="overflow-x:auto">
-          <table class="stripe" style="min-width:1320px">
+          <table class="stripe" style="min-width:1400px">
             <thead>
               <tr>
                 <th class="c-check"><input type="checkbox" id="ck-all"></th>
                 <th>物料编码</th><th>物料名称</th><th>供应商编码</th><th>供应商名称</th>
-                <th>工厂</th><th>取货地址</th><th>运输类型</th><th>是否启用</th><th>最后更新时间</th><th style="width:180px">操作</th>
+                <th>工厂</th><th>取货地址</th><th>运输类型</th><th>是否取货</th><th>是否启用</th><th>最后更新时间</th><th style="width:180px">操作</th>
               </tr>
             </thead>
             <tbody id="p1-tbody"></tbody>
@@ -488,7 +490,7 @@
           <div class="modal-b">
 
           <div class="sec">
-            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>映射信息<span class="cnt">必填：工厂、物料、供应商、取货地址、运输类型</span></div>
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>映射信息<span class="cnt">必填：工厂、物料、供应商、运输类型、是否取货；取货地址在是否取货=是时必填</span></div>
             <div class="sec-b">
             <div class="fgrid">
               <div class="fitem span2"><div class="flabel"><span class="req">*</span>工厂</div>
@@ -507,20 +509,25 @@
               <div class="fitem"><div class="flabel">供应商名称</div>
                 <div class="fctrl"><input class="txt" id="f-sname" readonly placeholder="选择供应商后自动带出"></div></div>
 
-              <div class="fitem span2"><div class="flabel"><span class="req">*</span>取货地址</div>
+              <div class="fitem span2"><div class="flabel"><span class="req" id="addr-req">*</span>取货地址</div>
                 <div class="fctrl">
                   <div class="combo" id="addr-combo">
                     <input class="txt" id="f-addr" autocomplete="off" placeholder="输入编码或名称模糊查询，点击下拉选择" oninput="onAddrInput()" onfocus="onAddrInput()">
                     <div class="combo-panel" id="f-addr-panel"></div>
                   </div>
-                  <div class="hint">地址数据由业务自行维护；支持编码/名称模糊查询后下拉选择，仅可选启用状态地址（R-MD72）；同一物料 + 供应商仅可维护一条取货地址（R-MD71）</div>
+                  <div class="hint">地址数据由业务自行维护；支持编码/名称模糊查询后下拉选择，仅可选启用状态地址（R-MD72）；同一物料 + 供应商仅可维护一条取货地址（R-MD71）；是否取货=否时非必填（R-MD146）</div>
                 </div></div>
 
               <div class="fitem"><div class="flabel"><span class="req">*</span>运输类型</div>
                 <div class="fctrl"><select class="sel" id="f-transport" onchange="markDirty()">
                   <option>自送</option><option>循环取货-专车</option><option>循环取货-拼车</option>
                 </select>
-                <div class="hint">引用统一术语表（DICT-015），默认自送（R-MD75、R-MD107）</div></div></div>
+                <div class="hint">引用统一术语表（DICT-015），默认自送（R-MD75、R-MD107）；是否取货=否时锁定自送（R-MD146）</div></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>是否取货</div>
+                <div class="fctrl">
+                  <label class="radio"><input type="radio" name="f-pickup" value="是" checked onchange="onPickupChange()">是</label>
+                  <label class="radio"><input type="radio" name="f-pickup" value="否" onchange="onPickupChange()">否</label>
+                  <div class="hint">是否由 TMS 组织取货，默认是；否=供应商自送，取货地址非必填（R-MD146）</div></div></div>
               <div class="fitem"><div class="flabel"><span class="req">*</span>是否启用</div>
                 <div class="fctrl">
                   <label class="radio"><input type="radio" name="f-enabled" value="是" checked onchange="markDirty()">是</label>
@@ -596,7 +603,7 @@
 
               <rect x="720" y="36" width="370" height="78" rx="10" fill="#FAF6EA" stroke="#E0C98F"/>
               <text x="740" y="64" font-size="14" font-weight="800" fill="#0A0E0A">P2 新增/编辑映射（弹窗表单）</text>
-              <text x="740" y="88" font-size="11" fill="#3B3E3B">单区：映射信息（工厂 / 物料编码·名称 / 供应商编码·名称 / 取货地址 / 运输类型 / 是否启用）</text>
+              <text x="740" y="88" font-size="11" fill="#3B3E3B">单区：映射信息（工厂 / 物料编码·名称 / 供应商编码·名称 / 取货地址 / 运输类型 / 是否取货 / 是否启用）</text>
               <text x="1070" y="64" font-size="11" fill="#9D9F9D" text-anchor="end">← 新增 B01 / 行内编辑 B02</text>
 
               <rect x="720" y="132" width="370" height="62" rx="10" fill="#E9FAEB" stroke="#009100"/>
@@ -638,12 +645,12 @@
               <text x="50" y="542" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗：P1【启用 B07】；P2【保存 B09 / 取消 B10】</text>
               <text x="50" y="561" font-size="11.5" fill="#3B3E3B">P3【编辑 B11 / 返回 B12】；弹窗内【确认 B13/B14】【下载模板 B15】【上传附件 B16】【导出 B17】</text>
               <text x="50" y="580" font-size="11.5" fill="#3B3E3B">P1 列表每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】（图中蓝色）；编辑 B02 与详情 B04 仅行内提供、工具栏不设</text>
-              <text x="50" y="599" font-size="11.5" fill="#3B3E3B">同一物料 + 供应商仅可维护一条映射（R-MD71）；物料/供应商/地址/工厂须启用（R-MD72）；取货地址由业务维护、支持模糊查询下拉；运输类型默认自送（R-MD75）</text>
+              <text x="50" y="599" font-size="11.5" fill="#3B3E3B">同一物料 + 供应商仅可维护一条映射（R-MD71）；物料/供应商/地址/工厂须启用（R-MD72）；取货地址由业务维护、支持模糊查询下拉；运输类型默认自送（R-MD75）；是否取货默认是，否=供应商自送（R-MD146）</text>
             </svg>
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>映射数据来源 SRM。P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用、导入、导出，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2（单区映射信息），字段顺序为工厂 → 物料编码/名称 → 供应商编码/名称 → 取货地址 → 运输类型 → 是否启用；工厂、运输类型为主表下拉字段，取货地址由业务自行维护、支持编码/名称模糊查询后下拉选择；保存校验：同一物料+供应商唯一（R-MD71）、物料/供应商/取货地址/工厂须启用（R-MD72）、运输类型合法（R-MD75）。规则演示数据：已被采购数据引用的映射删除触发 R-MD74；选择 M-30001 + S-30002 再次新增可体验 R-MD71 组合唯一；停用供应商 S-30005、停用工厂 F-90007 及停用地址 AD-80005/AD-80008 不出现在可新增选项中（R-MD72）。
+          <b>体验路径：</b>映射数据来源 SRM。P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用、导入、导出，删除/启用/停用为批量操作需先勾选。【新增/编辑】弹出 P2（单区映射信息），字段顺序为工厂 → 物料编码/名称 → 供应商编码/名称 → 取货地址 → 运输类型 → 是否取货 → 是否启用；工厂、运输类型、是否取货为主表字段，取货地址由业务自行维护、支持编码/名称模糊查询后下拉选择；保存校验：同一物料+供应商唯一（R-MD71）、物料/供应商/工厂须启用（R-MD72）、是否取货=是时取货地址必填且须启用（R-MD146）、运输类型合法（R-MD75）。规则演示数据：已被采购数据引用的映射删除触发 R-MD74；选择 M-30001 + S-30002 再次新增可体验 R-MD71 组合唯一；停用供应商 S-30005、停用工厂 F-90007 及停用地址 AD-80005/AD-80008 不出现在可新增选项中（R-MD72）；选择「是否取货=否」可体验取货地址非必填、运输类型锁定自送（R-MD146）。
         </div>
       </section>
 
@@ -697,7 +704,7 @@
         <div class="fctrl">
           <label class="radio"><input type="radio" name="d3-mode" value="新增" checked>新增</label>
           <label class="radio"><input type="radio" name="d3-mode" value="更新">更新</label>
-          <div class="hint" style="line-height:32px">新增：物料+供应商组合须不存在；更新：按物料编码+供应商编码匹配覆盖取货地址、工厂与运输类型</div></div></div>
+          <div class="hint" style="line-height:32px">新增：物料+供应商组合须不存在；更新：按物料编码+供应商编码匹配覆盖取货地址、工厂、运输类型与是否取货</div></div></div>
       <div class="fitem" style="margin-top:12px"><div class="flabel" style="width:80px">模板文件</div>
         <div class="fctrl"><button class="btn sm" onclick="toast('映射导入模板下载中…','info')">⬇ 下载模板</button></div></div>
       <div class="fitem" style="margin-top:12px"><div class="flabel" style="width:80px">选择文件</div>
@@ -705,7 +712,7 @@
       <div id="d3-result" class="result-box hidden">
         导入完成：成功 <b style="color:var(--brand)">8</b> 行，失败 <b style="color:var(--red)">2</b> 行。
         <a href="javascript:;" onclick="toast('错误明细文件下载中…','info')">下载错误明细</a>
-        <div class="hint">物料/供应商/取货地址/工厂必填且须启用，运输类型合法；同一物料+供应商唯一（R-MD71、R-MD72、R-MD75）；失败行注明原因</div>
+        <div class="hint">物料/供应商/工厂必填且须启用；是否取货=是时取货地址必填且须启用，=否时可空（R-MD146）；运输类型合法；同一物料+供应商唯一（R-MD71、R-MD72、R-MD75）；失败行注明原因</div>
       </div>
     </div>
     <div class="modal-f">
@@ -817,14 +824,14 @@ const FACTORIES = {
 
 /* ================= 模拟数据：映射（uid 为系统内部标识，不作为业务字段展示） ================= */
 let mappings = [
-  { uid:'MAP-10001', mat:'M-30001', sup:'S-30002', factory:'F-90001', transportType:'循环取货-专车', addr:'AD-80001', enabled:true,  referenced:true,  updateTime:'2026-11-18 14:22:31' },
-  { uid:'MAP-10002', mat:'M-30001', sup:'S-30001', factory:'F-90003', transportType:'自送',     addr:'AD-80003', enabled:true,  referenced:false, updateTime:'2026-11-16 09:05:12' },
-  { uid:'MAP-10003', mat:'M-30002', sup:'S-30006', factory:'F-90005', transportType:'循环取货-拼车', addr:'AD-80006', enabled:true,  referenced:true,  updateTime:'2026-11-10 16:44:03' },
-  { uid:'MAP-10004', mat:'M-30003', sup:'S-30004', factory:'F-90002', transportType:'循环取货-拼车', addr:'AD-80002', enabled:true,  referenced:false, updateTime:'2026-11-19 11:30:45' },
-  { uid:'MAP-10005', mat:'M-30004', sup:'S-30004', factory:'F-90002', transportType:'循环取货-专车', addr:'AD-80002', enabled:true,  referenced:false, updateTime:'2026-11-12 10:18:26' },
-  { uid:'MAP-10006', mat:'M-30005', sup:'S-30002', factory:'F-90001', transportType:'自送',     addr:'AD-80001', enabled:false, referenced:false, updateTime:'2026-11-20 09:55:33' },
-  { uid:'MAP-10007', mat:'M-30007', sup:'S-30007', factory:'F-90005', transportType:'循环取货-拼车', addr:'AD-80006', enabled:true,  referenced:true,  updateTime:'2026-11-17 15:02:57' },
-  { uid:'MAP-10008', mat:'M-30008', sup:'S-30002', factory:'F-90001', transportType:'自送',     addr:'AD-80001', enabled:true,  referenced:false, updateTime:'2026-11-05 13:40:19' }
+  { uid:'MAP-10001', mat:'M-30001', sup:'S-30002', factory:'F-90001', transportType:'循环取货-专车', addr:'AD-80001', pickup:true,  enabled:true,  referenced:true,  updateTime:'2026-11-18 14:22:31' },
+  { uid:'MAP-10002', mat:'M-30001', sup:'S-30001', factory:'F-90003', transportType:'自送',     addr:'AD-80003', pickup:false, enabled:true,  referenced:false, updateTime:'2026-11-16 09:05:12' },
+  { uid:'MAP-10003', mat:'M-30002', sup:'S-30006', factory:'F-90005', transportType:'循环取货-拼车', addr:'AD-80006', pickup:true,  enabled:true,  referenced:true,  updateTime:'2026-11-10 16:44:03' },
+  { uid:'MAP-10004', mat:'M-30003', sup:'S-30004', factory:'F-90002', transportType:'循环取货-拼车', addr:'AD-80002', pickup:true,  enabled:true,  referenced:false, updateTime:'2026-11-19 11:30:45' },
+  { uid:'MAP-10005', mat:'M-30004', sup:'S-30004', factory:'F-90002', transportType:'循环取货-专车', addr:'AD-80002', pickup:true,  enabled:true,  referenced:false, updateTime:'2026-11-12 10:18:26' },
+  { uid:'MAP-10006', mat:'M-30005', sup:'S-30002', factory:'F-90001', transportType:'自送',     addr:'AD-80001', pickup:false, enabled:false, referenced:false, updateTime:'2026-11-20 09:55:33' },
+  { uid:'MAP-10007', mat:'M-30007', sup:'S-30007', factory:'F-90005', transportType:'循环取货-拼车', addr:'AD-80006', pickup:true,  enabled:true,  referenced:true,  updateTime:'2026-11-17 15:02:57' },
+  { uid:'MAP-10008', mat:'M-30008', sup:'S-30002', factory:'F-90001', transportType:'自送',     addr:'AD-80001', pickup:true,  enabled:true,  referenced:false, updateTime:'2026-11-05 13:40:19' }
 ];
 
 /* ================= 创建时间（模拟：按更新时间回溯） ================= */
@@ -899,7 +906,7 @@ function getFiltered(){
   const q = { mcode: $('#q-mcode').value.trim().toLowerCase(), mname: $('#q-mname').value.trim(),
               scode: $('#q-scode').value.trim().toLowerCase(), sname: $('#q-sname').value.trim(),
               factories: qFactories.slice(), addr: $('#q-addr').value.trim(),
-              tt: $('#q-tt').value, enabled: $('#q-enabled').value,
+              tt: $('#q-tt').value, pickup: $('#q-pickup').value, enabled: $('#q-enabled').value,
               d1: $('#q-date1').value, d2: $('#q-date2').value };
   return mappings.filter(c => {
     const mn = matName(c), sn = supName(c), an = addrName(c);
@@ -914,6 +921,7 @@ function getFiltered(){
       factoryOk &&
       (!q.addr || an.includes(q.addr) || c.addr.toLowerCase().includes(q.addr.toLowerCase())) &&
       ttOk && comboOk &&
+      (q.pickup === '全部' || (q.pickup === '是') === !!c.pickup) &&
       (q.enabled === '全部' || (q.enabled === '是') === c.enabled) &&
       (!q.d1 || c.createdAt.slice(0, 10) >= q.d1) &&
       (!q.d2 || c.createdAt.slice(0, 10) <= q.d2);
@@ -935,6 +943,7 @@ function renderList(){
       <td><span class="mono">${esc(c.factory)}</span> ${esc(factoryName(c.factory))}</td>
       <td>${esc(addrName(c))}</td>
       <td>${typeBadge(c.transportType)}</td>
+      <td>${c.pickup ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
       <td>${c.enabled ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
       <td class="muted mono">${esc(c.updateTime)}</td>
       <td class="c-act">
@@ -942,7 +951,7 @@ function renderList(){
           ? `<button class="act" onclick="event.stopPropagation();rowAct('disable','${esc(c.uid)}')">停用</button>`
           : `<button class="act" onclick="event.stopPropagation();rowAct('enable','${esc(c.uid)}')">启用</button>`}
       </td>
-    </tr>`).join('') || `<tr><td colspan="11" class="empty">未查询到符合条件的映射记录</td></tr>`;
+    </tr>`).join('') || `<tr><td colspan="12" class="empty">未查询到符合条件的映射记录</td></tr>`;
   $$('#p1-tbody tr[data-id]').forEach(tr =>
     tr.addEventListener('click', () => { const id = tr.dataset.id;
       sel.has(id) ? sel.delete(id) : sel.add(id); renderList(); }));
@@ -951,7 +960,7 @@ function renderList(){
 function resetQuery(){
   ['q-mcode','q-mname','q-scode','q-sname','q-addr','q-date1','q-date2'].forEach(id => $('#'+id).value = '');
   qFactories = []; renderQueryFactories();
-  $('#q-tt').value = '全部'; $('#q-enabled').value = '全部'; renderList();
+  $('#q-tt').value = '全部'; $('#q-pickup').value = '全部'; $('#q-enabled').value = '全部'; renderList();
 }
 $('#ck-all').addEventListener('change', function(){
   const list = getFiltered();
@@ -1049,7 +1058,7 @@ function openForm(mode, id){
   editingId = mode === 'edit' ? id : null;
   const src = mode === 'edit' ? mappings.find(c => c.uid === id) : null;
   draft = src ? JSON.parse(JSON.stringify(src))
-              : { uid:'', mat:'', sup:'', addr:'', factory:'', transportType:'自送', enabled:true, referenced:false };
+              : { uid:'', mat:'', sup:'', addr:'', factory:'', transportType:'自送', pickup:true, enabled:true, referenced:false };
   $('#p2-title').textContent = mode === 'edit' ? '编辑映射' : '新增映射';
   $('#p2-tag').textContent = mode === 'edit' ? 'P2 编辑模式' : 'P2 新增模式';
   $('#f-mat').innerHTML = selectOptions(MATERIALS, draft.mat, '请选择物料');
@@ -1068,7 +1077,18 @@ function fillForm(){
   $('#f-addr').value = addrDisplay(draft.addr);
   $('#addr-combo').classList.remove('open');
   $('#f-transport').value = draft.transportType || '自送';
+  setRadio('f-pickup', draft.pickup === false ? '否' : '是');
   setRadio('f-enabled', draft.enabled ? '是' : '否');
+  syncPickupUi();
+}
+/* 是否取货=否：供应商自送，取货地址非必填，运输类型锁定自送（R-MD146） */
+function onPickupChange(){ syncPickupUi(); markDirty(); }
+function syncPickupUi(){
+  const noPickup = getRadio('f-pickup') === '否';
+  const tt = $('#f-transport');
+  if (noPickup) tt.value = '自送';
+  tt.disabled = noPickup;
+  $('#addr-req').style.visibility = noPickup ? 'hidden' : 'visible';
 }
 function onPairChange(){
   draft.mat = $('#f-mat').value;
@@ -1109,13 +1129,14 @@ function pairExists(mat, sup, exceptUid){
 }
 function saveForm(){
   const mat = $('#f-mat').value, sup = $('#f-sup').value, addr = draft.addr;
+  const pickup = getRadio('f-pickup') === '是';
   if (!mat) { ensureSec(0); toast('请选择物料', 'error'); return; }
   if (!MATERIALS[mat] || !MATERIALS[mat].enabled) { ensureSec(0); toast('物料未启用，不可选择（R-MD72）', 'error'); return; }
   if (!sup) { ensureSec(0); toast('请选择供应商', 'error'); return; }
   if (!SUPPLIERS[sup] || !SUPPLIERS[sup].enabled) { ensureSec(0); toast('供应商未启用，不可选择（R-MD72）', 'error'); return; }
-  if (!addr) { ensureSec(0); toast('请选择取货地址', 'error'); return; }
-  if (!ADDRESSES[addr] || !ADDRESSES[addr].enabled) { ensureSec(0); toast('取货地址未启用，不可选择（R-MD72）', 'error'); return; }
-  const factory = $('#f-factory').value, transportType = $('#f-transport').value;
+  if (pickup && !addr) { ensureSec(0); toast('请选择取货地址', 'error'); return; }
+  if (addr && (!ADDRESSES[addr] || !ADDRESSES[addr].enabled)) { ensureSec(0); toast('取货地址未启用，不可选择（R-MD72）', 'error'); return; }
+  const factory = $('#f-factory').value, transportType = pickup ? $('#f-transport').value : '自送';
   if (!factory) { ensureSec(0); toast('请选择工厂', 'error'); return; }
   if (!FACTORIES[factory] || !FACTORIES[factory].enabled) { ensureSec(0); toast('工厂未启用，不可选择（R-MD72）', 'error'); return; }
   if (!['自送', '循环取货-专车', '循环取货-拼车'].includes(transportType)) {
@@ -1129,6 +1150,7 @@ function saveForm(){
   draft.uid = editingId || ('MAP-' + Date.now());
   draft.mat = mat; draft.sup = sup; draft.addr = addr;
   draft.factory = factory; draft.transportType = transportType;
+  draft.pickup = pickup;
   draft.enabled = getRadio('f-enabled') === '是';
   draft.updateTime = now(); if (!draft.createdAt) draft.createdAt = now();
   if (editingId) { const i = mappings.findIndex(c => c.uid === editingId); draft.referenced = mappings[i].referenced; mappings[i] = draft; }
@@ -1157,6 +1179,7 @@ function openDetail(id){
     ['取货地址', esc(addrName(c))],
     ['工厂', `<span class="mono">${esc(c.factory)}</span> ${esc(factoryName(c.factory))}`],
     ['运输类型', typeBadge(c.transportType)],
+    ['是否取货', c.pickup ? '是' : '否'],
     ['是否启用', c.enabled ? '是' : '否'],
     ['最后更新时间', `<span class="mono">${esc(c.updateTime)}</span>`]
   ].map(([k, v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');

@@ -146,7 +146,7 @@
 <body>
 <div class="proto-bar">
   <div>
-    <div class="pb-t">PRD-TM-014 预约工作台 · 高保真交互原型<span class="pb-code">V1.14</span></div>
+    <div class="pb-t">PRD-TM-014 预约工作台 · 高保真交互原型<span class="pb-code">V1.16</span></div>
     <div class="pb-sub">运输管理 → 入厂协同 → 预约工作台 · 月台日历窗口 + 时段容量日历视图（单工厂当日 · 行=月台 · 列=时段 · 容量=月台启用道口数） + 到场管理 · 演示基准日 2026-12-01</div>
   </div>
   <div class="role-wrap">视角
@@ -531,8 +531,8 @@ let APTS=[
    logs:[{type:'创建',before:'',after:'2026-12-01 10:00~10:30',reason:'',by:'李调度',at:'2026-11-30 14:00'},{type:'爽约',before:'已预约',after:'已爽约',reason:'超过时段结束＋30 分钟未到场',by:'系统',at:'2026-12-01 11:00'}]},
   {id:'APT-20261201-0006',status:'已取消',source:'运输任务',factory:'F-20001',dock:'D-02',date:'2026-12-01',start:'13:00',end:'13:30',op:'卸货',plate:'沪AD67890',driver:'韩磊',carrier:'宏图物流',supplier:'上海延锋座椅系统',tasks:['TT-20261129-0008'],pcs:80,vol:16,wt:1200,eta:'2026-12-01T12:45',arrive:'',arriveSource:'',complete:'',change:0,cancelReason:'任务取消',createBy:'张调度',createAt:'2026-11-30 16:00',
    logs:[{type:'创建',before:'',after:'2026-12-01 13:00~13:30',reason:'',by:'张调度',at:'2026-11-30 16:00'},{type:'取消',before:'已预约',after:'已取消',reason:'任务取消',by:'张调度',at:'2026-11-30 17:10'}]},
-  {id:'APT-20261201-0007',status:'已预约',source:'运输任务',factory:'F-20001',dock:'D-02',date:'2026-12-01',start:'13:30',end:'14:00',op:'卸货',plate:'沪AF22222',driver:'郑晓峰',carrier:'宏图物流',supplier:'宁波华翔电子',tasks:['TT-20261129-0005'],pcs:60,vol:14,wt:900,eta:'2026-12-01T13:15',arrive:'',arriveSource:'',complete:'',change:0,cancelReason:'',createBy:'张调度',createAt:'2026-11-30 16:20',
-   logs:[{type:'创建',before:'',after:'2026-12-01 13:30~14:00',reason:'',by:'张调度',at:'2026-11-30 16:20'}]},
+  {id:'APT-20261201-0007',status:'已预约',source:'运输任务',factory:'F-20001',dock:'D-02',date:'2026-12-01',start:'13:30',end:'14:00',op:'卸货',plate:'沪AF22222',driver:'郑晓峰',carrier:'宏图物流',supplier:'宁波华翔电子',tasks:['TT-20261129-0005'],pcs:60,vol:14,wt:900,eta:'2026-12-01T13:15',arrive:'',arriveSource:'',complete:'',change:0,cancelReason:'',createBy:'系统',createAt:'2026-11-30 16:20',
+   logs:[{type:'创建',before:'',after:'2026-12-01 13:30~14:00',reason:'取货任务自动入厂预约（PRD-TM-014 R-TM190）',by:'系统',at:'2026-11-30 16:20'}]},
   {id:'APT-20261201-0008',status:'已到场',source:'运输任务',factory:'F-20003',dock:'D-04',date:'2026-12-01',start:'10:30',end:'11:00',op:'卸货',plate:'沪AK12345',driver:'周师傅',carrier:'宏图物流',supplier:'宁波华翔电子',tasks:['TT-20261129-0012'],pcs:50,vol:10,wt:800,eta:'2026-12-01T10:20',arrive:'2026-12-01 10:25',arriveSource:'任务到达',complete:'',change:0,cancelReason:'',createBy:'李调度',createAt:'2026-11-30 15:30',suggestGate:'GT-4001',gate:'GT-4001',
    logs:[{type:'创建',before:'',after:'2026-12-01 10:30~11:00',reason:'',by:'李调度',at:'2026-11-30 15:30'},{type:'到场',before:'已预约',after:'已到场',reason:'任务到达工厂围栏自动到场',by:'系统',at:'2026-12-01 10:25'}]},
   {id:'APT-20261201-0009',status:'已预约',source:'运输任务',factory:'F-20003',dock:'D-04',date:'2026-12-01',start:'09:00',end:'09:30',op:'卸货',plate:'沪AL12345',driver:'钱师傅',carrier:'宏图物流',supplier:'宁波华翔电子',tasks:['TT-20261129-0012'],pcs:40,vol:8,wt:600,eta:'2026-12-01T08:50',arrive:'',arriveSource:'',complete:'',change:0,cancelReason:'',createBy:'李调度',createAt:'2026-11-30 15:40',suggestGate:'GT-4001',gate:'',

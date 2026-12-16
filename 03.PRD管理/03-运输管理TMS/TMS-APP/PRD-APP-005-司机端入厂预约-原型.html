@@ -44,6 +44,11 @@
   .sum{background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 6px;text-align:center}
   .sum .n{font-size:20px;font-weight:600;color:var(--ink)}
   .sum .l{font-size:11px;color:var(--muted)}
+  .grp{display:flex;align-items:center;justify-content:space-between;padding:14px 2px 8px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  .grp h3{font-size:14px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:6px}
+  .grp .cnt{font-size:12px;color:var(--muted)}
+  .grp .req{font-size:10.5px;color:#8A6E14;background:var(--yellow-weak);border:1px solid #E7DBB2;border-radius:999px;padding:1px 7px}
+  .appt.req{border-color:#E7BDBD;background:#FFFBFA}
   .appt{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:10px}
   .appt:active{background:var(--line-soft)}
   .appt-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
@@ -113,10 +118,11 @@
 <div class="demo-bar">
   <div>
     <div class="demo-title">PRD-APP-005 司机端入厂预约 · 高保真交互原型</div>
-    <div class="demo-sub">V1.16 · 演示基准时间 2026-12-01 12:50 · 司机 张建国（宏图物流 · 沪AD12345）</div>
+    <div class="demo-sub">V1.19 · 演示基准时间 2026-12-01 12:50 · 司机 张建国（宏图物流 · 沪AD12345）</div>
   </div>
   <div class="demo-actions">
-    <button class="btn" onclick="location.href='PRD-APP-002-司机端工作台-原型.html?tab=book'">返回预约页</button>
+    <button class="btn" onclick="location.href='PRD-APP-002-司机端工作台-原型.html'">返回工作台</button>
+    <button class="btn" onclick="location.href='PRD-APP-003-司机端运输任务-原型.html?task=TT-20261129-0002'">任务详情示例</button>
     <button class="btn primary" onclick="autoCheckin()">模拟围栏到场</button>
     <button class="btn" onclick="openAppt()">新建预约</button>
     <button class="btn" onclick="openScan()">扫码道口</button>
@@ -128,14 +134,19 @@
     <button class="nav-back" onclick="back()">‹</button>
     <div>
       <div class="nav-title" id="nav-title">入厂预约</div>
-      <div class="nav-sub" id="nav-sub">查看预约、排队与到场</div>
+      <div class="nav-sub" id="nav-sub">未预约 / 待入厂 / 排队中</div>
     </div>
   </div>
 
   <!-- P1 列表 -->
   <div class="content" id="screen-p1">
     <div id="list"></div>
-    <div class="hint" style="margin-top:10px">提示：司机可为本人任务预约；到场后生成排队号；扫道口二维码绑定/释放，同月台内可换道口。</div>
+    <div class="hint" style="margin-top:10px">提示：从工作台常用功能进入显示全部分组；从任务详情（APP-003「入厂预约」卡）进入时仅显示该任务数据。司机可为本人任务预约；叫号时自动分配道口并推送 APP 消息；到场后生成排队号；扫道口二维码绑定/释放，同月台内可换道口。</div>
+    <div class="warn" style="margin-top:10px;line-height:1.8"><b>演示数据（当前时间 2026-12-01 12:50，V1.19）：</b><br>
+      · 预约工厂已与任务目的地对齐：APT-0001/0003→金华金东二厂（TT-…-0005）、APT-0002→金华金东一厂（TT-…-0002）、APT-0004/0005→零跑汽车（合肥一厂）（TT-…-0016/0012）；<br>
+      · **道口为叫号时系统自动分配**（V1.19）：APT-0004 已叫号·分配道口 GT-3001（已推送「道口分配通知」消息）；排队中/待入厂显示"叫号后自动分配"，预约表单不再推荐道口；<br>
+      · APT-0002 已到场·排队中（Q-0003）；APT-0003 已爽约为**调度 Web 端手工置**示例（不再自动爽约）；APT-0004 时段 11:00~11:30 已过仍叫号，属"无时间窗校验"正常状态；<br>
+      · 未预约任务 TT-20261129-0008（需入厂预约）可点击去新建预约；顶部【模拟围栏到场】可演示自动到场。</div>
   </div>
 
   <!-- P2 详情 -->
@@ -157,7 +168,7 @@
     <div class="card"><div class="card-t">叫号进度</div><div class="card-b"><div class="q-progress" id="q-progress"></div></div></div>
     <div class="card"><div class="card-t">排队信息</div><div class="card-b" id="q-info"></div></div>
     <div class="warn" id="q-warn" style="margin-bottom:10px;display:none"></div>
-    <div class="hint">请留意叫号；已叫号后请尽快扫码入场；过号可重新排队或联系调度。</div>
+    <div class="hint">请留意叫号；已叫号后请尽快扫码入场；过号保留排队号，可直接扫码入场。</div>
   </div>
 
   <div class="actbar" id="actbar"></div>
@@ -212,8 +223,7 @@
       <div class="form-row"><label><span style="color:var(--red)">*</span>预约日期</label><input class="txt" type="date" id="a-date" value="2026-12-01"></div>
       <div class="form-row"><label><span style="color:var(--red)">*</span>时段</label><select class="txt" id="a-slot"><option>11:00~11:30</option><option>12:00~12:30</option><option>13:00~13:30</option><option>13:30~14:00</option><option>14:00~14:30</option><option>15:00~15:30</option></select></div>
       <div class="form-row"><label><span style="color:var(--red)">*</span>月台</label><select class="txt" id="a-dock"><option>1号卸货月台</option><option>2号卸货月台</option><option>A区卸货月台</option></select></div>
-      <div class="form-row"><label>建议道口</label><input class="txt mono" id="a-gate" value="GT-01" readonly></div>
-      <div class="hint">按任务供应商/物料匹配月台；建议道口不锁定，到场以实际扫码为准。超容/超窗/紧急道口转 PC。</div>
+      <div class="hint">按任务供应商/物料匹配月台；道口在排队叫到号时由系统自动分配并通过 APP 消息推送（不再预约时推荐）。超容/超窗/紧急道口转 PC。</div>
       <div style="margin-top:12px"><button class="btn-big primary" style="width:100%" onclick="doAppt()">提交预约</button></div>
     </div>
   </div>
@@ -223,7 +233,7 @@
     <div class="sheet">
       <div class="sheet-h"><span id="scan-title">扫码绑定道口</span><button class="x" onclick="closeModal('dlg-scan')">✕</button></div>
       <div class="form-row"><label>预约</label><input class="txt mono" id="s-appt" disabled></div>
-      <div class="form-row"><label>建议道口</label><input class="txt mono" id="s-suggest" disabled></div>
+      <div class="form-row"><label>分配道口</label><input class="txt mono" id="s-suggest" disabled></div>
       <div class="form-row"><label><span style="color:var(--red)">*</span>实际道口</label>
         <div style="display:flex;gap:8px">
           <input class="txt mono" id="s-gate" placeholder="扫描道口二维码，或手工输入道口编码">
@@ -262,35 +272,48 @@ const NOW='2026-12-01 12:50';
 let currentId=null;
 const taskFilter=new URLSearchParams(location.search).get('task')||null;
 
+/* 工厂=任务目的地；assignedGate=叫号时系统自动分配（V1.19） */
 let APTS=[
-  {id:'APT-20261201-0001',status:'已预约',factory:'上海青浦工厂',dock:'1号卸货月台',date:'2026-12-01',start:'13:00',end:'13:30',op:'卸货',plate:'沪AD12345',driver:'张建国',carrier:'宏图物流',tasks:['TT-20261129-0005'],pcs:120,vol:24.5,wt:1800,eta:'12:50',arrive:'',arriveSource:'',suggestGate:'GT-1001',gate:'',queueNo:'',queueStatus:'',address:'上海市青浦区华新镇华志路 88 号'},
-  {id:'APT-20261201-0002',status:'已到场',factory:'上海青浦工厂',dock:'2号卸货月台',date:'2026-12-01',start:'12:00',end:'12:30',op:'卸货',plate:'沪AD12345',driver:'张建国',carrier:'宏图物流',tasks:['TT-20261129-0002'],pcs:80,vol:16,wt:1200,eta:'11:50',arrive:'2026-12-01 12:05',arriveSource:'任务到达',suggestGate:'GT-2001',gate:'GT-2001',queueNo:'Q-0003',queueStatus:'排队中',address:'上海市青浦区华新镇华志路 88 号'},
-  {id:'APT-20261201-0003',status:'已爽约',factory:'上海青浦工厂',dock:'1号卸货月台',date:'2026-12-01',start:'11:00',end:'11:30',op:'卸货',plate:'沪AD12345',driver:'张建国',carrier:'宏图物流',tasks:['TT-20261129-0005'],pcs:60,vol:14,wt:900,eta:'10:50',arrive:'',arriveSource:'',suggestGate:'GT-1001',gate:'',queueNo:'',queueStatus:'',address:'上海市青浦区华新镇华志路 88 号'},
-  {id:'APT-20261201-0004',status:'已到场',factory:'合肥·智造基地一工厂',dock:'A区卸货月台',date:'2026-12-01',start:'11:00',end:'11:30',op:'卸货',plate:'沪AD12345',driver:'张建国',carrier:'宏图物流',tasks:['TT-20261129-0016'],pcs:90,vol:18,wt:1400,eta:'10:50',arrive:'2026-12-01 10:55',arriveSource:'任务到达',suggestGate:'GT-3001',gate:'GT-3001',queueNo:'Q-0005',queueStatus:'已叫号',address:'安徽省合肥市经开区智造大道 1 号'},
-  {id:'APT-20261201-0005',status:'已预约',factory:'合肥·智造基地一工厂',dock:'A区卸货月台',date:'2026-12-01',start:'15:00',end:'15:30',op:'卸货',plate:'沪AD12345',driver:'张建国',carrier:'宏图物流',tasks:['TT-20261129-0012'],pcs:100,vol:20,wt:1600,eta:'14:50',arrive:'',arriveSource:'',suggestGate:'GT-3002',gate:'',queueNo:'',queueStatus:'',address:'安徽省合肥市经开区智造大道 1 号'},
-  {id:'APT-20261130-0006',status:'已完成',factory:'合肥·智造基地一工厂',dock:'A区卸货月台',date:'2026-11-30',start:'09:00',end:'09:30',op:'卸货',plate:'沪AE11111',driver:'吴刚',carrier:'宏图物流',tasks:['TT-20261129-0019'],pcs:80,vol:16,wt:1200,eta:'08:45',arrive:'2026-11-30 09:05',arriveSource:'人工登记',suggestGate:'GT-3001',gate:'',address:'安徽省合肥市经开区智造大道 1 号'}
+  {id:'APT-20261201-0001',status:'已预约',factory:'金华金东二厂',dock:'1号卸货月台',date:'2026-12-01',start:'13:00',end:'13:30',op:'卸货',plate:'沪AD12345',driver:'张建国',carrier:'宏图物流',tasks:['TT-20261129-0005'],pcs:120,vol:24.5,wt:1800,eta:'12:50',arrive:'',arriveSource:'',assignedGate:'',gate:'',queueNo:'',queueStatus:'',address:'浙江省金华市金东区智能制造产业园 1 号'},
+  {id:'APT-20261201-0002',status:'已到场',factory:'金华金东一厂',dock:'2号卸货月台',date:'2026-12-01',start:'12:00',end:'12:30',op:'卸货',plate:'沪AD12345',driver:'张建国',carrier:'宏图物流',tasks:['TT-20261129-0002'],pcs:80,vol:16,wt:1200,eta:'11:50',arrive:'2026-12-01 12:05',arriveSource:'任务到达',assignedGate:'',gate:'GT-2001',queueNo:'Q-0003',queueStatus:'排队中',address:'浙江省金华市金东区金义都市新区金海路 8 号'},
+  {id:'APT-20261201-0003',status:'已爽约',factory:'金华金东二厂',dock:'1号卸货月台',date:'2026-12-01',start:'11:00',end:'11:30',op:'卸货',plate:'沪AD12345',driver:'张建国',carrier:'宏图物流',tasks:['TT-20261129-0005'],pcs:60,vol:14,wt:900,eta:'10:50',arrive:'',arriveSource:'',assignedGate:'',gate:'',queueNo:'',queueStatus:'',address:'浙江省金华市金东区智能制造产业园 1 号'},
+  {id:'APT-20261201-0004',status:'已到场',factory:'零跑汽车（合肥一厂）',dock:'A区卸货月台',date:'2026-12-01',start:'11:00',end:'11:30',op:'卸货',plate:'沪AD12345',driver:'张建国',carrier:'宏图物流',tasks:['TT-20261129-0016'],pcs:90,vol:18,wt:1400,eta:'10:50',arrive:'2026-12-01 12:20',arriveSource:'任务到达',assignedGate:'GT-3001',gate:'',queueNo:'Q-0005',queueStatus:'已叫号',address:'安徽省合肥市经开区智造大道 1 号'},
+  {id:'APT-20261201-0005',status:'已预约',factory:'零跑汽车（合肥一厂）',dock:'A区卸货月台',date:'2026-12-01',start:'12:30',end:'13:00',op:'卸货',plate:'沪AD12345',driver:'张建国',carrier:'宏图物流',tasks:['TT-20261129-0012'],pcs:100,vol:20,wt:1600,eta:'12:20',arrive:'',arriveSource:'',assignedGate:'',gate:'',queueNo:'',queueStatus:'',address:'安徽省合肥市经开区智造大道 1 号'},
+  {id:'APT-20261130-0006',status:'已完成',factory:'零跑汽车（合肥一厂）',dock:'A区卸货月台',date:'2026-11-30',start:'09:00',end:'09:30',op:'卸货',plate:'沪AE11111',driver:'吴刚',carrier:'宏图物流',tasks:['TT-20261129-0019'],pcs:80,vol:16,wt:1200,eta:'08:45',arrive:'2026-11-30 09:05',arriveSource:'人工登记',assignedGate:'GT-3001',gate:'',address:'安徽省合肥市经开区智造大道 1 号'},
+  {id:'APT-20261201-0007',status:'已到场',factory:'零跑汽车（合肥一厂）',dock:'A区卸货月台',date:'2026-12-01',start:'11:30',end:'12:00',op:'卸货',plate:'沪AD12345',driver:'张建国',carrier:'宏图物流',tasks:['TT-20261129-0012'],pcs:60,vol:12,wt:900,eta:'12:20',arrive:'2026-12-01 12:35',arriveSource:'扫码入场',assignedGate:'GT-3001',gate:'GT-3002',queueNo:'Q-0002',queueStatus:'已入场',address:'安徽省合肥市经开区智造大道 1 号'},
+  {id:'APT-20261201-0008',status:'已取消',factory:'金华金东二厂',dock:'1号卸货月台',date:'2026-12-01',start:'14:00',end:'14:30',op:'卸货',plate:'沪AD12345',driver:'张建国',carrier:'宏图物流',tasks:['TT-20261129-0005'],pcs:50,vol:10,wt:800,eta:'13:50',arrive:'',arriveSource:'',assignedGate:'',gate:'',queueNo:'',queueStatus:'',address:'浙江省金华市金东区智能制造产业园 1 号'}
 ];
 
+/* 本人执行任务（演示，与 APP-002/003 对齐）；reqNeed=目的地需入厂预约 */
+/* 本人执行任务（与 APP-002/003 演示对齐）；reqNeed=目的地需入厂预约 */
+const TASKS=[
+  {id:'TT-20261129-0002',status:'运输中',from:'宁波北仑仓',to:'金华金东一厂',factory:'金华金东一厂',reqNeed:true},
+  {id:'TT-20261129-0005',status:'待提货',from:'宁波北仑仓',to:'金华金东二厂',factory:'金华金东二厂',reqNeed:true},
+  {id:'TT-20261129-0008',status:'待提货',from:'杭州萧山仓',to:'零跑汽车（合肥一厂）',factory:'零跑汽车（合肥一厂）',reqNeed:true},
+  {id:'TT-20261129-0012',status:'待提货',from:'零跑汽车（合肥一厂）',to:'零跑汽车（合肥一厂）',factory:'零跑汽车（合肥一厂）',reqNeed:true},
+  {id:'TT-20261129-0016',status:'运输中',from:'宁波北仑仓',to:'零跑汽车（合肥一厂）',factory:'零跑汽车（合肥一厂）',reqNeed:true},
+  {id:'TT-20261129-0018',status:'运输中',from:'杭州萧山仓',to:'零跑汽车（金东二厂）',factory:'零跑汽车（金东二厂）',reqNeed:true},
+  {id:'TT-20261129-0015',status:'待接单',from:'上海嘉定仓',to:'零跑汽车（金东二厂）',factory:'零跑汽车（金东二厂）',reqNeed:false}
+];
 /* 任务→预约默认值（与 PRD-APP-003 演示任务保持一致） */
 const TASK_PRESET={
-  'TT-20261129-0002':{factory:'上海青浦工厂',dock:'2号卸货月台',slot:'12:00~12:30',gate:'GT-2001',address:'上海市青浦区华新镇华志路 88 号'},
-  'TT-20261129-0005':{factory:'上海青浦工厂',dock:'1号卸货月台',slot:'13:00~13:30',gate:'GT-1001',address:'上海市青浦区华新镇华志路 88 号'},
-  'TT-20261129-0008':{factory:'合肥·智造基地一工厂',dock:'A区卸货月台',slot:'14:00~14:30',gate:'GT-3001',address:'安徽省合肥市经开区智造大道 1 号'},
-  'TT-20261129-0012':{factory:'合肥·智造基地一工厂',dock:'A区卸货月台',slot:'15:00~15:30',gate:'GT-3002',address:'安徽省合肥市经开区智造大道 1 号'},
-  'TT-20261129-0015':{factory:'上海青浦工厂',dock:'1号卸货月台',slot:'11:00~11:30',gate:'GT-1001',address:'上海市青浦区华新镇华志路 88 号'},
-  'TT-20261129-0016':{factory:'合肥·智造基地一工厂',dock:'A区卸货月台',slot:'11:00~11:30',gate:'GT-3001',address:'安徽省合肥市经开区智造大道 1 号'},
-  'TT-20261129-0018':{factory:'金华金东二厂',dock:'1号卸货月台',slot:'13:00~13:30',gate:'GT-4001',address:'浙江省金华市金东区智能制造产业园 1 号'}
+  'TT-20261129-0002':{factory:'金华金东一厂',dock:'2号卸货月台',slot:'12:00~12:30',gate:'',address:'浙江省金华市金东区金义都市新区金海路 8 号'},
+  'TT-20261129-0005':{factory:'金华金东二厂',dock:'1号卸货月台',slot:'13:00~13:30',gate:'',address:'浙江省金华市金东区智能制造产业园 1 号'},
+  'TT-20261129-0008':{factory:'零跑汽车（合肥一厂）',dock:'A区卸货月台',slot:'14:00~14:30',gate:'',address:'安徽省合肥市经开区智造大道 1 号'},
+  'TT-20261129-0012':{factory:'零跑汽车（合肥一厂）',dock:'A区卸货月台',slot:'12:30~13:00',gate:'',address:'安徽省合肥市经开区智造大道 1 号'},
+  'TT-20261129-0015':{factory:'零跑汽车（金东二厂）',dock:'1号卸货月台',slot:'11:00~11:30',gate:'',address:'浙江省金华市金东区智能制造产业园 1 号'},
+  'TT-20261129-0016':{factory:'零跑汽车（合肥一厂）',dock:'A区卸货月台',slot:'11:00~11:30',gate:'',address:'安徽省合肥市经开区智造大道 1 号'},
+  'TT-20261129-0018':{factory:'零跑汽车（金东二厂）',dock:'1号卸货月台',slot:'13:00~13:30',gate:'',address:'浙江省金华市金东区智能制造产业园 1 号'}
 };
 function applyTaskPreset(){
   const p=TASK_PRESET[$('#a-task').value]||{};
   if(p.dock)$('#a-dock').value=p.dock;
   if(p.slot)$('#a-slot').value=p.slot;
-  if(p.gate)$('#a-gate').value=p.gate;
 }
 /* 演示数据落本地：供 APP-003 返回时刷新预约/排队状态 */
 function persist(a){
   if(!a||!a.tasks||!a.tasks.length) return;
-  try{localStorage.setItem('TMS_APPT_'+a.tasks[0],JSON.stringify({id:a.id,status:a.status,factory:a.factory,dock:a.dock,date:a.date,start:a.start,end:a.end,suggestGate:a.suggestGate||'',gate:a.gate||'',queueNo:a.queueNo||'',queueStatus:a.queueStatus||'',arrive:a.arrive||'',arriveSource:a.arriveSource||'',address:a.address||''}));}catch(e){}
+  try{localStorage.setItem('TMS_APPT_'+a.tasks[0],JSON.stringify({id:a.id,status:a.status,factory:a.factory,dock:a.dock,date:a.date,start:a.start,end:a.end,assignedGate:a.assignedGate||'',gate:a.gate||'',queueNo:a.queueNo||'',queueStatus:a.queueStatus||'',arrive:a.arrive||'',arriveSource:a.arriveSource||'',address:a.address||''}));}catch(e){}
 }
 /* 读取 APP-003/APP-005 预约成功后写入的本地演示数据，刷新后仍可见 */
 (function loadLocalAppts(){
@@ -304,7 +327,7 @@ function persist(a){
         const existing=APTS.find(a=>a.id===d.id);
         if(existing){
           existing.status=d.status||existing.status;
-          existing.suggestGate=d.suggestGate||existing.suggestGate||'';
+          existing.assignedGate=d.assignedGate||existing.assignedGate||'';
           existing.gate=d.gate||'';
           existing.queueNo=d.queueNo||'';
           existing.queueStatus=d.queueStatus||'';
@@ -314,7 +337,7 @@ function persist(a){
           return;
         }
         if(APTS.some(a=>a.tasks.includes(task)&&a.date===d.date&&a.start===d.start)) return;
-        APTS.unshift({id:d.id,status:d.status||'已预约',factory:d.factory,dock:d.dock,date:d.date,start:d.start,end:d.end,op:'卸货',plate:'沪AD12345',driver:'张建国',carrier:'宏图物流',tasks:[task],pcs:60,vol:12,wt:900,eta:d.start,arrive:d.arrive||'',arriveSource:d.arriveSource||'',suggestGate:d.suggestGate||'',gate:d.gate||'',queueNo:d.queueNo||'',queueStatus:d.queueStatus||'',address:d.address||(d.factory==='合肥·智造基地一工厂'?'安徽省合肥市经开区智造大道 1 号':(d.factory==='金华金东二厂'?'浙江省金华市金东区智能制造产业园 1 号':'上海市青浦区华新镇华志路 88 号'))});
+        APTS.unshift({id:d.id,status:d.status||'已预约',factory:d.factory,dock:d.dock,date:d.date,start:d.start,end:d.end,op:'卸货',plate:'沪AD12345',driver:'张建国',carrier:'宏图物流',tasks:[task],pcs:60,vol:12,wt:900,eta:d.start,arrive:d.arrive||'',arriveSource:d.arriveSource||'',assignedGate:d.assignedGate||'',gate:d.gate||'',queueNo:d.queueNo||'',queueStatus:d.queueStatus||'',address:d.address||(d.factory==='零跑汽车（合肥一厂）'?'安徽省合肥市经开区智造大道 1 号':(d.factory==='金华金东二厂'?'浙江省金华市金东区智能制造产业园 1 号':'上海市青浦区华新镇华志路 88 号'))});
       }catch(e){}
     });
   }catch(e){}
@@ -325,12 +348,6 @@ function statusTag(s){
 }
 function current(){return APTS.find(a=>a.id===currentId);}
 function scoped(){return taskFilter?APTS.filter(a=>a.tasks.includes(taskFilter)):APTS;}
-function withinWindow(a){
-  const t=(h,m)=>h*60+m;
-  const [sh,sm]=a.start.split(':').map(Number),[eh,em]=a.end.split(':').map(Number);
-  const now=t(12,50);
-  return now>=t(sh,sm)-30&&now<=t(eh,em)+30;
-}
 function renderSummary(){
   const counts={ '已预约':0,'已到场':0,'已爽约':0,'已完成':0 };
   scoped().forEach(a=>{if(counts[a.status]!=null)counts[a.status]++;});
@@ -340,16 +357,53 @@ function renderSummary(){
     <div class="sum"><div class="n" style="color:var(--red)">${counts['已爽约']}</div><div class="l">已爽约</div></div>
     <div class="sum"><div class="n" style="color:var(--muted)">${counts['已完成']}</div><div class="l">已完成</div></div>`;
 }
-function renderList(){
-  const pri={'已预约':0,'已到场':1,'已爽约':2,'已完成':3,'已取消':4};
-  $('#list').innerHTML=scoped().length?scoped().slice().sort((a,b)=>((pri[a.status]??9)-(pri[b.status]??9))||(a.date+a.start).localeCompare(b.date+b.start)).map(a=>`
-    <div class="appt" onclick="openDetail('${a.id}')">
+function groupOf(a){
+  if(a.status==='已预约') return '待入厂';
+  if(a.status==='已到场'&&(a.queueStatus==='排队中'||a.queueStatus==='待入场'||a.queueStatus==='已叫号'||a.queueStatus==='过号')) return '排队中';
+  if(a.status==='已到场') return '排队中';
+  return '历史预约';
+}
+function unbookedTasks(){
+  return TASKS.filter(t=>t.reqNeed&&!APTS.some(a=>a.tasks.includes(t.id)&&['已预约','已到场'].includes(a.status)));
+}
+function apptCard(a){
+  return `<div class="appt" onclick="openDetail('${a.id}')">
       <div class="appt-top">${statusTag(a.status)}<span class="appt-slot">${esc(a.date)} ${a.start}~${a.end}</span></div>
       <div class="appt-factory">${esc(a.factory)} · ${esc(a.dock)}</div>
       <div class="appt-meta"><span>${esc(a.op)}</span><span>${esc(a.plate)}</span><span>${esc(a.driver)}</span></div>
       <div class="appt-meta"><span>任务 ${a.tasks.length?esc(a.tasks.join('、')):'—'}</span></div>
-      <div class="appt-arrive">${a.arrive?('到场：'+esc(a.arrive)+'（'+esc(a.arriveSource)+'）'):'尚未到场'}${a.queueNo?' · 排队 '+esc(a.queueNo)+'（'+esc(a.queueStatus)+'）':''}${a.gate?' · 实际道口 '+esc(a.gate):(a.suggestGate?' · 建议道口 '+esc(a.suggestGate):'')}</div>
-    </div>`).join(''):'<div class="empty">当前任务暂无入厂预约</div>';
+      <div class="appt-arrive">${a.arrive?('到场：'+esc(a.arrive)+'（'+esc(a.arriveSource)+'）'):'尚未到场'}${a.queueNo?' · 排队 '+esc(a.queueNo)+'（'+esc(a.queueStatus)+'）':''}${a.gate?' · 实际道口 '+esc(a.gate):(a.assignedGate?' · 分配道口 '+esc(a.assignedGate):'')}</div>
+    </div>`;
+}
+function renderList(){
+  const list=scoped();
+  if(!list.length&&!unbookedTasks().length){$('#list').innerHTML='<div class="empty">暂无入厂预约</div>';return;}
+  let html='';
+  if(!taskFilter){
+    const un=unbookedTasks();
+    if(un.length){
+      html+=`<div class="grp"><h3>未预约<span class="req">需入厂预约</span></h3><span class="cnt">共 ${un.length} 条</span></div>`;
+      html+=un.map(t=>`<div class="appt req" onclick="openAppt('${t.id}')">
+        <div class="appt-top"><span class="tag red">未预约</span><span class="appt-slot">${esc(t.factory)}</span></div>
+        <div class="appt-factory">${esc(t.from)} → ${esc(t.to)}</div>
+        <div class="appt-meta"><span>任务 ${esc(t.id)}</span><span>${esc(t.status)}</span></div>
+        <div class="appt-arrive">该目的地需入厂预约 · 点击去预约</div>
+      </div>`).join('');
+    }
+  }
+  const g1=list.filter(a=>groupOf(a)==='待入厂').sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  const g2=list.filter(a=>groupOf(a)==='排队中');
+  const g3=list.filter(a=>groupOf(a)==='历史预约');
+  if(g1.length){
+    html+=`<div class="grp"><h3>待入厂</h3><span class="cnt">共 ${g1.length} 条</span></div>`+g1.map(apptCard).join('');
+  }
+  if(g2.length){
+    html+=`<div class="grp"><h3>排队中</h3><span class="cnt">共 ${g2.length} 条</span></div>`+g2.map(apptCard).join('');
+  }
+  if(g3.length){
+    html+=`<div class="grp"><h3>历史预约</h3><span class="cnt">共 ${g3.length} 条</span></div>`+g3.map(apptCard).join('');
+  }
+  $('#list').innerHTML=html;
 }
 function openDetail(id){
   currentId=id;const a=current();if(!a)return;
@@ -362,10 +416,10 @@ function openDetail(id){
   $('#p2-info').innerHTML=
     kv('车牌 / 司机',`${esc(a.plate)} / ${esc(a.driver)}`)+
     kv('承运商',esc(a.carrier))+
-    kv('可到场时间',`${a.start} 前 30 分钟 ~ ${a.end} 后 30 分钟`)+
+    kv('预约时段',`${a.start}~${a.end}（不在时段内也可到场登记，早到按预约时段排序）`)+
     kv('预计到场',esc(a.eta||'—'))+
     kv('货物摘要',`${a.pcs} 件 · ${a.vol} m³ · ${a.wt} kg`)+
-    kv('建议道口',esc(a.suggestGate||'—'))+kv('实际道口',esc(a.gate||'—'))+kv('排队号/状态',a.queueNo?`${esc(a.queueNo)} / ${esc(a.queueStatus)}`:'—')+kv('工厂地址',esc(a.address));
+    kv('分配道口',(a.assignedGate||((a.queueStatus==='排队中'||!a.queueNo)?'叫号后自动分配':'—')))+kv('实际道口',esc(a.gate||'—'))+kv('排队号/状态',a.queueNo?`${esc(a.queueNo)} / ${esc(a.queueStatus)}`:'—')+kv('工厂地址',esc(a.address));
   $('#p2-tasks').innerHTML=a.tasks.length?a.tasks.map(t=>`<div class="kv"><div class="k">任务号</div><div class="v mono">${esc(t)}</div></div>`).join(''):'<div class="hint">未关联运输任务</div>';
   $('#p2-arrive').innerHTML=a.arrive?
     kv('实际到场',esc(a.arrive))+kv('到场来源',esc(a.arriveSource))+
@@ -374,7 +428,7 @@ function openDetail(id){
   const warn=$('#p2-warn');
   if(a.status==='已预约'){
     warn.classList.remove('hidden');
-    warn.textContent=withinWindow(a)?'当前在可到场时间内；若尚未自动识别，可点击下方【到场登记】手动兜底。':'当前不在可到场时间；到场登记暂不可用，请联系调度。';
+    warn.textContent='若车辆已到场但未自动识别，可点击下方【到场登记】登记并取号；不在预约时段内也可登记。';
   }else if(a.status==='已爽约'){
     warn.classList.remove('hidden');warn.textContent='预约已爽约；请联系调度在预约工作台恢复或重新预约。';
   }else if(a.status==='已取消'){
@@ -386,9 +440,9 @@ function openDetail(id){
 /* P5 排队详情 */
 function queueMetrics(a){
   const seq=parseInt(String(a.queueNo||'').replace(/\D/g,''),10)||1;
-  if(a.queueStatus==='已叫号') return {call:a.queueNo,ahead:0,eta:'已叫号，请立即扫码入场'};
+  if(a.queueStatus==='已叫号') return {call:a.queueNo,ahead:0,eta:'已叫号 · 分配道口 '+(a.assignedGate||'待分配')+'，已推送 APP 消息，请前往扫码入场'};
   if(a.queueStatus==='已入场') return {call:a.queueNo,ahead:0,eta:'已入场'};
-  if(a.queueStatus==='过号') return {call:a.queueNo,ahead:0,eta:'已过号'};
+  if(a.queueStatus==='过号') return {call:a.queueNo,ahead:0,eta:'过号保留排队号，可直接扫码入场'};
   const callSeq=Math.max(1,seq-2);
   const ahead=Math.max(0,seq-callSeq-1);
   return {call:'Q-'+String(callSeq).padStart(4,'0'),ahead,eta:ahead?('约 '+ahead*5+' 分钟'):'即将叫号，请留意'};
@@ -421,17 +475,17 @@ function openQueue(id){
     kv('预计等待',m.eta)+
     kv('预约时段',a.date+' '+a.start+'~'+a.end)+
     kv('实际到场',a.arrive?a.arrive+'（'+(a.arriveSource||'—')+'）':'—')+
-    kv('建议 / 实际道口',(a.suggestGate||'—')+' / '+(a.gate||'—'));
+    kv('分配 / 实际道口',(a.assignedGate||'叫号后自动分配')+' / '+(a.gate||'—'));
   const warn=$('#q-warn');
   if(a.queueStatus==='已叫号'){
     warn.style.display='';warn.className='warn';
-    warn.textContent='已叫号，请尽快扫码入场；过号需重新排队或联系调度。';
+    warn.textContent='已叫号，请尽快扫码入场。';
   }else if(a.queueStatus==='过号'){
-    warn.style.display='';warn.className='warn red';
-    warn.textContent='已过号，请重新排队或联系调度。';
+    warn.style.display='';warn.className='warn';
+    warn.textContent='已过号，排队号保留；无需重新排队，可直接扫码绑定道口入场。';
   }else if(a.queueStatus==='已入场'){
     warn.style.display='';warn.className='warn';
-    warn.textContent='已入场，请按道口引导作业；任务结束后扫码解绑道口。';
+    warn.textContent='已入场，请按道口引导作业；任务签收后系统自动释放道口并置预约已完成，也可手动扫码解绑（解绑不影响送达资格）。';
   }else{
     warn.style.display='none';
   }
@@ -444,24 +498,15 @@ function renderQueueActs(a){
   }else if(a.queueStatus==='已入场'){
     $('#actbar').innerHTML='<button class="btn-big" onclick="openScan()">'+(a.gate?'扫码解绑道口':'扫码绑定道口')+'</button>';
   }else if(a.queueStatus==='过号'){
-    $('#actbar').innerHTML='<button class="btn-big primary" onclick="requeue()">重新排队</button>';
+    $('#actbar').innerHTML='<button class="btn-big primary" onclick="openScan()">扫码入场</button>';
   }else{
     $('#actbar').innerHTML='<button class="btn-big primary" onclick="openCheckin()">去到场登记</button>';
   }
 }
-function requeue(){
-  const a=current(); if(!a) return;
-  a.queueNo='Q-'+String(APTS.length+1).padStart(4,'0');
-  a.queueStatus='排队中';
-  persist(a);
-  openQueue(a.id);
-  toast('已重新排队：'+a.queueNo);
-}
 function kv(k,v){return `<div class="kv"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`;}
 function renderActs(a){
   if(a.status==='已预约'){
-    const ok=withinWindow(a);
-    $('#actbar').innerHTML=`<button class="btn-big primary" ${ok?'':'disabled'} onclick="openCheckin()">到场登记</button><button class="btn-big" style="margin-top:8px" onclick="openScan()">扫码入场</button>`;
+    $('#actbar').innerHTML=`<button class="btn-big primary" onclick="openCheckin()">到场登记</button><button class="btn-big" style="margin-top:8px" onclick="openScan()">扫码入场</button>`;
   }else if(a.status==='已到场'){
     const scanLabel=a.gate?'扫码解绑道口':'扫码绑定道口';
     if(a.queueNo){
@@ -480,7 +525,7 @@ function back(){
     else{
       $('#screen-p1').classList.remove('hidden');
       $('#nav-title').textContent='入厂预约';
-      $('#nav-sub').textContent='查看预约、排队与到场';
+      $('#nav-sub').textContent='未预约 / 待入厂 / 排队中';
       $('#actbar').classList.add('hidden');
       renderList();
     }
@@ -491,13 +536,13 @@ function back(){
     $('#screen-p2').classList.add('hidden');
     $('#screen-p1').classList.remove('hidden');
     $('#nav-title').textContent='入厂预约';
-    $('#nav-sub').textContent='查看预约、排队与到场';
+    $('#nav-sub').textContent='未预约 / 待入厂 / 排队中';
     $('#actbar').classList.add('hidden');
     renderList();
     return;
   }
-  /* P1 列表返回工作台「预约」页签 */
-  location.href='PRD-APP-002-司机端工作台-原型.html?tab=book';
+  /* P1 列表返回工作台首页 */
+  location.href='PRD-APP-002-司机端工作台-原型.html';
 }
 let fenceOutside=false;
 function renderFence(){
@@ -515,7 +560,6 @@ function renderFence(){
 function toggleFence(){fenceOutside=!fenceOutside;renderFence();}
 function openCheckin(){
   const a=current();if(!a||a.status!=='已预约'){toast('当前预约不可到场');return;}
-  if(!withinWindow(a)){toast('当前不在可到场时间，请联系调度');return;}
   $('#d1-id').value=a.id+' / '+a.plate;$('#d1-time').value=NOW;$('#d1-remark').value='';fenceOutside=false;renderFence();openModal('dlg-checkin');
 }
 function doCheckin(){
@@ -548,16 +592,16 @@ function openAppt(task){
   openModal('dlg-appt');
 }
 function doAppt(){
-  const task=$('#a-task').value,slot=$('#a-slot').value.split('~'),date=$('#a-date').value,dock=$('#a-dock').value,gate=$('#a-gate').value;
+  const task=$('#a-task').value,slot=$('#a-slot').value.split('~'),date=$('#a-date').value,dock=$('#a-dock').value;
   if(!task){toast('请选择运输任务');return;}
   const p=TASK_PRESET[task]||{};
-  const factory=p.factory||'上海青浦工厂', address=p.address||'上海市青浦区华新镇华志路 88 号';
+  const factory=p.factory||'金华金东二厂', address=p.address||'浙江省金华市金东区智能制造产业园 1 号';
   const seq=String(APTS.length+1).padStart(4,'0');
-  const a={id:'APT-'+date.replace(/-/g,'')+'-'+seq,status:'已预约',factory,dock,date,start:slot[0],end:slot[1],op:'卸货',plate:'沪AD12345',driver:'张建国',carrier:'宏图物流',tasks:[task],pcs:60,vol:12,wt:900,eta:slot[0],arrive:'',arriveSource:'',gate,queueNo:'',queueStatus:'',address};
+  const a={id:'APT-'+date.replace(/-/g,'')+'-'+seq,status:'已预约',factory,dock,date,start:slot[0],end:slot[1],op:'卸货',plate:'沪AD12345',driver:'张建国',carrier:'宏图物流',tasks:[task],pcs:60,vol:12,wt:900,eta:slot[0],arrive:'',arriveSource:'',assignedGate:'',gate:'',queueNo:'',queueStatus:'',address};
   APTS.unshift(a);
   persist(a);
   closeModal('dlg-appt');renderList();openDetail(a.id);
-  openResult(true,'预约成功',`预约 <b class="mono">${esc(a.id)}</b> 已生成<br>${esc(date)} ${esc(slot[0])}~${esc(slot[1])} · ${esc(dock)} · 建议道口 ${esc(gate)}`);
+  openResult(true,'预约成功',`预约 <b class="mono">${esc(a.id)}</b> 已生成<br>${esc(date)} ${esc(slot[0])}~${esc(slot[1])} · ${esc(dock)}<br>道口将在排队叫到号时自动分配并通过 APP 消息推送`);
 }
 function openScan(){
   const a=current()||scoped().find(x=>x.status==='已预约'||x.status==='已到场');if(!a){toast('暂无可扫码预约');return;}
@@ -565,7 +609,7 @@ function openScan(){
   const bound=!!a.gate;
   $('#scan-title').textContent=bound?'扫码解绑道口':'扫码绑定道口';
   $('#s-appt').value=a.id+' / '+a.plate;
-  $('#s-suggest').value=a.suggestGate||'—';
+  $('#s-suggest').value=a.assignedGate||((a.queueStatus==='排队中'||!a.queueNo)?'叫号后自动分配':'—');
   $('#s-gate').value='';
   $('#btn-bind').style.display=bound?'none':'';
   $('#btn-release').style.display=bound?'':'none';
@@ -573,7 +617,7 @@ function openScan(){
 }
 function scanGate(){
   const a=current();if(!a)return;
-  const target=a.gate||a.suggestGate||'GT-1001';
+  const target=a.gate||a.assignedGate||'GT-1001';
   $('#s-gate').value=target;
   toast('扫码成功：'+target);
 }
@@ -583,7 +627,6 @@ function doScan(mode){
   if(mode==='bind'){
     if(a.gate){toast('该预约已绑定道口 '+a.gate+'，请先解绑');return;}
     if(a.status!=='已预约'&&a.status!=='已到场'){toast('当前预约不可绑定');return;}
-    if(!withinWindow(a)&&a.status==='已预约'){toast('不在可到场时间，请联系调度');return;}
     const fromQueue=!$('#screen-queue').classList.contains('hidden');
     a.status='已到场';a.gate=gate;a.arrive=a.arrive||NOW;a.arriveSource=a.arriveSource||'扫码入场';a.queueNo=a.queueNo||'Q-'+String(APTS.length+1).padStart(4,'0');a.queueStatus='已入场';persist(a);
     closeModal('dlg-scan');renderList();
@@ -592,8 +635,8 @@ function doScan(mode){
   }else{
     if(a.status!=='已到场'||!a.gate){toast('当前预约未绑定道口');return;}
     if(gate!==a.gate){toast('扫描道口与当前绑定道口不一致，请扫描实际道口 '+a.gate);return;}
-    a.status='已完成';a.complete=NOW;a.gate='';a.queueStatus='已入场';persist(a);
-    closeModal('dlg-scan');renderList();openDetail(a.id);openResult(true,'解绑成功',`已解绑道口 <b>${esc(gate)}</b>，预约置已完成；如未扫码由 PC 释放或 WMS 回单兜底。`);
+    a.gate='';a.unbindAt=NOW;a.queueStatus='已入场';persist(a);
+    closeModal('dlg-scan');renderList();openDetail(a.id);openResult(true,'解绑成功',`已解绑道口 <b>${esc(gate)}</b>，道口占用已释放；预约保持「已到场 / 已入场」，送达资格不受影响；任务签收后系统将自动释放道口并置预约已完成。`);
   }
 }
 function openResult(ok,title,msg){
@@ -605,7 +648,7 @@ $('#actbar').classList.add('hidden');
 (function applyScope(){
   if(!taskFilter) return;
   const hint=document.querySelector('#screen-p1 .hint');
-  if(hint) hint.textContent='当前仅显示运输任务 '+taskFilter+' 的入厂预约；返回预约页可查看全部预约。';
+  if(hint) hint.textContent='当前仅显示运输任务 '+taskFilter+' 的入厂预约；返回工作台可查看全部预约。';
   const navSub=document.querySelector('#nav-sub');
   if(navSub) navSub.textContent='当前任务 '+taskFilter;
 })();
