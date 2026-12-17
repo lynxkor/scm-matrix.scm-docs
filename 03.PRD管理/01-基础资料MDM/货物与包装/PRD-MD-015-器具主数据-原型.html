@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD-MD-015 器具主数据 · 高保真交互原型</title>
+<style>
+  /* ============================================================
+     设计令牌 — 对齐 lcdesign-web（LC Design）视觉基线
+     主色 #009100 · 正文 14px · 表头 #F8F7F7 · 圆角 4/8px
+     ============================================================ */
+  :root {
+    --bg: #F8F8F8; --panel: #FFFFFF; --sidebar-bg: #FFFFFF;
+    --ink: #0A0E0A; --sub: #3B3E3B; --muted: #9D9F9D;
+    --line: #E6E6E5; --line-soft: #F8F7F7;
+    --brand: #009100; --brand-hover: #00A800; --brand-dark: #007400;
+    --brand-weak: #E9FAEB; --brand-edge: #B7E0B9;
+    --red: #B91919; --red-weak: #F8E8E8;
+    --yellow: #C8A12B; --yellow-weak: #FAF6EA;
+    --blue: #2261DD; --blue-weak: #E9EEF9;
+    --shadow: 0 4px 10px rgba(10, 14, 10, .12);
+    --shadow-lg: 0 10px 24px rgba(10, 14, 10, .15);
+    --radius: 8px; --radius-sm: 4px; --radius-pill: 999px;
+    --t-fast: .15s ease;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { color: var(--sub); background: var(--bg); line-height: 1.5;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+         font-size: 14px; }
+  button, select, textarea, input { font: inherit; }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+  .mono { font-family: "SF Mono", Consolas, monospace; font-size: 13px; }
+  .muted { color: var(--muted); }
+
+  /* ===== 原型导航条 ===== */
+  .proto-bar { position: sticky; top: 0; z-index: 95; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+               min-height: 64px; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+  .proto-bar .pb-t { font-size: 16px; font-weight: 600; color: var(--ink); }
+  .proto-bar .pb-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .ptabs { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+  .ptab { height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-sm); background: transparent;
+          color: var(--sub); font-size: 14px; transition: all var(--t-fast); }
+  .ptab:hover { background: var(--line-soft); color: var(--brand); }
+  .ptab.active { background: var(--brand-weak); color: var(--brand); font-weight: 600; }
+
+  /* ===== 平台框架 ===== */
+  .app { display: flex; min-height: calc(100vh - 64px); }
+  .sidebar { width: 200px; flex-shrink: 0; background: var(--sidebar-bg); border-right: 1px solid var(--line);
+             padding: 12px 8px; position: sticky; top: 64px; height: calc(100vh - 64px); overflow-y: auto; }
+  .sb-brand { display: flex; gap: 8px; align-items: center; height: 40px; padding: 0 8px 8px; }
+  .sb-mark { width: 28px; height: 28px; border-radius: var(--radius-sm); display: grid; place-items: center;
+             color: #fff; font-weight: 600; font-size: 12px; background: var(--brand); }
+  .sb-brand strong { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .sb-group { color: var(--muted); font-size: 12px; padding: 8px 8px 2px; }
+  .sb-item { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px;
+             border-radius: var(--radius-sm); font-size: 14px; color: var(--sub); transition: all var(--t-fast); }
+  .sb-item:hover { background: var(--line-soft); color: var(--brand); }
+  .sb-item.active { background: var(--brand-weak); color: var(--brand); font-weight: 500; }
+  .sb-group { display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+              user-select: none; border-radius: var(--radius-sm); }
+  .sb-group:hover { color: var(--brand); }
+  .sb-group .arr { font-size: 10px; color: var(--muted); transition: transform var(--t-fast); }
+  .sb-group.open .arr { transform: rotate(90deg); }
+  .sb-groupwrap.collapsed { display: none; }
+  .sb-item.nav { cursor: pointer; }
+  .sb-item.nav:hover { color: var(--brand); background: var(--line-soft); }
+  .sb-item.nav.active { background: var(--brand-weak); color: var(--brand); font-weight: 500; }
+
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { min-height: 56px; background: #fff; border-bottom: 1px solid var(--line);
+            display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 16px;
+            position: sticky; top: 64px; z-index: 90; }
+  .page-head { display: flex; align-items: baseline; gap: 16px; min-width: 0; flex-wrap: wrap; }
+  .page-title { font-size: 16px; font-weight: 500; color: var(--ink); }
+  .page-sub { font-size: 14px; color: var(--sub); }
+  .user-chip { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--sub); }
+  .user-chip .ava { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+                    color: #fff; font-size: 12px; font-weight: 600; background: var(--brand); }
+  .content { flex: 1; padding: 16px 16px 24px; min-width: 0; }
+
+  /* ===== 卡片 ===== */
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
+  .card-h { min-height: 48px; padding: 0 16px; border-bottom: 1px solid var(--line-soft); font-weight: 600; font-size: 14px;
+            color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-b { padding: 16px; }
+
+  /* ===== 按钮 ===== */
+  .btn { height: 32px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+         color: var(--sub); background: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+         font-size: 14px; line-height: 1; transition: all var(--t-fast); }
+  .btn:hover { border-color: var(--brand); color: var(--brand); }
+  .btn:focus-visible { outline: 2px solid var(--brand-weak); outline-offset: 1px; }
+  .btn.primary { color: #fff; border-color: var(--brand); background: var(--brand); }
+  .btn.primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); color: #fff; }
+  .btn.danger { color: #fff; border-color: var(--red); background: var(--red); }
+  .btn.danger:hover { opacity: .9; color: #fff; }
+  .btn.sm { height: 28px; padding: 0 10px; font-size: 13px; }
+
+  /* ===== 表格 ===== */
+  .tb-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--sub); }
+  th, td { padding: 12px; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: middle; }
+  th { color: var(--sub); background: var(--line-soft); font-weight: 600; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  tbody tr { transition: background var(--t-fast); }
+  tbody tr:hover { background: var(--line-soft); }
+  table.stripe tbody tr:nth-child(even) { background: #FCFBFB; }
+  tbody tr.selected, tbody tr.selected:hover { background: var(--brand-weak); }
+  .c-check { text-align: center; width: 40px; }
+  td.wrap { white-space: normal; }
+
+  /* ===== 行内操作列 ===== */
+  .c-act { white-space: nowrap; }
+  .act { border: 0; background: none; padding: 0; height: auto; font-size: 13px; line-height: 20px;
+         color: var(--brand); text-decoration: none; transition: color var(--t-fast); }
+  .act:hover { color: var(--brand-hover); text-decoration: underline; }
+  .act:focus-visible { outline: 2px solid var(--brand-weak); outline-offset: 2px; border-radius: 2px; }
+  .act.danger { color: var(--red); }
+  .act.danger:hover { color: #D32020; text-decoration: underline; }
+  .act-sep { color: var(--line); margin: 0 6px; font-size: 12px; }
+  td.empty { text-align: center; color: var(--muted); padding: 32px 12px; }
+  .link { color: var(--blue); text-decoration: none; }
+  .link:hover { text-decoration: underline; }
+
+  /* ===== 标签 ===== */
+  .status { display: inline-flex; align-items: center; gap: 4px; height: 22px; border-radius: var(--radius-sm);
+            padding: 0 10px; border: 1px solid transparent; font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .status.green { color: var(--brand); background: var(--brand-weak); border-color: var(--brand-edge); }
+  .status.gray { color: var(--sub); background: var(--line-soft); border-color: var(--line); }
+  .status.blue { color: var(--blue); background: var(--blue-weak); border-color: #D6E0F5; }
+  .status.yellow { color: #8C6D12; background: var(--yellow-weak); border-color: #EFE3BF; }
+  .status.red { color: var(--red); background: var(--red-weak); border-color: #F0D0D0; }
+
+  /* ===== 查询区 ===== */
+  .qgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 24px; }
+  .qitem { display: flex; align-items: center; gap: 8px; }
+  .qlabel { width: 96px; text-align: right; font-size: 14px; color: var(--sub); flex-shrink: 0; }
+  .qact { display: flex; gap: 8px; align-items: center; justify-content: flex-start; }
+  .qrange { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+  .qrange .txt { min-width: 0; }
+
+  /* ===== 输入控件 ===== */
+  .txt, .sel, .ta { width: 100%; height: 32px; padding: 0 12px; border: 1px solid var(--line);
+               border-radius: var(--radius-sm); font-size: 14px; color: var(--sub); background: #fff; outline: none;
+               transition: border-color var(--t-fast); }
+  .ta { height: 64px; padding: 8px 12px; resize: vertical; line-height: 1.5; }
+  .txt::placeholder, .ta::placeholder { color: var(--muted); }
+  .txt:focus, .sel:focus, .ta:focus { border-color: var(--brand); }
+  .txt:disabled, .sel:disabled, .ta:disabled { background: var(--bg); color: var(--muted); cursor: not-allowed; }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); margin: 0; }
+
+  /* ===== 工具栏 / 分页 ===== */
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line-soft); }
+  .toolbar .sep { width: 1px; height: 16px; background: var(--line); margin: 0 4px; }
+  .pager { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 12px 16px;
+           color: var(--sub); font-size: 14px; flex-wrap: wrap; }
+  .pager b { color: var(--ink); font-weight: 600; }
+  .pg-btn { min-width: 24px; height: 24px; padding: 0 6px; border: 1px solid var(--line); background: #fff; border-radius: var(--radius-sm);
+            font-size: 13px; color: var(--sub); }
+  .pg-btn:hover { border-color: var(--brand); color: var(--brand); }
+  .pg-btn.active { border-color: var(--brand); color: var(--brand); font-weight: 600; }
+  .pg-sel { height: 28px; width: auto; padding: 0 8px; font-size: 13px; }
+  .pg-jump { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  .pg-input { width: 44px; height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+              text-align: center; color: var(--sub); background: #fff; outline: none; }
+  .pg-input:focus { border-color: var(--brand); }
+
+  /* ===== P2 表单弹窗 ===== */
+  .modal.lg { width: 880px; max-width: 96vw; max-height: 88vh; display: flex; flex-direction: column; }
+  .modal.lg .modal-b { flex: 1; overflow-y: auto; padding: 16px; }
+  .sec { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; background: #fff; overflow: hidden; }
+  .sec-h { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; background: var(--line-soft);
+           font-weight: 600; font-size: 14px; color: var(--ink); cursor: pointer; user-select: none; transition: background var(--t-fast); }
+  .sec-h:hover { background: var(--brand-weak); }
+  .sec-h .arrow { font-size: 10px; color: var(--brand); transition: transform var(--t-fast); display: inline-block; }
+  .sec.closed .arrow { transform: rotate(-90deg); }
+  .sec-h .cnt { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 400; }
+  .sec-b { padding: 16px; border-top: 1px solid var(--line-soft); }
+  .sec.closed .sec-b { display: none; }
+  .fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+  .fitem { display: flex; align-items: flex-start; }
+  .flabel { width: 118px; text-align: right; padding-right: 12px; color: var(--sub); font-size: 14px;
+            flex-shrink: 0; line-height: 32px; }
+  .flabel .req { color: var(--red); margin-right: 4px; }
+  .fctrl { flex: 1; min-width: 0; }
+  .span2 { grid-column: 1 / -1; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+  .radio { display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; line-height: 32px; cursor: pointer; font-size: 14px; color: var(--sub); }
+  .dim-row { display: flex; align-items: center; gap: 6px; }
+  .dim-row .txt { min-width: 0; }
+  .dim-row .x { color: var(--muted); flex-shrink: 0; }
+  .unit { color: var(--muted); font-size: 12px; flex-shrink: 0; }
+  .calc-box { border: 1px solid var(--brand-edge); background: #F6FBF6; border-radius: var(--radius); padding: 12px 16px; }
+  .calc-box .t { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .calc-kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; font-size: 13px; }
+  .calc-kv dt { color: var(--muted); }
+  .calc-kv dd { color: var(--ink); font-weight: 600; }
+
+  /* ===== P3 详情页 ===== */
+  .dcard { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
+  .dcard-t { min-height: 44px; padding: 0 16px; background: var(--line-soft); border-bottom: 1px solid var(--line-soft);
+             font-weight: 600; font-size: 14px; color: var(--ink); display: flex; gap: 8px; align-items: center; }
+  .dcard-b { padding: 16px; }
+  .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .detail-field { padding: 12px; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); background: #FCFBFB; }
+  .detail-field span { display: block; color: var(--muted); font-size: 12px; }
+  .detail-field strong { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--ink); word-break: break-all; }
+
+  /* ===== P3 规格示意 ===== */
+  .spec-wrap { display: flex; gap: 16px; flex-wrap: wrap; }
+  .spec-card { flex: 1 1 300px; border: 1px solid var(--line); border-radius: var(--radius); background: #FCFBFB; padding: 16px; }
+  .spec-t { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .box-viz { display: flex; align-items: flex-end; gap: 18px; margin-bottom: 12px; }
+  .box-shape { width: 92px; height: 76px; border: 1.5px solid var(--brand); border-radius: 2px;
+               background: linear-gradient(160deg, #F6FBF6 0%, #E9FAEB 100%); position: relative; flex-shrink: 0; }
+  .box-shape::before { content: ''; position: absolute; inset: 0; border-left: 1.5px solid var(--brand-edge);
+                       width: 0; left: 22px; }
+  .box-shape::after { content: ''; position: absolute; left: 0; right: 0; top: 20px; border-top: 1.5px solid var(--brand-edge); }
+  .box-shape.pallet { width: 110px; height: 88px; border-color: #C8A12B; background: linear-gradient(160deg, #FDFAF0, #FAF6EA); }
+  .box-shape.pallet::before, .box-shape.pallet::after { border-color: #E0C98F; }
+  .box-shape .dim { position: absolute; font-size: 11px; color: var(--brand-dark); }
+  .box-shape .dim.w { right: -4px; bottom: -18px; }
+  .box-shape .dim.h { left: -2px; top: -18px; }
+  .box-shape.pallet .dim { color: #8C6D12; }
+  .spec-kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 13px; flex: 1; min-width: 0; }
+  .spec-kv dt { color: var(--muted); white-space: nowrap; }
+  .spec-kv dd { color: var(--ink); font-weight: 500; word-break: break-all; }
+
+  /* ===== 弹窗 ===== */
+  .mask { position: fixed; inset: 0; background: rgba(10, 14, 10, .4); display: flex; align-items: flex-start;
+          justify-content: center; padding-top: 8vh; z-index: 100; }
+  .modal { width: 500px; max-width: 92vw; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-lg);
+           animation: pop .18s ease; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } }
+  .modal-h { min-height: 52px; padding: 0 20px; font-weight: 600; font-size: 16px; color: var(--ink);
+             border-bottom: 1px solid var(--line-soft); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .dlg-tag { font-size: 12px; font-weight: 500; font-family: "SF Mono", Consolas, monospace;
+             background: var(--brand-weak); color: var(--brand); border-radius: var(--radius-sm); padding: 2px 8px; }
+  .modal-x { border: 0; background: none; color: var(--muted); font-size: 16px; line-height: 1; }
+  .modal-x:hover { color: var(--ink); }
+  .modal-b { padding: 20px; font-size: 14px; color: var(--sub); line-height: 1.6; }
+  .modal-f { min-height: 56px; padding: 0 20px; border-top: 1px solid var(--line-soft); display: flex;
+             align-items: center; justify-content: flex-end; gap: 8px; }
+  .modal-warn { display: flex; gap: 12px; align-items: flex-start; }
+  .warn-ic { width: 26px; height: 26px; border-radius: 50%; background: var(--yellow-weak); color: var(--yellow);
+             font-weight: 600; display: grid; place-items: center; flex-shrink: 0; font-size: 14px; }
+  .warn-ic.red { background: var(--red-weak); color: var(--red); }
+  .result-box { margin-top: 12px; background: var(--yellow-weak); border: 1px solid #EFE3BF; border-radius: var(--radius-sm); padding: 12px; }
+  .result-box a { color: var(--blue); }
+
+  /* ===== Toast ===== */
+  #toast { position: fixed; left: 50%; top: 80px; transform: translateX(-50%); z-index: 300;
+           display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .toast-item { padding: 10px 16px; border-radius: var(--radius-sm); color: #fff; font-size: 14px;
+                box-shadow: var(--shadow); animation: tin .2s ease; max-width: 80vw; }
+  @keyframes tin { from { opacity: 0; transform: translateY(-8px); } }
+  .toast-info { background: var(--sub); }
+  .toast-success { background: var(--brand); }
+  .toast-error { background: var(--red); }
+  .toast-warn { background: var(--yellow); }
+
+  /* ===== P9 关系图 ===== */
+  .p9-svg { width: 100%; height: auto; display: block; min-width: 900px; }
+  .p9-wrap { overflow-x: auto; }
+  .note-strip { border: 1px solid var(--brand-edge); background: #F6FBF6; border-radius: var(--radius);
+                padding: 12px 16px; font-size: 14px; color: var(--sub); line-height: 1.6; }
+
+  /* ===== 侧栏三级导航（模块→组→项，可折叠＋可跳转；演示导航） ===== */
+  .sb-mod { display:flex; align-items:center; gap:6px; padding:8px; margin-top:6px; font-size:13px; font-weight:600;
+            color:var(--ink); cursor:pointer; user-select:none; border-radius:var(--radius-sm); }
+  .sb-mod:hover { background:var(--line-soft); color:var(--brand); }
+  .sb-mod .arr, .sb-group .arr { font-size:9px; display:inline-block; transition:transform .15s ease; color:var(--muted); }
+  .sb-mod.open .arr, .sb-group.open .arr { transform:rotate(90deg); }
+  .sb-modbody.collapsed, .sb-items.collapsed { display:none; }
+  .sb-group { display:flex; align-items:center; gap:6px; cursor:pointer; user-select:none; }
+  .sb-group:hover { color:var(--brand); }
+  .sb-item { min-height:30px; font-size:13.5px; }
+  .sb-item.nav { cursor:pointer; }
+  .sb-item.nav:hover { background:var(--line-soft); color:var(--brand); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ 原型导航条 ═══════════ -->
+<div class="proto-bar">
+  <div>
+    <div class="pb-t">PRD-MD-015 器具主数据 · 高保真交互原型</div>
+    <div class="pb-sub">基础资料 MDM · 货物与包装-器具 · V1.1（草稿） · 实现 P1/P2/P3/P9 + D1~D4，按钮 B01~B17 与规则 R-MD155~R-MD159 以模拟数据实现，可点击体验</div>
+  </div>
+  <div class="ptabs">
+    <button class="ptab active" data-k="p1">P1 器具列表</button>
+    <button class="ptab" data-k="p2">P2 表单弹窗</button>
+    <button class="ptab" data-k="p3">P3 器具详情</button>
+    <button class="ptab" data-k="p9">P9 按钮关系总览</button>
+  </div>
+</div>
+
+<div class="app">
+  <!-- ═══════════ 左侧菜单 ═══════════ -->
+  <aside class="sidebar">
+  <div class="sb-brand"><div class="sb-mark">OT</div><strong>OTWB 平台</strong></div>
+  <div class="sb-mod open"><span class="arr">▶</span>基础资料 MDM</div>
+  <div class="sb-modbody">
+    <div class="sb-group"><span class="arr">▶</span>合作伙伴</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-002-承运商主数据-原型.html')">承运商</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-004-供应商主数据-原型.html')">供应商</div>
+    </div>
+    <div class="sb-group open"><span class="arr">▶</span>货物与包装</div>
+    <div class="sb-items">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-003-物料主数据-原型.html')">物料</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-009-物料供应商地址映射-原型.html')">物料供应商地址映射</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-012-包装物料关系-原型.html')">包装物料关系</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-014-托盘主数据-原型.html')">托盘</div>
+      <div class="sb-item nav active" onclick="navTo('PRD-MD-015-器具主数据-原型.html')">器具</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>地点与设施</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-007-地址主数据-原型.html')">地址</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-010-区域主数据-原型.html')">区域</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-013-工厂主数据-原型.html')">工厂</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>订单管理 OMS</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-group"><span class="arr">▶</span>订单中心</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-001-零部件订单-原型.html')">零部件订单</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-007-订单池-原型.html')">订单池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-008-订单全链路监控-原型（二期）.html')">全链路监控（二期）</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>基础资料</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-006-单据类型-原型.html')">单据类型</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>策略管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-003-订单流程配置-原型.html')">订单流程配置</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-004-合单规则-原型（二期）.html')">合单规则（二期）</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-005-合单监控-原型（二期）.html')">合单监控（二期）</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>运输管理 TMS</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-group"><span class="arr">▶</span>计划管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-021-运输需求池-原型.html')">运输需求池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-002-运输计划-原型.html')">运输计划</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>调度执行</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-003-配载管理-原型.html')">配载工作台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-004-运输任务-原型.html')">运输任务</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>交付回单</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-013-箱标签追溯-原型（二期）.html')">箱标签追溯（二期）</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>运营监控</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-016-运输异常池-原型.html')">运输异常池</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>运输基础资料</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-009-车辆主数据-原型.html')">车辆</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-012-车队主数据-原型.html')">车队</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-020-供应商组-原型.html')">供应商组</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
+      <div class="sb-item" title="原型待建" style="color:var(--muted);cursor:default">运输类型</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-019-路段库-原型.html')">路段库</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-017-月台主数据-原型.html')">月台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-011-月台日历-原型.html')">月台日历</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-018-道口主数据-原型.html')">道口</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>策略管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-015-承运商分配规则-原型.html')">承运商分配规则</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-022-定时任务管理-原型.html')">定时任务管理</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>入厂协同</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-014-预约工作台-原型.html')">预约工作台</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>系统设置</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-007-系统参数配置-原型.html')">系统参数配置</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>结算管理 BMS</div>
+  <div class="sb-modbody collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-BM-001-计费规则配置-原型.html')">计费规则配置</div>
+      <div class="sb-item nav" onclick="navTo('PRD-BM-002-结算单-原型.html')">结算单</div>
+  </div>
+</aside>
+
+  <!-- ═══════════ 主区域 ═══════════ -->
+  <main class="main">
+    <div class="topbar">
+      <div class="page-head">
+        <span class="page-title">器具</span>
+        <span class="page-sub">基础资料 / 货物与包装 / 器具 · 维护器具的编码、规格与可用状态</span>
+      </div>
+      <div class="user-chip"><div class="ava">张</div>主数据管理员 · 张三</div>
+    </div>
+
+    <div class="content">
+
+      <!-- ═══════════ P1 器具列表 ═══════════ -->
+      <section id="screen-p1">
+        <div class="card">
+          <div class="card-b">
+            <div class="qgrid">
+              <div class="qitem"><div class="qlabel">器具编码</div><input class="txt" id="q-code" placeholder="支持模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">器具名称</div><input class="txt" id="q-name" placeholder="支持模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">器具类型</div>
+                <select class="sel" id="q-type"><option value="">全部</option></select></div>
+              <div class="qitem"><div class="qlabel">是否启用</div>
+                <select class="sel" id="q-enabled"><option>全部</option><option>是</option><option>否</option></select></div>
+              <div class="qitem"><div class="qlabel">创建时间</div>
+                <div class="qrange"><input class="txt" type="date" id="q-date1" title="开始日期"><span class="muted">~</span><input class="txt" type="date" id="q-date2" title="结束日期"></div></div>
+              <div class="qact">
+                <button class="btn primary" onclick="renderList()">查 询</button>
+                <button class="btn" onclick="resetQuery()">重 置</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">器具列表 <span class="muted" style="font-weight:400;font-size:11px">P1 主界面</span></div>
+          <div class="toolbar">
+            <button class="btn primary" onclick="tb('add')">＋ 新增</button>
+            <button class="btn" onclick="tb('delete')">删除</button>
+            <span class="sep"></span>
+            <button class="btn" onclick="tb('enable')">启用</button>
+            <button class="btn" onclick="tb('disable')">停用</button>
+            <span class="sep"></span>
+            <button class="btn" onclick="tb('import')">导入</button>
+            <button class="btn" onclick="tb('export')">导出</button>
+          </div>
+          <div class="tb-wrap">
+          <table class="stripe">
+            <thead>
+              <tr>
+                <th class="c-check"><input type="checkbox" id="ck-all"></th>
+                <th>器具编码</th><th>器具名称</th><th>器具类型</th>
+                <th>规格型号</th><th>是否启用</th><th>最后更新时间</th><th style="width:190px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="p1-tbody"></tbody>
+          </table>
+          </div>
+          <div class="pager">
+            <span>共 <b id="p1-count">0</b> 条</span>
+            <span class="muted">已勾选 <b id="p1-selcount">0</b> 条</span>
+            <select class="sel pg-sel" aria-label="每页条数">
+              <option>10 条/页</option><option>20 条/页</option><option>50 条/页</option>
+            </select>
+            <button class="pg-btn" aria-label="上一页">‹</button>
+            <button class="pg-btn active">1</button>
+            <button class="pg-btn" aria-label="下一页">›</button>
+            <span class="pg-jump">前往 <input class="pg-input" value="1" aria-label="页码"> 页</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════ P2 新增/编辑器具（弹窗表单 · 分区折叠） ═══════════ -->
+      <div class="mask hidden" id="dlg-p2" style="padding-top:60px">
+        <div class="modal lg">
+          <div class="modal-h"><span id="p2-title">新增器具</span>
+            <span class="dlg-tag" id="p2-tag">P2 新增模式</span>
+            <span style="flex:1"></span>
+            <span class="muted" style="font-weight:400;font-size:11px;margin-right:10px">分区纵向展示 · 点击标题栏折叠/展开</span>
+            <button class="modal-x" onclick="cancelForm()">✕</button>
+          </div>
+          <div class="modal-b">
+          <!-- 分区1 基本信息 -->
+          <div class="sec">
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>基本信息<span class="cnt">必填：器具编码、器具名称</span></div>
+            <div class="sec-b">
+            <div class="fgrid">
+              <div class="fitem"><div class="flabel"><span class="req">*</span>器具编码</div>
+                <div class="fctrl"><input class="txt mono" id="f-code" maxlength="30" placeholder="如 G-30001，仅字母、数字、-、_" oninput="markDirty()">
+                <div class="hint">器具唯一编码（即条码内容），域内唯一（R-MD155），保存后不可修改</div></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>器具名称</div>
+                <div class="fctrl"><input class="txt" id="f-name" maxlength="120" placeholder="如 蓝色周转箱A型" oninput="markDirty()"></div></div>
+              <div class="fitem"><div class="flabel">器具类型</div>
+                <div class="fctrl"><select class="sel" id="f-type" onchange="markDirty()"><option value="">请选择器具类型</option></select>
+                <div class="hint">选填；数据字典：器具类型（DICT-069）</div></div></div>
+              <div class="fitem"><div class="flabel"><span class="req">*</span>是否启用</div>
+                <div class="fctrl">
+                  <label class="radio"><input type="radio" name="f-enabled" value="是" checked onchange="markDirty()">是</label>
+                  <label class="radio"><input type="radio" name="f-enabled" value="否" onchange="markDirty()">否</label>
+                  <div class="hint">停用后基地物流 APP 不可新增扫描，历史扫描与返空任务不受影响（R-MD157）</div></div></div>
+            </div>
+            </div>
+          </div>
+          <!-- 分区2 规格与备注 -->
+          <div class="sec">
+            <div class="sec-h" onclick="toggleSec(this)"><span class="arrow">▼</span>规格与备注<span class="cnt">选填</span></div>
+            <div class="sec-b">
+            <div class="fgrid">
+              <div class="fitem"><div class="flabel">规格型号</div>
+                <div class="fctrl"><input class="txt" id="f-spec" maxlength="120" placeholder="规格型号描述，≤120 字" oninput="markDirty()"></div></div>
+              <div class="fitem span2"><div class="flabel">备注</div>
+                <div class="fctrl"><textarea class="ta" id="f-note" maxlength="500" placeholder="补充说明，≤500 字" oninput="markDirty()"></textarea></div></div>
+            </div>
+            </div>
+          </div>
+          </div><!-- /modal-b -->
+          <div class="modal-f">
+            <button class="btn" onclick="cancelForm()">取 消</button>
+            <button class="btn primary" onclick="saveForm()">保 存</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ P3 器具详情 ═══════════ -->
+      <section id="screen-p3" class="hidden">
+        <div class="card">
+          <div class="card-h">
+            <span id="p3-title">器具详情</span>
+            <span id="p3-tags"></span>
+            <span style="flex:1"></span>
+            <button class="btn primary sm" onclick="p3Edit()">编 辑</button>
+            <button class="btn sm" onclick="switchScreen('p1')">返 回</button>
+          </div>
+          <div class="card-b">
+            <div class="dcard">
+              <div class="dcard-t">基本信息</div>
+              <div class="dcard-b"><div class="detail-grid" id="p3-base"></div></div>
+            </div>
+            <div class="dcard">
+              <div class="dcard-t">规格与备注</div>
+              <div class="dcard-b"><div class="detail-grid" id="p3-ext"></div></div>
+            </div>
+            <div class="dcard">
+              <div class="dcard-t">审计信息</div>
+              <div class="dcard-b"><div class="detail-grid" id="p3-audit"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════ P9 按钮—弹窗关系总览 ═══════════ -->
+      <section id="screen-p9" class="hidden">
+        <div class="card">
+          <div class="card-h">P9 按钮—弹窗/页面跳转关系总览
+            <span class="muted" style="font-weight:400;font-size:11px">对应 3.1.1 按钮—弹窗/页面映射表</span></div>
+          <div class="card-b p9-wrap">
+            <svg class="p9-svg" viewBox="0 0 1120 660" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+              <defs>
+                <marker id="ah" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+                  <path d="M0,0 L9,4.5 L0,9 z" fill="#009100"/>
+                </marker>
+              </defs>
+              <rect x="30" y="70" width="330" height="400" rx="10" fill="#ffffff" stroke="#E6E6E5"/>
+              <text x="50" y="102" font-size="15" font-weight="800" fill="#0A0E0A">P1 器具列表（主界面）</text>
+              <text x="50" y="122" font-size="11" fill="#9D9F9D">查询条件区 + 工具栏 + 列表（含行内操作列）+ 分页</text>
+              <line x1="30" y1="136" x2="360" y2="136" stroke="#F8F7F7"/>
+              <text x="50" y="156" font-size="11" fill="#9D9F9D">工具栏</text>
+              <g font-size="12" text-anchor="middle">
+                <rect x="50" y="164" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="181" fill="#007400" font-weight="700">新增 B01</text>
+                <rect x="50" y="194" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="211" fill="#007400" font-weight="700">删除 B03</text>
+                <rect x="50" y="224" width="118" height="26" rx="5" fill="#F8F8F8" stroke="#E6E6E5"/><text x="109" y="241" fill="#9D9F9D" font-weight="700">启用 B07</text>
+                <rect x="50" y="254" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="271" fill="#007400" font-weight="700">停用 B08</text>
+                <rect x="50" y="284" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="301" fill="#007400" font-weight="700">导入 B05</text>
+                <rect x="50" y="314" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="331" fill="#007400" font-weight="700">导出 B06</text>
+              </g>
+              <text x="180" y="241" font-size="11.5" fill="#9D9F9D">直接执行，无弹窗（B07）</text>
+              <text x="50" y="366" font-size="11" fill="#9D9F9D">列表行内操作列（每行）</text>
+              <g text-anchor="middle">
+                <rect x="50" y="374" width="118" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="109" y="391" font-size="12" fill="#2261DD" font-weight="700">详情 B04</text>
+                <rect x="180" y="374" width="118" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="239" y="391" font-size="12" fill="#2261DD" font-weight="700">编辑 B02</text>
+                <rect x="50" y="404" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="421" font-size="12" fill="#007400" font-weight="700">删除 B03</text>
+                <rect x="180" y="404" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="239" y="421" font-size="11" fill="#007400" font-weight="700">停用/启用 B07·B08</text>
+              </g>
+              <rect x="720" y="36" width="370" height="78" rx="10" fill="#FAF6EA" stroke="#E0C98F"/>
+              <text x="740" y="64" font-size="14" font-weight="800" fill="#0A0E0A">P2 新增/编辑器具（弹窗表单）</text>
+              <text x="740" y="88" font-size="11" fill="#3B3E3B">纵向折叠区：基本信息 / 规格与备注</text>
+              <text x="1070" y="64" font-size="11" fill="#9D9F9D" text-anchor="end">← 新增 B01 / 行内编辑 B02</text>
+              <rect x="720" y="132" width="370" height="62" rx="10" fill="#E9FAEB" stroke="#009100"/>
+              <text x="740" y="157" font-size="14" font-weight="800" fill="#007400">P3 器具详情（只读页）</text>
+              <text x="740" y="178" font-size="11" fill="#3B3E3B">基本信息 + 规格与备注 + 审计信息</text>
+              <g font-size="13">
+                <rect x="720" y="212" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
+                <text x="740" y="241" font-weight="800" fill="#0A0E0A">D1 删除确认框</text>
+                <rect x="720" y="272" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
+                <text x="740" y="301" font-weight="800" fill="#0A0E0A">D2 停用确认框</text>
+                <rect x="720" y="332" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
+                <text x="740" y="361" font-weight="800" fill="#0A0E0A">D3 导入弹窗</text>
+                <rect x="720" y="392" width="370" height="48" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
+                <text x="740" y="421" font-weight="800" fill="#0A0E0A">D4 导出弹窗</text>
+              </g>
+              <g font-size="11" fill="#9D9F9D" text-anchor="end">
+                <text x="1070" y="241">← 删除 B03（工具栏/行内）</text>
+                <text x="1070" y="301">← 停用 B08（工具栏/行内）</text>
+                <text x="1070" y="361">← 导入 B05</text>
+                <text x="1070" y="421">← 导出 B06</text>
+              </g>
+              <g fill="none" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)">
+                <path d="M168 177 C 430 177, 470 70, 714 70"/>
+                <path d="M168 207 C 430 207, 470 236, 714 236"/>
+                <path d="M168 267 C 430 267, 470 296, 714 296"/>
+                <path d="M168 297 C 430 297, 470 356, 714 356"/>
+                <path d="M168 327 C 430 327, 470 416, 714 416"/>
+                <path d="M168 387 C 430 387, 470 163, 714 163"/>
+                <path d="M298 387 C 450 387, 470 88, 714 88"/>
+                <path d="M168 417 C 430 417, 470 240, 714 240"/>
+                <path d="M298 417 C 450 417, 470 300, 714 300"/>
+              </g>
+              <rect x="30" y="490" width="1060" height="150" rx="8" fill="#F8F8F8" stroke="#E6E6E5"/>
+              <line x1="50" y1="515" x2="88" y2="515" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4"/>
+              <text x="96" y="519" font-size="11.5" fill="#3B3E3B">虚线箭头 = 单击按钮后打开目标弹窗/页面（本原型中均可实际点击体验）</text>
+              <text x="50" y="542" font-size="11.5" fill="#3B3E3B">直接执行、无弹窗：P1【启用 B07】；P2【保存 B09 / 取消 B10】；P3【编辑 B11 / 返回 B12】</text>
+              <text x="50" y="561" font-size="11.5" fill="#3B3E3B">弹窗内【确认 B13/B14】【下载模板 B15】【上传附件 B16】【导出 B17】；P1 列表每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】（图中蓝色）</text>
+              <text x="50" y="580" font-size="11.5" fill="#3B3E3B">编辑 B02 与详情 B04 仅行内提供、工具栏不设；器具编码域内唯一、保存后不可修改（R-MD155）</text>
+              <text x="50" y="599" font-size="11.5" fill="#3B3E3B">器具类型取数据字典 DICT-069；停用器具不可新增扫描（R-MD157）</text>
+              <text x="50" y="618" font-size="11.5" fill="#3B3E3B">被返空扫描明细引用的器具不可删除、仅可停用（R-MD158）；导入支持新增/更新两模式（R-MD159）</text>
+            </svg>
+          </div>
+        </div>
+        <div class="note-strip">
+          <b>体验路径：</b>P1 每行提供行内操作【详情 / 编辑 / 删除 / 停用·启用】，直接对该行执行；工具栏提供新增、删除、启用、停用、导入、导出，删除/启用/停用为批量操作需先勾选（删除被扫描明细引用的器具时跳过并提示）。【新增/编辑】弹出 P2（基本信息 / 规格与备注 两分区，点击标题栏可折叠）；保存校验：器具编码必填且唯一、格式仅字母数字-下划线（R-MD155）。<br>
+          <b>规则演示数据：</b>G-30001、G-30003 已被返空扫描明细引用（删除被拦截 R-MD158）；G-30004 为停用器具（R-MD157：基地物流扫码时不可新增）；新建时填写重复编码 G-30001 会被拦截（R-MD155）。器具类型下拉取数据字典 DICT-069（周转箱/围板箱/料箱/托盘/其他）。
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════ D1 删除确认框 ═══════════ -->
+<div class="mask hidden" id="dlg-d1">
+  <div class="modal">
+    <div class="modal-h">删除确认 <span class="dlg-tag">D1 · B13</span>
+      <button class="modal-x" onclick="closeModal('dlg-d1')">✕</button></div>
+    <div class="modal-b"><div class="modal-warn">
+      <div class="warn-ic red">!</div>
+      <div>确认删除选中的 <b id="d1-count">0</b> 条器具记录？<br>
+        <span style="color:var(--muted);font-size:11.5px">器具未被返空扫描明细引用时方可删除，否则仅可停用（R-MD158）；删除为逻辑删除。</span>
+        <div id="d1-ids" class="mono" style="margin-top:6px;color:var(--muted)"></div>
+      </div></div></div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-d1')">取消</button>
+      <button class="btn danger" onclick="doDelete()">确 认</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ D2 停用确认框 ═══════════ -->
+<div class="mask hidden" id="dlg-d2">
+  <div class="modal">
+    <div class="modal-h">停用确认 <span class="dlg-tag">D2 · B14</span>
+      <button class="modal-x" onclick="closeModal('dlg-d2')">✕</button></div>
+    <div class="modal-b"><div class="modal-warn">
+      <div class="warn-ic">!</div>
+      <div>确认停用选中的 <b id="d2-count">0</b> 条器具记录？<br>
+        <span style="color:var(--muted);font-size:11.5px">停用后基地物流 APP 不可新增扫描，已有扫描明细与返空任务不受影响（R-MD157）。</span>
+        <div id="d2-ids" class="mono" style="margin-top:6px;color:var(--muted)"></div>
+      </div></div></div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-d2')">取消</button>
+      <button class="btn primary" onclick="doDisable()">确 认</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ D3 导入弹窗 ═══════════ -->
+<div class="mask hidden" id="dlg-d3">
+  <div class="modal">
+    <div class="modal-h">导入器具 <span class="dlg-tag">D3 · B15/B16</span>
+      <button class="modal-x" onclick="closeModal('dlg-d3')">✕</button></div>
+    <div class="modal-b">
+      <div class="fitem"><div class="flabel" style="width:80px">导入模式</div>
+        <div class="fctrl">
+          <label class="radio"><input type="radio" name="d3-mode" value="新增" checked>新增</label>
+          <label class="radio"><input type="radio" name="d3-mode" value="更新">更新</label>
+          <div class="hint" style="line-height:32px">新增模式要求器具编码唯一；更新模式按器具编码匹配覆盖</div></div></div>
+      <div class="fitem" style="margin-top:12px"><div class="flabel" style="width:80px">模板文件</div>
+        <div class="fctrl"><button class="btn sm" onclick="toast('器具导入模板下载中…','info')">⬇ 下载模板</button></div></div>
+      <div class="fitem" style="margin-top:12px"><div class="flabel" style="width:80px">选择文件</div>
+        <div class="fctrl"><input type="file" id="d3-file" class="txt" style="padding:5px 8px" accept=".xlsx,.xls"></div></div>
+      <div id="d3-result" class="result-box hidden">
+        导入完成：成功 <b style="color:var(--brand)">5</b> 行，失败 <b style="color:var(--red)">1</b> 行。
+        <a href="javascript:;" onclick="toast('错误明细文件下载中…','info')">下载错误明细</a>
+        <div class="hint">逐行校验：器具编码唯一且格式合规（R-MD155）；器具类型须为字典 DICT-069 启用值；失败行不入库并注明原因</div>
+      </div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-d3')">取消</button>
+      <button class="btn primary" onclick="doImport()">上传附件</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ D4 导出弹窗 ═══════════ -->
+<div class="mask hidden" id="dlg-d4">
+  <div class="modal">
+    <div class="modal-h">导出器具 <span class="dlg-tag">D4 · B17</span>
+      <button class="modal-x" onclick="closeModal('dlg-d4')">✕</button></div>
+    <div class="modal-b">
+      <div class="fitem"><div class="flabel" style="width:80px">导出范围</div>
+        <div class="fctrl">
+          <label class="radio"><input type="radio" name="d4-scope" value="sel" checked>当前勾选的 <b id="d4-cnt">0</b> 条记录</label><br>
+          <label class="radio"><input type="radio" name="d4-scope" value="query">按当前查询条件（共 <b id="d4-qcnt">0</b> 条）</label><br>
+          <label class="radio"><input type="radio" name="d4-scope" value="all">全部器具</label>
+        </div></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-d4')">取消</button>
+      <button class="btn primary" onclick="doExport()">导 出</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 离开确认（B10） ═══════════ -->
+<div class="mask hidden" id="dlg-leave">
+  <div class="modal" style="width:420px">
+    <div class="modal-h">离开确认 <span class="dlg-tag">B10</span>
+      <button class="modal-x" onclick="closeModal('dlg-leave')">✕</button></div>
+    <div class="modal-b"><div class="modal-warn">
+      <div class="warn-ic">!</div><div id="leave-msg">存在未保存的修改，确定离开？</div></div></div>
+    <div class="modal-f">
+      <button class="btn primary" onclick="closeModal('dlg-leave')">继续编辑</button>
+      <button class="btn" onclick="leaveConfirm()">确定离开</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================= 工具 ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function now(){ const d=new Date(), p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; }
+function toast(msg, type){ type = type || 'info';
+  const box = $('#toast'), el = document.createElement('div');
+  el.className = 'toast-item toast-' + type; el.textContent = msg; box.appendChild(el);
+  setTimeout(() => { el.remove(); }, 2600);
+}
+function openModal(id){ $('#'+id).classList.remove('hidden'); }
+function closeModal(id){ $('#'+id).classList.add('hidden'); }
+function getRadio(name){ const r = document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : null; }
+function setRadio(name, v){ $$(`input[name="${name}"]`).forEach(r => r.checked = r.value === v); }
+
+/* ================= 模拟数据 ================= */
+/* 数据字典 DICT-069 器具类型 */
+const TOOL_TYPES = ['周转箱', '围板箱', '料箱', '托盘', '其他'];
+let items = [
+  { code:'G-30001', name:'蓝色周转箱A型', type:'周转箱', spec:'600×400×280mm', enabled:true, note:'供应商投入器具，随货回空', referenced:true,  createdAt:'2026-11-20 09:12:00', updateTime:'2026-12-10 14:20:00' },
+  { code:'G-30002', name:'蓝色周转箱B型', type:'周转箱', spec:'500×300×250mm', enabled:true, note:'', referenced:false, createdAt:'2026-11-20 09:15:00', updateTime:'2026-11-20 09:15:00' },
+  { code:'G-30003', name:'围板箱 1200×1000', type:'围板箱', spec:'1200×1000×800mm', enabled:true, note:'已产生返空扫描记录', referenced:true, createdAt:'2026-11-21 10:05:00', updateTime:'2026-12-12 08:40:00' },
+  { code:'G-30004', name:'塑料托盘 1210', type:'托盘', spec:'1200×1000×150mm', enabled:false, note:'已停用器具示例', referenced:false, createdAt:'2026-11-22 16:30:00', updateTime:'2026-12-01 11:00:00' },
+  { code:'G-30005', name:'金属料架 M-01', type:'料箱', spec:'1500×800×600mm', enabled:true, note:'', referenced:false, createdAt:'2026-12-02 09:00:00', updateTime:'2026-12-02 09:00:00' }
+];
+
+/* ================= 状态 ================= */
+let sel = new Set();
+let pending = [];
+let editingId = null;
+let draft = null;
+let formDirty = false;
+let currentDetailId = null;
+
+/* ================= 界面切换 ================= */
+function switchScreen(k){
+  $$('section[id^="screen-"]').forEach(x => x.classList.add('hidden'));
+  $('#screen-' + k).classList.remove('hidden');
+  $$('.ptab').forEach(t => t.classList.toggle('active', t.dataset.k === k));
+}
+function toggleSec(h){ h.parentElement.classList.toggle('closed'); }
+function ensureSec(i){
+  const s = $$('#dlg-p2 .sec')[i];
+  if (!s) return;
+  s.classList.remove('closed');
+  s.scrollIntoView({ behavior:'smooth', block:'center' });
+}
+
+/* ================= 列表 ================= */
+function getFiltered(){
+  const q = {
+    code: $('#q-code').value.trim().toLowerCase(),
+    name: $('#q-name').value.trim(),
+    type: $('#q-type').value,
+    enabled: $('#q-enabled').value,
+    d1: $('#q-date1').value, d2: $('#q-date2').value
+  };
+  return items.filter(it => {
+    return (!q.code || it.code.toLowerCase().includes(q.code)) &&
+      (!q.name || it.name.includes(q.name)) &&
+      (!q.type || it.type === q.type) &&
+      (q.enabled === '全部' || (q.enabled === '是') === it.enabled) &&
+      (!q.d1 || it.createdAt.slice(0,10) >= q.d1) &&
+      (!q.d2 || it.createdAt.slice(0,10) <= q.d2);
+  });
+}
+function renderList(){
+  if ($('#q-date1').value && $('#q-date2').value && $('#q-date1').value > $('#q-date2').value)
+    toast('创建时间止日期需不早于起日期', 'error');
+  const list = getFiltered();
+  $('#p1-count').textContent = list.length;
+  $('#p1-selcount').textContent = sel.size;
+  $('#p1-tbody').innerHTML = list.map(it => `
+    <tr data-code="${esc(it.code)}" class="${sel.has(it.code) ? 'selected' : ''}">
+      <td class="c-check"><input type="checkbox" ${sel.has(it.code) ? 'checked' : ''}></td>
+      <td class="mono">${esc(it.code)}</td>
+      <td>${esc(it.name)}</td>
+      <td>${it.type ? esc(it.type) : '<span class="muted">—</span>'}</td>
+      <td>${it.spec ? esc(it.spec) : '<span class="muted">—</span>'}</td>
+      <td>${it.enabled ? '<span class="status green">是</span>' : '<span class="status gray">否</span>'}</td>
+      <td class="muted mono">${esc(it.updateTime)}</td>
+      <td class="c-act">
+        <button class="act" onclick="event.stopPropagation();rowAct('view','${esc(it.code)}')">详情</button><span class="act-sep">|</span><button class="act" onclick="event.stopPropagation();rowAct('edit','${esc(it.code)}')">编辑</button><span class="act-sep">|</span><button class="act danger" onclick="event.stopPropagation();rowAct('delete','${esc(it.code)}')">删除</button><span class="act-sep">|</span>${it.enabled
+          ? `<button class="act" onclick="event.stopPropagation();rowAct('disable','${esc(it.code)}')">停用</button>`
+          : `<button class="act" onclick="event.stopPropagation();rowAct('enable','${esc(it.code)}')">启用</button>`}
+      </td>
+    </tr>`).join('') || `<tr><td colspan="8" class="empty">未查询到符合条件的器具</td></tr>`;
+  $$('#p1-tbody tr[data-code]').forEach(tr =>
+    tr.addEventListener('click', () => { const c = tr.dataset.code;
+      sel.has(c) ? sel.delete(c) : sel.add(c); renderList(); }));
+  $('#ck-all').checked = list.length > 0 && list.every(it => sel.has(it.code));
+}
+function resetQuery(){
+  ['q-code','q-name','q-date1','q-date2'].forEach(id => $('#'+id).value = '');
+  $('#q-type').value = '';
+  $('#q-enabled').value = '全部'; renderList();
+}
+$('#ck-all').addEventListener('change', function(){
+  const list = getFiltered();
+  if (this.checked) list.forEach(it => sel.add(it.code)); else list.forEach(it => sel.delete(it.code));
+  renderList();
+});
+
+/* ================= 工具栏 ================= */
+function tb(action){
+  const arr = [...sel].map(c => items.find(it => it.code === c)).filter(Boolean);
+  if (action === 'add') { openForm('new'); return; }
+  if (action === 'import') { openModal('dlg-d3'); return; }
+  if (action === 'export') {
+    $('#d4-cnt').textContent = sel.size; $('#d4-qcnt').textContent = getFiltered().length;
+    openModal('dlg-d4'); return;
+  }
+  if (!arr.length) { toast('请先勾选器具记录', 'error'); return; }
+  const ids = arr.map(it => it.code).join('、');
+  switch (action) {
+    case 'delete':
+      pending = arr.map(it => it.code);
+      $('#d1-count').textContent = arr.length; $('#d1-ids').textContent = ids; openModal('dlg-d1'); break;
+    case 'disable': {
+      const ok = arr.filter(it => it.enabled);
+      if (!ok.length) { toast('请勾选"是否启用=是"的记录', 'error'); return; }
+      pending = ok.map(it => it.code);
+      $('#d2-count').textContent = ok.length; $('#d2-ids').textContent = ok.map(it => it.code).join('、');
+      openModal('dlg-d2'); break; }
+    case 'enable': {
+      const ok = arr.filter(it => !it.enabled);
+      if (!ok.length) { toast('请勾选"是否启用=否"的记录', 'error'); return; }
+      ok.forEach(it => it.enabled = true); renderList();
+      toast(`已启用 ${ok.length} 条器具记录`, 'success'); break; }
+  }
+}
+function rowAct(action, code){
+  const it = items.find(x => x.code === code); if (!it) return;
+  switch (action) {
+    case 'view': openDetail(code); break;
+    case 'edit': openForm('edit', code); break;
+    case 'delete':
+      pending = [code];
+      $('#d1-count').textContent = 1; $('#d1-ids').textContent = code; openModal('dlg-d1'); break;
+    case 'disable':
+      pending = [code];
+      $('#d2-count').textContent = 1; $('#d2-ids').textContent = code; openModal('dlg-d2'); break;
+    case 'enable':
+      it.enabled = true; renderList(); toast(`已启用器具 ${code}`, 'success'); break;
+  }
+}
+
+/* ================= 弹窗动作 ================= */
+function doDelete(){
+  const arr = pending.map(c => items.find(it => it.code === c)).filter(Boolean);
+  const ok = arr.filter(it => !it.referenced);
+  const bad = arr.filter(it => it.referenced);
+  closeModal('dlg-d1'); pending = [];
+  if (!ok.length) { toast(`器具 ${bad.map(it => it.code).join('、')} 已被返空扫描明细引用，不可删除，请使用停用`, 'error'); return; }
+  items = items.filter(it => !ok.some(x => x.code === it.code));
+  ok.forEach(it => sel.delete(it.code));
+  renderList();
+  if (bad.length) toast(`已删除 ${ok.length} 条，跳过 ${bad.length} 条（已被返空扫描明细引用）`, 'warn');
+  else toast(`已删除 ${ok.length} 条器具记录（逻辑删除）`, 'success');
+}
+function doDisable(){
+  const arr = pending.map(c => items.find(it => it.code === c)).filter(Boolean);
+  arr.forEach(it => it.enabled = false);
+  closeModal('dlg-d2'); pending = []; renderList();
+  toast(`已停用 ${arr.length} 条器具记录（基地物流 APP 不可新增扫描）`, 'success');
+}
+function doImport(){
+  if (!$('#d3-file').value) { toast('请先选择要导入的文件', 'error'); return; }
+  const mode = getRadio('d3-mode');
+  $('#d3-result').classList.remove('hidden');
+  toast(`导入完成（${mode}模式）：成功 5 行，失败 1 行，失败行不入库`, 'warn');
+}
+function doExport(){
+  const scope = getRadio('d4-scope');
+  const label = scope === 'sel' ? '当前勾选记录' : scope === 'query' ? '当前查询条件' : '全部器具';
+  closeModal('dlg-d4');
+  toast(`已按【${label}】范围生成 Excel 文件并开始下载`, 'success');
+}
+
+/* ================= 表单 ================= */
+function markDirty(){ formDirty = true; }
+function openForm(mode, code){
+  editingId = mode === 'edit' ? code : null;
+  const src = mode === 'edit' ? items.find(it => it.code === code) : null;
+  draft = src ? JSON.parse(JSON.stringify(src))
+              : { code:'', name:'', type:'', spec:'', enabled:true, note:'', referenced:false };
+  $('#p2-title').textContent = mode === 'edit' ? `编辑器具 · ${draft.code}` : '新增器具';
+  $('#p2-tag').textContent = mode === 'edit' ? '编辑模式' : '新增模式';
+  $('#f-code').disabled = mode === 'edit';
+  $('#f-type').innerHTML = '<option value="">请选择器具类型</option>' +
+    TOOL_TYPES.map(t => `<option value="${t}" ${t === draft.type ? 'selected' : ''}>${t}</option>`).join('');
+  fillForm();
+  $$('#dlg-p2 .sec').forEach(s => s.classList.remove('closed'));
+  const mb = $('#dlg-p2 .modal-b'); if (mb) mb.scrollTop = 0;
+  formDirty = false; openModal('dlg-p2');
+}
+function fillForm(){
+  $('#f-code').value = draft.code || '';
+  $('#f-name').value = draft.name || '';
+  $('#f-spec').value = draft.spec || '';
+  $('#f-note').value = draft.note || '';
+  setRadio('f-enabled', draft.enabled ? '是' : '否');
+}
+function saveForm(){
+  const code = $('#f-code').value.trim();
+  const name = $('#f-name').value.trim();
+  if (!code) { ensureSec(0); $('#f-code').focus(); toast('请填写器具编码', 'error'); return; }
+  if (!/^[A-Za-z0-9_-]+$/.test(code)) { ensureSec(0); toast('器具编码仅允许字母、数字、-、_', 'error'); return; }
+  if (!editingId && items.some(it => it.code === code)) { ensureSec(0); toast('器具编码已存在', 'error'); return; }
+  if (!name) { ensureSec(0); $('#f-name').focus(); toast('请填写器具名称', 'error'); return; }
+  draft.code = code; draft.name = name; draft.type = $('#f-type').value;
+  draft.spec = $('#f-spec').value.trim(); draft.note = $('#f-note').value.trim();
+  draft.enabled = getRadio('f-enabled') === '是';
+  draft.updateTime = now();
+  if (!draft.createdAt) draft.createdAt = now();
+  if (editingId) { const i = items.findIndex(it => it.code === editingId); items[i] = draft; }
+  else { items.push(draft); }
+  closeModal('dlg-p2'); sel.clear(); renderList(); editingId = null; formDirty = false;
+  if (!$('#screen-p3').classList.contains('hidden') && currentDetailId) openDetail(currentDetailId);
+  toast('保存成功', 'success');
+}
+function cancelForm(){
+  if (formDirty) openModal('dlg-leave');
+  else { editingId = null; closeModal('dlg-p2'); }
+}
+function leaveConfirm(){ closeModal('dlg-leave'); closeModal('dlg-p2'); editingId = null; formDirty = false; }
+
+/* ================= 详情 ================= */
+function openDetail(code){
+  currentDetailId = code;
+  const it = items.find(x => x.code === code); if (!it) return;
+  $('#p3-title').textContent = `器具详情 · ${it.code} ${it.name}`;
+  $('#p3-tags').innerHTML =
+    (it.enabled ? '<span class="status green">启用</span>' : '<span class="status gray">停用</span>') +
+    (it.referenced ? ' <span class="status blue">已被返空扫描引用</span>' : '');
+  $('#p3-base').innerHTML = [
+    ['器具编码', `<span class="mono">${esc(it.code)}</span>`],
+    ['器具名称', esc(it.name)],
+    ['器具类型', it.type ? esc(it.type) : '—'],
+    ['是否启用', it.enabled ? '是' : '否']
+  ].map(([k,v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
+  $('#p3-ext').innerHTML = [
+    ['规格型号', it.spec ? esc(it.spec) : '—'],
+    ['备注', it.note ? esc(it.note) : '—']
+  ].map(([k,v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
+  $('#p3-audit').innerHTML = [
+    ['创建人', '张三'],
+    ['创建时间', `<span class="mono">${esc(it.createdAt)}</span>`],
+    ['更新人', '张三'],
+    ['最后更新时间', `<span class="mono">${esc(it.updateTime)}</span>`]
+  ].map(([k,v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
+  switchScreen('p3');
+}
+function p3Edit(){ if (currentDetailId) openForm('edit', currentDetailId); }
+
+/* ================= 顶部页签切换 ================= */
+$$('.ptab').forEach(t => t.addEventListener('click', () => {
+  const k = t.dataset.k;
+  if (k === 'p2') { openForm(editingId ? 'edit' : 'new', editingId || undefined); return; }
+  if (k === 'p3') { openDetail(currentDetailId || items[0].code); return; }
+  switchScreen(k);
+}));
+/* ================= 弹窗遮罩点击关闭 ================= */
+$$('.mask').forEach(m => m.addEventListener('click', e => {
+  if (e.target !== m) return;
+  if (m.id === 'dlg-p2') { cancelForm(); return; }
+  m.classList.add('hidden');
+}));
+/* ================= 初始化 ================= */
+$('#q-type').innerHTML = '<option value="">全部</option>' + TOOL_TYPES.map(t => `<option value="${t}">${t}</option>`).join('');
+renderList();
+</script>
+
+
+<script>
+/* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
+(function(){
+  var REL={"PRD-MD-002-承运商主数据-原型.html":"../合作伙伴/PRD-MD-002-承运商主数据-原型.html","PRD-MD-004-供应商主数据-原型.html":"../合作伙伴/PRD-MD-004-供应商主数据-原型.html","PRD-MD-007-地址主数据-原型.html":"../地点与设施/PRD-MD-007-地址主数据-原型.html","PRD-MD-010-区域主数据-原型.html":"../地点与设施/PRD-MD-010-区域主数据-原型.html","PRD-MD-013-工厂主数据-原型.html":"../地点与设施/PRD-MD-013-工厂主数据-原型.html","PRD-MD-003-物料主数据-原型.html":"PRD-MD-003-物料主数据-原型.html","PRD-MD-009-物料供应商地址映射-原型.html":"PRD-MD-009-物料供应商地址映射-原型.html","PRD-MD-012-包装物料关系-原型.html":"PRD-MD-012-包装物料关系-原型.html","PRD-MD-014-托盘主数据-原型.html":"PRD-MD-014-托盘主数据-原型.html","PRD-MD-015-器具主数据-原型.html":"PRD-MD-015-器具主数据-原型.html","PRD-OM-006-单据类型-原型.html":"../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html","PRD-OM-003-订单流程配置-原型.html":"../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html","PRD-OM-004-合单规则-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型（二期）.html","PRD-OM-005-合单监控-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型（二期）.html","PRD-OM-001-零部件订单-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-001-零部件订单-原型.html","PRD-OM-007-订单池-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-007-订单池-原型.html","PRD-OM-008-订单全链路监控-原型（二期）.html":"../../02-订单管理OMS/订单中心/PRD-OM-008-订单全链路监控-原型（二期）.html","PRD-APP-001-司机端登录-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html","PRD-APP-002-司机端工作台-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html","PRD-APP-003-司机端运输任务-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html","PRD-APP-005-司机端入厂预约-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-005-司机端入厂预约-原型.html","PRD-TM-006-回单管理-原型.html":"../../03-运输管理TMS/交付回单/PRD-TM-006-回单管理-原型.html","PRD-TM-013-箱标签追溯-原型（二期）.html":"../../03-运输管理TMS/交付回单/PRD-TM-013-箱标签追溯-原型（二期）.html","PRD-TM-014-预约工作台-原型.html":"../../03-运输管理TMS/入厂协同/PRD-TM-014-预约工作台-原型.html","PRD-TM-015-承运商分配规则-原型.html":"../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html","PRD-TM-022-定时任务管理-原型.html":"../../03-运输管理TMS/策略管理/PRD-TM-022-定时任务管理-原型.html","PRD-TM-007-系统参数配置-原型.html":"../../03-运输管理TMS/系统设置/PRD-TM-007-系统参数配置-原型.html","PRD-TM-002-运输计划-原型.html":"../../03-运输管理TMS/计划管理/PRD-TM-002-运输计划-原型.html","PRD-TM-021-运输需求池-原型.html":"../../03-运输管理TMS/计划管理/PRD-TM-021-运输需求池-原型.html","PRD-TM-001-运力池管理-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-001-运力池管理-原型.html","PRD-TM-003-配载管理-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-003-配载管理-原型.html","PRD-TM-004-运输任务-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-004-运输任务-原型.html","PRD-TM-016-运输异常池-原型.html":"../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html","PRD-TM-008-司机主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-008-司机主数据-原型.html","PRD-TM-009-车辆主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-009-车辆主数据-原型.html","PRD-TM-010-路线主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-010-路线主数据-原型.html","PRD-TM-011-月台日历-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-011-月台日历-原型.html","PRD-TM-012-车队主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-012-车队主数据-原型.html","PRD-TM-017-月台主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-017-月台主数据-原型.html","PRD-TM-018-道口主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-018-道口主数据-原型.html","PRD-TM-019-路段库-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-019-路段库-原型.html","PRD-TM-020-供应商组-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-020-供应商组-原型.html","PRD-BM-001-计费规则配置-原型.html":"../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html","PRD-BM-002-结算单-原型.html":"../../04-结算管理BMS/PRD-BM-002-结算单-原型.html"};
+  window.navTo=function(f){
+    if(window.parent&&window.parent!==window){
+      try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}
+      try{ window.parent.postMessage({otwbNav:f},'*'); return; }catch(e){}
+    }
+    if(REL[f]) location.href=REL[f];
+  };
+  document.querySelectorAll('.sb-mod,.sb-group').forEach(function(h){
+    h.addEventListener('click',function(){
+      var body=h.nextElementSibling; if(!body) return;
+      var willCollapse=!body.classList.contains('collapsed');
+      body.classList.toggle('collapsed',willCollapse);
+      h.classList.toggle('open',!willCollapse);
+    });
+  });
+})();
+</script>
+</body>
+</html>
