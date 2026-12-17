@@ -79,6 +79,13 @@
   .p2-head .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
   .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
   .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}
+  .detail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .detail-field{padding:12px;border:1px solid var(--line-soft);border-radius:var(--radius-sm);background:#FCFBFB}
+  .detail-field span{display:block;color:var(--muted);font-size:12px}
+  .detail-field strong{display:block;margin-top:4px;font-size:14px;font-weight:500;color:var(--ink);word-break:break-all}
+  .detail-field.span2{grid-column:span 2}
+  @media(max-width:1100px){.detail-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:720px){.detail-grid{grid-template-columns:repeat(1,minmax(0,1fr))}}
   .kv{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed #EFEFEF;font-size:13px}
   .kv:last-child{border-bottom:0}
   .kv .k{width:120px;flex-shrink:0;color:var(--muted)}
@@ -119,7 +126,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-002 运输计划 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运输管理-运输计划 · V1.45（草稿） · 自送 / 循环取货-专车 / 循环取货-拼车（一期）· 分段/循环配送二期预留 · 段与停靠点 · 箱标签快照与追溯 · P2 子 Tab</div>
+    <div class="pb-sub">运输管理 TMS · 运输管理-运输计划 · V1.56（草稿） · 自送 / 循环取货-专车 / 循环取货-拼车（一期）· 分段/循环配送二期预留 · 段与停靠点 · 箱标签快照与追溯 · P2 子 Tab</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" id="tab-p1" onclick="showTab('p1')">运输计划列表</button>
@@ -141,7 +148,7 @@
         <div class="fitem"><div class="flabel">供应商</div><input class="txt" id="q-supp" placeholder="代码/名称"></div>
         <div class="fitem"><div class="flabel">收货工厂</div><input class="txt" id="q-factory" placeholder="工厂名称"></div>
         <div class="fitem"><div class="flabel">计划状态</div>
-          <select class="sel" id="q-status"><option value="">全部</option><option>待配载</option><option>部分配载</option><option>已配载</option><option>已接单</option><option>已发运</option><option>已完成</option><option>已取消</option></select>
+          <select class="sel" id="q-status"><option value="">全部</option><option>待配载</option><option>配载失败</option><option>部分配载</option><option>已配载</option><option>已接单</option><option>已发运</option><option>已完成</option><option>已取消</option></select>
           <div class="fitem"><div class="flabel">回单状态</div>
             <select class="sel" id="q-pod"><option value="">全部</option><option>未开始</option><option>待回传</option><option>部分回传</option><option>已回传</option><option>回传异常</option><option>超期</option></select></div>
         </div>
@@ -164,14 +171,14 @@
       <div class="card-b" style="padding:0;overflow:auto">
         <table class="sticky-act">
           <thead><tr>
-            <th>运输计划号</th><th style="width:96px">运输类型</th><th style="min-width:155px">主单OMS订单号 / 来源</th><th style="min-width:160px">供应商（汇总）/ 收货工厂</th><th>承运商</th>
-            <th style="min-width:180px">发货/收货地址</th><th style="min-width:145px">路线</th><th>要求提货 → 到货</th><th>计划状态</th><th>回单状态</th><th style="min-width:145px">配载进度</th><th style="width:90px">箱标签</th><th style="width:250px">操作</th>
+            <th>运输计划号</th><th style="width:110px">运输类型</th><th style="min-width:150px">收货工厂</th><th>承运商</th>
+            <th style="min-width:180px">发货/收货地址</th><th style="min-width:145px">路线</th><th style="width:150px">计划到货时间</th><th>计划状态</th><th>回单状态</th><th style="min-width:130px">配载进度</th><th style="width:230px">操作</th>
           </tr></thead>
           <tbody id="p1-body"></tbody>
         </table>
       </div>
     </div>
-    <div class="note">演示数据：TP-…0001 自送·部分配载（80/120 件，2 张订单整单已配、1 张未配，1 段 2 停靠点）；TP-…0002 自送·待配载；TP-…0003 自送·已配载（1 段 2 停靠点，原分段演示已按一期口径改为自送）；TP-…0004 循环取货-专车·已发运（工厂→萧山→北仑→金东→工厂，单段 5 停靠点，一车多点、3 家供应商）；TP-…0005 自送·已取消；TP-…0006 自送·已接单（全部任务已被司机接单，计划由已配载转已接单）。一期仅自送/循环取货-专车/循环取货-拼车三值，自送与循环计划详情展示「段与停靠点」卡片；分段、循环配送为二期预留（DICT-015/DICT-016 一期停用），原型不展示。承运商变更仅待配载可直接执行；部分/已配载需先取消配载，已接单及之后不可。路线列展示匹配结果与来源；【变更路线】人工变更后来源变为"人工变更"。策略配置、匹配规则与匹配测试演示请打开 PRD-TM-010-路线主数据-原型.html。<br>V1.17 子 Tab：P2 下部为「计划明细 / 箱标签 / 配载明细」三个子 Tab（默认计划明细，Tab 展示行数/标签数/配载数），切换不重新请求；计划明细行【查看箱标签】切换到箱标签 Tab 并过滤该行，Tab 内【查看全部】取消过滤；【配载明细】切换到配载明细 Tab；标签行【追溯】跳转 PRD-TM-013 箱标签追溯原型。P1 可按箱标签号反查计划。V1.43 器具随单：计划明细新增「器具编码/器具数量」两列，按 OMS 订单行快照带出、只读；器具数量为 OMS 换算结果，TMS 不重算；缺失为空不阻断（演示中第 3 行未选器具，显示「—」）。<br>V1.18 行级供应商：计划明细与配载明细新增「供应商」列（按该行 OMS 订单带出，只读）——TP-…0004 循环取货-专车计划行间供应商不同（杭州弹簧厂/宁波华翔/上海延锋），其余计划行级与计划头一致。<br>V1.21 供应商汇总：计划头「供应商」改为汇总口径（单一供应商名称或「多供应商（N 个）」），权威供应商落在计划明细行与取货停靠点；TP-…0004 计划头展示「循环取货批次（3 家供应商）」。<br>V1.22 承运商由 TMS 匹配：计划生成时按 PRD-TM-015 承运商分配规则匹配/指派；无命中时计划承运商显示「待指派」，同时写入运输异常池（PRD-TM-016 CARR_MISSING），可在计划列表按「待指派」筛选并在计划侧人工变更。<br>V1.25 运输类型一期范围收敛：运输类型仅保留自送/循环取货-专车/循环取货-拼车三值，下拉不出现循环配送/分段；路线变更下拉按计划运输类型匹配一期路线；R-TM79 自动拆段、R-TM104 循环配送组单为二期预留。</div>
+    <div class="note">演示数据：TP-…0001 自送·部分配载（80/120 件，2 张订单整单已配、1 张未配，1 段 2 停靠点）；TP-…0002 自送·待配载；TP-…0003 自送·已配载（1 段 2 停靠点，原分段演示已按一期口径改为自送）；TP-…0004 循环取货-专车·已发运（工厂→萧山→北仑→金东→工厂，单段 5 停靠点，一车多点、3 家供应商）；TP-…0005 自送·已取消；TP-…0006 自送·已接单（全部任务已被司机接单，计划由已配载转已接单）；TP-…0007 循环取货-拼车·配载失败（自动配载失败：车队无可用车辆，计划状态以红色「配载失败」标签展示；可在计划列表按计划状态筛选「配载失败」，人工配载成功后转部分配载/已配载）。一期仅自送/循环取货-专车/循环取货-拼车三值，自送与循环计划详情展示「段与停靠点」卡片；分段、循环配送为二期预留（DICT-015/DICT-016 一期停用），原型不展示。承运商变更仅待配载可直接执行；部分/已配载需先取消配载，已接单及之后不可。路线列展示匹配结果与来源；【变更路线】人工变更后来源变为"人工变更"。策略配置、匹配规则与匹配测试演示请打开 PRD-TM-010-路线主数据-原型.html。<br>V1.17 子 Tab：P2 下部为「计划明细 / 箱标签 / 配载明细 / 段与停靠点」四个子 Tab（默认计划明细，Tab 展示行数/标签数/配载数），切换不重新请求；计划明细行【查看箱标签】切换到箱标签 Tab 并过滤该行，Tab 内【查看全部】取消过滤；【配载明细】切换到配载明细 Tab；标签行【追溯】跳转 PRD-TM-013 箱标签追溯原型。P1 可按箱标签号反查计划。V1.43 器具随单：计划明细新增「器具编码/器具数量」两列，按 OMS 订单行快照带出、只读；器具数量为 OMS 换算结果，TMS 不重算；缺失为空不阻断（演示中第 3 行未选器具，显示「—」）。<br>V1.18 行级供应商：计划明细与配载明细新增「供应商」列（按该行 OMS 订单带出，只读）——TP-…0004 循环取货-专车计划行间供应商不同（杭州弹簧厂/宁波华翔/上海延锋），其余计划行级与计划头一致。<br>V1.21 供应商汇总：计划头「供应商」改为汇总口径（单一供应商名称或「多供应商（N 个）」），权威供应商落在计划明细行与取货停靠点；TP-…0004 计划头展示「循环取货批次（3 家供应商）」。<br>V1.22 承运商由 TMS 匹配：计划生成时按 PRD-TM-015 承运商分配规则匹配/指派；无命中时计划承运商显示「待指派」，同时写入运输异常池（PRD-TM-016 CARR_MISSING），可在计划列表按「待指派」筛选并在计划侧人工变更。<br>V1.25 运输类型一期范围收敛：运输类型仅保留自送/循环取货-专车/循环取货-拼车三值，下拉不出现循环配送/分段；路线变更下拉按计划运输类型匹配一期路线；R-TM79 自动拆段、R-TM104 循环配送组单为二期预留。</div>
   </section>
 
   <!-- -->
@@ -181,23 +188,20 @@
       <span id="p2-status"></span>
       <div class="acts">
         <button class="btn" id="p2-carr-btn" onclick="openCarrier()">变更承运商</button>
-        <button class="btn" id="p2-time-btn" onclick="openTime()">维护计划时间</button>
         <button class="btn" id="p2-route-btn" onclick="openRoute()">变更路线</button>
         <button class="btn" onclick="showTab('p1')">返回</button>
       </div>
     </div>
-    <div class="card"><div class="card-h">计划信息</div><div class="card-b"><div class="grid3" id="p2-plan"></div></div></div>
-    <div class="card"><div class="card-h">贸易伙伴</div><div class="card-b"><div class="grid3" id="p2-partners"></div></div></div>
-    <div class="card"><div class="card-h">运输信息</div><div class="card-b"><div class="grid2" id="p2-transport"></div></div></div>
-    <div class="card"><div class="card-h">段与停靠点 <span class="muted" style="font-weight:400;font-size:12px">段=配载/任务/计费单元；循环取货-专车/拼车为单段多停靠点；分段/循环配送为二期预留</span></div><div class="card-b" id="p2-legs"></div></div>
-    <div class="card" id="handover-card"><div class="card-h">段间交接 <span class="muted" style="font-weight:400;font-size:12px">换车/换承运商时在交接点确认，直接交接不做库存</span></div><div class="card-b" style="padding:0;overflow:auto"><table><thead><tr><th>交接点</th><th>前段/交出任务</th><th>后段/接收任务</th><th>交接件数</th><th>交接时间</th><th>交出/接收人</th><th>状态</th></tr></thead><tbody id="p2-handovers"></tbody></table></div></div>
+    <div class="card"><div class="card-h">基础信息</div><div class="card-b"><div class="detail-grid" id="p2-base"></div></div></div>
     <div class="card"><div class="card-h">汇总与配载进度</div><div class="card-b"><div class="sum-row" id="p2-sum"></div></div></div>
+    <div class="card" id="handover-card"><div class="card-h">段间交接 <span class="muted" style="font-weight:400;font-size:12px">换车/换承运商时在交接点确认，直接交接不做库存</span></div><div class="card-b" style="padding:0;overflow:auto"><table><thead><tr><th>交接点</th><th>前段/交出任务</th><th>后段/接收任务</th><th>交接件数</th><th>交接时间</th><th>交出/接收人</th><th>状态</th></tr></thead><tbody id="p2-handovers"></tbody></table></div></div>
     <div class="card" id="detail-tabs-card">
       <div class="card-h" style="padding:0 10px">
         <div class="subtabs">
           <button class="subtab active" id="sub-lines" onclick="p2Tab('lines')">计划明细 <span class="cnt" id="cnt-lines"></span></button>
           <button class="subtab" id="sub-labels" onclick="p2Tab('labels')">箱标签 <span class="cnt" id="cnt-labels"></span></button>
           <button class="subtab" id="sub-allocs" onclick="p2Tab('allocs')">配载明细 <span class="cnt" id="cnt-allocs"></span></button>
+          <button class="subtab" id="sub-legs" onclick="p2Tab('legs')">段与停靠点 <span class="cnt" id="cnt-legs"></span></button>
         </div>
         <span style="flex:1"></span>
         <span class="hint" id="p2-tab-hint"></span>
@@ -226,6 +230,9 @@
           </tr></thead><tbody id="p2-allocs"></tbody></table>
         </div>
       </div>
+      <div id="pane-legs" class="hidden">
+        <div class="card-b" id="p2-legs"></div>
+      </div>
     </div>
   </section>
 </div>
@@ -238,24 +245,9 @@
       <div class="form-row"><label>当前承运商</label><input class="txt" id="d1-current" disabled></div>
       <div class="form-row"><label><span class="req">*</span>新承运商</label><select class="sel" id="d1-new"></select></div>
       <div class="form-row"><label><span class="req">*</span>变更原因</label><textarea class="txt" id="d1-reason" maxlength="200" placeholder="必填，≤200 字；记录变更前后值、操作人与时间"></textarea></div>
-      <div class="hint">待配载可直接变更；部分配载/已配载需先取消配载；已发运/已完成不可变更。变更留痕并计入变更次数。</div>
+      <div class="hint">待配载/配载失败可直接变更；部分配载/已配载需先取消配载；已发运/已完成不可变更。变更留痕并计入变更次数。</div>
     </div>
     <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-carr')">取消</button><button class="btn primary" onclick="saveCarrier()">确认变更</button></div>
-  </div>
-</div>
-
-<!-- 时间窗维护 -->
-<div class="mask hidden" id="dlg-time">
-  <div class="modal">
-    <div class="modal-h">维护计划时间 <button class="modal-x" onclick="closeDlg('dlg-time')">✕</button></div>
-    <div class="modal-b">
-      <div class="form-row"><label><span class="req">*</span>计划提货时间</label>
-        <div class="fctrl"><input class="txt" type="datetime-local" id="d2-ps"></div></div>
-      <div class="form-row"><label><span class="req">*</span>计划到货时间</label>
-        <div class="fctrl"><input class="txt" type="datetime-local" id="d2-ds"></div></div>
-      <div class="hint">计划提货时间≤计划到货时间；进入配载前必须完整；已发运/已完成/已取消不可维护。</div>
-    </div>
-    <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-time')">取消</button><button class="btn primary" onclick="saveTime()">保存</button></div>
   </div>
 </div>
 
@@ -269,7 +261,7 @@
       <div class="form-row"><label><span class="req">*</span>新路线</label><select class="sel" id="d5-new"></select>
         <div class="hint">仅列出启用且与计划运输类型匹配的路线（一期：自送/循环取货；分段/循环配送为二期预留）；选择"清空"恢复未匹配</div></div>
       <div class="form-row"><label><span class="req">*</span>变更原因</label><textarea class="txt" id="d5-reason" maxlength="200" placeholder="必填，≤200 字；记录变更前后值、操作人与时间"></textarea></div>
-      <div class="hint">自动匹配在计划生成时由路线自然键匹配执行（PRD-TM-010 R-MD134：工厂编码＋运输类型＋自然键查找，无匹配条件/优先级/区域兜底），路线配置与匹配测试请前往路线主数据原型体验。待配载/部分配载/已配载可变更，已发运/已完成/已取消不可；变更留痕、不回写 OMS、不联动配载；变更后匹配来源=人工变更。</div>
+      <div class="hint">自动匹配在计划生成时由路线自然键匹配执行（PRD-TM-010 R-MD134：工厂编码＋运输类型＋自然键查找，无匹配条件/优先级/区域兜底），路线配置与匹配测试请前往路线主数据原型体验。待配载/配载失败/部分配载/已配载可变更，已发运/已完成/已取消不可；变更留痕、不回写 OMS、不联动配载；变更后匹配来源=人工变更。</div>
     </div>
     <div class="modal-f"><button class="btn" onclick="closeDlg('dlg-route')">取消</button><button class="btn primary" onclick="saveRoute()">确认变更</button></div>
   </div>
@@ -432,6 +424,29 @@ const LEG_DATA = {
 };
 plans.forEach(p => Object.assign(p, LEG_DATA[p.id] || { transportType:'自送', legs:[], stops:[], handovers:[] }));
 
+/* V1.49 演示数据：循环取货-拼车 自动配载失败 → 计划状态=配载失败（红色状态标签；失败原因/时间/异常号留作详情查看） */
+plans.push({
+  id:'TP-20261126-0007', prevPlan:'', oms:'OM-20261126-0077', srcCount:1, merged:'', type:'ASN', source:'SRM',
+  factory:'零跑汽车（金东一厂）', supplier:'宁波华翔电子', carrier:'CY-10005', mode:'公路', route:'RT-007 宁波北仑 → 金华金东（循环取货-拼车）',
+  from:'宁波北仑仓', to:'金华金东一厂', startDate:'2026-11-27', pickupDate:'2026-11-27', deliveryDate:'2026-11-27',
+  ps:'2026-11-27T08:00', pe:'2026-11-27T10:00', ds:'2026-11-27T14:00', de:'2026-11-27T16:00',
+  urgency:'中', status:'配载失败', changeCount:0, lastChangeBy:'', lastChangeAt:'',
+  routeSource:'自动匹配', routeNote:'自然键：工厂+供应商组',
+  totalPcs:60, allocPcs:0, totalVol:20.5, totalGw:1450, totalNw:1300,
+  autoLoadStatus:'失败', autoLoadFail:true, autoLoadFailReason:'车队无可用车辆', autoLoadFailAt:'2026-11-26 18:55', autoLoadException:'EX-20261126-0031',
+  transportType:'循环取货-拼车',
+  legs:[{no:1,type:'循环取货-拼车段',from:'宁波北仑仓',to:'金华金东一厂',route:'RT-007 宁波北仑 → 金华金东（循环取货-拼车）',carrier:'CY-10005',
+    ps:'2026-11-27T08:00',pe:'2026-11-27T10:00',ds:'2026-11-27T14:00',de:'2026-11-27T16:00',pcs:60,alloc:0,status:'待配载',handover:false}],
+  stops:[
+    {leg:1,seq:1,type:'取货',addr:'宁波北仑仓',start:'2026-11-27 08:00',end:'2026-11-27 10:00',pcs:60,status:'未开始'},
+    {leg:1,seq:2,type:'取货',addr:'宁波华翔电子',start:'2026-11-27 10:30',end:'2026-11-27 11:30',pcs:30,status:'未开始'},
+    {leg:1,seq:3,type:'卸货',addr:'金华金东一厂',start:'2026-11-27 14:00',end:'2026-11-27 16:00',pcs:60,status:'未开始'}
+  ],
+  handovers:[],
+  lines:[{no:1,oms:'OM-20261126-0077',oln:1,mat:'MAT-10021 前保险杠',qty:120,unit:'件',pkg:'PKG-001 周转箱',pcs:60,pallet:'PLT-001',palletQty:4,vol:20.5,nw:1300,gw:1450,st:'未配载',ap:0,tasks:'',supp:'宁波华翔电子'}],
+  allocs:[]
+});
+
 /* 循环取货计划头：发货/收货地址=工厂/仓库（环线返回） */
 Object.assign(plans.find(p => p.id === 'TP-20261126-0004'), {
   factory:'零跑汽车（钱塘工厂）', supplier:'循环取货批次（3 家供应商）', carrier:'CY-10008',
@@ -488,7 +503,7 @@ const ROUTES=[
 function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
 function carrName(code){const c=CARRIERS.find(x=>x.code===code);return c?c.name:'—';}
 function statusTag(s){
-  const map={'待配载':'gray','部分配载':'yellow','已配载':'blue','已发运':'green','已完成':'dark','已取消':'gray','未开始':'gray','已到达':'blue','已跳过':'gray','待交接':'yellow','已交接':'green','异常':'red','已终止':'gray'};
+  const map={'待配载':'gray','配载失败':'red','部分配载':'yellow','已配载':'blue','已发运':'green','已完成':'dark','已取消':'gray','未开始':'gray','已到达':'blue','已跳过':'gray','待交接':'yellow','已交接':'green','异常':'red','已终止':'gray'};
   return `<span class="tag ${map[s]||'gray'}">${esc(s)}</span>`;
 }
 function typeTag(t){
@@ -534,25 +549,22 @@ function renderList(){
   document.getElementById('p1-count').textContent=`（共 ${rows.length} 条）`;
   if(!rows.length){body.innerHTML='<tr><td class="empty" colspan="12">暂无匹配的运输计划</td></tr>';return;}
   body.innerHTML=rows.map(p=>{
-    const canChange=p.status==='待配载';
-    const canTime=['待配载','部分配载','已配载','已接单'].includes(p.status);
+    const canChange=['待配载','配载失败'].includes(p.status);
+    const canTime=['待配载','配载失败','部分配载','已配载','已接单'].includes(p.status);
     return `<tr>
       <td><a class="link mono" href="javascript:void(0)" onclick="openDetail('${p.id}')">${esc(p.id)}</a></td>
       <td>${typeTag(p.transportType)}</td>
-      <td><span class="mono">${esc(p.oms)}</span><div class="muted" style="font-size:11px">${p.srcCount} 单${p.merged?'（含被合并单）':''}</div></td>
-      <td style="min-width:170px">${esc(p.supplier)}<div class="muted" style="font-size:11px">${esc(p.factory)}</div></td>
+      <td><div class="ellip" style="max-width:160px" title="${esc(p.factory)}">${esc(p.factory)}</div></td>
       <td style="white-space:nowrap">${p.carrier?esc(carrName(p.carrier)):'<span class="muted">待指派</span>'}</td>
       <td><div class="ellip" style="max-width:175px" title="${esc(p.from)} → ${esc(p.to)}">${esc(p.from)} → ${esc(p.to)}${(p.transportType||'').startsWith('循环取货')?' <span class="muted">（环线）</span>':''}</div></td>
       <td>${p.route?`<div class="ellip mono" style="max-width:150px" title="${esc(p.route)}">${esc(p.route)}</div><span class="muted" style="font-size:11px">${esc(p.routeSource||'')}</span>`:'<span class="muted">未匹配</span>'}</td>
-      <td>${esc(p.pickupDate)}<br><span class="muted">${esc(p.deliveryDate)}</span></td>
+      <td class="mono" style="font-size:12px">${p.ds ? esc(p.ds.replace('T',' ')) : '<span class="muted">—</span>'}</td>
       <td>${statusTag(p.status)}</td>
       <td>${planPodTag(planPod(p))}</td>
       <td><div class="mono" style="font-size:12px">${p.allocPcs}/${p.totalPcs}</div><div class="bar" style="width:90px;margin-top:3px"><i style="width:${Math.min(100,Math.round(p.allocPcs/p.totalPcs*100))}%"></i></div></td>
-      <td>${totalLabels(p)?`<a class="link mono" href="javascript:void(0)" onclick="openDetail('${p.id}');setTimeout(()=>p2Tab('labels'),80)">${totalLabels(p)} 个 / ${totalLabelQty(p)} 件</a>`:'<span class="muted">—</span>'}</td>
       <td><div class="c-act">
         <button class="act" onclick="openDetail('${p.id}')" title="详情">详情</button>
         <button class="act" onclick="openCarrier('${p.id}')" ${canChange?'':'disabled'} title="${canChange?'变更承运商':'变更承运商（部分/已配载需先取消配载）'}">承运商</button>
-        <button class="act" onclick="openTime('${p.id}')" ${canTime?'':'disabled'} title="维护计划时间">计划时间</button>
         <button class="act" onclick="openRoute('${p.id}')" ${canTime?'':'disabled'} title="${canTime?'变更路线':'变更路线（已发运/已完成/已取消不可变更）'}">路线</button>
       </div></td>
     </tr>`;
@@ -589,35 +601,33 @@ function openDetail(id){
   currentId=id; const p=current();
   document.getElementById('p2-title').textContent=p.id;
   document.getElementById('p2-status').innerHTML=statusTag(p.status);
-  document.getElementById('p2-plan').innerHTML=
-    kv('运输计划号',`<span class="mono">${esc(p.id)}</span>`)+
-    kv('前序计划号',p.prevPlan?`<span class="mono">${esc(p.prevPlan)}</span>`:'—')+
-    kv('主单OMS订单号',`<span class="mono">${esc(p.oms)}</span>`)+
-    kv('来源订单数',`${p.srcCount} 单`)+
-    kv('被合并订单号',p.merged?`<span class="mono">${esc(p.merged)}</span>`:'—')+
-    kv('订单类型',esc(p.type))+
-    kv('订单来源',esc(p.source))+
-    kv('运输类型',typeTag(p.transportType))+
-    kv('立即下发',p.immediate?'<span class="tag green">是（计划生成后自动配载）</span>':'<span class="muted">否</span>')+
-    kv('段数 / 停靠点数',`${(p.legs||[]).length} 段 / ${(p.stops||[]).length} 个停靠点`)+
-    kv('总箱标签数',totalLabels(p)?`${totalLabels(p)} 个 / 箱内件数 ${totalLabelQty(p)} 件`:'<span class="muted">—</span>')+
-    kv('紧急度',urgencyTag(p.urgency));
-  document.getElementById('p2-partners').innerHTML=
-    kv('收货工厂',esc(p.factory))+
-    kv('供应商（汇总）',esc(p.supplier))+
-    kv('承运商',p.carrier?`${esc(carrName(p.carrier))} <span class="muted mono">${esc(p.carrier)}</span>`:'<span class="muted">待指派</span>')+
-    kv('承运商变更次数',p.changeCount)+
-    kv('最近变更人',p.lastChangeBy||'—')+
-    kv('最近变更时间',p.lastChangeAt||'—');
-  document.getElementById('p2-transport').innerHTML=
-    kv('发货地址 → 收货地址',`${esc(p.from)} → ${esc(p.to)}`)+
-    kv('运输方式',esc(p.mode))+
-    kv('路线',p.route?`${esc(p.route)} <span class="muted" style="font-size:11px">（可变更）</span>`:'<span class="tag gray">未匹配</span>')+
-    kv('路线匹配来源',`<span class="tag ${p.routeSource==='自动匹配'?'blue':p.routeSource==='人工变更'?'yellow':'gray'}">${esc(p.routeSource||'未匹配')}</span>${p.routeNote?` <span class="muted" style="font-size:11px">${esc(p.routeNote)}</span>`:''}`)+
-    kv('计划开始日期',esc(p.startDate))+
-    kv('要求提货 / 到货',`${esc(p.pickupDate)} / ${esc(p.deliveryDate)}`)+
-    kv('计划提货时间（OMS 继承）',`${fmt(p.ps)}`)+
-    kv('计划到货时间（OMS 继承）',`${fmt(p.ds)}`);
+  const F = (label, val, cls) => `<div class="detail-field ${cls||''}"><span>${label}</span><strong>${val}</strong></div>`;
+  document.getElementById('p2-base').innerHTML =
+    F('运输计划号', `<span class="mono">${esc(p.id)}</span>`) +
+    F('运输类型', typeTag(p.transportType)) +
+    F('收货工厂', esc(p.factory)) +
+    F('供应商（汇总）', esc(p.supplier)) +
+    F('承运商', p.carrier ? `${esc(carrName(p.carrier))} <span class="muted mono">${esc(p.carrier)}</span>` : '<span class="muted">待指派</span>') +
+    F('运输方式', esc(p.mode)) +
+    F('发货地址 → 收货地址', `${esc(p.from)} → ${esc(p.to)}`, 'span2') +
+    F('路线', p.route ? `${esc(p.route)} <span class="muted" style="font-size:11px">（可变更）</span>` : '<span class="tag gray">未匹配</span>') +
+    F('路线匹配来源', `<span class="tag ${p.routeSource==='自动匹配'?'blue':p.routeSource==='人工变更'?'yellow':'gray'}">${esc(p.routeSource||'未匹配')}</span>${p.routeNote?` <span class="muted" style="font-size:11px">${esc(p.routeNote)}</span>`:''}`) +
+    F('计划开始日期', esc(p.startDate)) +
+    F('紧急度', urgencyTag(p.urgency)) +
+    F('计划提货时间', `${fmt(p.ps)}`) +
+    F('计划到货时间', `${fmt(p.ds)}`) +
+    F('段数 / 停靠点数', `${(p.legs||[]).length} 段 / ${(p.stops||[]).length} 个停靠点`) +
+    F('总箱标签数', totalLabels(p) ? `${totalLabels(p)} 个 / 箱内件数 ${totalLabelQty(p)} 件` : '<span class="muted">—</span>') +
+    F('立即下发', p.immediate ? '<span class="tag green">是（计划生成后自动配载）</span>' : '<span class="muted">否</span>') +
+    F('订单类型', esc(p.type)) +
+    F('订单来源', esc(p.source)) +
+    F('主单OMS订单号', `<span class="mono">${esc(p.oms)}</span>`) +
+    F('来源订单数', `${p.srcCount} 单`) +
+    F('被合并订单号', p.merged ? `<span class="mono">${esc(p.merged)}</span>` : '—') +
+    F('前序计划号', p.prevPlan ? `<span class="mono">${esc(p.prevPlan)}</span>` : '—') +
+    F('承运商变更次数', p.changeCount) +
+    F('最近变更人', p.lastChangeBy || '—') +
+    F('最近变更时间', p.lastChangeAt || '—');
   const legs=p.legs||[], stops=p.stops||[], handovers=p.handovers||[];
   document.getElementById('p2-legs').innerHTML = legs.length ? legs.map(l=>{
     const ls=stops.filter(x=>x.leg===l.no);
@@ -660,22 +670,22 @@ function openDetail(id){
     <td>${esc(a.vehicle)}</td><td>${esc(a.driver)}</td><td>${esc(a.carrier)}</td><td>${esc(a.time)}</td><td>${esc(a.op)}</td>
   </tr>`).join(''):'<tr><td class="empty" colspan="10">尚未发生配载</td></tr>';
   document.getElementById('cnt-lines').textContent=`（${p.lines.length} 行）`;
+  document.getElementById('cnt-legs').textContent=`（${legs.length} 段 / ${stops.length} 停靠点）`;
   document.getElementById('cnt-labels').textContent=`（${totalLabels(p)} 个 / ${totalLabelQty(p)} 件）`;
   document.getElementById('cnt-allocs').textContent=`（${p.allocs.length} 条）`;
   p2TabKey='lines'; p2LabelLine=null;
   renderP2Labels(p);
   p2Tab('lines');
-  const canChange=p.status==='待配载';
-  const canTime=['待配载','部分配载','已配载'].includes(p.status);
+  const canChange=['待配载','配载失败'].includes(p.status);
+  const canTime=['待配载','配载失败','部分配载','已配载'].includes(p.status);
   document.getElementById('p2-carr-btn').disabled=!canChange;
-  document.getElementById('p2-time-btn').disabled=!canTime;
   document.getElementById('p2-route-btn').disabled=!canTime;
   showTab('p2');
 }
 function openCarrier(id){
   if(id) currentId=id;
   const p=current(); if(!p) return;
-  if(p.status!=='待配载'){toast('当前状态不可变更承运商，请先取消配载','err');return;}
+  if(!['待配载','配载失败'].includes(p.status)){toast('当前状态不可变更承运商，请先取消配载','err');return;}
   document.getElementById('d1-current').value=p.carrier?`${p.carrier} ${carrName(p.carrier)}`:'待指派';
   document.getElementById('d1-new').innerHTML=CARRIERS.map(c=>`<option value="${c.code}">${c.code?c.code+' ':''}${esc(c.name)}</option>`).join('');
   document.getElementById('d1-reason').value='';
@@ -689,25 +699,10 @@ function saveCarrier(){
   p.carrier=code; p.changeCount++; p.lastChangeBy='张调度'; p.lastChangeAt='2026-11-26 20:10';
   closeDlg('dlg-carr'); toast('承运商已变更并留痕','ok'); renderList(); openDetail(p.id);
 }
-function openTime(id){
-  if(id) currentId=id;
-  const p=current(); if(!p) return;
-  if(!['待配载','部分配载','已配载'].includes(p.status)){toast('当前状态不可维护计划时间','err');return;}
-  document.getElementById('d2-ps').value=p.ps; document.getElementById('d2-ds').value=p.ds;
-  openDlg('dlg-time');
-}
-function saveTime(){
-  const p=current(); if(!p) return;
-  const ps=document.getElementById('d2-ps').value, ds=document.getElementById('d2-ds').value;
-  if(!ps||!ds){toast('请完整填写计划提货/到货时间','err');return;}
-  if(ps>ds){toast('计划提货时间不得晚于计划到货时间','err');return;}
-  p.ps=ps;p.pe=ps;p.ds=ds;p.de=ds;
-  closeDlg('dlg-time'); toast('计划时间已更新','ok'); openDetail(p.id);
-}
 function openRoute(id){
   if(id) currentId=id;
   const p=current(); if(!p) return;
-  if(!['待配载','部分配载','已配载'].includes(p.status)){toast('当前状态不可变更路线','err');return;}
+  if(!['待配载','配载失败','部分配载','已配载'].includes(p.status)){toast('当前状态不可变更路线','err');return;}
   document.getElementById('d5-plan').value=p.id;
   document.getElementById('d5-current').value=(p.route||'未匹配')+(p.routeSource?`（${p.routeSource}）`:'');
   document.getElementById('d5-new').innerHTML=['<option value="">清空（恢复未匹配）</option>']
@@ -728,13 +723,14 @@ function saveRoute(){
 }
 function p2Tab(k){
   p2TabKey=k;
-  ['lines','labels','allocs'].forEach(x=>{
+  ['lines','legs','labels','allocs'].forEach(x=>{
     const b=document.getElementById('sub-'+x), pane=document.getElementById('pane-'+x);
     if(b)b.classList.toggle('active',x===k);
     if(pane)pane.classList.toggle('hidden',x!==k);
   });
   const hint=document.getElementById('p2-tab-hint');
   if(hint)hint.textContent=k==='lines'?'按 OMS 物料明细一行'
+    :k==='legs'?'段=配载/任务/计费单元；循环取货-专车/拼车为单段多停靠点；分段/循环配送为二期预留'
     :k==='labels'?'随 OMS 订单明细行快照 · 计划侧只读 · 追溯入口 PRD-TM-013'
     :'只读 · 唯一明细来源 · 配载模块回写';
   const p=current();
@@ -764,6 +760,12 @@ function toast(msg,type){
   box.appendChild(el); setTimeout(()=>el.remove(),2600);
 }
 renderList();
+/* 支持从配载工作台等携带 ?plan=运输计划号 直达运输计划详情 */
+(function(){
+  const q=new URLSearchParams(location.search);
+  const pid=q.get('plan');
+  if(pid && plans.some(p=>p.id===pid)){ openDetail(pid); }
+})();
 </script>
 </body>
 </html>
