@@ -1,8 +1,8 @@
 OTWB 业务中台 · 原型演示包 V1.7
-构建日期：2026-12-17
+构建日期：2026-12-18
 
 一、这是什么
-- 共 45 个高保真交互原型，覆盖基础资料 MDM、订单管理 OMS、运输管理 TMS、结算管理 BMS、司机端 APP，共 5 个模块
+- 共 48 个高保真交互原型，覆盖基础资料 MDM、订单管理 OMS、运输管理 TMS、结算管理 BMS、司机端 APP，共 5 个模块
 - 每个原型均为单文件 HTML（CSS / JS 全部内联），零外部依赖，可完全离线演示
 - 附带统一登录页 index.html、演示总览 app.html 与对应 PRD 文档（docs/，Markdown 原文）
 
@@ -41,13 +41,14 @@ OTWB 业务中台 · 原型演示包 V1.7
 
 六、原型清单
 
-基础资料 MDM（9 个）
+基础资料 MDM（10 个）
   - PRD-MD-002  承运商主数据  V1.5，含 PRD 文档
   - PRD-MD-004  供应商主数据  V1.6，含 PRD 文档
   - PRD-MD-003  物料主数据  V1.9，含 PRD 文档
   - PRD-MD-009  物料供应商地址映射  V1.12，含 PRD 文档
   - PRD-MD-012  包装物料关系  V1.6，含 PRD 文档
   - PRD-MD-014  托盘主数据  V1.0，含 PRD 文档
+  - PRD-MD-015  器具主数据  V1.1，含 PRD 文档
   - PRD-MD-007  地址主数据  V1.9，含 PRD 文档
   - PRD-MD-010  区域主数据  V1.6，含 PRD 文档
   - PRD-MD-013  工厂主数据  V1.2，含 PRD 文档
@@ -61,37 +62,39 @@ OTWB 业务中台 · 原型演示包 V1.7
   - PRD-OM-004  合单规则  V1.32，含 PRD 文档
   - PRD-OM-005  合单监控  V1.7，含 PRD 文档
 
-运输管理 TMS（23 个）
-  - PRD-TM-002  运输计划  V1.45，含 PRD 文档
+运输管理 TMS（24 个）
+  - PRD-TM-002  运输计划  V1.58，含 PRD 文档
   - PRD-TM-021  运输需求池  V1.12，含 PRD 文档
   - PRD-TM-001  运力池管理  V1.9，含 PRD 文档
-  - PRD-TM-003  配载管理  V1.34，含 PRD 文档
-  - PRD-TM-004  运输任务  V1.42，含 PRD 文档
-  - PRD-TM-006  回单管理  V1.15，含 PRD 文档
+  - PRD-TM-003  配载管理  V1.44，含 PRD 文档
+  - PRD-TM-004  运输任务  V1.63，含 PRD 文档
+  - PRD-TM-023  器具返空任务  V1.12，含 PRD 文档
+  - PRD-TM-006  回单管理  V1.16，含 PRD 文档
   - PRD-TM-013  箱标签追溯  V1.2，含 PRD 文档
   - PRD-TM-024  运输任务对账单  V1.0，含 PRD 文档
   - PRD-TM-024-2  运输任务对账单 · 周期汇总（二期）  V1.0，含 PRD 文档
-  - PRD-TM-016  运输异常池  V1.12，含 PRD 文档
+  - PRD-TM-016  运输异常池  V1.14，含 PRD 文档
   - PRD-TM-008  司机主数据  V1.2，含 PRD 文档
   - PRD-TM-009  车辆主数据  V1.8，含 PRD 文档
   - PRD-TM-010  路线主数据  V4.0，含 PRD 文档
-  - PRD-TM-011  月台日历  V1.2，含 PRD 文档
+  - PRD-TM-011  月台日历  V1.3，含 PRD 文档
   - PRD-TM-012  车队主数据  V1.7，含 PRD 文档
   - PRD-TM-017  月台主数据  V1.10，含 PRD 文档
   - PRD-TM-018  道口主数据  V1.7，含 PRD 文档
   - PRD-TM-019  路段库  V1.12，含 PRD 文档
   - PRD-TM-020  供应商组  V1.10，含 PRD 文档
   - PRD-TM-015  承运商分配规则  V2.6，含 PRD 文档
-  - PRD-TM-022  定时任务管理  V1.1，含 PRD 文档
-  - PRD-TM-014  预约工作台  V1.23，含 PRD 文档
-  - PRD-TM-007  系统参数配置  V1.19，含 PRD 文档
+  - PRD-TM-022  定时任务管理  V1.2，含 PRD 文档
+  - PRD-TM-014  预约工作台  V1.26，含 PRD 文档
+  - PRD-TM-007  系统参数配置  V1.22，含 PRD 文档
 
 结算管理 BMS（2 个）
   - PRD-BM-001  计费规则配置  V1.5，含 PRD 文档
   - PRD-BM-002  结算单  V1.7，含 PRD 文档
 
-司机端 APP（4 个）
-  - PRD-APP-001  司机端登录  V1.3，含 PRD 文档
-  - PRD-APP-002  司机端工作台  V1.26，含 PRD 文档
-  - PRD-APP-003  司机端运输任务  V1.34.1，含 PRD 文档
+司机端 APP（5 个）
+  - PRD-APP-001  司机端登录  V1.4，含 PRD 文档
+  - PRD-APP-002  司机端工作台  V1.34，含 PRD 文档
+  - PRD-APP-003  司机端运输任务  V1.51，含 PRD 文档
   - PRD-APP-005  司机端入厂预约  V1.20，含 PRD 文档
+  - PRD-APP-006  基地物流返空装车  V1.13，含 PRD 文档

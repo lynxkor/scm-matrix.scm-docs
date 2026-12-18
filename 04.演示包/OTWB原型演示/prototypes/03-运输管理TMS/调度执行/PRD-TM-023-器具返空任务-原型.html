@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD-TM-023 器具返空任务 · 高保真交互原型</title>
+<style>
+  /* ============================================================
+     设计令牌 — 对齐 lcdesign-web（LC Design）视觉基线
+     主色 #009100 · 正文 14px · 表头 #F8F7F7 · 圆角 4/8px
+     ============================================================ */
+  :root {
+    --bg: #F8F8F8; --panel: #FFFFFF; --sidebar-bg: #FFFFFF;
+    --ink: #0A0E0A; --sub: #3B3E3B; --muted: #9D9F9D;
+    --line: #E6E6E5; --line-soft: #F8F7F7;
+    --brand: #009100; --brand-hover: #00A800; --brand-dark: #007400;
+    --brand-weak: #E9FAEB; --brand-edge: #B7E0B9;
+    --red: #B91919; --red-weak: #F8E8E8;
+    --yellow: #C8A12B; --yellow-weak: #FAF6EA;
+    --blue: #2261DD; --blue-weak: #E9EEF9;
+    --shadow: 0 4px 10px rgba(10, 14, 10, .12);
+    --shadow-lg: 0 10px 24px rgba(10, 14, 10, .15);
+    --radius: 8px; --radius-sm: 4px; --radius-pill: 999px;
+    --t-fast: .15s ease;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { color: var(--sub); background: var(--bg); line-height: 1.5;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+         font-size: 14px; }
+  button, select, textarea, input { font: inherit; }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+  .mono { font-family: "SF Mono", Consolas, monospace; font-size: 13px; }
+  .muted { color: var(--muted); }
+
+  /* ===== 原型导航条 ===== */
+  .proto-bar { position: sticky; top: 0; z-index: 95; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+               min-height: 64px; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+  .proto-bar .pb-t { font-size: 16px; font-weight: 600; color: var(--ink); }
+  .proto-bar .pb-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .ptabs { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+  .ptab { height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-sm); background: transparent;
+          color: var(--sub); font-size: 14px; transition: all var(--t-fast); }
+  .ptab:hover { background: var(--line-soft); color: var(--brand); }
+  .ptab.active { background: var(--brand-weak); color: var(--brand); font-weight: 600; }
+
+  /* ===== 平台框架 ===== */
+  .app { display: flex; min-height: calc(100vh - 64px); }
+  .sidebar { width: 200px; flex-shrink: 0; background: var(--sidebar-bg); border-right: 1px solid var(--line);
+             padding: 12px 8px; position: sticky; top: 64px; height: calc(100vh - 64px); overflow-y: auto; }
+  .sb-brand { display: flex; gap: 8px; align-items: center; height: 40px; padding: 0 8px 8px; }
+  .sb-mark { width: 28px; height: 28px; border-radius: var(--radius-sm); display: grid; place-items: center;
+             color: #fff; font-weight: 600; font-size: 12px; background: var(--brand); }
+  .sb-brand strong { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .sb-group { color: var(--muted); font-size: 12px; padding: 8px 8px 2px; }
+  .sb-item { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px;
+             border-radius: var(--radius-sm); font-size: 14px; color: var(--sub); transition: all var(--t-fast); }
+  .sb-item:hover { background: var(--line-soft); color: var(--brand); }
+  .sb-item.active { background: var(--brand-weak); color: var(--brand); font-weight: 500; }
+  .sb-group { display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+              user-select: none; border-radius: var(--radius-sm); }
+  .sb-group:hover { color: var(--brand); }
+  .sb-group .arr { font-size: 10px; color: var(--muted); transition: transform var(--t-fast); }
+  .sb-group.open .arr { transform: rotate(90deg); }
+  .sb-groupwrap.collapsed { display: none; }
+  .sb-item.nav { cursor: pointer; }
+  .sb-item.nav:hover { color: var(--brand); background: var(--line-soft); }
+  .sb-item.nav.active { background: var(--brand-weak); color: var(--brand); font-weight: 500; }
+
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { min-height: 56px; background: #fff; border-bottom: 1px solid var(--line);
+            display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 16px;
+            position: sticky; top: 64px; z-index: 90; }
+  .page-head { display: flex; align-items: baseline; gap: 16px; min-width: 0; flex-wrap: wrap; }
+  .page-title { font-size: 16px; font-weight: 500; color: var(--ink); }
+  .page-sub { font-size: 14px; color: var(--sub); }
+  .user-chip { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--sub); }
+  .user-chip .ava { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+                    color: #fff; font-size: 12px; font-weight: 600; background: var(--brand); }
+  .content { flex: 1; padding: 16px 16px 24px; min-width: 0; }
+
+  /* ===== 卡片 ===== */
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
+  .card-h { min-height: 48px; padding: 0 16px; border-bottom: 1px solid var(--line-soft); font-weight: 600; font-size: 14px;
+            color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-b { padding: 16px; }
+
+  /* ===== 按钮 ===== */
+  .btn { height: 32px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+         color: var(--sub); background: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+         font-size: 14px; line-height: 1; transition: all var(--t-fast); }
+  .btn:hover { border-color: var(--brand); color: var(--brand); }
+  .btn:focus-visible { outline: 2px solid var(--brand-weak); outline-offset: 1px; }
+  .btn.primary { color: #fff; border-color: var(--brand); background: var(--brand); }
+  .btn.primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); color: #fff; }
+  .btn.danger { color: #fff; border-color: var(--red); background: var(--red); }
+  .btn.danger:hover { opacity: .9; color: #fff; }
+  .btn.sm { height: 28px; padding: 0 10px; font-size: 13px; }
+
+  /* ===== 表格 ===== */
+  .tb-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--sub); }
+  th, td { padding: 12px; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: middle; }
+  th { color: var(--sub); background: var(--line-soft); font-weight: 600; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  tbody tr { transition: background var(--t-fast); }
+  tbody tr:hover { background: var(--line-soft); }
+  table.stripe tbody tr:nth-child(even) { background: #FCFBFB; }
+  tbody tr.selected, tbody tr.selected:hover { background: var(--brand-weak); }
+  .c-check { text-align: center; width: 40px; }
+  td.wrap { white-space: normal; }
+
+  /* ===== 行内操作列 ===== */
+  .c-act { white-space: nowrap; }
+  .act { border: 0; background: none; padding: 0; height: auto; font-size: 13px; line-height: 20px;
+         color: var(--brand); text-decoration: none; transition: color var(--t-fast); }
+  .act:hover { color: var(--brand-hover); text-decoration: underline; }
+  .act:focus-visible { outline: 2px solid var(--brand-weak); outline-offset: 2px; border-radius: 2px; }
+  .act.danger { color: var(--red); }
+  .act.danger:hover { color: #D32020; text-decoration: underline; }
+  .act-sep { color: var(--line); margin: 0 6px; font-size: 12px; }
+  td.empty { text-align: center; color: var(--muted); padding: 32px 12px; }
+  .link { color: var(--blue); text-decoration: none; }
+  .link:hover { text-decoration: underline; }
+
+  /* ===== 标签 ===== */
+  .status { display: inline-flex; align-items: center; gap: 4px; height: 22px; border-radius: var(--radius-sm);
+            padding: 0 10px; border: 1px solid transparent; font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .status.green { color: var(--brand); background: var(--brand-weak); border-color: var(--brand-edge); }
+  .status.gray { color: var(--sub); background: var(--line-soft); border-color: var(--line); }
+  .status.blue { color: var(--blue); background: var(--blue-weak); border-color: #D6E0F5; }
+  .status.yellow { color: #8C6D12; background: var(--yellow-weak); border-color: #EFE3BF; }
+  .status.red { color: var(--red); background: var(--red-weak); border-color: #F0D0D0; }
+
+  /* ===== 查询区 ===== */
+  .qgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 24px; }
+  .qitem { display: flex; align-items: center; gap: 8px; }
+  .qlabel { width: 96px; text-align: right; font-size: 14px; color: var(--sub); flex-shrink: 0; }
+  .qact { display: flex; gap: 8px; align-items: center; justify-content: flex-start; }
+  .qrange { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+  .qrange .txt { min-width: 0; }
+
+  /* ===== 输入控件 ===== */
+  .txt, .sel, .ta { width: 100%; height: 32px; padding: 0 12px; border: 1px solid var(--line);
+               border-radius: var(--radius-sm); font-size: 14px; color: var(--sub); background: #fff; outline: none;
+               transition: border-color var(--t-fast); }
+  .ta { height: 64px; padding: 8px 12px; resize: vertical; line-height: 1.5; }
+  .txt::placeholder, .ta::placeholder { color: var(--muted); }
+  .txt:focus, .sel:focus, .ta:focus { border-color: var(--brand); }
+  .txt:disabled, .sel:disabled, .ta:disabled { background: var(--bg); color: var(--muted); cursor: not-allowed; }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); margin: 0; }
+
+  /* ===== 工具栏 / 分页 ===== */
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line-soft); }
+  .toolbar .sep { width: 1px; height: 16px; background: var(--line); margin: 0 4px; }
+  .pager { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 12px 16px;
+           color: var(--sub); font-size: 14px; flex-wrap: wrap; }
+  .pager b { color: var(--ink); font-weight: 600; }
+  .pg-btn { min-width: 24px; height: 24px; padding: 0 6px; border: 1px solid var(--line); background: #fff; border-radius: var(--radius-sm);
+            font-size: 13px; color: var(--sub); }
+  .pg-btn:hover { border-color: var(--brand); color: var(--brand); }
+  .pg-btn.active { border-color: var(--brand); color: var(--brand); font-weight: 600; }
+  .pg-sel { height: 28px; width: auto; padding: 0 8px; font-size: 13px; }
+  .pg-jump { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  .pg-input { width: 44px; height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+              text-align: center; color: var(--sub); background: #fff; outline: none; }
+  .pg-input:focus { border-color: var(--brand); }
+
+  /* ===== P2 表单弹窗 ===== */
+  .modal.lg { width: 880px; max-width: 96vw; max-height: 88vh; display: flex; flex-direction: column; }
+  .modal.lg .modal-b { flex: 1; overflow-y: auto; padding: 16px; }
+  .sec { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; background: #fff; overflow: hidden; }
+  .sec-h { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; background: var(--line-soft);
+           font-weight: 600; font-size: 14px; color: var(--ink); cursor: pointer; user-select: none; transition: background var(--t-fast); }
+  .sec-h:hover { background: var(--brand-weak); }
+  .sec-h .arrow { font-size: 10px; color: var(--brand); transition: transform var(--t-fast); display: inline-block; }
+  .sec.closed .arrow { transform: rotate(-90deg); }
+  .sec-h .cnt { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 400; }
+  .sec-b { padding: 16px; border-top: 1px solid var(--line-soft); }
+  .sec.closed .sec-b { display: none; }
+  .fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+  .fitem { display: flex; align-items: flex-start; }
+  .flabel { width: 118px; text-align: right; padding-right: 12px; color: var(--sub); font-size: 14px;
+            flex-shrink: 0; line-height: 32px; }
+  .flabel .req { color: var(--red); margin-right: 4px; }
+  .fctrl { flex: 1; min-width: 0; }
+  .span2 { grid-column: 1 / -1; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+  .radio { display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; line-height: 32px; cursor: pointer; font-size: 14px; color: var(--sub); }
+  .dim-row { display: flex; align-items: center; gap: 6px; }
+  .dim-row .txt { min-width: 0; }
+  .dim-row .x { color: var(--muted); flex-shrink: 0; }
+  .unit { color: var(--muted); font-size: 12px; flex-shrink: 0; }
+  .calc-box { border: 1px solid var(--brand-edge); background: #F6FBF6; border-radius: var(--radius); padding: 12px 16px; }
+  .calc-box .t { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .calc-kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; font-size: 13px; }
+  .calc-kv dt { color: var(--muted); }
+  .calc-kv dd { color: var(--ink); font-weight: 600; }
+
+  /* ===== P3 详情页 ===== */
+  .dcard { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
+  .dcard-t { min-height: 44px; padding: 0 16px; background: var(--line-soft); border-bottom: 1px solid var(--line-soft);
+             font-weight: 600; font-size: 14px; color: var(--ink); display: flex; gap: 8px; align-items: center; }
+  .dcard-b { padding: 16px; }
+  .p2-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .p2-head .ttl { font-size: 18px; font-weight: 600; color: var(--ink); }
+  .p2-head .acts { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .detail-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .detail-field { padding: 12px; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); background: #FCFBFB; }
+  .detail-field span { display: block; color: var(--muted); font-size: 12px; }
+  .detail-field strong { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--ink); word-break: break-all; }
+  .detail-field.span2 { grid-column: span 2; }
+  @media(max-width:1100px){ .detail-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media(max-width:720px){ .detail-grid { grid-template-columns: repeat(1, minmax(0, 1fr)); } }
+
+  /* ===== P3 规格示意 ===== */
+  .spec-wrap { display: flex; gap: 16px; flex-wrap: wrap; }
+  .spec-card { flex: 1 1 300px; border: 1px solid var(--line); border-radius: var(--radius); background: #FCFBFB; padding: 16px; }
+  .spec-t { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .box-viz { display: flex; align-items: flex-end; gap: 18px; margin-bottom: 12px; }
+  .box-shape { width: 92px; height: 76px; border: 1.5px solid var(--brand); border-radius: 2px;
+               background: linear-gradient(160deg, #F6FBF6 0%, #E9FAEB 100%); position: relative; flex-shrink: 0; }
+  .box-shape::before { content: ''; position: absolute; inset: 0; border-left: 1.5px solid var(--brand-edge);
+                       width: 0; left: 22px; }
+  .box-shape::after { content: ''; position: absolute; left: 0; right: 0; top: 20px; border-top: 1.5px solid var(--brand-edge); }
+  .box-shape.pallet { width: 110px; height: 88px; border-color: #C8A12B; background: linear-gradient(160deg, #FDFAF0, #FAF6EA); }
+  .box-shape.pallet::before, .box-shape.pallet::after { border-color: #E0C98F; }
+  .box-shape .dim { position: absolute; font-size: 11px; color: var(--brand-dark); }
+  .box-shape .dim.w { right: -4px; bottom: -18px; }
+  .box-shape .dim.h { left: -2px; top: -18px; }
+  .box-shape.pallet .dim { color: #8C6D12; }
+  .spec-kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 13px; flex: 1; min-width: 0; }
+  .spec-kv dt { color: var(--muted); white-space: nowrap; }
+  .spec-kv dd { color: var(--ink); font-weight: 500; word-break: break-all; }
+
+  /* ===== 弹窗 ===== */
+  .mask { position: fixed; inset: 0; background: rgba(10, 14, 10, .4); display: flex; align-items: flex-start;
+          justify-content: center; padding-top: 8vh; z-index: 100; }
+  .modal { width: 500px; max-width: 92vw; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-lg);
+           animation: pop .18s ease; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } }
+  .modal-h { min-height: 52px; padding: 0 20px; font-weight: 600; font-size: 16px; color: var(--ink);
+             border-bottom: 1px solid var(--line-soft); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .dlg-tag { font-size: 12px; font-weight: 500; font-family: "SF Mono", Consolas, monospace;
+             background: var(--brand-weak); color: var(--brand); border-radius: var(--radius-sm); padding: 2px 8px; }
+  .modal-x { border: 0; background: none; color: var(--muted); font-size: 16px; line-height: 1; }
+  .modal-x:hover { color: var(--ink); }
+  .modal-b { padding: 20px; font-size: 14px; color: var(--sub); line-height: 1.6; }
+  .modal-f { min-height: 56px; padding: 0 20px; border-top: 1px solid var(--line-soft); display: flex;
+             align-items: center; justify-content: flex-end; gap: 8px; }
+  .modal-warn { display: flex; gap: 12px; align-items: flex-start; }
+  .warn-ic { width: 26px; height: 26px; border-radius: 50%; background: var(--yellow-weak); color: var(--yellow);
+             font-weight: 600; display: grid; place-items: center; flex-shrink: 0; font-size: 14px; }
+  .warn-ic.red { background: var(--red-weak); color: var(--red); }
+  .result-box { margin-top: 12px; background: var(--yellow-weak); border: 1px solid #EFE3BF; border-radius: var(--radius-sm); padding: 12px; }
+  .result-box a { color: var(--blue); }
+
+  /* ===== Toast ===== */
+  #toast { position: fixed; left: 50%; top: 80px; transform: translateX(-50%); z-index: 300;
+           display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .toast-item { padding: 10px 16px; border-radius: var(--radius-sm); color: #fff; font-size: 14px;
+                box-shadow: var(--shadow); animation: tin .2s ease; max-width: 80vw; }
+  @keyframes tin { from { opacity: 0; transform: translateY(-8px); } }
+  .toast-info { background: var(--sub); }
+  .toast-success { background: var(--brand); }
+  .toast-error { background: var(--red); }
+  .toast-warn { background: var(--yellow); }
+
+  /* ===== P9 关系图 ===== */
+  .p9-svg { width: 100%; height: auto; display: block; min-width: 900px; }
+  .p9-wrap { overflow-x: auto; }
+  .note-strip { border: 1px solid var(--brand-edge); background: #F6FBF6; border-radius: var(--radius);
+                padding: 12px 16px; font-size: 14px; color: var(--sub); line-height: 1.6; }
+
+  /* ===== 侧栏三级导航（模块→组→项，可折叠＋可跳转；演示导航） ===== */
+  .sb-mod { display:flex; align-items:center; gap:6px; padding:8px; margin-top:6px; font-size:13px; font-weight:600;
+            color:var(--ink); cursor:pointer; user-select:none; border-radius:var(--radius-sm); }
+  .sb-mod:hover { background:var(--line-soft); color:var(--brand); }
+  .sb-mod .arr, .sb-group .arr { font-size:9px; display:inline-block; transition:transform .15s ease; color:var(--muted); }
+  .sb-mod.open .arr, .sb-group.open .arr { transform:rotate(90deg); }
+  .sb-modbody.collapsed, .sb-items.collapsed { display:none; }
+  .sb-group { display:flex; align-items:center; gap:6px; cursor:pointer; user-select:none; }
+  .sb-group:hover { color:var(--brand); }
+  .sb-item { min-height:30px; font-size:13.5px; }
+  .sb-item.nav { cursor:pointer; }
+  .sb-item.nav:hover { background:var(--line-soft); color:var(--brand); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ 原型导航条 ═══════════ -->
+<div class="proto-bar">
+  <div>
+    <div class="pb-t">PRD-TM-023 器具返空任务 · 高保真交互原型</div>
+    <div class="pb-sub">运输管理 TMS · 调度执行-器具返空 · V1.5（草稿） · 实现 P1/P2/P9 + D1，按钮 B01~B08 与规则 R-TM194~R-TM204、R-TM209~R-TM210 以模拟数据实现，可点击体验 · 状态：待装车/已装车/运输中/已送达/已关闭/已取消</div>
+  </div>
+  <div class="ptabs">
+    <button class="ptab active" data-k="p1">P1 返空任务列表</button>
+    <button class="ptab" data-k="p2">P2 返空任务详情</button>
+    <button class="ptab" data-k="p9">P9 按钮关系总览</button>
+  </div>
+</div>
+
+<div class="app">
+  <!-- ═══════════ 左侧菜单 ═══════════ -->
+  <aside class="sidebar">
+  <div class="sb-brand"><div class="sb-mark">OT</div><strong>OTWB 平台</strong></div>
+  <div class="sb-mod open"><span class="arr">▶</span>基础资料 MDM</div>
+  <div class="sb-modbody">
+    <div class="sb-group"><span class="arr">▶</span>合作伙伴</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-002-承运商主数据-原型.html')">承运商</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-004-供应商主数据-原型.html')">供应商</div>
+    </div>
+    <div class="sb-group open"><span class="arr">▶</span>货物与包装</div>
+    <div class="sb-items">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-003-物料主数据-原型.html')">物料</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-009-物料供应商地址映射-原型.html')">物料供应商地址映射</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-012-包装物料关系-原型.html')">包装物料关系</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-014-托盘主数据-原型.html')">托盘</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-015-器具主数据-原型.html')">器具</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>地点与设施</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-MD-007-地址主数据-原型.html')">地址</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-010-区域主数据-原型.html')">区域</div>
+      <div class="sb-item nav" onclick="navTo('PRD-MD-013-工厂主数据-原型.html')">工厂</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>订单管理 OMS</div>
+  <div class="sb-modbody collapsed">
+    <div class="sb-group"><span class="arr">▶</span>订单中心</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-001-零部件订单-原型.html')">零部件订单</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-007-订单池-原型.html')">订单池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-008-订单全链路监控-原型（二期）.html')">全链路监控（二期）</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>基础资料</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-006-单据类型-原型.html')">单据类型</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>策略管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-OM-003-订单流程配置-原型.html')">订单流程配置</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-004-合单规则-原型（二期）.html')">合单规则（二期）</div>
+      <div class="sb-item nav" onclick="navTo('PRD-OM-005-合单监控-原型（二期）.html')">合单监控（二期）</div>
+    </div>
+  </div>
+  <div class="sb-mod open"><span class="arr">▶</span>运输管理 TMS</div>
+  <div class="sb-modbody">
+    <div class="sb-group"><span class="arr">▶</span>计划管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-021-运输需求池-原型.html')">运输需求池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-002-运输计划-原型.html')">运输计划</div>
+    </div>
+    <div class="sb-group open"><span class="arr">▶</span>调度执行</div>
+    <div class="sb-items">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-001-运力池管理-原型.html')">运力池</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-003-配载管理-原型.html')">配载工作台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-004-运输任务-原型.html')">运输任务</div>
+      <div class="sb-item nav active" onclick="navTo('PRD-TM-023-器具返空任务-原型.html')">器具返空</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>交付回单</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-006-回单管理-原型.html')">回单管理</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-013-箱标签追溯-原型（二期）.html')">箱标签追溯（二期）</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>运营监控</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-016-运输异常池-原型.html')">运输异常池</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>运输基础资料</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-008-司机主数据-原型.html')">司机</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-009-车辆主数据-原型.html')">车辆</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-012-车队主数据-原型.html')">车队</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-020-供应商组-原型.html')">供应商组</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-010-路线主数据-原型.html')">路线</div>
+      <div class="sb-item" title="原型待建" style="color:var(--muted);cursor:default">运输类型</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-019-路段库-原型.html')">路段库</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-017-月台主数据-原型.html')">月台</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-011-月台日历-原型.html')">月台日历</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-018-道口主数据-原型.html')">道口</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>策略管理</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-015-承运商分配规则-原型.html')">承运商分配规则</div>
+      <div class="sb-item nav" onclick="navTo('PRD-TM-022-定时任务管理-原型.html')">定时任务管理</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>入厂协同</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-014-预约工作台-原型.html')">预约工作台</div>
+    </div>
+    <div class="sb-group"><span class="arr">▶</span>系统设置</div>
+    <div class="sb-items collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-TM-007-系统参数配置-原型.html')">系统参数配置</div>
+    </div>
+  </div>
+  <div class="sb-mod"><span class="arr">▶</span>结算管理 BMS</div>
+  <div class="sb-modbody collapsed">
+      <div class="sb-item nav" onclick="navTo('PRD-BM-001-计费规则配置-原型.html')">计费规则配置</div>
+      <div class="sb-item nav" onclick="navTo('PRD-BM-002-结算单-原型.html')">结算单</div>
+  </div>
+</aside>
+
+  <!-- ═══════════ 主区域 ═══════════ -->
+  <main class="main">
+    <div class="topbar">
+      <div class="page-head">
+        <span class="page-title">器具返空</span>
+        <span class="page-sub">运输管理 / 调度执行 / 器具返空 · 取货任务随车返空空器具，基地物流 APP 装车录入</span>
+      </div>
+      <div class="user-chip"><div class="ava">李</div>调度 · 李四</div>
+    </div>
+
+    <div class="content">
+      <section id="screen-p1">
+        <div class="card">
+          <div class="card-b">
+            <div class="qgrid">
+              <div class="qitem"><div class="qlabel">返空任务号</div><input class="txt" id="q-code" placeholder="支持模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">来源</div>
+                <select class="sel" id="q-src"><option>全部</option><option>自动</option><option>人工</option></select></div>
+              <div class="qitem"><div class="qlabel">状态</div>
+                <select class="sel" id="q-status"><option>全部</option><option>待装车</option><option>已装车</option><option>运输中</option><option>已送达</option><option>已关闭</option><option>已取消</option></select></div>
+              <div class="qitem"><div class="qlabel">取货工厂</div><input class="txt" id="q-factory" placeholder="工厂编码/名称"></div>
+              <div class="qitem"><div class="qlabel">关联取货任务号</div><input class="txt" id="q-task" placeholder="支持模糊匹配"></div>
+              <div class="qitem"><div class="qlabel">承运商</div><input class="txt" id="q-carrier" placeholder="编码/名称"></div>
+              <div class="qitem"><div class="qlabel">创建时间</div>
+                <div class="qrange"><input class="txt" type="date" id="q-date1" title="开始日期"><span class="muted">~</span><input class="txt" type="date" id="q-date2" title="结束日期"></div></div>
+              <div class="qact" style="margin-top:8px">
+                <button class="btn primary" onclick="renderList()">查 询</button>
+                <button class="btn" onclick="resetQuery()">重 置</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">返空任务列表 <span class="muted" style="font-weight:400;font-size:11px">P1 主界面</span></div>
+          <div class="toolbar">
+            <button class="btn" onclick="tb('export')">导出</button>
+            <span class="sep"></span>
+            <span class="muted" style="font-size:12px">返空任务由取货任务下发时自动生成，Web 端只读（不提供新增/编辑/删除）；装车明细由基地物流在 APP 录入后同步</span>
+          </div>
+          <div class="tb-wrap">
+          <table class="stripe">
+            <colgroup>
+              <col style="width:150px"><col style="width:70px"><col style="width:86px"><col style="width:120px"><col style="width:150px">
+              <col style="width:100px"><col style="width:96px"><col style="width:140px"><col style="width:80px"><col style="width:140px"><col style="width:140px"><col style="width:90px">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>返空任务号</th><th>来源</th><th>状态</th><th>取货工厂</th><th>关联取货任务号</th>
+                <th>承运商</th><th>车牌</th><th>计划提货时间</th><th>返空件数</th><th>最后提交时间</th><th>创建时间</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="p1-tbody"></tbody>
+          </table>
+          </div>
+          <div class="pager">
+            <span>共 <b id="p1-count">0</b> 条</span>
+            <select class="sel pg-sel" aria-label="每页条数"><option>10 条/页</option><option>20 条/页</option><option>50 条/页</option></select>
+            <button class="pg-btn" aria-label="上一页">‹</button>
+            <button class="pg-btn active">1</button>
+            <button class="pg-btn" aria-label="下一页">›</button>
+            <span class="pg-jump">前往 <input class="pg-input" value="1" aria-label="页码"> 页</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-p2" class="hidden">
+        <div class="p2-head">
+          <span class="ttl" id="p2-title">返空任务详情</span>
+          <span id="p2-tags"></span>
+          <div class="acts">
+            <button class="btn" id="p2-task-btn" onclick="gotoTask()">查看取货任务</button>
+            <button class="btn" onclick="switchScreen('p1')">返 回</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h">基本信息</div>
+          <div class="card-b"><div class="detail-grid" id="p2-base"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-h">按供应商汇总</div>
+          <div class="card-b">
+            <div class="tb-wrap"><table class="stripe"><thead><tr><th style="width:160px">所属供应商编码</th><th>所属供应商名称</th><th style="width:100px">返空件数</th><th style="width:170px">最后提交时间</th></tr></thead><tbody id="p2-group"></tbody></table></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h">返空器具明细 <span class="muted" style="font-weight:400;font-size:12px" id="p2-detail-cnt"></span></div>
+          <div class="card-b">
+            <div class="tb-wrap"><table class="stripe"><thead>
+              <tr><th style="width:64px">序号</th><th style="width:150px">所属供应商</th><th style="width:110px">器具编码</th><th>器具名称</th><th style="width:80px">器具类型</th><th style="width:70px">数量</th><th style="width:90px">录入方式</th><th style="width:170px">提交时间</th><th style="width:110px">提交人</th></tr>
+            </thead><tbody id="p2-details"></tbody></table></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-p9" class="hidden">
+        <div class="card">
+          <div class="card-h">P9 按钮—弹窗/页面跳转关系总览
+            <span class="muted" style="font-weight:400;font-size:11px">对应 3.1.1 按钮—弹窗/页面映射表</span></div>
+          <div class="card-b p9-wrap">
+            <svg class="p9-svg" viewBox="0 0 1120 520" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+              <defs><marker id="ah" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#009100"/></marker></defs>
+              <rect x="30" y="60" width="330" height="330" rx="10" fill="#ffffff" stroke="#E6E6E5"/>
+              <text x="50" y="92" font-size="15" font-weight="800" fill="#0A0E0A">P1 返空任务列表（主界面）</text>
+              <text x="50" y="112" font-size="11" fill="#9D9F9D">查询条件区 + 工具栏 + 列表（含行内操作列）+ 分页</text>
+              <line x1="30" y1="126" x2="360" y2="126" stroke="#F8F7F7"/>
+              <text x="50" y="148" font-size="11" fill="#9D9F9D">查询条件区</text>
+              <g font-size="12" text-anchor="middle">
+                <rect x="50" y="158" width="118" height="26" rx="5" fill="#F8F8F8" stroke="#E6E6E5"/><text x="109" y="175" fill="#3B3E3B" font-weight="700">查询 B01</text>
+                <rect x="180" y="158" width="118" height="26" rx="5" fill="#F8F8F8" stroke="#E6E6E5"/><text x="239" y="175" fill="#3B3E3B" font-weight="700">重置 B02</text>
+              </g>
+              <text x="50" y="214" font-size="11" fill="#9D9F9D">工具栏</text>
+              <g font-size="12" text-anchor="middle">
+                <rect x="50" y="224" width="118" height="26" rx="5" fill="#E9FAEB" stroke="#B7E0B9"/><text x="109" y="241" fill="#007400" font-weight="700">导出 B03</text>
+              </g>
+              <text x="50" y="286" font-size="11" fill="#9D9F9D">列表行内操作列（每行）</text>
+              <g text-anchor="middle">
+                <rect x="50" y="294" width="118" height="26" rx="5" fill="#E9EEF9" stroke="#B7D7F0"/><text x="109" y="311" font-size="12" fill="#2261DD" font-weight="700">详情 B04</text>
+              </g>
+              <text x="50" y="350" font-size="11.5" fill="#9D9F9D">一期只读：不提供新增 / 编辑 / 删除</text>
+              <text x="50" y="370" font-size="11.5" fill="#9D9F9D">基地物流装车录入在 APP 端（PRD-APP-006）</text>
+
+              <rect x="720" y="46" width="370" height="70" rx="10" fill="#E9FAEB" stroke="#009100"/>
+              <text x="740" y="72" font-size="14" font-weight="800" fill="#007400">P2 返空任务详情（只读页）</text>
+              <text x="740" y="94" font-size="11" fill="#3B3E3B">基本信息（含承运信息）/ 按供应商汇总 / 返空器具明细</text>
+              <text x="1070" y="72" font-size="11" fill="#9D9F9D" text-anchor="end">← 详情 B04</text>
+
+              <rect x="720" y="140" width="370" height="56" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
+              <text x="740" y="166" font-weight="800" font-size="13" fill="#0A0E0A">D1 导出弹窗</text>
+              <text x="1070" y="166" font-size="11" fill="#9D9F9D" text-anchor="end">← 导出 B03</text>
+
+              <rect x="720" y="216" width="370" height="56" rx="8" fill="#E9EEF9" stroke="#B7D7F0"/>
+              <text x="740" y="242" font-weight="800" font-size="13" fill="#0A0E0A">PRD-TM-004 运输任务详情</text>
+              <text x="1070" y="242" font-size="11" fill="#9D9F9D" text-anchor="end">← 查看取货任务 B06</text>
+
+              <g fill="none" stroke="#009100" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)">
+                <path d="M168 237 C 430 237, 470 166, 714 166"/>
+                <path d="M168 307 C 430 307, 470 86, 714 86"/>
+                <path d="M700 178 C 700 178, 700 243, 714 243"/>
+              </g>
+              <rect x="30" y="414" width="1060" height="96" rx="8" fill="#F8F8F8" stroke="#E6E6E5"/>
+              <text x="50" y="442" font-size="11.5" fill="#3B3E3B">虚线箭头 = 单击按钮后打开目标弹窗/页面（本原型中均可实际点击体验）；查询 B01 / 重置 B02 直接刷新列表，无弹窗</text>
+              <text x="50" y="466" font-size="11.5" fill="#3B3E3B">P2【返回 B05】返回 P1；【查看取货任务 B06】跳转 PRD-TM-004 运输任务详情（人工来源无关联任务时不显示，二期预留）</text>
+              <text x="50" y="490" font-size="11.5" fill="#3B3E3B">状态机：待装车（录入中，可提交/撤销删除）→（基地物流 APP 确认装车）已装车（待司机确认）→（司机在取货任务详情确认接收）运输中 →（取货任务全部取货停靠点完成提货）已送达（终态）；待装车随取货任务完成 → 已关闭；待装车/已装车/运输中随取货任务取消 → 已取消；已送达不回退不取消</text>
+            </svg>
+          </div>
+        </div>
+        <div class="note-strip">
+          <b>体验路径：</b>P1 列表支持按返空任务号/来源/状态/取货工厂/关联取货任务号/承运商/创建时间查询；工具栏仅【导出】；每行行内仅【详情】；点击【详情】或返空任务号打开 P2 只读详情，查看基本信息（承运信息已并入基础信息，四列字段卡片）、按供应商汇总与返空器具明细（含录入方式 WEB/APP，不展示录入统计）；点击【查看取货任务】模拟跳转 PRD-TM-004 运输任务详情。<br>
+          <b>规则演示数据：</b>FK-20261217-0001 已装车（基地物流 APP 录入 6 件：S-30001 蓝色周转箱A型 ×4、S-30002 围板箱 ×2，录入方式=APP，已确认装车锁定，待司机确认）；FK-20261217-0004 运输中（司机已确认接收，尚未全部取货点完成提货）；FK-20261217-0002 待装车（尚未录入）；FK-20261217-0003 待装车（含 1 条 Web 端录入演示明细：S-30001 蓝色周转箱B型 ×3，录入方式=WEB）；FK-20261216-0004 已取消；FK-20261216-0005 已关闭且 0 件（0 件随取货任务完成自动关闭，R-TM198）；FK-20261216-0006 已送达（司机陈志强确认接收，取货任务全部取货停靠点完成提货置已送达，终态）。已关闭仅用于未确认装车/0 件；未确认的已送达标注「司机未确认」。来源「人工」为二期预留值（DICT-066）。
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="mask hidden" id="dlg-d1">
+  <div class="modal">
+    <div class="modal-h">导出返空任务 <span class="dlg-tag">D1 · B07</span>
+      <button class="modal-x" onclick="closeModal('dlg-d1')">✕</button></div>
+    <div class="modal-b">
+      <div class="fitem"><div class="flabel" style="width:80px">导出范围</div>
+        <div class="fctrl">
+          <label class="radio"><input type="radio" name="d4-scope" value="query" checked>按当前查询条件（共 <b id="d1-qcnt">0</b> 条）</label><br>
+          <label class="radio"><input type="radio" name="d4-scope" value="all">全部返空任务</label>
+        </div></div>
+      <div class="fitem" style="margin-top:12px"><div class="flabel" style="width:80px">文件格式</div>
+        <div class="fctrl"><span class="mono">xlsx</span></div></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('dlg-d1')">取消</button>
+      <button class="btn primary" onclick="doExport()">导 出</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function toast(msg, type){ type = type || 'info';
+  const box = $('#toast'), el = document.createElement('div');
+  el.className = 'toast-item toast-' + type; el.textContent = msg; box.appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+function openModal(id){ $('#'+id).classList.remove('hidden'); }
+function closeModal(id){ $('#'+id).classList.add('hidden'); }
+function getRadio(name){ const r = document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : null; }
+
+const FACTORIES = { 'F-001':{name:'金东一厂'}, 'F-002':{name:'金东二厂'} };
+const SUPPLIERS = {
+  'S-30001':{name:'上海联创汽车零部件有限公司', short:'联创'},
+  'S-30002':{name:'苏州安亭精密制造有限公司', short:'安亭精密'},
+  'S-30004':{name:'嘉定模具科技有限公司', short:'嘉定模具'}
+};
+const ITEMS = {
+  'G-30001':{name:'蓝色周转箱A型', type:'周转箱'},
+  'G-30002':{name:'蓝色周转箱B型', type:'周转箱'},
+  'G-30003':{name:'围板箱 1200×1000', type:'围板箱'},
+  'G-30005':{name:'金属料架 M-01', type:'料架'}
+};
+function det(sup, code, qty, mode, time, by){ return { sup, code, qty, mode, time, by, ...ITEMS[code] }; }
+const TASKS = [
+  { code:'FK-20261217-0001', source:'自动', status:'已装车', factory:'F-001', taskId:'TT-20261217-0001', carrier:'宏图物流', plate:'沪AD12345', driver:'张建国', planArrive:'2026-12-17 10:00', planPickup:'2026-12-17 08:00', createdAt:'2026-12-17 06:50:12', confirmAt:'2026-12-17 07:40:00',
+    details:[ det('S-30001','G-30001',4,'APP','2026-12-17 07:20:15','基地物流 · 赵敏'), det('S-30002','G-30003',2,'APP','2026-12-17 07:32:10','基地物流 · 赵敏') ] },
+  { code:'FK-20261217-0004', source:'自动', status:'运输中', factory:'F-001', taskId:'TT-20261217-0004', carrier:'宏图物流', plate:'沪AD12345', driver:'张建国', planArrive:'2026-12-17 15:00', planPickup:'2026-12-17 11:00', createdAt:'2026-12-17 08:30:00', confirmAt:'2026-12-17 09:10:00', driverConfirmBy:'张建国', driverConfirmAt:'2026-12-17 09:25:00',
+    details:[ det('S-30001','G-30002',3,'APP','2026-12-17 08:50:00','基地物流 · 赵敏') ] },
+  { code:'FK-20261217-0002', source:'自动', status:'待装车', factory:'F-001', taskId:'TT-20261217-0002', carrier:'宏图物流', plate:'沪AD12345', driver:'张建国', planArrive:'2026-12-17 11:30', planPickup:'2026-12-17 09:30', createdAt:'2026-12-17 07:10:33', details:[] },
+  { code:'FK-20261217-0003', source:'自动', status:'待装车', factory:'F-001', taskId:'TT-20261217-0003', carrier:'宏图物流', plate:'沪AD12345', driver:'张建国', planArrive:'2026-12-17 12:00', planPickup:'2026-12-17 10:00', createdAt:'2026-12-17 07:20:00',
+    details:[ det('S-30001','G-30002',3,'WEB','2026-12-17 08:10:00','调度 · 李四') ] },
+  { code:'FK-20261216-0004', source:'自动', status:'已取消', factory:'F-001', taskId:'TT-20261216-0009', carrier:'宏图物流', plate:'沪AD12345', driver:'张建国', planArrive:'2026-12-16 18:00', planPickup:'2026-12-16 16:00', createdAt:'2026-12-16 14:20:18', canceledAt:'2026-12-16 15:05:30', details:[] },
+  { code:'FK-20261216-0005', source:'自动', status:'已关闭', factory:'F-001', taskId:'TT-20261216-0011', carrier:'宏图物流', plate:'沪AD12345', driver:'张建国', planArrive:'2026-12-16 20:30', planPickup:'2026-12-16 18:30', createdAt:'2026-12-16 16:30:00', closedAt:'2026-12-16 21:45:00', details:[] },
+  { code:'FK-20261216-0006', source:'自动', status:'已送达', factory:'F-002', taskId:'TT-20261216-0005', carrier:'申通汽运', plate:'沪B·88888', driver:'陈志强', planArrive:'2026-12-16 16:00', planPickup:'2026-12-16 14:00', createdAt:'2026-12-16 12:40:05', confirmAt:'2026-12-16 13:20:00', driverConfirmBy:'陈志强', driverConfirmAt:'2026-12-16 13:38:00', deliveredAt:'2026-12-16 17:25:10',
+    details:[ det('S-30004','G-30005',5,'APP','2026-12-16 13:25:01','基地物流 · 钱勇') ] }
+];
+function statusTag(st){
+  const map = { '待装车':'gray', '已装车':'blue', '运输中':'yellow', '已送达':'green', '已关闭':'gray', '已取消':'red' };
+  return `<span class="status ${map[st] || 'gray'}">${esc(st)}</span>`;
+}
+function srcTag(src){ return `<span class="status ${src === '自动' ? 'green' : 'yellow'}">${esc(src)}</span>`; }
+function facCell(code){ const f = FACTORIES[code]; return f ? `${esc(code)} ${esc(f.name)}` : esc(code); }
+function fmtTime(t){ return t ? esc(t.slice(0,16)) : '<span class="muted">—</span>'; }
+function qty(t){ return t.details.reduce((s,d) => s + Number(d.qty || 0), 0); }
+function lastSubmit(t){ return t.details.length ? t.details.map(d => d.time).sort().slice(-1)[0] : ''; }
+function getFiltered(){
+  const q = { code:$('#q-code').value.trim().toLowerCase(), src:$('#q-src').value, status:$('#q-status').value,
+    factory:$('#q-factory').value.trim(), task:$('#q-task').value.trim().toLowerCase(), carrier:$('#q-carrier').value.trim(),
+    d1:$('#q-date1').value, d2:$('#q-date2').value };
+  return TASKS.filter(t => {
+    const fn = (FACTORIES[t.factory]||{}).name || '';
+    return (!q.code || t.code.toLowerCase().includes(q.code)) &&
+      (q.src === '全部' || t.source === q.src) &&
+      (q.status === '全部' || t.status === q.status) &&
+      (!q.factory || t.factory.toLowerCase().includes(q.factory.toLowerCase()) || fn.includes(q.factory)) &&
+      (!q.task || (t.taskId||'').toLowerCase().includes(q.task)) &&
+      (!q.carrier || t.carrier.includes(q.carrier)) &&
+      (!q.d1 || t.createdAt.slice(0,10) >= q.d1) &&
+      (!q.d2 || t.createdAt.slice(0,10) <= q.d2);
+  });
+}
+function renderList(){
+  if ($('#q-date1').value && $('#q-date2').value && $('#q-date1').value > $('#q-date2').value)
+    toast('创建时间止日期需不早于起日期', 'error');
+  const list = getFiltered();
+  $('#p1-count').textContent = list.length;
+  $('#p1-tbody').innerHTML = list.map(t => `<tr>
+      <td><a href="javascript:;" class="link mono" onclick="openDetail('${esc(t.code)}')">${esc(t.code)}</a></td>
+      <td>${srcTag(t.source)}</td>
+      <td>${statusTag(t.status)}</td>
+      <td>${facCell(t.factory)}</td>
+      <td class="mono">${t.taskId ? esc(t.taskId) : '<span class="muted">—</span>'}</td>
+      <td>${esc(t.carrier)}</td>
+      <td class="mono">${esc(t.plate)}</td>
+      <td class="mono">${fmtTime(t.planPickup)}</td>
+      <td class="mono">${qty(t)}</td>
+      <td class="mono">${fmtTime(lastSubmit(t))}</td>
+      <td class="mono">${fmtTime(t.createdAt)}</td>
+      <td class="c-act"><button class="act" onclick="openDetail('${esc(t.code)}')">详情</button></td>
+    </tr>`).join('') || `<tr><td colspan="12" class="empty">未查询到符合条件的返空任务</td></tr>`;
+}
+function resetQuery(){
+  ['q-code','q-factory','q-task','q-carrier','q-date1','q-date2'].forEach(id => $('#'+id).value='');
+  $('#q-src').value='全部'; $('#q-status').value='全部'; renderList();
+}
+function tb(action){
+  if (action === 'export') { $('#d1-qcnt').textContent = getFiltered().length; openModal('dlg-d1'); }
+}
+function doExport(){
+  const scope = getRadio('d4-scope');
+  const label = scope === 'query' ? `当前查询条件（${getFiltered().length} 条）` : '全部返空任务';
+  closeModal('dlg-d1');
+  toast(`已按【${label}】范围生成 Excel 文件并开始下载`, 'success');
+}
+let currentCode = null;
+function openDetail(code){
+  const t = TASKS.find(x => x.code === code); if (!t) return;
+  currentCode = code;
+  $('#p2-title').textContent = `返空任务详情 · ${t.code}`;
+  $('#p2-tags').innerHTML = statusTag(t.status) + ' ' + srcTag(t.source);
+  $('#p2-task-btn').style.display = t.taskId ? '' : 'none';
+  $('#p2-base').innerHTML = [
+    ['返空任务号', `<span class="mono">${esc(t.code)}</span>`],
+    ['来源', srcTag(t.source)],
+    ['状态', statusTag(t.status)],
+    ['取货工厂', facCell(t.factory)],
+    ['关联取货任务号', t.taskId ? `<span class="mono">${esc(t.taskId)}</span>` : '—'],
+    ['承运商', esc(t.carrier)],
+    ['车牌', `<span class="mono">${esc(t.plate)}</span>`],
+    ['司机', esc(t.driver)],
+    ['计划提货时间', `<span class="mono">${fmtTime(t.planPickup)}</span>`],
+    ['要求到货时间', `<span class="mono">${fmtTime(t.planArrive)}</span>`],
+    ['返空件数', `<span class="mono">${qty(t)}</span>`],
+    ['确认装车时间', t.confirmAt ? `<span class="mono">${esc(t.confirmAt)}</span>` : '—'],
+    ['司机确认人', t.driverConfirmBy ? esc(t.driverConfirmBy) : (t.status === '已送达' ? '<span class="status yellow">司机未确认</span>' : '—')],
+    ['司机确认时间', t.driverConfirmAt ? `<span class="mono">${esc(t.driverConfirmAt)}</span>` : (t.status === '已送达' ? '<span class="muted">司机未确认</span>' : '—')],
+    ['送达时间', t.deliveredAt ? `<span class="mono">${esc(t.deliveredAt)}</span>` : '—'],
+    ['关闭时间', t.closedAt ? `<span class="mono">${esc(t.closedAt)}</span>` : '—'],
+    ['取消时间', t.canceledAt ? `<span class="mono">${esc(t.canceledAt)}</span>` : '—'],
+    ['创建人 / 创建时间', `系统 / <span class="mono">${esc(t.createdAt)}</span>`],
+    ['备注', t.remark ? esc(t.remark) : '—', 'span2']
+  ].map(([k,v,cls]) => `<div class="detail-field ${cls || ''}"><span>${k}</span><strong>${v}</strong></div>`).join('');
+  const groups = {};
+  t.details.forEach(d => {
+    if (!groups[d.sup]) groups[d.sup] = { name:SUPPLIERS[d.sup] ? SUPPLIERS[d.sup].name : d.sup, cnt:0, last:'' };
+    groups[d.sup].cnt += Number(d.qty || 0);
+    if (!groups[d.sup].last || d.time > groups[d.sup].last) groups[d.sup].last = d.time;
+  });
+  const gkeys = Object.keys(groups);
+  $('#p2-group').innerHTML = gkeys.length ? gkeys.map(k => `<tr>
+    <td class="mono">${esc(k)}</td><td>${esc(groups[k].name)}</td><td class="mono">${groups[k].cnt}</td><td class="mono">${esc(groups[k].last)}</td>
+  </tr>`).join('') : `<tr><td colspan="4" class="empty">暂无返空器具明细</td></tr>`;
+  $('#p2-detail-cnt').textContent = `（共 ${t.details.length} 条 · 合计 ${qty(t)} 件，按提交时间倒序）`;
+  const ds = t.details.map((d, i) => ({ d, i })).sort((a,b) => b.d.time.localeCompare(a.d.time));
+  $('#p2-details').innerHTML = ds.length ? ds.map(({ d }, idx) => `<tr>
+    <td class="mono">${ds.length - idx}</td>
+    <td><span class="mono">${esc(d.sup)}</span> ${esc(SUPPLIERS[d.sup] ? SUPPLIERS[d.sup].name : '')}</td>
+    <td class="mono">${esc(d.code)}</td><td>${esc(d.name)}</td><td>${esc(d.type)}</td>
+    <td class="mono">${d.qty}</td>
+    <td>${d.mode === 'APP' ? '<span class="status green">APP</span>' : '<span class="status blue">WEB</span>'}</td>
+    <td class="mono">${esc(d.time)}</td><td>${esc(d.by)}</td>
+  </tr>`).join('') : `<tr><td colspan="9" class="empty">暂无返空器具明细，待基地物流在 APP 装车录入</td></tr>`;
+  switchScreen('p2');
+}
+function gotoTask(){
+  const t = TASKS.find(x => x.code === currentCode); if (!t || !t.taskId) return;
+  toast(`模拟跳转 PRD-TM-004 运输任务详情：${t.taskId}`, 'info');
+}
+function switchScreen(k){
+  $$('section[id^="screen-"]').forEach(x => x.classList.add('hidden'));
+  $('#screen-' + k).classList.remove('hidden');
+  $$('.ptab').forEach(t => t.classList.toggle('active', t.dataset.k === k));
+}
+$$('.ptab').forEach(t => t.addEventListener('click', () => {
+  const k = t.dataset.k;
+  if (k === 'p2') { openDetail(currentCode || TASKS[0].code); return; }
+  switchScreen(k);
+}));
+$$('.mask').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.add('hidden'); }));
+renderList();
+</script>
+
+<script>
+/* ===== 侧栏导航：折叠 + 跳转（演示导航，非业务功能） ===== */
+(function(){
+  var REL={"PRD-MD-002-承运商主数据-原型.html":"../合作伙伴/PRD-MD-002-承运商主数据-原型.html","PRD-MD-004-供应商主数据-原型.html":"../合作伙伴/PRD-MD-004-供应商主数据-原型.html","PRD-MD-007-地址主数据-原型.html":"../地点与设施/PRD-MD-007-地址主数据-原型.html","PRD-MD-010-区域主数据-原型.html":"../地点与设施/PRD-MD-010-区域主数据-原型.html","PRD-MD-013-工厂主数据-原型.html":"../地点与设施/PRD-MD-013-工厂主数据-原型.html","PRD-MD-003-物料主数据-原型.html":"PRD-MD-003-物料主数据-原型.html","PRD-MD-009-物料供应商地址映射-原型.html":"PRD-MD-009-物料供应商地址映射-原型.html","PRD-MD-012-包装物料关系-原型.html":"PRD-MD-012-包装物料关系-原型.html","PRD-MD-014-托盘主数据-原型.html":"PRD-MD-014-托盘主数据-原型.html","PRD-MD-015-器具主数据-原型.html":"PRD-MD-015-器具主数据-原型.html","PRD-OM-006-单据类型-原型.html":"../../02-订单管理OMS/基础资料/PRD-OM-006-单据类型-原型.html","PRD-OM-003-订单流程配置-原型.html":"../../02-订单管理OMS/策略管理/PRD-OM-003-订单流程配置-原型.html","PRD-OM-004-合单规则-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-004-合单规则-原型（二期）.html","PRD-OM-005-合单监控-原型（二期）.html":"../../02-订单管理OMS/策略管理/PRD-OM-005-合单监控-原型（二期）.html","PRD-OM-001-零部件订单-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-001-零部件订单-原型.html","PRD-OM-007-订单池-原型.html":"../../02-订单管理OMS/订单中心/PRD-OM-007-订单池-原型.html","PRD-OM-008-订单全链路监控-原型（二期）.html":"../../02-订单管理OMS/订单中心/PRD-OM-008-订单全链路监控-原型（二期）.html","PRD-APP-001-司机端登录-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html","PRD-APP-002-司机端工作台-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html","PRD-APP-003-司机端运输任务-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html","PRD-APP-005-司机端入厂预约-原型.html":"../../03-运输管理TMS/TMS-APP/PRD-APP-005-司机端入厂预约-原型.html","PRD-TM-006-回单管理-原型.html":"../../03-运输管理TMS/交付回单/PRD-TM-006-回单管理-原型.html","PRD-TM-013-箱标签追溯-原型（二期）.html":"../../03-运输管理TMS/交付回单/PRD-TM-013-箱标签追溯-原型（二期）.html","PRD-TM-014-预约工作台-原型.html":"../../03-运输管理TMS/入厂协同/PRD-TM-014-预约工作台-原型.html","PRD-TM-015-承运商分配规则-原型.html":"../../03-运输管理TMS/策略管理/PRD-TM-015-承运商分配规则-原型.html","PRD-TM-022-定时任务管理-原型.html":"../../03-运输管理TMS/策略管理/PRD-TM-022-定时任务管理-原型.html","PRD-TM-007-系统参数配置-原型.html":"../../03-运输管理TMS/系统设置/PRD-TM-007-系统参数配置-原型.html","PRD-TM-002-运输计划-原型.html":"../../03-运输管理TMS/计划管理/PRD-TM-002-运输计划-原型.html","PRD-TM-021-运输需求池-原型.html":"../../03-运输管理TMS/计划管理/PRD-TM-021-运输需求池-原型.html","PRD-TM-001-运力池管理-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-001-运力池管理-原型.html","PRD-TM-003-配载管理-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-003-配载管理-原型.html","PRD-TM-004-运输任务-原型.html":"../../03-运输管理TMS/调度执行/PRD-TM-004-运输任务-原型.html","PRD-TM-023-器具返空任务-原型.html":"PRD-TM-023-器具返空任务-原型.html","PRD-TM-016-运输异常池-原型.html":"../../03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html","PRD-TM-008-司机主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-008-司机主数据-原型.html","PRD-TM-009-车辆主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-009-车辆主数据-原型.html","PRD-TM-010-路线主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-010-路线主数据-原型.html","PRD-TM-011-月台日历-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-011-月台日历-原型.html","PRD-TM-012-车队主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-012-车队主数据-原型.html","PRD-TM-017-月台主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-017-月台主数据-原型.html","PRD-TM-018-道口主数据-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-018-道口主数据-原型.html","PRD-TM-019-路段库-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-019-路段库-原型.html","PRD-TM-020-供应商组-原型.html":"../../03-运输管理TMS/运输基础资料/PRD-TM-020-供应商组-原型.html","PRD-BM-001-计费规则配置-原型.html":"../../04-结算管理BMS/PRD-BM-001-计费规则配置-原型.html","PRD-BM-002-结算单-原型.html":"../../04-结算管理BMS/PRD-BM-002-结算单-原型.html"};
+  window.navTo=function(f){
+    if(window.parent&&window.parent!==window){
+      try{ if(typeof window.parent.navFromProto==='function'){window.parent.navFromProto(f);return;} }catch(e){}
+      try{ window.parent.postMessage({otwbNav:f},'*'); return; }catch(e){}
+    }
+    if(REL[f]) location.href=REL[f];
+  };
+  document.querySelectorAll('.sb-mod,.sb-group').forEach(function(h){
+    h.addEventListener('click',function(){
+      var body=h.nextElementSibling; if(!body) return;
+      var willCollapse=!body.classList.contains('collapsed');
+      body.classList.toggle('collapsed',willCollapse);
+      h.classList.toggle('open',!willCollapse);
+    });
+  });
+})();
+</script>
+</body>
+</html>

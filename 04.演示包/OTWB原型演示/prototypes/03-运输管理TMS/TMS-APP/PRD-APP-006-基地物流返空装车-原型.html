@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD-APP-006 基地物流返空装车 · 高保真交互原型</title>
+<style>
+  :root{
+    --bg:#EEF0EE;--phone:#F7F8F7;--card:#fff;--ink:#0A0E0A;--sub:#3B3E3B;--muted:#9D9F9D;
+    --line:#E6E6E5;--line-soft:#F8F7F7;--brand:#009100;--brand-dark:#007400;--brand-weak:#E9FAEB;--brand-edge:#B7E0B9;
+    --red:#B91919;--red-weak:#F8E8E8;--yellow:#C8A12B;--yellow-weak:#FAF6EA;--blue:#2261DD;--blue-weak:#E9EEF9;
+    --orange:#B26B00;--orange-weak:#FFF4E5;--shadow:0 8px 24px rgba(10,14,10,.14);
+    --radius:10px;--radius-sm:6px;--radius-pill:999px;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--sub);font-size:14px;line-height:1.5;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 12px 40px}
+  button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+  .demo-bar{width:100%;max-width:420px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 auto 12px}
+  @media(max-width:520px){.demo-bar .btn{padding:6px 8px;font-size:12px}}
+  .demo-title{font-size:16px;font-weight:600;color:var(--ink)}
+  .demo-sub{font-size:12px;color:var(--muted)}
+  .demo-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:var(--radius-sm);padding:7px 12px;font-size:13px;color:var(--sub)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+  .btn.sm{padding:5px 10px;font-size:12px}
+  .phone{width:375px;height:812px;background:var(--phone);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .navbar{height:50px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 12px;gap:8px;flex:none}
+  .nav-back{border:0;background:none;font-size:24px;line-height:1;color:var(--sub);width:28px}
+  .nav-title{font-size:16px;font-weight:600;color:var(--ink)}
+  .nav-sub{font-size:11px;color:var(--muted)}
+  .content{flex:1;overflow:auto;padding:12px 12px 84px}
+  .hidden{display:none!important}
+  .muted{color:var(--muted)}.mono{font-family:"SF Mono",Consolas,monospace;font-size:12px}
+  .tag{display:inline-flex;align-items:center;height:21px;padding:0 8px;border-radius:var(--radius-pill);font-size:11px;white-space:nowrap}
+  .tag.green{background:var(--brand-weak);color:var(--brand-dark);border:1px solid var(--brand-edge)}
+  .tag.gray{background:#F1F1F1;color:#666;border:1px solid var(--line)}
+  .tag.red{background:var(--red-weak);color:var(--red);border:1px solid #E7BDBD}
+  .tag.yellow{background:var(--yellow-weak);color:#8A6E14;border:1px solid #E7DBB2}
+  .tag.blue{background:var(--blue-weak);color:var(--blue);border:1px solid #BFD0F0}
+  .tag.orange{background:var(--orange-weak);color:var(--orange);border:1px solid #F0D4AE}
+  .summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  .sum{background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 6px;text-align:center}
+  .sum .n{font-size:20px;font-weight:600;color:var(--ink)}
+  .sum .l{font-size:11px;color:var(--muted)}
+  .grp{display:flex;align-items:center;justify-content:space-between;padding:14px 2px 8px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  .grp h3{font-size:14px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:6px}
+  .grp .cnt{font-size:12px;color:var(--muted)}
+  .grp .req{font-size:10.5px;color:#8A6E14;background:var(--yellow-weak);border:1px solid #E7DBB2;border-radius:999px;padding:1px 7px}
+  .appt.req{border-color:#E7BDBD;background:#FFFBFA}
+  .appt{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+  .appt:active{background:var(--line-soft)}
+  .appt-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .appt-slot{font-weight:600;color:var(--ink);font-family:"SF Mono",Consolas,monospace;font-size:13px}
+  .appt-factory{font-size:15px;font-weight:600;color:var(--ink);margin:3px 0}
+  .appt-meta{font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+  .appt-arrive{font-size:12px;color:var(--sub);margin-top:6px;padding-top:6px;border-top:1px dashed #EFEFEF}
+  .empty{background:#fff;border:1px dashed var(--line);border-radius:var(--radius);padding:36px 12px;text-align:center;color:var(--muted);font-size:13px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+  .card-t{padding:10px 12px;font-weight:600;color:var(--ink);font-size:13px;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;gap:6px}
+  .card-b{padding:10px 12px}
+  .kv{display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed #F0F0F0;font-size:13px}
+  .kv:last-child{border-bottom:0}
+  .kv .k{width:86px;flex:none;color:var(--muted);font-size:12px}
+  .kv .v{color:var(--ink);min-width:0;word-break:break-all}
+  .hero{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+  .hero h3{font-size:17px;color:var(--ink);margin:4px 0}
+  .hero .sub{font-size:12px;color:var(--muted)}
+  /* P5 排队详情 */
+  .queue-hero{background:linear-gradient(135deg,#E9FAEB,#F7FBF7);border:1px solid var(--brand-edge);
+    border-radius:var(--radius);padding:18px 14px;text-align:center;margin-bottom:10px}
+  .queue-label{font-size:12px;color:var(--muted)}
+  .queue-no{font-family:"SF Mono",Consolas,monospace;font-size:38px;font-weight:700;color:var(--brand-dark);line-height:1.2;margin:4px 0}
+  .queue-sub{font-size:12px;color:var(--sub);margin-top:4px}
+  .q-progress{display:flex;gap:0;margin:6px 0 2px}
+  .q-step{flex:1;text-align:center;position:relative;font-size:11px;color:var(--muted)}
+  .q-step .q-dot{width:20px;height:20px;border-radius:50%;background:#E6E6E5;color:#fff;font-size:11px;
+    display:grid;place-items:center;margin:0 auto 4px;position:relative;z-index:1}
+  .q-step.done .q-dot{background:var(--brand)}
+  .q-step.cur .q-dot{background:var(--brand);box-shadow:0 0 0 4px var(--brand-weak)}
+  .q-step.cur{color:var(--brand-dark);font-weight:600}
+  .q-step:not(:last-child)::after{content:"";position:absolute;top:9px;left:calc(50% + 13px);right:calc(-50% + 13px);
+    height:1px;background:var(--line)}
+  .guide{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #F0F0F0;font-size:13px}
+  .guide:last-child{border-bottom:0}
+  .guide .ic{width:28px;height:28px;border-radius:6px;background:var(--blue-weak);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+  .guide .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .actbar{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;flex:none}
+  .btn-big{flex:1;height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:600;color:var(--sub)}
+  .btn-big.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn-big:disabled{opacity:.45;cursor:not-allowed}
+  .hint{font-size:12px;color:var(--muted);line-height:1.7}
+  .warn{font-size:12px;color:#8C6D12;background:var(--yellow-weak);border:1px solid #EFE3C2;border-radius:var(--radius-sm);padding:8px 10px;line-height:1.7}
+  .mask{position:absolute;inset:0;background:rgba(10,14,10,.35);display:flex;align-items:flex-end;z-index:20}
+  .sheet{width:100%;background:#fff;border-radius:16px 16px 0 0;padding:12px 14px 18px;max-height:78%;overflow:auto}
+  .sheet-h{display:flex;align-items:center;font-size:16px;font-weight:600;color:var(--ink);margin-bottom:12px}
+  .sheet-h .x{margin-left:auto;border:0;background:none;font-size:20px;color:var(--muted)}
+  .form-row{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+  .form-row label{font-size:12px;color:var(--sub)}
+  .txt{border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 10px;background:#fff;font-size:14px;width:100%}
+  .dlgmask{position:absolute;inset:0;background:rgba(10,14,10,.35);display:flex;align-items:center;justify-content:center;z-index:30;padding:24px}
+  .dlg{width:100%;background:#fff;border-radius:14px;padding:18px;text-align:center}
+  .dlg .ic{width:44px;height:44px;border-radius:50%;background:var(--brand-weak);color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 10px}
+  .dlg h5{font-size:16px;color:var(--ink);margin-bottom:6px}
+  .dlg p{font-size:13px;color:var(--sub);line-height:1.7}
+  .dlg .btns{margin-top:14px}
+  .dlg .btns button{width:100%;height:42px;border-radius:8px;border:0;background:var(--brand);color:#fff;font-size:15px;font-weight:600}
+  .map-card{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .map{position:relative;height:190px;background:#E8F1E8}
+  .map svg{display:block;width:100%;height:100%}
+  .map-info{padding:8px 10px;border-top:1px solid var(--line-soft)}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:rgba(10,14,10,.88);color:#fff;padding:9px 14px;border-radius:8px;font-size:13px;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s}
+  .toast.show{opacity:1}
+
+  /* ===== APP-006 返空装车扩展 ===== */
+  .tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:4px;margin-bottom:10px}
+  .tab{flex:1;height:32px;border:0;background:none;border-radius:var(--radius-sm);font-size:13px;color:var(--sub)}
+  .tab.active{background:var(--brand-weak);color:var(--brand-dark);font-weight:600}
+  .rolebar{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px;margin-bottom:10px;font-size:12px;color:var(--sub)}
+  .rolebar b{color:var(--ink)}
+  .task-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+  .task-card:active{background:var(--line-soft)}
+  .task-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .task-no{font-family:"SF Mono",Consolas,monospace;font-size:13px;font-weight:600;color:var(--ink)}
+  .task-row{font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;margin-top:3px}
+  .task-scan{margin-top:8px;padding-top:8px;border-top:1px dashed #EFEFEF;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--ink)}
+  .task-scan b{font-size:18px;color:var(--brand-dark);font-family:"SF Mono",Consolas,monospace}
+  .hero-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .scan-count{display:flex;align-items:baseline;justify-content:space-between;background:#fff;border:1px solid var(--brand-edge);background:linear-gradient(135deg,#E9FAEB,#F7FBF7);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+  .scan-count .n{font-family:"SF Mono",Consolas,monospace;font-size:32px;font-weight:700;color:var(--brand-dark);line-height:1}
+  .scan-count .l{font-size:12px;color:var(--sub)}
+  .scan-actions{display:flex;gap:8px;margin-bottom:10px}
+  .scan-btn{flex:2;height:46px;border:0;border-radius:var(--radius);background:var(--brand);color:#fff;font-size:16px;font-weight:600}
+  .scan-btn.sub{flex:1;background:#fff;border:1px solid var(--line);color:var(--sub);font-size:14px}
+  .scan-btn:disabled{opacity:.45}
+  .sum-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #F0F0F0;font-size:13px}
+  .sum-row:last-child{border-bottom:0}
+  .sum-row .nm{flex:1;min-width:0;color:var(--ink)}
+  .sum-row .cnt{font-family:"SF Mono",Consolas,monospace;font-weight:600;color:var(--brand-dark)}
+  .detail-item{padding:9px 0;border-bottom:1px dashed #F0F0F0}
+  .detail-item:last-child{border-bottom:0}
+  .detail-item .l1{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink)}
+  .detail-item .l2{font-size:11.5px;color:var(--muted);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
+  .lock-warn{font-size:12.5px;color:#8C6D12;background:var(--yellow-weak);border:1px solid #EFE3C2;border-radius:var(--radius-sm);padding:9px 10px;line-height:1.7;margin-bottom:10px}
+  .dlg.err .ic{background:var(--red-weak);color:var(--red)}
+  .detail-item.void{opacity:.55}
+  .detail-item.void .l1 b{text-decoration:line-through}
+  .revoke-btn{border:0;background:none;color:var(--red);font-size:12px;padding:0 2px;margin-left:8px}
+  .revoke-btn:hover{text-decoration:underline}
+  .dlg .btns.row{display:flex;gap:8px}
+  .dlg .btns.row button{flex:1;margin:0}
+  .dlg .btns.row button.ghost{background:#fff;color:var(--sub);border:1px solid var(--line)}
+  .ro-field{border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 10px;background:var(--line-soft);color:var(--ink);font-size:14px;min-height:36px;display:flex;align-items:center}
+  .submit-btn{width:100%;height:44px;border:0;border-radius:var(--radius);background:var(--brand);color:#fff;font-size:15px;font-weight:600;margin-top:2px}
+  .qty-wrap{display:flex;align-items:center;gap:8px}
+  .qty-wrap .txt{flex:1}
+  .qty-unit{font-size:13px;color:var(--muted);flex:none}
+  .qty-badge{font-family:"SF Mono",Consolas,monospace;font-weight:700;color:var(--brand-dark);font-size:15px}
+  .confirm-load-btn{width:100%;height:42px;border:1px solid var(--brand);border-radius:var(--radius);background:#fff;color:var(--brand-dark);font-size:15px;font-weight:600;margin-top:8px}
+  .p2-content{padding-bottom:150px}
+  .p2-fixed{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:8px 12px 12px;z-index:15}
+  .fixed-count{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;font-size:13px;color:var(--sub)}
+  .fixed-count b{font-family:"SF Mono",Consolas,monospace;font-size:22px;font-weight:700;color:var(--brand-dark)}
+  .fixed-count .st{margin-left:auto;font-size:12px;color:var(--muted)}
+  .fixed-btns{display:flex;gap:8px}
+  .fixed-btn{flex:1;height:42px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:600;color:var(--sub)}
+  .fixed-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .p2-tabs{display:flex;gap:0;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:4px;margin-bottom:10px}
+  .p2-tab{flex:1;height:32px;border:0;background:none;border-radius:var(--radius-sm);font-size:13px;color:var(--sub)}
+  .p2-tab.active{background:var(--brand-weak);color:var(--brand-dark);font-weight:600}
+</style>
+</head>
+<body>
+<div class="demo-bar">
+  <div>
+    <div class="demo-title">PRD-APP-006 基地物流返空装车 · 高保真交互原型</div>
+    <div class="demo-sub">V1.12 · 复用司机端 APP · 系统账号（基地物流角色）· 赵敏 · 所属工厂：金东一厂（F-001）</div>
+  </div>
+  <div class="demo-actions">
+    <button class="btn" onclick="goWorkbench()">返回工作台</button>
+    <button class="btn" onclick="resetDemo()">重置演示数据</button>
+  </div>
+</div>
+
+<div class="phone">
+  <div class="navbar">
+    <button class="nav-back" id="nav-back" onclick="back()">‹</button>
+    <div>
+      <div class="nav-title" id="nav-title">返空装车</div>
+      <div class="nav-sub" id="nav-sub">金东一厂 · 基地物流 赵敏</div>
+    </div>
+  </div>
+
+  <!-- P1 返空装车任务列表 -->
+  <div class="content" id="screen-p1">
+    <div class="rolebar">
+      <span class="tag green">基地物流</span>
+      <span>当前工厂：<b>金东一厂（F-001）</b></span>
+      <span class="muted" style="margin-left:auto">仅显示本工厂任务</span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-st="待装车" onclick="switchTab('待装车')">待装车</button>
+      <button class="tab" data-st="已装车" onclick="switchTab('已装车')">已装车</button>
+    </div>
+    <div id="list"></div>
+    <div class="hint" style="margin-top:10px">提示：返空任务由取货任务下发给司机时自动生成（PRD-TM-023）；基地物流在工厂装车时选择供应商、器具并手工输入数量后提交，提交后生成返空器具明细；录入完成后点击【确认装车】，状态变为「已装车」并锁定明细，同时生成司机端返空确认待办（PRD-APP-003 P4 独立页）并推送 APP 消息；司机在 PRD-APP-003 独立页「返空装车确认」确认接收后→「运输中」，关联取货任务全部取货停靠点完成提货后→「已送达」；未确认装车的随取货任务完成自动关闭（0 件亦自动关闭；运输中/已送达/已关闭/已取消任务不在列表展示，V1.8）。</div>
+    <div class="warn" style="margin-top:10px;line-height:1.8"><b>演示数据（演示基准时间 2026-12-17 07:40）：</b><br>
+      · 待装车：FK-20261217-0002（取货任务 TT-20261217-0002，多供应商 S-30001/S-30002/S-30004，供应商可下拉选择；已录 0 件）；FK-20261217-0003（取货任务 TT-20261217-0003，单供应商 S-30001，默认直接显示供应商）；<br>
+      · 已装车：FK-20261217-0001（取货任务 TT-20261217-0001，已确认装车并锁定，待司机确认；已录 6 件：S-30001 蓝色周转箱A型 ×4、S-30002 围板箱 ×2）；<br>
+      · 演示联动：在任一待装车任务录入明细后点击【确认装车】→ 写入本地演示数据，打开 PRD-APP-002 运输执行页「返空任务」分组（或消息【去返空确认页】/直接 `?task=…&view=return` 打开 PRD-APP-003）可见独立页 P4「返空装车确认」，点击【确认接收】后状态→运输中，APP-002 运输执行页返空确认行移出；打开 PRD-APP-002 消息页签可见「返空装车待确认」消息；<br>
+      · 运输中/已送达/已关闭/已取消任务不在列表展示（V1.8）；<br>· 待装车任务可提交明细、撤销（直接删除）明细，录入完成后点击【确认装车】锁定明细，锁定后不可再修改。</div>
+  </div>
+
+  <!-- P2 返空装车录入 -->
+  <div class="content p2-content hidden" id="screen-p2">
+    <div class="hero" id="p2-hero"></div>
+    <div id="p2-lock"></div>
+    <div class="p2-tabs" id="p2-tabs">
+      <button class="p2-tab active" data-tab="entry" onclick="switchP2Tab('entry')">装车录入</button>
+      <button class="p2-tab" data-tab="details" onclick="switchP2Tab('details')">返空器具明细（<span id="tab-detail-cnt">0</span>）</button>
+    </div>
+    <div id="p2-tab-entry">
+      <div class="card" id="p2-form-card">
+        <div class="card-t">装车登记</div>
+        <div class="card-b">
+          <div class="form-row">
+            <label>供应商</label>
+            <div id="p2-sup-wrap"></div>
+            <div class="hint" id="p2-sup-hint"></div>
+          </div>
+          <div class="form-row">
+            <label>器具 <span style="color:var(--red)">*</span></label>
+            <select class="txt" id="f-item" onchange="onItemChange()"></select>
+            <div class="hint" id="p2-item-hint">选择启用器具（引用器具主数据 PRD-MD-015；支持按类型/名称选择）</div>
+          </div>
+          <div class="form-row">
+            <label>数量（件） <span style="color:var(--red)">*</span></label>
+            <div class="qty-wrap"><input class="txt" id="f-qty" type="number" min="1" step="1" placeholder="请输入返空数量" oninput="markForm()"><span class="qty-unit">件</span></div>
+          </div>
+          <div class="hint" style="margin-top:2px">选择供应商与器具、输入数量后点击底部【提交】生成返空器具明细；录入有误可切换「返空器具明细」页签点【撤销】直接删除；全部录入完成后点击底部【确认装车】，状态变为「已装车」并锁定，此后不可再新增、修改或撤销。</div>
+        </div>
+      </div>
+      <div class="hint">提示：默认显示供应商，多供应商任务在「供应商」处下拉选择；器具从器具主数据启用器具中选择；数量须为正整数。</div>
+    </div>
+    <div id="p2-tab-details" class="hidden">
+      <div class="card">
+        <div class="card-t">返空器具明细 <span class="muted" style="font-weight:400;font-size:11px;margin-left:auto" id="p2-detail-cnt"></span></div>
+        <div class="card-b" id="p2-details"></div>
+      </div>
+      <div class="hint">提示：按提交时间倒序展示；仅状态=待装车且关联取货任务未开始提货时可对明细行【撤销】直接删除；已确认装车后明细锁定不可修改。</div>
+    </div>
+  </div>
+
+  <!-- D3 确认装车确认框 -->
+  <div class="dlgmask hidden" id="dlg-confirm">
+    <div class="dlg">
+      <div class="ic">✓</div>
+      <h5>确认装车</h5>
+      <p id="confirm-msg"></p>
+      <div class="btns row">
+        <button class="ghost" onclick="closeModal('dlg-confirm')">取消</button>
+        <button onclick="confirmLoading()">确认装车</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- D2 撤销确认框 -->
+  <div class="dlgmask hidden" id="dlg-revoke">
+    <div class="dlg">
+      <div class="ic" style="background:var(--red-weak);color:var(--red)">!</div>
+      <h5>撤销明细</h5>
+      <p id="revoke-msg"></p>
+      <div class="btns row">
+        <button class="ghost" onclick="closeModal('dlg-revoke')">取消</button>
+        <button onclick="confirmRevoke()">确认撤销</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- D1 校验提示框 -->
+  <div class="dlgmask hidden" id="dlg-err">
+    <div class="dlg err">
+      <div class="ic">!</div>
+      <h5 id="err-title">无法提交</h5>
+      <p id="err-msg"></p>
+      <div class="btns"><button onclick="closeModal('dlg-err')">知道了</button></div>
+    </div>
+  </div>
+
+  <!-- P2 底部固定块：已录入件数 + 操作按钮 -->
+  <div class="p2-fixed hidden" id="p2-fixed">
+    <div class="fixed-count"><span>已录入返空器具</span><span><b id="p2-cnt">0</b> 件</span><span class="st" id="p2-state"></span></div>
+    <div class="fixed-btns" id="p2-fixed-btns">
+      <button class="fixed-btn" id="btn-submit" onclick="submitEntry()">提 交</button>
+      <button class="fixed-btn primary" id="btn-confirm" onclick="askConfirmLoad()">确认装车</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+let toastTimer = null;
+function toast(msg){
+  const el = $('#toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+function openModal(id){ $('#'+id).classList.remove('hidden'); }
+function closeModal(id){ $('#'+id).classList.add('hidden'); }
+
+const NOW = '2026-12-17 07:40:00';
+const MY_FACTORY = 'F-001';
+const FACTORIES = { 'F-001':'金东一厂', 'F-002':'金东二厂' };
+const SUPPLIERS = {
+  'S-30001':{ name:'上海联创汽车零部件有限公司', short:'联创' },
+  'S-30002':{ name:'苏州安亭精密制造有限公司', short:'安亭精密' },
+  'S-30003':{ name:'金东包装材料有限公司', short:'金东包装' },
+  'S-30004':{ name:'嘉定模具科技有限公司', short:'嘉定模具' }
+};
+const ITEMS = {
+  'G-30001':{ name:'蓝色周转箱A型', type:'周转箱', sup:'S-30001', enabled:true },
+  'G-30002':{ name:'蓝色周转箱B型', type:'周转箱', sup:'S-30001', enabled:true },
+  'G-30003':{ name:'围板箱 1200×1000', type:'围板箱', sup:'S-30002', enabled:true },
+  'G-30004':{ name:'塑料托盘 1210', type:'托盘', sup:'S-30003', enabled:false },
+  'G-30005':{ name:'金属料架 M-01', type:'料架', sup:'S-30004', enabled:true }
+};
+function mkDetail(sup, code, qty, time, by){
+  const it = ITEMS[code];
+  return { supCode:sup, supName:SUPPLIERS[sup].name, code, name:it.name, type:it.type, qty, time, by, status:'有效' };
+}
+function seed(){
+  return [
+    { code:'FK-20261217-0003', status:'待装车', factory:'F-001', taskId:'TT-20261217-0003', carrier:'宏图物流', plate:'沪AD12345', driver:'张建国', planPickup:'2026-12-17 09:00',
+      suppliers:['S-30001'], details:[], defaultSup:'S-30001' },
+    { code:'FK-20261217-0002', status:'待装车', factory:'F-001', taskId:'TT-20261217-0002', carrier:'宏图物流', plate:'沪AD12345', driver:'张建国', planPickup:'2026-12-17 09:30',
+      suppliers:['S-30001','S-30002','S-30004'], details:[], defaultSup:'S-30001' },
+    { code:'FK-20261217-0001', status:'已装车', factory:'F-001', taskId:'TT-20261217-0001', carrier:'宏图物流', plate:'沪AD12345', driver:'张建国', planPickup:'2026-12-17 08:00', confirmAt:'2026-12-17 07:40:00',
+      suppliers:['S-30001','S-30002'], defaultSup:'S-30001',
+      details:[ mkDetail('S-30001','G-30001',4,'2026-12-17 07:20:15','基地物流 · 赵敏'), mkDetail('S-30002','G-30003',2,'2026-12-17 07:32:10','基地物流 · 赵敏') ] },
+    { code:'FK-20261216-0005', status:'已关闭', factory:'F-001', taskId:'TT-20261216-0011', carrier:'宏图物流', plate:'沪AD12345', driver:'张建国', planPickup:'2026-12-16 18:30',
+      suppliers:['S-30001'], defaultSup:'S-30001', details:[], closedAt:'2026-12-16 21:45:00' },
+    { code:'FK-20261216-0003', status:'已关闭', factory:'F-002', taskId:'TT-20261216-0005', carrier:'申通汽运', plate:'沪B·88888', driver:'陈志强', planPickup:'2026-12-16 14:00',
+      suppliers:['S-30004'], defaultSup:'S-30004', details:[ mkDetail('S-30004','G-30005',1,'2026-12-16 13:25:01','基地物流 · 钱勇') ] },
+    { code:'FK-20261216-0004', status:'已取消', factory:'F-001', taskId:'TT-20261216-0009', carrier:'安亭物流', plate:'沪A·12345', driver:'王建国', planPickup:'2026-12-16 16:00',
+      suppliers:['S-30001'], defaultSup:'S-30001', details:[] }
+  ];
+}
+let TASKS = seed();
+const RET_KEY = 'TMS_RETURN_V1';
+const MSG_KEY = 'TMS_MSG_V1';
+function readReturnStore(){ try{ return JSON.parse(localStorage.getItem(RET_KEY) || '{}') || {}; }catch(e){ return {}; } }
+function writeReturnStore(m){ try{ localStorage.setItem(RET_KEY, JSON.stringify(m)); }catch(e){} }
+function pushDriverMsg(msg){ try{ const l = JSON.parse(localStorage.getItem(MSG_KEY) || '[]') || []; l.unshift(msg); localStorage.setItem(MSG_KEY, JSON.stringify(l)); }catch(e){} }
+function applyReturnStore(){
+  const m = readReturnStore();
+  TASKS.forEach(t => {
+    const r = m[t.taskId]; if (!r) return;
+    if (r.code && r.code !== t.code) return;
+    if (r.status) t.status = r.status;
+    if (r.confirmAt) t.confirmAt = r.confirmAt;
+    if (r.driverConfirmBy) t.driverConfirmBy = r.driverConfirmBy;
+    if (r.driverConfirmAt) t.driverConfirmAt = r.driverConfirmAt;
+    if (r.deliveredAt) t.deliveredAt = r.deliveredAt;
+    if (r.driverUnconfirmed) t.driverUnconfirmed = true;
+  });
+}
+applyReturnStore();
+let tabStatus = '待装车';
+let currentCode = null;
+let sel = { sup:'', item:'' };
+let submitSeq = 0;
+let p2Tab = 'entry';
+
+function isLocked(t){ return t.status !== '待装车' || !!t.lockedByDepart; }
+function lockReason(t){
+  if (t.status === '已取消') return '返空任务已取消，不可录入';
+  if (t.status === '已关闭') return '返空任务已关闭，不可录入';
+  if (t.status === '已装车') return '已确认装车，待司机确认，不可修改';
+  if (t.status === '运输中' || t.status === '已送达') return '已确认装车，不可修改';
+  if (t.lockedByDepart) return '取货任务已开始提货，不可继续录入';
+  return '';
+}
+function statusTag(st){
+  const map = { '待装车':'gray', '已装车':'blue', '运输中':'orange', '已送达':'green', '已关闭':'green', '已取消':'red' };
+  return `<span class="tag ${map[st] || 'gray'}">${esc(st)}</span>`;
+}
+function totalQty(t){ return t.details.reduce((s, d) => s + Number(d.qty || 0), 0); }
+function scopedTasks(){ return TASKS.filter(t => t.factory === MY_FACTORY && (t.status === '待装车' || t.status === '已装车')); }
+function renderTabs(){
+  $$('#tabs .tab').forEach(b => {
+    const st = b.dataset.st;
+    const cnt = scopedTasks().filter(t => t.status === st).length;
+    b.textContent = `${st}（${cnt}）`;
+    b.classList.toggle('active', st === tabStatus);
+  });
+}
+function switchTab(st){ tabStatus = st; renderList(); }
+function renderList(){
+  const list = scopedTasks().filter(t => t.status === tabStatus);
+  $('#list').innerHTML = list.map(t => `
+    <div class="task-card" onclick="openTask('${esc(t.code)}')">
+      <div class="task-top">${statusTag(t.status)}<span class="task-no">${esc(t.code)}</span></div>
+      <div class="task-row"><span>取货任务 ${esc(t.taskId)}</span></div>
+      <div class="task-row"><span>${esc(t.carrier)} · ${esc(t.plate)} · ${esc(t.driver)}</span></div>
+      <div class="task-row"><span>计划提货 ${esc(t.planPickup)}</span><span>取货工厂 ${esc(FACTORIES[t.factory]||t.factory)}</span></div>
+      <div class="task-row"><span>供应商 ${t.suppliers.map(s => esc(SUPPLIERS[s].short)).join('、')}</span></div>
+      <div class="task-scan"><span>已录入返空器具</span><span><b>${totalQty(t)}</b> 件</span></div>
+    </div>`).join('') || `<div class="empty">暂无${esc(tabStatus)}的返空装车任务</div>`;
+  renderTabs();
+}
+function showScreen(k){
+  $$('.content').forEach(x => x.classList.add('hidden'));
+  $('#screen-' + k).classList.remove('hidden');
+  if (k === 'p2') $('#p2-fixed').classList.remove('hidden');
+  else $('#p2-fixed').classList.add('hidden');
+}
+function goWorkbench(){
+  window.location.href = 'PRD-APP-002-司机端工作台-原型.html';
+}
+function back(){
+  if (!$('#screen-p2').classList.contains('hidden')) { showScreen('p1'); $('#nav-title').textContent='返空装车'; renderList(); return; }
+  goWorkbench();
+}
+function current(){ return TASKS.find(t => t.code === currentCode); }
+function openTask(code){
+  const t = TASKS.find(x => x.code === code); if (!t) return;
+  currentCode = code;
+  sel = { sup: t.defaultSup || t.suppliers[0], item: '' };
+  p2Tab = (t.status === '待装车' && !t.lockedByDepart) ? 'entry' : 'details';
+  showScreen('p2');
+  $('#nav-title').textContent = '返空装车';
+  renderDetail();
+}
+function switchP2Tab(tab){
+  const t = current(); if (!t) return;
+  if (tab === 'entry' && isLocked(t)) { toast(lockReason(t)); return; }
+  p2Tab = tab;
+  applyP2Tab();
+}
+function applyP2Tab(){
+  const t = current();
+  const locked = t ? isLocked(t) : false;
+  $('#p2-tab-entry').classList.toggle('hidden', p2Tab !== 'entry');
+  $('#p2-tab-details').classList.toggle('hidden', p2Tab !== 'details');
+  $$('.p2-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === p2Tab));
+  $('#p2-tabs').style.display = locked ? 'none' : '';
+  $('#p2-fixed-btns').style.display = locked ? 'none' : '';
+  $('#btn-submit').style.display = (!locked && p2Tab === 'entry') ? '' : 'none';
+}
+function initForm(){
+  const t = current(); if (!t) return;
+  const locked = isLocked(t);
+  $('#p2-form-card').style.display = locked ? 'none' : '';
+  if (locked) return;
+  // supplier control
+  const wrap = $('#p2-sup-wrap');
+  if (t.suppliers.length === 1) {
+    const s = t.suppliers[0];
+    wrap.innerHTML = `<div class="ro-field"><span class="mono">${esc(s)}</span>&nbsp;${esc(SUPPLIERS[s].name)}</div>`;
+    $('#p2-sup-hint').textContent = '本任务仅 1 家供应商，默认显示；无需选择。';
+    sel.sup = s;
+  } else {
+    wrap.innerHTML = `<select class="txt" id="f-sup" onchange="onSupChange()">` + t.suppliers.map(s =>
+      `<option value="${esc(s)}" ${s === sel.sup ? 'selected' : ''}>${esc(s)} ${esc(SUPPLIERS[s].name)}</option>`).join('') + `</select>`;
+    $('#p2-sup-hint').textContent = `本任务共 ${t.suppliers.length} 家供应商，请下拉选择本次返空对应的供应商。`;
+  }
+  fillItems();
+  $('#f-qty').value = sel.qty || '';
+}
+function fillItems(){
+  const t = current(); if (!t) return;
+  const list = Object.keys(ITEMS).filter(c => ITEMS[c].enabled);
+  $('#f-item').innerHTML = `<option value="">请选择器具</option>` + list.map(c =>
+    `<option value="${esc(c)}" ${c === sel.item ? 'selected' : ''}>${esc(c)} ${esc(ITEMS[c].name)}（${esc(ITEMS[c].type)}）</option>`).join('');
+  $('#p2-item-hint').textContent = '选择启用器具（引用器具主数据 PRD-MD-015；停用器具不展示）；供应商仅用于本次返空器具归属汇总。';
+}
+function onSupChange(){
+  sel.sup = $('#f-sup').value;
+  sel.item = ''; $('#f-qty').value = '';
+  fillItems();
+}
+function onItemChange(){ sel.item = $('#f-item').value; markForm(); }
+function markForm(){ sel.qty = $('#f-qty').value; }
+function showErr(msg){ $('#err-msg').textContent = msg; openModal('dlg-err'); }
+function submitEntry(){
+  const t = current(); if (!t) return;
+  if (isLocked(t)) { showErr(lockReason(t)); return; }
+  const sup = t.suppliers.length === 1 ? t.suppliers[0] : (($('#f-sup') && $('#f-sup').value) || '');
+  if (!sup) { showErr('请选择供应商'); return; }
+  const code = $('#f-item').value;
+  if (!code) { showErr('请选择器具'); return; }
+  const it = ITEMS[code];
+  if (!it || !it.enabled) { showErr('器具已停用或不存在，不可选择'); return; }
+  const rawQty = $('#f-qty').value.trim();
+  if (!rawQty) { showErr('请输入数量'); return; }
+  if (!/^[1-9]\d*$/.test(rawQty) || Number(rawQty) > 9999) { showErr('数量须为正整数（1~9999）'); return; }
+  const qty = Number(rawQty);
+  submitSeq++;
+  const mm = String(40 + submitSeq).padStart(2, '0');
+  t.details.push({ supCode: sup, supName: SUPPLIERS[sup].name, code, name: it.name, type: it.type, qty,
+    time: `2026-12-17 07:${mm}:00`, by: '基地物流 · 赵敏', status:'有效' });
+  sel.item = ''; $('#f-qty').value = ''; sel.qty = '';
+  renderDetail();
+  toast(`提交成功：${SUPPLIERS[sup].short} · ${it.name} × ${qty} 件`);
+}
+function renderDetail(){
+  const t = current(); if (!t) return;
+  const locked = isLocked(t);
+  $('#p2-hero').innerHTML = `
+    <div class="hero-top">${statusTag(t.status)}<span class="task-no">${esc(t.code)}</span></div>
+    <div class="kv"><div class="k">承运商 / 车牌</div><div class="v">${esc(t.carrier)} · ${esc(t.plate)} · ${esc(t.driver)}</div></div>`;
+  $('#p2-lock').innerHTML = locked ? `<div class="lock-warn">${esc(lockReason(t))}${t.confirmAt ? '（确认装车时间 '+esc(t.confirmAt)+'）' : ''}${t.driverConfirmAt ? '（司机确认：'+esc(t.driverConfirmBy||'')+' '+esc(t.driverConfirmAt)+'）' : ''}${t.deliveredAt ? '（送达时间 '+esc(t.deliveredAt)+'）' : ''}${t.closedAt ? '（关闭时间 '+esc(t.closedAt)+'）' : ''}${totalQty(t) === 0 && t.status === '已关闭' ? '；本任务 0 件，随取货任务完成自动关闭（R-TM198）' : ''}</div>` : '';
+  $('#p2-cnt').textContent = totalQty(t);
+  $('#p2-state').innerHTML = t.status === '已装车' ? '已确认装车 · 待司机确认' : t.status === '运输中' ? '司机已确认 · 运输中' : t.status === '已送达' ? '已送达' : locked ? '只读查看' : (t.details.length ? '装车中' : '尚未录入');
+  $('#tab-detail-cnt').textContent = t.details.length;
+  if (locked) p2Tab = 'details';
+  initForm();
+  applyP2Tab();
+  $('#p2-detail-cnt').textContent = t.details.length ? `共 ${t.details.length} 条 · 合计 ${totalQty(t)} 件 · 按提交时间倒序` : '';
+  const canRevoke = t.status === '待装车' && !t.lockedByDepart;
+  const ds = t.details.map((d, i) => ({ d, i })).reverse();
+  $('#p2-details').innerHTML = ds.length ? ds.map(({ d, i }) => `
+    <div class="detail-item">
+      <div class="l1"><span class="mono">${esc(d.code)}</span><b style="font-weight:600">${esc(d.name)}</b><span class="qty-badge" style="margin-left:auto">× ${d.qty} 件</span>${canRevoke ? `<button class="revoke-btn" onclick="askRevoke(${i})">撤销</button>` : ''}</div>
+      <div class="l2"><span>${esc(d.supCode)} ${esc(d.supName)}</span><span>提交：${esc(d.time)}</span><span>${esc(d.by)}</span></div>
+    </div>`).join('') : `<div class="hint">暂无返空器具明细，请在上方选择供应商、器具并输入数量后点击【提交】</div>`;
+}
+let revokeIdx = null;
+function askRevoke(i){
+  const t = current(); if (!t) return;
+  const d = t.details[i]; if (!d) return;
+  if (isLocked(t)) { showErr(lockReason(t)); return; }
+  revokeIdx = i;
+  $('#revoke-msg').innerHTML = `确认撤销并直接删除以下返空器具明细？删除后不可恢复，需重新选择录入。<br><b>${esc(d.supName)}</b> · ${esc(d.code)} ${esc(d.name)} × ${d.qty} 件`;
+  openModal('dlg-revoke');
+}
+function confirmRevoke(){
+  const t = current(); if (!t || revokeIdx === null) return;
+  if (isLocked(t)) { closeModal('dlg-revoke'); showErr(lockReason(t)); return; }
+  t.details.splice(revokeIdx, 1);
+  closeModal('dlg-revoke'); revokeIdx = null;
+  renderDetail();
+  toast('已撤销并删除该条明细');
+}
+function askConfirmLoad(){
+  const t = current(); if (!t) return;
+  if (isLocked(t)) { showErr(t.status === '已装车' ? '已确认装车，不可修改' : lockReason(t)); return; }
+  if (!t.details.length) { showErr('请先录入返空器具明细后再确认装车'); return; }
+  $('#confirm-msg').innerHTML = `确认装车后将锁定 <b>${t.details.length}</b> 条明细（合计 <b>${totalQty(t)}</b> 件），并推送司机确认接收；此后不可再新增、修改或撤销。<br>确认装车？`;
+  openModal('dlg-confirm');
+}
+function confirmLoading(){
+  const t = current(); if (!t) return;
+  if (isLocked(t)) { closeModal('dlg-confirm'); showErr(lockReason(t)); return; }
+  if (!t.details.length) { closeModal('dlg-confirm'); showErr('请先录入返空器具明细后再确认装车'); return; }
+  t.status = '已装车';
+  t.confirmAt = '2026-12-17 08:05:00';
+  const m = readReturnStore();
+  m[t.taskId] = {
+    code: t.code, taskId: t.taskId, status: t.status, confirmAt: t.confirmAt,
+    qty: totalQty(t),
+    details: t.details.map(d => ({ supCode:d.supCode, supName:d.supName, code:d.code, name:d.name, type:d.type, qty:d.qty, time:d.time, by:d.by })),
+    driverConfirmBy: '', driverConfirmAt: '', deliveredAt: '', driverUnconfirmed: false
+  };
+  writeReturnStore(m);
+  pushDriverMsg({
+    type:'返空装车待确认', title:'返空装车待确认 '+t.code,
+    body:'取货任务 '+t.taskId+' 已确认装车（返空器具 '+totalQty(t)+' 件），请打开返空装车确认页确认接收空器具。',
+    time:'刚刚', read:false, taskId:t.taskId
+  });
+  closeModal('dlg-confirm');
+  renderDetail();
+  toast('已确认装车，返空器具明细已锁定，已推送司机确认');
+}
+function resetDemo(){
+  try{ localStorage.removeItem(RET_KEY); localStorage.removeItem(MSG_KEY); }catch(e){}
+  TASKS = seed(); tabStatus = '待装车'; currentCode = null; sel = { sup:'', item:'' }; submitSeq = 0; p2Tab = 'entry';
+  showScreen('p1'); $('#nav-title').textContent = '返空装车';
+  renderList(); toast('演示数据已重置');
+}
+window.addEventListener('focus', function(){
+  applyReturnStore();
+  if (!$('#screen-p1').classList.contains('hidden')) renderList();
+  else if (current()) renderDetail();
+});
+renderList();
+</script>
+</body>
+</html>

@@ -862,7 +862,7 @@ function openDetail(id){
     </div>
     <div class="card-h" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line-soft)">关联运输计划</div>
     <div style="overflow:auto">
-      <table><thead><tr><th>运输计划号</th><th>主单OMS订单号</th><th>计划状态</th><th>计划提货时间</th><th>计划到货时间</th><th>本次任务配载件数</th></tr></thead>
+      <table><thead><tr><th>运输计划号</th><th>主单OMS订单号</th><th>计划状态</th><th>计划提货时间</th><th>要求到货时间</th><th>本次任务配载件数</th></tr></thead>
       <tbody>${r.plans.map(p=>`<tr>
         <td><a class="link mono" href="javascript:void(0)" onclick="toast('演示：跳转运输计划 ${esc(p.id)}')">${esc(p.id)}</a></td>
         <td class="mono">${esc(p.oms)}</td><td>${statusTag(p.status)}</td>

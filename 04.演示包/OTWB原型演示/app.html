@@ -246,7 +246,7 @@ const DATA = {
   "package": {
     "name": "OTWB 业务中台 · 原型演示",
     "version": "V1.7",
-    "built": "2026-12-17"
+    "built": "2026-12-18"
   },
   "modules": [
     {
@@ -367,6 +367,18 @@ const DATA = {
       "file": "PRD-MD-014-托盘主数据-原型.html",
       "path": "01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据-原型.html",
       "doc": "01-基础资料MDM/货物与包装/PRD-MD-014-托盘主数据.md"
+    },
+    {
+      "id": "PRD-MD-015",
+      "name": "器具主数据",
+      "module": "MDM",
+      "group": "货物与包装",
+      "desc": "",
+      "rules": "",
+      "version": "V1.1",
+      "file": "PRD-MD-015-器具主数据-原型.html",
+      "path": "01-基础资料MDM/货物与包装/PRD-MD-015-器具主数据-原型.html",
+      "doc": "01-基础资料MDM/货物与包装/PRD-MD-015-器具主数据.md"
     },
     {
       "id": "PRD-MD-007",
@@ -495,7 +507,7 @@ const DATA = {
       "group": "计划管理",
       "desc": "一期自送/循环取货-专车/循环取货-拼车（分段自动拆段为二期预留）；计划头＋段＋停靠点；每段独立任务/承运商、段间交接；路线匹配与人工变更、部分配载、配载明细；箱标签快照、按标签号反查与追溯、导出",
       "rules": "R-TM11~22、45~46、78~83、106~107",
-      "version": "V1.45",
+      "version": "V1.58",
       "file": "PRD-TM-002-运输计划-原型.html",
       "path": "03-运输管理TMS/计划管理/PRD-TM-002-运输计划-原型.html",
       "doc": "03-运输管理TMS/计划管理/PRD-TM-002-运输计划.md"
@@ -531,7 +543,7 @@ const DATA = {
       "group": "调度执行",
       "desc": "按计划段配载；一单一车（OMS 订单整单同车，一车可装多订单）；循环取货-专车/拼车多停靠点装货；分段换车/换承运商交接（分段二期预留）；单订单超载阻断、混装与危险品校验、继续配载与取消回退",
       "rules": "R-TM23~32、88",
-      "version": "V1.34",
+      "version": "V1.44",
       "file": "PRD-TM-003-配载管理-原型.html",
       "path": "03-运输管理TMS/调度执行/PRD-TM-003-配载管理-原型.html",
       "doc": "03-运输管理TMS/调度执行/PRD-TM-003-配载管理.md"
@@ -543,10 +555,22 @@ const DATA = {
       "group": "调度执行",
       "desc": "任务按计划段生成；循环取货-专车/拼车多停靠点、逐点提货；段间交接；四页签详情；提货/签收/回单/结案；更换司机/车辆/收货地址；箱标签继承与按停靠点归属、状态回写与追溯；司机定位记录（提货/送达各一条，打卡复用）；GPS 轨迹与回放",
       "rules": "R-TM33~44、86~87、108~109、116~117",
-      "version": "V1.42",
+      "version": "V1.63",
       "file": "PRD-TM-004-运输任务-原型.html",
       "path": "03-运输管理TMS/调度执行/PRD-TM-004-运输任务-原型.html",
       "doc": "03-运输管理TMS/调度执行/PRD-TM-004-运输任务.md"
+    },
+    {
+      "id": "PRD-TM-023",
+      "name": "器具返空任务",
+      "module": "TMS",
+      "group": "调度执行",
+      "desc": "",
+      "rules": "",
+      "version": "V1.12",
+      "file": "PRD-TM-023-器具返空任务-原型.html",
+      "path": "03-运输管理TMS/调度执行/PRD-TM-023-器具返空任务-原型.html",
+      "doc": "03-运输管理TMS/调度执行/PRD-TM-023-器具返空任务.md"
     },
     {
       "id": "PRD-TM-006",
@@ -555,7 +579,7 @@ const DATA = {
       "group": "交付回单",
       "desc": "回单凭证管理：回单上传/补传/审核、签收状态与关联单据、附件与里程明细、箱标签核对与异常归属、超期未回单提醒",
       "rules": "R-TM55~65、110~111",
-      "version": "V1.15",
+      "version": "V1.16",
       "file": "PRD-TM-006-回单管理-原型.html",
       "path": "03-运输管理TMS/交付回单/PRD-TM-006-回单管理-原型.html",
       "doc": "03-运输管理TMS/交付回单/PRD-TM-006-回单管理.md"
@@ -603,7 +627,7 @@ const DATA = {
       "group": "运营监控",
       "desc": "TMS 统一异常记录与闭环：承运商/路线未匹配、自动配载失败（拆段组单失败/段间交接差异/部分段取消为二期预留）；异常列表、详情、跳转处理、重试、忽略、自动闭环与导出",
       "rules": "R-TM140~R-TM147",
-      "version": "V1.12",
+      "version": "V1.14",
       "file": "PRD-TM-016-运输异常池-原型.html",
       "path": "03-运输管理TMS/运营监控/PRD-TM-016-运输异常池-原型.html",
       "doc": "03-运输管理TMS/运营监控/PRD-TM-016-运输异常池.md"
@@ -651,7 +675,7 @@ const DATA = {
       "group": "运输基础资料",
       "desc": "按收货工厂＋月份维护月度作息（一厂一月一张启用日历）：当月逐日维护日期类型与班次，历史月份只读；按日期输出可预约时间窗口（无当月日历兜底 7×24）供入厂协同引用，含窗口预览",
       "rules": "R-TM89~96",
-      "version": "V1.2",
+      "version": "V1.3",
       "file": "PRD-TM-011-月台日历-原型.html",
       "path": "03-运输管理TMS/运输基础资料/PRD-TM-011-月台日历-原型.html",
       "doc": "03-运输管理TMS/运输基础资料/PRD-TM-011-月台日历.md"
@@ -735,7 +759,7 @@ const DATA = {
       "group": "策略管理",
       "desc": "",
       "rules": "",
-      "version": "V1.1",
+      "version": "V1.2",
       "file": "PRD-TM-022-定时任务管理-原型.html",
       "path": "03-运输管理TMS/策略管理/PRD-TM-022-定时任务管理-原型.html",
       "doc": "03-运输管理TMS/策略管理/PRD-TM-022-定时任务管理.md"
@@ -747,7 +771,7 @@ const DATA = {
       "group": "入厂协同",
       "desc": "入厂预约创建与管理：月台日历窗口、行=月台/列=时段的容量看板（容量=月台启用道口数）、超容放行、改约/取消、到场排队与叫号、实际道口扫码绑定/释放、PC 释放与任务结束兜底、紧急道口切换、司机端预约/排队/扫码",
       "rules": "R-TM119~R-TM128、R-TM148~R-TM154",
-      "version": "V1.23",
+      "version": "V1.26",
       "file": "PRD-TM-014-预约工作台-原型.html",
       "path": "03-运输管理TMS/入厂协同/PRD-TM-014-预约工作台-原型.html",
       "doc": "03-运输管理TMS/入厂协同/PRD-TM-014-预约工作台.md"
@@ -759,7 +783,7 @@ const DATA = {
       "group": "系统设置",
       "desc": "TMS 全局参数中心：路线匹配、计划重试、自动拆段（策略/段数/交接缓冲）、循环取货组单、运力池刷新、在途跟踪参数统一维护",
       "rules": "R-TM66~77",
-      "version": "V1.19",
+      "version": "V1.22",
       "file": "PRD-TM-007-系统参数配置-原型.html",
       "path": "03-运输管理TMS/系统设置/PRD-TM-007-系统参数配置-原型.html",
       "doc": "03-运输管理TMS/系统设置/PRD-TM-007-系统参数配置.md"
@@ -795,7 +819,7 @@ const DATA = {
       "group": "TMS-APP",
       "desc": "账号密码/短信验证码双登录、首次强制改密、协议确认",
       "rules": "R-APP01~R-APP10",
-      "version": "V1.3",
+      "version": "V1.4",
       "file": "PRD-APP-001-司机端登录-原型.html",
       "path": "03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录-原型.html",
       "doc": "03-运输管理TMS/TMS-APP/PRD-APP-001-司机端登录.md"
@@ -807,7 +831,7 @@ const DATA = {
       "group": "TMS-APP",
       "desc": "登录后底部导航：预约（待入厂/排队中、需预约未预约）、执行（执行中/未执行）、消息、我的；执行页待接单任务行内接单；入厂预约与执行分离，预约卡片直达 APP-005 打卡/排队/预约",
       "rules": "R-APP11~R-APP21、R-APP35、R-APP53",
-      "version": "V1.26",
+      "version": "V1.34",
       "file": "PRD-APP-002-司机端工作台-原型.html",
       "path": "03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台-原型.html",
       "doc": "03-运输管理TMS/TMS-APP/PRD-APP-002-司机端工作台.md"
@@ -819,7 +843,7 @@ const DATA = {
       "group": "TMS-APP",
       "desc": "任务详情与执行动作：自送/循环取货任务详情；取货点逐点提货（扫码双重校验+装车照片）；送达记录送达人/时间；需预约未预约时阻断送达并提示到工作台预约页；提货/送达上报定位与司机定位记录",
       "rules": "R-APP22~R-APP34、R-APP41、R-APP51",
-      "version": "V1.34.1",
+      "version": "V1.51",
       "file": "PRD-APP-003-司机端运输任务-原型.html",
       "path": "03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务-原型.html",
       "doc": "03-运输管理TMS/TMS-APP/PRD-APP-003-司机端运输任务.md"
@@ -835,6 +859,18 @@ const DATA = {
       "file": "PRD-APP-005-司机端入厂预约-原型.html",
       "path": "03-运输管理TMS/TMS-APP/PRD-APP-005-司机端入厂预约-原型.html",
       "doc": "03-运输管理TMS/TMS-APP/PRD-APP-005-司机端入厂预约.md"
+    },
+    {
+      "id": "PRD-APP-006",
+      "name": "基地物流返空装车",
+      "module": "APP",
+      "group": "TMS-APP",
+      "desc": "",
+      "rules": "",
+      "version": "V1.13",
+      "file": "PRD-APP-006-基地物流返空装车-原型.html",
+      "path": "03-运输管理TMS/TMS-APP/PRD-APP-006-基地物流返空装车-原型.html",
+      "doc": "03-运输管理TMS/TMS-APP/PRD-APP-006-基地物流返空装车.md"
     }
   ]
 };

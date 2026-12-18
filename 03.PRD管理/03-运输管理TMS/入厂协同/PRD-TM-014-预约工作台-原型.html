@@ -169,6 +169,7 @@
       <div class="page-sub">一车一次入厂作业 · 可预约时间取月台日历 · 容量取月台启用道口数</div>
       <div class="toolbar">
         <button class="btn primary" id="btn-new" onclick="openForm()">新建预约</button>
+        <button class="btn" onclick="openException()">例外放行</button>
         <button class="btn" onclick="openExport()">导出</button>
       </div>
     </div>
@@ -374,6 +375,20 @@
       <div class="form-row" style="margin-top:10px"><label><span class="req">*</span>超容原因</label><textarea class="txt" id="d4-reason" maxlength="200" placeholder="必填，≤200 字；留痕"></textarea></div>
     </div>
     <div class="modal-f"><button class="btn" onclick="closeModal('dlg-over')">取消</button><button class="btn primary" onclick="doOverbook()">确认放行</button></div>
+  </div>
+</div>
+
+<!-- D13 例外放行 -->
+<div class="mask hidden" id="dlg-exc">
+  <div class="modal" style="width:460px">
+    <div class="modal-h">例外放行 <span class="dlg-tag">D13 · R-TM205</span><button class="modal-x" onclick="closeModal('dlg-exc')">✕</button></div>
+    <div class="modal-b">
+      <div class="form-row"><label><span class="req">*</span>运输任务号</label><input class="txt" id="d13-task" placeholder="需入厂预约且当前无有效预约的运输任务号"></div>
+      <div class="form-row"><label><span class="req">*</span>放行原因</label><textarea class="txt" id="d13-reason" maxlength="200" placeholder="必填，≤200 字；留痕"></textarea></div>
+      <div class="form-row"><label>备注</label><input class="txt" id="d13-note" maxlength="200" placeholder="选填"></div>
+      <div class="hint">例外放行用于需入厂预约但当前无有效预约的任务；确认后记录放行人/时间并留痕，司机端送达前置按 有效预约或例外放行 执行（PRD-APP-003 R-APP51）；Web 端运输任务送达确认不校验预约（PRD-TM-004 V1.47）。</div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeModal('dlg-exc')">取消</button><button class="btn primary" onclick="doException()">确认放行</button></div>
   </div>
 </div>
 
@@ -646,7 +661,7 @@ let QSTATE={};
 let QORDER=null;
 let qOrderId=null;
 function qGroupOf(a){return a.factory+'|'+a.dock+'|'+a.date;}
-/* 要求到货时间：取关联运输任务的计划到货时间（PRD-TM-002 R-TM15 经任务带出）；演示按任务映射，无任务/未维护展示— */
+/* 要求到货时间：取关联运输任务的要求到货时间（PRD-TM-002 R-TM15 经任务带出）；演示按任务映射，无任务/未维护展示— */
 const REQ_ARRIVE={'TT-20261129-0005':'2026-12-01 13:20','TT-20261129-0008':'2026-12-01 12:40','TT-20261129-0012':'2026-12-01 13:10','TT-20261129-0015':'2026-12-01 10:40','TT-20261129-0016':'2026-12-01 11:20','TT-20261129-0002':'2026-12-01 12:20','TT-20261129-0018':'2026-12-01 11:10'};
 function reqArriveOf(a){
   const v=(a.tasks||[]).map(t=>REQ_ARRIVE[t]).filter(Boolean);
@@ -1217,6 +1232,14 @@ function doComplete(){
   a.logs.push({type:'完成',before:'已到场',after:'已完成',reason:$('#d3-remark').value.trim(),by:'王调度',at:fmtNow()});
   closeModal('dlg-complete');renderAll();if(!$('#screen-p3').classList.contains('hidden'))openDetail(a.id);
   toast('预约已完成','ok');
+}
+function openException(){$('#d13-task').value='';$('#d13-reason').value='';$('#d13-note').value='';openModal('dlg-exc');}
+function doException(){
+  const tid=$('#d13-task').value.trim(),r=$('#d13-reason').value.trim();
+  if(!tid){toast('请填写运输任务号','err');return;}
+  if(!r){toast('请填写放行原因','err');return;}
+  closeModal('dlg-exc');
+  toast('已对运输任务 '+tid+' 例外放行（原因：'+r+'），放行人/时间已留痕','ok');
 }
 function openExport(){openModal('dlg-export');}
 function doExport(){closeModal('dlg-export');toast('已加入导出队列，完成后在下载中心获取','ok');}
