@@ -139,6 +139,11 @@
   .dtab:hover{color:var(--brand)}
   .dtab.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
   .dtab .cnt{font-size:11.5px;color:var(--muted);font-weight:400}
+  .subtabs{display:flex;gap:2px;flex-wrap:wrap;align-items:center}
+  .subtab{height:34px;padding:0 12px;border:0;background:none;color:var(--sub);font-size:13px;border-bottom:2px solid transparent;display:inline-flex;align-items:center;gap:4px}
+  .subtab:hover{color:var(--brand)}
+  .subtab.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  .subtab .cnt{font-size:11px;color:var(--muted);font-weight:400}
   /* 时间线 */
   .timeline{position:relative;padding-left:26px}
   .timeline::before{content:'';position:absolute;left:8px;top:8px;bottom:8px;width:2px;background:var(--line)}
@@ -186,7 +191,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-004 运输任务 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 运输管理-运输执行 · V1.41（草稿） · 异常上报（含更换车辆/司机，写入异常池） · 异常记录页签 · 回单状态（WMS 回传） · 停靠点到达反推与超时预警 · 提货照片查看 · 送达仅记录送达人/时间（回单由 WMS 回传） · 任务里程（路段累计，不依赖 GPS） · 途经打卡点已废止（V1.41 随 PRD-TM-010 V3.8） · 司机接单 · 循环取货多停靠点 · 箱标签继承与追溯 · 司机定位记录 · 模拟数据</div>
+    <div class="pb-sub">运输管理 TMS · 运输管理-运输执行 · V1.58（草稿） · 异常上报（含更换车辆/司机，写入异常池） · 异常记录页签 · 回单状态（WMS 回传） · 停靠点到达反推与超时预警 · 提货照片查看 · 送达仅记录送达人/时间（回单由 WMS 回传） · 途经打卡点已废止（V1.41 随 PRD-TM-010 V3.8） · 司机接单 · 循环取货多停靠点 · 箱标签继承与追溯 · 司机定位记录 · 模拟数据</div>
   </div>
   <div class="ptabs">
     <div class="role-sw" id="role-sw">
@@ -226,7 +231,7 @@
           <div class="fitem"><div class="flabel">超时</div>
             <select class="sel" id="q-overdue"><option value="">全部</option><option>已超时</option><option>预计超时</option><option>正常</option></select></div>
           <div class="fitem"><div class="flabel">回单状态</div>
-            <select class="sel" id="q-pod"><option value="">全部</option><option>未开始</option><option>待回传</option><option>已回传</option><option>回传异常</option><option>超期</option></select></div>
+            <select class="sel" id="q-pod"><option value="">全部</option><option>未回单</option><option>待回传</option><option>已回传</option><option>回传异常</option><option>超期</option></select></div>
           <div class="fitem"><div class="flabel">配载时间</div><input class="txt" id="q-at" placeholder="如 2026-11-27"></div>
           <div class="fitem"><div class="flabel">箱标签号</div><input class="txt" id="q-label" placeholder="扫码/输入，精确匹配"></div>
           <div class="fitem"><div class="flabel">异常上报</div>
@@ -249,9 +254,9 @@
       <div class="card-b" style="padding:0;overflow:auto">
         <table class="list-table">
           <thead><tr>
-            <th>运输任务号 / 计划数</th><th>任务状态</th><th>超时</th><th>回单状态</th><th style="min-width:115px">承运商 / 车牌号</th><th>司机</th>
-            <th style="min-width:175px">发货/收货地址</th><th style="min-width:105px">任务量</th><th style="min-width:115px">容积利用率</th>
-            <th style="min-width:130px">计划提货 / 计划到货时间</th><th style="min-width:120px">最新定位</th>
+            <th>运输任务号 / 计划数</th><th>任务状态</th><th>是否异常</th><th>超时</th><th>回单状态</th><th>承运商</th><th>车牌号</th><th>司机</th>
+            <th style="min-width:175px">发货/收货地址</th><th style="min-width:115px">容积利用率</th>
+            <th style="min-width:130px">计划提货 / 要求到货时间</th>
             <th style="min-width:100px">配载时间</th><th style="min-width:265px">操作</th>
           </tr></thead>
           <tbody id="list-body"></tbody>
@@ -276,14 +281,12 @@
     <div class="dtabs">
       <button class="dtab active" id="dt-info" onclick="showDetailTab('info')">任务信息</button>
       <button class="dtab" id="dt-nodes" onclick="showDetailTab('nodes')">流转节点 <span class="cnt" id="cnt-nodes"></span></button>
-      <button class="dtab" id="dt-cargo" onclick="showDetailTab('cargo')">运输信息 <span class="cnt" id="cnt-cargo"></span></button>
       <button class="dtab" id="dt-gps" onclick="showDetailTab('gps')">GPS 追踪</button>
       <button class="dtab" id="dt-exc" onclick="showDetailTab('exc')">异常记录 <span class="cnt" id="cnt-exc"></span></button>
     </div>
 
     <div id="pane-info"></div>
     <div id="pane-nodes" class="hidden"></div>
-    <div id="pane-cargo" class="hidden"></div>
     <div id="pane-gps" class="hidden"></div>
     <div id="pane-exc" class="hidden"></div>
   </section>
@@ -328,8 +331,8 @@
       </div>
       <div id="d3-new"></div>
       <div class="grid2" style="margin-top:12px">
-        <div class="form-row"><label>计划到货时间开始</label><input class="txt" id="d3-ts" type="datetime-local"></div>
-        <div class="form-row"><label>计划到货时间结束</label><input class="txt" id="d3-te" type="datetime-local"></div>
+        <div class="form-row"><label>要求到货时间开始</label><input class="txt" id="d3-ts" type="datetime-local"></div>
+        <div class="form-row"><label>要求到货时间结束</label><input class="txt" id="d3-te" type="datetime-local"></div>
       </div>
       <div class="checks" id="d3-checks"></div>
       <div class="form-row" style="margin-top:12px"><label><span class="req">*</span>更换原因</label>
@@ -490,6 +493,18 @@
   </div>
 </div>
 
+<div class="mask hidden" id="dlg-d13">
+  <div class="modal" style="width:460px">
+    <div class="modal-h">异常处理 <span class="dlg-tag">D13</span><button class="modal-x" onclick="closeModal('dlg-d13')">✕</button></div>
+    <div class="modal-b">
+      <div class="kv"><div class="k">异常编号</div><div class="v mono" id="d13-no">—</div></div>
+      <div class="kv" style="margin-bottom:10px"><div class="k">异常原因</div><div class="v" id="d13-old">—</div></div>
+      <div class="form-row"><label><span class="req">*</span>处理原因</label><textarea class="txt" id="d13-reason" maxlength="200" placeholder="必填，最多 200 字；处理完成后回写「是否异常=已处理」"></textarea></div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="closeModal('dlg-d13')">取消</button><button class="btn primary" onclick="doExcHandle()">确认处理</button></div>
+  </div>
+</div>
+
 <div class="toast" id="toast-box"></div>
 <script>
 /* ================= 基础工具 ================= */
@@ -580,7 +595,7 @@ let TASKS=[
   at:'2026-11-27 09:12',by:USER_CARRIER,remark:'仪表台优先装车',
   gpsLast:'2026-11-28 09:12',gpsLoc:'安亭零部件园 3 号门内停车场',
   counts:{drv:0,veh:0,dest:0},destOrig:'',
-  cargo:[{plan:'TP-20261127-0003',line:1,oms:'OMS-20261127-0105',omsLine:10,mat:'MAT-30212',matName:'座椅滑轨总成',danger:false,pkg:'金属托盘',qty:60,pallet:'PLT-001',palletQty:3,vol:18,wt:1800}],
+  cargo:[{plan:'TP-20261127-0003',line:1,oms:'OMS-20261127-0105',omsLine:10,extOrder:'EXT-20261127-0105',extLine:10,mat:'MAT-30212',matName:'座椅滑轨总成',danger:false,pkg:'金属托盘',qty:60,pallet:'PLT-001',palletQty:3,vol:18,wt:1800}],
   nodes:[{type:'任务生成',name:'任务生成',time:'2026-11-27 09:12',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'配载确认生成运输任务'}]},
 
  {id:'TT-20261127-0002',status:'待提货',plate:'沪AD67890',driver:'韩磊',
@@ -590,7 +605,7 @@ let TASKS=[
   at:'2026-11-27 10:26',by:'韩磊（宏图物流）',remark:'座椅骨架优先装车',
   gpsLast:'2026-11-27 22:10',gpsLoc:'嘉定区园区路与曹安公路交叉口',
   counts:{drv:0,veh:0,dest:0},destOrig:'',
-  cargo:[{plan:'TP-20261127-0008',line:1,oms:'OMS-20261127-0120',omsLine:10,mat:'MAT-30610',matName:'座椅骨架总成',danger:false,pkg:'金属料架',qty:80,pallet:'PLT-001',palletQty:4,vol:24,wt:2000}],
+  cargo:[{plan:'TP-20261127-0008',line:1,oms:'OMS-20261127-0120',omsLine:10,extOrder:'EXT-20261127-0120',extLine:10,mat:'MAT-30610',matName:'座椅骨架总成',danger:false,pkg:'金属料架',qty:80,pallet:'PLT-001',palletQty:4,vol:24,wt:2000}],
   nodes:[{type:'任务生成',name:'任务生成',time:'2026-11-27 10:26',loc:'—',src:'系统事件',by:'韩磊（宏图物流）',remark:'配载确认生成运输任务'}]},
 
  {id:'TT-20261127-0004',status:'待提货',plate:'沪AD89012',driver:'钱浩',
@@ -601,8 +616,8 @@ let TASKS=[
   gpsLast:'2026-11-28 09:58',gpsLoc:'安亭零部件园 1 号门',
   counts:{drv:0,veh:0,dest:0},destOrig:'',
   cargo:[
-   {plan:'TP-20261127-0009',line:1,oms:'OMS-20261127-0121',omsLine:10,mat:'MAT-30701',matName:'仪表台总成',danger:false,pkg:'专用料架',qty:60,pallet:'PLT-001',palletQty:3,vol:12,wt:1800},
-   {plan:'TP-20261126-0005',line:1,oms:'OMS-20261125-0031',omsLine:10,mat:'MAT-30301',matName:'排气管总成',danger:false,pkg:'金属料架',qty:40,pallet:'PLT-001',palletQty:2,vol:12,wt:1600}],
+   {plan:'TP-20261127-0009',line:1,oms:'OMS-20261127-0121',omsLine:10,extOrder:'EXT-20261127-0121',extLine:10,mat:'MAT-30701',matName:'仪表台总成',danger:false,pkg:'专用料架',qty:60,pallet:'PLT-001',palletQty:3,vol:12,wt:1800},
+   {plan:'TP-20261126-0005',line:1,oms:'OMS-20261125-0031',omsLine:10,extOrder:'EXT-20261125-0031',extLine:10,mat:'MAT-30301',matName:'排气管总成',danger:false,pkg:'金属料架',qty:40,pallet:'PLT-001',palletQty:2,vol:12,wt:1600}],
   nodes:[{type:'任务生成',name:'任务生成',time:'2026-11-27 11:41',loc:'—',src:'系统事件',by:'钱浩（宏图物流）',remark:'配载确认生成运输任务（一车两计划）'}]},
 
  {id:'TT-20261128-0012',status:'待接单',plate:'沪AD45678',driver:'赵天宇',
@@ -612,7 +627,7 @@ let TASKS=[
   at:'2026-11-28 09:05',by:USER_CARRIER,remark:'等待司机接单',
   gpsLast:'',gpsLoc:'',
   counts:{drv:0,veh:0,dest:0},destOrig:'',
-  cargo:[{plan:'TP-20261127-0015',line:1,oms:'OMS-20261127-0130',omsLine:10,mat:'MAT-30501',matName:'前副车架总成',danger:false,pkg:'金属料架',qty:50,pallet:'PLT-001',palletQty:3,vol:15,wt:2200}],
+  cargo:[{plan:'TP-20261127-0015',line:1,oms:'OMS-20261127-0130',omsLine:10,extOrder:'EXT-20261127-0130',extLine:10,mat:'MAT-30501',matName:'前副车架总成',danger:false,pkg:'金属料架',qty:50,pallet:'PLT-001',palletQty:3,vol:15,wt:2200}],
   nodes:[{type:'任务生成',name:'任务生成',time:'2026-11-28 09:05',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'配载确认生成运输任务，等待执行司机接单'}]},
 
  {id:'TT-20261128-0014',status:'待接单',plate:'沪AH12345',driver:'何俊',
@@ -622,7 +637,7 @@ let TASKS=[
   at:'2026-11-28 09:40',by:USER_CARRIER,remark:'等待司机接单',
   gpsLast:'',gpsLoc:'',
   counts:{drv:0,veh:0,dest:0},destOrig:'',
-  cargo:[{plan:'TP-20261127-0016',line:1,oms:'OMS-20261127-0131',omsLine:10,mat:'MAT-30610',matName:'座椅骨架总成',danger:false,pkg:'金属料架',qty:45,pallet:'PLT-001',palletQty:3,vol:14,wt:1900}],
+  cargo:[{plan:'TP-20261127-0016',line:1,oms:'OMS-20261127-0131',omsLine:10,extOrder:'EXT-20261127-0131',extLine:10,mat:'MAT-30610',matName:'座椅骨架总成',danger:false,pkg:'金属料架',qty:45,pallet:'PLT-001',palletQty:3,vol:14,wt:1900}],
   nodes:[{type:'任务生成',name:'任务生成',time:'2026-11-28 09:40',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'配载确认生成运输任务，等待执行司机接单'}]},
 
  {id:'TT-20261126-0011',status:'待提货',plate:'沪AE11111',driver:'吴刚',
@@ -632,7 +647,7 @@ let TASKS=[
   at:'2026-11-26 15:40',by:USER_CARRIER,remark:'后桥总成专车',
   gpsLast:'',gpsLoc:'',
   counts:{drv:0,veh:0,dest:0},destOrig:'',
-  cargo:[{plan:'TP-20261127-0012',line:1,oms:'OMS-20261127-0124',omsLine:10,mat:'MAT-32011',matName:'后桥总成',danger:false,pkg:'钢制托架',qty:40,pallet:'PLT-001',palletQty:2,vol:16,wt:8000}],
+  cargo:[{plan:'TP-20261127-0012',line:1,oms:'OMS-20261127-0124',omsLine:10,extOrder:'EXT-20261127-0124',extLine:10,mat:'MAT-32011',matName:'后桥总成',danger:false,pkg:'钢制托架',qty:40,pallet:'PLT-001',palletQty:2,vol:16,wt:8000}],
   nodes:[{type:'任务生成',name:'任务生成',time:'2026-11-26 15:40',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'配载确认生成运输任务；车辆未绑定 GPS 设备'}]},
 
  {id:'TT-20261125-0008',status:'运输中',plate:'沪AF22222',driver:'郑晓峰',
@@ -643,7 +658,7 @@ let TASKS=[
   pickup:'2026-11-25 08:12',
   gpsLast:'2026-11-28 10:26',gpsLoc:'G4211 宁马高速 K186 附近',
   counts:{drv:0,veh:0,dest:0},destOrig:'',highway:'G4211 宁马高速',
-  cargo:[{plan:'TP-20261125-0006',line:1,oms:'OMS-20261124-0021',omsLine:10,mat:'MAT-30441',matName:'后视镜支架',danger:false,pkg:'纸箱',qty:80,pallet:'PLT-001',palletQty:4,vol:16,wt:1120}],
+  cargo:[{plan:'TP-20261125-0006',line:1,oms:'OMS-20261124-0021',omsLine:10,extOrder:'EXT-20261124-0021',extLine:10,mat:'MAT-30441',matName:'后视镜支架',danger:false,pkg:'纸箱',qty:80,pallet:'PLT-001',palletQty:4,vol:16,wt:1120}],
   nodes:[
    {type:'任务生成',name:'任务生成',time:'2026-11-25 06:50',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'配载确认生成运输任务'},
    {type:'到达提货点',name:'到达提货点-上海·安亭零部件园',time:'2026-11-25 07:58',loc:'上海市嘉定区安亭镇园区路 88 号',src:'GPS识别',by:'—',remark:'GPS 进入提货点电子围栏（围栏距离 300m）'},
@@ -657,7 +672,7 @@ let TASKS=[
   pickup:'2026-11-26 09:15',
   gpsLast:'2026-11-28 10:21',gpsLoc:'G60 沪昆高速 K412 附近',
   counts:{drv:0,veh:0,dest:1},destOrig:'合肥·智造基地一工厂',destChanged:true,highway:'G60 沪昆高速',
-  cargo:[{plan:'TP-20261126-0013',line:1,oms:'OMS-20261126-0131',omsLine:10,mat:'MAT-31050',matName:'顶棚内衬',danger:false,pkg:'专用料架',qty:40,pallet:'PLT-001',palletQty:2,vol:16,wt:800}],
+  cargo:[{plan:'TP-20261126-0013',line:1,oms:'OMS-20261126-0131',omsLine:10,extOrder:'EXT-20261126-0131',extLine:10,mat:'MAT-31050',matName:'顶棚内衬',danger:false,pkg:'专用料架',qty:40,pallet:'PLT-001',palletQty:2,vol:16,wt:800}],
   nodes:[
    {type:'任务生成',name:'任务生成',time:'2026-11-26 07:20',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'配载确认生成运输任务'},
    {type:'到达提货点',name:'到达提货点-杭州湾·宁波华翔工厂',time:'2026-11-26 08:56',loc:'浙江省宁波市杭州湾新区华翔路 1 号',src:'GPS识别',by:'—',remark:'GPS 进入提货点电子围栏'},
@@ -674,7 +689,7 @@ let TASKS=[
   pod:[{name:'回单_合肥一厂_20261124.pdf',by:'蒋涛（宏图物流）',at:'2026-11-24 16:12'}],
   gpsLast:'2026-11-24 16:12',gpsLoc:'合肥·智造基地一工厂 2 号月台',
   counts:{drv:0,veh:0,dest:0},destOrig:'',highway:'G42 沪蓉高速',
-  cargo:[{plan:'TP-20261124-0014',line:1,oms:'OMS-20261123-0090',omsLine:10,mat:'MAT-31110',matName:'座椅调角器',danger:false,pkg:'周转箱',qty:100,pallet:'PLT-001',palletQty:5,vol:10,wt:1200}],
+  cargo:[{plan:'TP-20261124-0014',line:1,oms:'OMS-20261123-0090',omsLine:10,extOrder:'EXT-20261123-0090',extLine:10,mat:'MAT-31110',matName:'座椅调角器',danger:false,pkg:'周转箱',qty:100,pallet:'PLT-001',palletQty:5,vol:10,wt:1200}],
   nodes:[
    {type:'任务生成',name:'任务生成',time:'2026-11-24 05:40',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'配载确认生成运输任务'},
    {type:'到达提货点',name:'到达提货点-上海·安亭零部件园',time:'2026-11-24 06:22',loc:'上海市嘉定区安亭镇园区路 88 号',src:'GPS识别',by:'—',remark:''},
@@ -693,8 +708,8 @@ let TASKS=[
   pod:[],gpsLast:'2026-11-26 17:20',gpsLoc:'合肥·智造基地一工厂',
   counts:{drv:0,veh:0,dest:0},destOrig:'',highway:'G42 沪蓉高速',
   cargo:[
-   {plan:'TP-20261126-0010',line:1,oms:'OMS-20261126-0040',omsLine:10,mat:'MAT-31022',matName:'锂电池模组',danger:true,dangerCls:'第9类杂项危险物质',pkg:'专用危包箱',qty:20,pallet:'PLT-001',palletQty:1,vol:4,wt:360},
-   {plan:'TP-20261126-0010',line:2,oms:'OMS-20261126-0040',omsLine:20,mat:'MAT-30045',matName:'车门内衬板',danger:false,pkg:'塑料围板箱',qty:40,pallet:'PLT-001',palletQty:2,vol:8,wt:640}],
+   {plan:'TP-20261126-0010',line:1,oms:'OMS-20261126-0040',omsLine:10,extOrder:'EXT-20261126-0040',extLine:10,mat:'MAT-31022',matName:'锂电池模组',danger:true,dangerCls:'第9类杂项危险物质',pkg:'专用危包箱',qty:20,pallet:'PLT-001',palletQty:1,vol:4,wt:360},
+   {plan:'TP-20261126-0010',line:2,oms:'OMS-20261126-0040',omsLine:20,extOrder:'EXT-20261126-0040',extLine:20,mat:'MAT-30045',matName:'车门内衬板',danger:false,pkg:'塑料围板箱',qty:40,pallet:'PLT-001',palletQty:2,vol:8,wt:640}],
   nodes:[
    {type:'任务生成',name:'任务生成',time:'2026-11-26 05:30',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'配载确认生成运输任务；含危险品物料'},
    {type:'到达提货点',name:'到达提货点-上海·安亭零部件园',time:'2026-11-26 06:18',loc:'上海市嘉定区安亭镇园区路 88 号',src:'GPS识别',by:'—',remark:''},
@@ -714,7 +729,7 @@ let TASKS=[
   close:{by:USER_CARRIER,at:'2026-11-24 10:05',remark:'回单齐备，结案'},
   gpsLast:'2026-11-24 09:41',gpsLoc:'合肥·智造基地一工厂',
   counts:{drv:0,veh:0,dest:0},destOrig:'',highway:'G42 沪蓉高速',
-  cargo:[{plan:'TP-20261123-0015',line:1,oms:'OMS-20261122-0075',omsLine:10,mat:'MAT-31220',matName:'保险杠蒙皮',danger:false,pkg:'纸箱',qty:30,pallet:'PLT-001',palletQty:2,vol:9,wt:900}],
+  cargo:[{plan:'TP-20261123-0015',line:1,oms:'OMS-20261122-0075',omsLine:10,extOrder:'EXT-20261122-0075',extLine:10,mat:'MAT-31220',matName:'保险杠蒙皮',danger:false,pkg:'纸箱',qty:30,pallet:'PLT-001',palletQty:2,vol:9,wt:900}],
   nodes:[
    {type:'任务生成',name:'任务生成',time:'2026-11-23 14:20',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'配载确认生成运输任务'},
    {type:'到达提货点',name:'到达提货点-上海·安亭零部件园',time:'2026-11-23 16:25',loc:'上海市嘉定区安亭镇园区路 88 号',src:'GPS识别',by:'—',remark:''},
@@ -732,7 +747,7 @@ let TASKS=[
   gpsLast:'',gpsLoc:'',
   cancel:{reason:'收货工厂临时调整到货时间，改由次日车辆承运',by:USER_CARRIER,at:'2026-11-23 15:35'},
   counts:{drv:0,veh:0,dest:0},destOrig:'',
-  cargo:[{plan:'TP-20261122-0002',line:1,oms:'OMS-20261121-0018',omsLine:10,mat:'MAT-31330',matName:'线束总成',danger:false,pkg:'周转箱',qty:90,pallet:'PLT-001',palletQty:5,vol:9,wt:450}],
+  cargo:[{plan:'TP-20261122-0002',line:1,oms:'OMS-20261121-0018',omsLine:10,extOrder:'EXT-20261121-0018',extLine:10,mat:'MAT-31330',matName:'线束总成',danger:false,pkg:'周转箱',qty:90,pallet:'PLT-001',palletQty:5,vol:9,wt:450}],
   nodes:[
    {type:'任务生成',name:'任务生成',time:'2026-11-23 10:05',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'配载确认生成运输任务'},
    {type:'任务取消',name:'任务取消',time:'2026-11-23 15:35',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'取消配载：收货工厂临时调整到货时间；计划配载状态已回退、车辆回空闲'}]},
@@ -744,7 +759,7 @@ let TASKS=[
    pickup:'2026-11-28 08:05',
    gpsLast:'2026-11-28 10:30',gpsLoc:'G42 沪蓉高速 K120 附近',
    counts:{drv:0,veh:0,dest:0},destOrig:'',
-   cargo:[{plan:'TP-20261128-0020',line:1,oms:'OMS-20261128-0031',omsLine:10,mat:'MAT-31420',matName:'仪表台总成',danger:false,pkg:'专用料架',qty:20,pallet:'PLT-001',palletQty:1,vol:6,wt:500}],
+   cargo:[{plan:'TP-20261128-0020',line:1,oms:'OMS-20261128-0031',omsLine:10,extOrder:'EXT-20261128-0031',extLine:10,mat:'MAT-31420',matName:'仪表台总成',danger:false,pkg:'专用料架',qty:20,pallet:'PLT-001',palletQty:1,vol:6,wt:500}],
    nodes:[
     {type:'任务生成',name:'任务生成',time:'2026-11-28 06:50',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'超时预警演示任务'},
     {type:'到达提货点',name:'到达提货点-上海·安亭零部件园',time:'2026-11-28 07:40',loc:'上海市嘉定区安亭镇园区路 88 号',src:'GPS识别',by:'—',remark:''},
@@ -769,8 +784,8 @@ TASKS.push({
     {seq:4,type:'卸货',name:'合肥·智造基地一工厂',win:'16:00~18:00',arr:'',done:'',status:'待到达'}
   ],
   cargo:[
-    {plan:'TP-20261127-0018',line:1,oms:'OMS-20261127-0132',omsLine:10,mat:'MAT-33101',matName:'门内护板',danger:false,pkg:'塑料围板箱',qty:40,pallet:'PLT-001',palletQty:2,vol:8,wt:800},
-    {plan:'TP-20261127-0018',line:2,oms:'OMS-20261127-0132',omsLine:20,mat:'MAT-33102',matName:'前保险杠',danger:false,pkg:'周转型料架',qty:60,pallet:'PLT-001',palletQty:3,vol:15,wt:1800}
+    {plan:'TP-20261127-0018',line:1,oms:'OMS-20261127-0132',omsLine:10,extOrder:'EXT-20261127-0132',extLine:10,mat:'MAT-33101',matName:'门内护板',danger:false,pkg:'塑料围板箱',qty:40,pallet:'PLT-001',palletQty:2,vol:8,wt:800},
+    {plan:'TP-20261127-0018',line:2,oms:'OMS-20261127-0132',omsLine:20,extOrder:'EXT-20261127-0132',extLine:20,mat:'MAT-33102',matName:'前保险杠',danger:false,pkg:'周转型料架',qty:60,pallet:'PLT-001',palletQty:3,vol:15,wt:1800}
   ],
   nodes:[
     {type:'任务生成',name:'任务生成',time:'2026-11-28 06:40',loc:'—',src:'系统事件',by:USER_CARRIER,remark:'循环取货配载确认生成运输任务'},
@@ -796,6 +811,21 @@ function taskSeq(t){
   (t.stops||[]).forEach(st=>{ if(st.name && seq[seq.length-1]!==st.name) seq.push(st.name); });
   if(seq[seq.length-1]!==t.to) seq.push(t.to);
   return seq;
+}
+function theoryArrival(t){
+  if(!t.pickup) return {text:'—',miss:false};
+  const pd=pDate(t.pickup); if(!pd) return {text:'—',miss:false};
+  const seq=taskSeq2(t);
+  let mins=0, miss=0;
+  for(let i=0;i<seq.length-1;i++){
+    const sg=SEG_KM[seq[i].name+'|'+seq[i+1].name];
+    if(!sg){miss++;continue;}
+    mins += sg.h*60;
+  }
+  seq.forEach(x=>{ if(String(x.type||'').includes('取')) mins += (DWELL[x.name]||0); });
+  if(miss) return {text:'缺 '+miss+' 段',miss:true};
+  const d=addMin(pd,mins), p=n=>String(n).padStart(2,'0');
+  return {text:d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()),miss:false};
 }
 function taskMileage(t){
   const seq=taskSeq(t), legs=[], missing=[];
@@ -992,14 +1022,15 @@ function taskPodStatus(t){
   if(t.podException)return '回传异常';
   if(t.podOverdue)return '超期';
   if(t.status==='已签收'||t.status==='已完成')return '待回传';
-  return '未开始';
+  return '未回单';
 }
 function podTag(s){
   if(s==='已回传')return '<span class="tag green">已回传</span>';
   if(s==='回传异常')return '<span class="tag red">回传异常</span>';
   if(s==='超期')return '<span class="tag red">超期</span>';
   if(s==='待回传')return '<span class="tag orange">待回传</span>';
-  return '<span class="muted">—</span>';
+  if(s==='未回单')return '<span class="muted">未回单</span>';
+  return '<span class="muted">未回单</span>';
 }
 function overdueLevel(t){
   try{ var r=overdueInfo(t); if(!r)return '正常';
@@ -1011,7 +1042,23 @@ function overdueLevel(t){
 function overdueTag(level){
   if(level==='已超时')return '<span class="status red">已超时</span>';
   if(level==='预计超时')return '<span class="status yellow">预计超时</span>';
-  return '<span class="muted">—</span>';
+  return '<span class="muted">正常</span>';
+}
+function latestExc(t){
+  const arr=(t.exceptions||[]).slice();
+  if(!arr.length)return null;
+  return arr.sort((a,b)=>String(b.last||b.time||'').localeCompare(String(a.last||a.time||'')))[0];
+}
+function excDisplay(t){
+  const e=latestExc(t);
+  if(!e)return '无异常';
+  return (e.status==='已处理'||e.status==='已忽略')?'已处理':'异常';
+}
+function excCell(t){
+  const s=excDisplay(t);
+  if(s==='无异常')return '<span class="muted">无异常</span>';
+  const tag=s==='异常'?'<span class="tag red">异常</span>':'<span class="tag green">已处理</span>';
+  return '<a href="javascript:void(0)" style="text-decoration:none" title="查看异常记录" onclick="openDetailExc(\''+t.id+'\')">'+tag+'</a>';
 }
 function renderList(){
   const arr=visTasks();
@@ -1024,17 +1071,14 @@ function renderList(){
     return '<tr class="'+(ov==='已超时'?'tr-overdue':ov==='预计超时'?'tr-warn':'')+'">'
       +'<td><a class="link mono" href="javascript:void(0)" onclick="openDetail(\''+t.id+'\')">'+t.id+'</a>'
         +'<span class="sub">'+t.planIds.length+' 张计划</span></td>'
-      +'<td>'+statusTag(t.status)+((t.exceptions&&t.exceptions.length)?' <a class="tag orange" style="cursor:pointer" title="查看异常记录" onclick="openDetailExc(\''+t.id+'\')">异常 '+t.exceptions.length+'</a>':'')+'</td>'+'<td>'+overdueTag(ov)+'</td>'+'<td>'+podTag(taskPodStatus(t))+'</td>'
-      +'<td>宏图物流<span class="sub mono">'+esc(t.plate)+'</span></td>'
+      +'<td>'+statusTag(t.status)+'</td>'+'<td>'+excCell(t)+'</td>'+'<td>'+overdueTag(ov)+'</td>'+'<td>'+podTag(taskPodStatus(t))+'</td>'
+      +'<td>宏图物流</td>'
+      +'<td class="mono">'+esc(t.plate)+'</td>'
       +'<td>'+esc(t.driver)+'</td>'
       +'<td><span class="ellip" style="max-width:170px" title="'+esc(t.from)+' → '+esc(t.to)+'">'+esc(t.from)+' → '+esc(t.to)+'</span>'
         +(t.destChanged?'<span class="sub"><span class="tag orange">收货地址已变更</span></span>':'')+'</td>'
-      +'<td><span class="b">'+fmtN(tQty(t))+' 件</span><span class="sub mono">'+fmtN(tWt(t))+' kg · '+tVol(t).toFixed(3)+' m³</span>'
-        +(taskLabelCount(t)?'<span class="sub">箱标签 '+taskLabelCount(t)+' · '+taskLabelQty(t)+' 件</span>':'')
-        +(tDanger(t)?'<span class="sub"><span class="tag red">危险品</span></span>':'')+'</td>'
       +'<td>'+(vRate==null?'<span class="muted">—</span>':prog(vRate))+'</td>'
       +'<td><span class="sub" style="color:var(--sub)">提货 '+esc(shortWin(t.pickWin))+'</span><span class="sub" style="color:var(--sub)">到货 '+esc(shortWin(t.arriveWin))+'</span></td>'
-      +'<td>'+gpsMergedCell(t)+'</td>'
       +'<td class="mono" style="font-size:12px">'+t.at+'</td>'
       +'<td class="c-act">'+rowOps(t)+'</td></tr>';
   }).join('');
@@ -1066,26 +1110,6 @@ function setRole(r){
 
 /* ================= 详情 ================= */
 let curTaskId=null, curTab='info';
-var APPT_REQ={'TT-20261125-0008':true,'TT-20261127-0001':true,'TT-20261126-0005':true};
-var APPTS={'TT-20261126-0005':{id:'APT-20261126-0001',status:'已预约',factory:'金华金东一厂',dock:'1号卸货月台',date:'2026-11-26',start:'14:00',end:'14:30'}};
-var APPT_SRC={};var APPT_EXEMPT={};
-function apptCard(t){
-  const req=APPT_REQ[t.id],ap=APPTS[t.id],ex=APPT_EXEMPT[t.id];
-  const chk='<label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" '+(req?'checked':'')+' onchange="toggleApptReq(\''+t.id+'\',this.checked)"> 本任务需要入厂预约</label>';
-  let st='<span class="tag gray">未预约</span>';
-  if(req===false)st='<span class="tag gray">无需预约</span>';
-  else if(ap)st='<span class="tag green">'+esc(ap.status)+'</span>';
-  return '<div class="card"><div class="card-h">入厂预约 <span class="hint" style="font-weight:400">按目的地地址「需要预约」默认；调度/基地物流可调整</span></div><div class="card-b"><div class="grid3">'
-   +kvRow('是否需入厂预约',chk)
-   +kvRow('要求来源',esc(APPT_SRC[t.id]||'目的地默认'))
-   +kvRow('预约状态',st)
-   +kvRow('预约单号',ap?'<span class="mono">'+esc(ap.id)+'</span>':'—')
-   +kvRow('预约时段',ap?esc(ap.date+' '+ap.start+'~'+ap.end):'—')
-   +kvRow('月台/道口',ap?esc(ap.factory+' · '+ap.dock):'—')
-   +kvRow('例外放行',ex?'<span class="tag orange">已放行：'+esc(ex)+'</span>':'否')
-   +'</div>'+(req&&!ap&&!ex?'<div class="hint" style="color:var(--red)">该目的地需入厂预约，送达确认前须完成预约或例外放行。</div>':'')+'</div></div>';
-}
-function toggleApptReq(id,v){APPT_REQ[id]=v;APPT_SRC[id]='人工调整';renderDetail();toast('已'+(v?'勾选':'取消')+'入厂预约要求（人工调整）','ok');}
 function openDetail(id){curTaskId=id;curTab='info';
   $('#screen-p1').classList.add('hidden');$('#screen-p2').classList.remove('hidden');
   window.scrollTo(0,0);renderDetail();}
@@ -1153,16 +1177,14 @@ function renderDetail(){
   $('#p2-sub').textContent='关联计划 '+t.planIds.join('、')+' · 配载时间 '+t.at;
   renderStrip(t);
   renderAlert(t);
-  ['info','nodes','cargo','gps','exc'].forEach(k=>{
+  ['info','nodes','gps','exc'].forEach(k=>{
     $('#dt-'+k).classList.toggle('active',k===curTab);
     $('#pane-'+k).classList.toggle('hidden',k!==curTab);
   });
   $('#cnt-nodes').textContent='('+t.nodes.length+')';
-  $('#cnt-cargo').textContent='('+t.cargo.length+' 行)';
   $('#cnt-exc').textContent='('+((t.exceptions||[]).length)+')';
-  if(curTab==='info')renderInfo(t);
+  if(curTab==='info'){renderInfo(t);renderCargo(t);}
   if(curTab==='nodes')renderNodes(t);
-  if(curTab==='cargo')renderCargo(t);
   if(curTab==='gps')renderGps(t);
   if(curTab==='exc')renderExc(t);
 }
@@ -1172,7 +1194,6 @@ function renderInfo(t){
   const v=vehOf(t.plate), d=drvOf(t.driver);
   const rate=v?tWt(t)/v.load*100:0;
   const vRate=(v&&v.vol!=='')?tVol(t)/v.vol*100:null;
-  const planLinks=t.planIds.map(p=>'<a class="link" href="javascript:void(0)" onclick="toast(\'跳转运输计划详情：'+p+'\',\'info\')">'+p+'</a>').join('、');
   const routes=t.route?esc(t.route):'<span class="muted">—</span>';
   let ex='';
   if(t.sign)ex+=kvRow('实际到货时间','<span class="mono">'+(t.arriveTime||'—')+'</span>')+kvRow('实际签收时间','<span class="mono">'+(t.signTime||'—')+'</span>')
@@ -1185,12 +1206,12 @@ function renderInfo(t){
     +kvRow('运输任务号','<span class="mono b">'+t.id+'</span>')
     +kvRow('任务状态',statusTag(t.status))
     +kvRow('承运商',CARRIER.code+' '+CARRIER.name)
-    +kvRow('关联运输计划',planLinks+'（共 '+t.planIds.length+' 张）')
     +kvRow('关联路线','<span class="mono">'+routes+'</span>')
     +kvRow('发货/收货地址',esc(t.from)+' → '+esc(t.to)+(t.destChanged?'<div class="hint">原收货地址：'+esc(t.destOrig||'')+'（已变更）</div>':''))
     +kvRow('计划提货时间','<span class="mono">'+t.pickWin+'</span>')
-    +kvRow('计划到货时间','<span class="mono">'+t.arriveWin+'</span>')
+    +kvRow('要求到货时间','<span class="mono">'+t.arriveWin+'</span>')
     +kvRow('实际提货时间','<span class="mono">'+(t.pickup||'—')+'</span>')
+    +kvRow('理论到达时间',(function(){const r=theoryArrival(t);return r.text==='—'?'<span class="muted">—</span>':(r.miss?'<span class="tag red">'+esc(r.text)+'</span>':'<span class="mono">'+esc(r.text)+'</span>');})())
     +kvRow('车牌号 / 车型',esc(t.plate)+' · '+(v?v.type:'—')+(vehStatus(t.plate)!=='—'?' <span class="hint">（'+vehStatus(t.plate)+'）</span>':''))
     +kvRow('核定载质量',v?fmtN(v.load)+' kg':'—')
     +kvRow('车厢容积',v?(v.vol===''?'<span class="muted">— 未维护</span>':v.vol+' m³'):'—')
@@ -1201,36 +1222,11 @@ function renderInfo(t){
     +kvRow('是否含危险品',tDanger(t)?'<span class="tag red">是（请注意承运资质与运输管控）</span>':'否')
     +kvRow('配载人 / 时间',esc(t.by)+' · '+t.at)
     +kvRow('备注',t.remark?esc(t.remark):'—')
+    +kvRow('回单状态',t.pod.length?'<span class="tag green">已回传（'+t.pod.length+'）</span>':'<span class="tag orange">待 WMS 回传</span>')
+    +kvRow('变更次数','司机 '+t.counts.drv+' 次 · 车辆 '+t.counts.veh+' 次 · 地址 '+t.counts.dest+' 次')
     +ex
     +'</div></div></div>'
-    +apptCard(t)
-    +'<div class="card"><div class="card-h">执行信息（3.2.3）</div><div class="card-b"><div class="grid3">'
-    +kvRow('当前节点',esc(t.nodes.length?t.nodes[t.nodes.length-1].name:'—'))
-    +kvRow('GPS设备代码',(v&&v.gps)?'<span class="mono">'+v.gps+'</span>':'<span class="tag orange">未绑定</span>')
-    +kvRow('设备状态',gpsTag(t))
-    +kvRow('最新定位时间','<span class="mono">'+(t.gpsLast||'—')+'</span>')
-    +kvRow('最新位置',t.gpsLoc?esc(t.gpsLoc):'—')
-    +kvRow('回单状态',t.pod.length?'<span class="tag green">已回传（'+t.pod.length+'）</span>':'<span class="tag orange">待 WMS 回传</span>')
-    +kvRow('司机变更次数',t.counts.drv+' 次')
-    +kvRow('车辆变更次数',t.counts.veh+' 次')
-    +kvRow('收货地址变更次数',t.counts.dest+' 次')
-    +'</div></div></div>'
-    +'<div class="card"><div class="card-h">里程 <span class="hint" style="font-weight:400">任务里程按停靠点序列取路段库累加（不依赖 GPS）；有 GPS 轨迹时另展示实际里程（V1.20）</span></div><div class="card-b"><div class="grid3">'
-    +(function(){
-      const m=taskMileage(t), act=taskActualKm(t,m.km);
-      const diff=act==null?null:act-m.km;
-      const rate=(act==null||m.km<=0)?null:diff/m.km*100;
-      const diffHtml=diff==null?'<span class="muted">—</span>':(diff>=0?'<span style="color:var(--red)">+'+diff.toFixed(1)+' km</span>':'<span style="color:var(--green,#009100)">'+diff.toFixed(1)+' km</span>');
-      return kvRow('任务里程',m.km>0?'<span class="mono b">'+m.km.toFixed(1)+' km</span>':'<span class="muted">—</span>')
-        +kvRow('计划时长',m.h>0?'<span class="mono">'+m.h.toFixed(2)+' h</span>':'<span class="muted">—</span>')
-        +kvRow('测算状态',m.missing.length?'<span class="tag red">缺 '+m.missing.length+' 段</span>':'<span class="tag green">完整</span>')
-        +kvRow('实际里程',act==null?'<span class="muted">—（无 GPS，按路段累计展示）</span>':'<span class="mono">'+act.toFixed(1)+' km</span>')
-        +kvRow('实际里程来源',act==null?'无 GPS':'轨迹里程')
-        +kvRow('里程差异',diffHtml)
-        +kvRow('差异率',rate==null?'<span class="muted">—</span>':rate.toFixed(1)+'%')
-        +'<div class="kv" style="grid-column:1/-1"><div class="k">里程明细</div><div class="v"><button class="btn sm" data-task="'+t.id+'" onclick="openMileage(this.dataset.task)">查看逐段明细（B26）</button></div></div>';
-    })()
-    +'</div></div></div>';
+    +'<div id="pane-cargo"></div>';
 }
 function gpsTag(t){
   const s=gpsState(t);
@@ -1239,6 +1235,29 @@ function gpsTag(t){
   return '<span class="tag green">在线</span>';
 }
 
+let excHandleCtx=null;
+function openExcHandle(taskId,exNo){
+  const t=TASKS.find(x=>x.id===taskId); if(!t) return;
+  const e=(t.exceptions||[]).find(x=>x.no===exNo); if(!e) return;
+  if(e.status==='已处理'||e.status==='已忽略'){toast('该异常已处理','info');return;}
+  excHandleCtx={taskId,exNo};
+  $('#d13-no').textContent=e.no||'—';
+  $('#d13-old').textContent=e.reason||'—';
+  $('#d13-reason').value='';
+  openModal('dlg-d13');
+}
+function doExcHandle(){
+  if(!excHandleCtx) return;
+  const r=$('#d13-reason').value.trim();
+  if(!r){toast('请填写处理原因','err');return;}
+  const t=TASKS.find(x=>x.id===excHandleCtx.taskId);
+  const e=t&&(t.exceptions||[]).find(x=>x.no===excHandleCtx.exNo);
+  if(!e){closeModal('dlg-d13');excHandleCtx=null;return;}
+  e.status='已处理'; e.handler=user(); e.handleAt=new Date().toISOString().slice(0,16).replace('T',' '); e.handleReason=r;
+  closeModal('dlg-d13'); excHandleCtx=null;
+  toast('异常已处理（原因：'+r+'），任务列表「是否异常」更新为已处理','ok');
+  renderDetail(); renderList();
+}
 function renderExc(t){
   const arr=(t.exceptions||[]).slice().sort((a,b)=>String(b.last||b.time).localeCompare(String(a.last||a.time)));
   const stCls=s=>({'待处理':'yellow','处理中':'blue','已处理':'green','已忽略':'gray'}[s]||'gray');
@@ -1247,7 +1266,7 @@ function renderExc(t){
     +'<span style="flex:1"></span><button class="btn sm" onclick="window.open(\'../运营监控/PRD-TM-016-运输异常池-原型.html\',\'_blank\')">在运输异常池查看</button></div>'
     +'<div class="card-b">'
     +(arr.length
-      ?'<table class="list-table"><thead><tr><th>序号</th><th>异常编号</th><th>异常上报时间</th><th>上报人</th><th>异常原因</th><th>更换司机</th><th>更换车辆</th><th>异常池状态</th><th>发生次数</th><th>最近发生时间</th><th>处理人 / 时间</th></tr></thead><tbody>'
+      ?'<table class="list-table"><thead><tr><th>序号</th><th>异常编号</th><th>异常上报时间</th><th>上报人</th><th>异常原因</th><th>更换司机</th><th>更换车辆</th><th>异常池状态</th><th>发生次数</th><th>最近发生时间</th><th>处理人 / 时间</th><th>处理原因</th><th style="width:80px">操作</th></tr></thead><tbody>'
         +arr.map((e,i)=>'<tr>'
           +'<td class="mono">'+(i+1)+'</td>'
           +'<td class="mono">'+esc(e.no||'—')+'</td>'
@@ -1260,6 +1279,8 @@ function renderExc(t){
           +'<td class="mono">'+(e.times||1)+'</td>'
           +'<td class="mono">'+esc(e.last||e.time||'—')+'</td>'
           +'<td>'+esc(e.handler?(e.handler+' · '+(e.handleAt||'—')):'—')+'</td>'
+          +'<td>'+esc(e.handleReason||'—')+'</td>'
+          +'<td>'+((e.status==='已处理'||e.status==='已忽略')?'<span class="muted">—</span>':'<button class="act" onclick="openExcHandle(\''+t.id+'\',\''+esc(e.no||'')+'\')">处理</button>')+'</td>'
           +'</tr>').join('')
         +'</tbody></table>'
       :'<div class="empty">该任务暂无异常上报记录</div>')
@@ -1338,6 +1359,59 @@ function overtimeCell(sch,done,isLast){
   const nowLate=Math.round((DEMO_NOW-sch.latest)/60000);
   return nowLate>0?'<span class="tag red">已超时 '+nowLate+' 分</span>':'<span class="tag gray">待到达</span>';
 }
+let cargoTab='summary';
+function showCargoTab(k){cargoTab=k;const t=TASKS.find(x=>x.id===curTaskId);if(t)renderCargo(t);}
+let thSeq=0;
+const thCache={};
+function pickupPointOf(t,c){
+  const sup=c.supp||PLAN_SUPP[c.plan]||'—';
+  if((t.transportType||'').startsWith('循环取货')&&t.stops&&t.stops.length){
+    const cand=t.stops.filter(x=>String(x.type||'').includes('取')&&x.name!==t.from);
+    const hit=cand.find(x=>String(x.name).includes(sup)||String(sup).includes(String(x.name).replace(/^.*·/,'')));
+    if(hit) return hit.name;
+    if(cand.length) return cand[0].name;
+  }
+  return t.from;
+}
+function cargoSummary(t){
+  const groups={};
+  (t.cargo||[]).forEach(c=>{
+    const sup=c.supp||PLAN_SUPP[c.plan]||'—';
+    const pick=pickupPointOf(t,c);
+    const key=[c.mat,sup,pick,t.to].join('|');
+    if(!groups[key]) groups[key]={key,mat:c.mat,matName:c.matName,supp:sup,pick,to:t.to,qty:0,vol:0,wt:0,boxes:0,hasLabel:false};
+    const g=groups[key];
+    g.qty+=Number(c.qty)||0; g.vol+=Number(c.vol)||0; g.wt+=Number(c.wt)||0;
+    const lc=(c.labels||[]).length;
+    if(lc){g.boxes+=lc;g.hasLabel=true;}
+    if(c.matName&&!g.matName)g.matName=c.matName;
+  });
+  const arr=Object.keys(groups).sort().map((k,i)=>({...groups[k],idx:i+1}));
+  const sig=t.id+'|'+t.to+'|'+arr.map(g=>g.key).join('||');
+  const cache=thCache[t.id]||{sig:'',map:{}};
+  if(cache.sig!==sig){cache.sig=sig;cache.map={};}
+  arr.forEach(g=>{
+    if(!cache.map[g.key]){
+      thSeq++;
+      const d=t.pickup?t.pickup.slice(0,10).replace(/-/g,''):'20261218';
+      cache.map[g.key]='TH-'+d+'-'+String(thSeq).padStart(4,'0');
+    }
+    g.thNo=cache.map[g.key];
+  });
+  thCache[t.id]=cache;
+  return arr;
+}
+function cargoSummaryHtml(t){
+  const rows=cargoSummary(t);
+  if(!rows.length)return '<div class="card-b"><div class="empty">暂无货物汇总（无货物明细）</div></div>';
+  return '<div class="card-b" style="padding:0;overflow:auto"><table><thead><tr>'
+    +'<th>提货单号</th><th>物料编码</th><th>物料名称</th><th>供应商</th><th>提货点</th><th>卸货点</th><th>汇总件数</th><th>体积(m³)</th><th>毛重(kg)</th><th>箱总数</th>'
+    +'</tr></thead><tbody>'+rows.map(g=>'<tr>'
+      +'<td class="mono b">'+esc(g.thNo)+'</td><td class="mono">'+esc(g.mat)+'</td><td>'+esc(g.matName||'—')+'</td>'
+      +'<td>'+esc(g.supp)+'</td><td>'+esc(g.pick)+'</td><td>'+esc(g.to)+'</td>'
+      +'<td class="mono b">'+fmtN(g.qty)+'</td><td class="mono">'+g.vol.toFixed(3)+'</td><td class="mono">'+fmtN(g.wt)+'</td>'
+      +'<td class="mono">'+(g.hasLabel?g.boxes:'<span class="muted">—</span>')+'</td></tr>').join('')+'</tbody></table></div>';
+}
 function renderCargo(t){
   const pickAddr=addrOf(t.from)||{detail:'—',contact:'—',phone:'—'};
   const toAddr=addrOf(t.to)||{detail:'—',contact:'—',phone:'—'};
@@ -1371,9 +1445,9 @@ function renderCargo(t){
     +'<td class="mono">'+c.mat+'</td><td>'+esc(c.matName)+(c.danger?' <span class="tag red">危险品</span>':'')+'</td>'
     +'<td>'+esc(c.pkg)+'</td><td class="mono">'+(c.pallet?esc(c.pallet):'<span class="muted">—</span>')+'</td><td>'+(c.palletQty==null?'<span class="muted">—</span>':c.palletQty)+'</td><td class="b">'+fmtN(c.qty)+'</td>'
     +'<td class="mono">'+c.vol.toFixed(3)+'</td><td class="mono">'+fmtN(c.wt)+'</td>'
-    +'<td>'+((c.labels||[]).length?'<span class="mono">'+c.labels.length+'</span> 个 <button class="act" onclick="openLabelDlg(\''+t.id+'\')">查看</button>':'<span class="muted">—</span>')+'</td></tr>').join('');
-  $('#pane-cargo').innerHTML=
-    '<div class="card"><div class="card-h">停靠点 <span class="hint" style="font-weight:400">'+(t.transportType&&t.transportType.startsWith('循环取货')?'循环取货：工厂/仓库起点（出发确认，免拍） → 供应商1..n（提货，必拍） → 工厂/仓库卸货；一车多点':'自送 2 点；到货识别依赖地址电子围栏（分段/循环配送为二期预留）')+'</span></div>'
+    +'<td>'+((c.labels||[]).length?'<span class="mono">'+c.labels.length+'</span> 个 <button class="act" onclick="openLabelDlg(\''+t.id+'\')">查看</button>':'<span class="muted">—</span>')+'</td>'
+    +'<td class="mono">'+(c.extOrder?esc(c.extOrder):'<span class="muted">—</span>')+'</td><td class="mono">'+(c.extLine==null?'<span class="muted">—</span>':esc(c.extLine))+'</td></tr>').join('');
+  const raw =     '<div class="card"><div class="card-h">停靠点 <span class="hint" style="font-weight:400">'+(t.transportType&&t.transportType.startsWith('循环取货')?'循环取货：工厂/仓库起点（出发确认，免拍） → 供应商1..n（提货，必拍） → 工厂/仓库卸货；一车多点':'自送 2 点；到货识别依赖地址电子围栏（分段/循环配送为二期预留）')+'</span></div>'
     +'<div class="card-b" style="padding:0;overflow:auto"><table><thead><tr>'
     +'<th>点类型 / 顺序</th><th>地点名称</th><th>详细地址</th><th>联系人</th><th>联系电话</th><th>计划计划时间</th><th>到达时间</th><th>完成时间</th><th>点状态</th><th>凭证类型</th><th>提货人</th><th>提货时间</th><th>提货位置</th><th>提货照片</th><th>作业时长</th><th>计划到达</th><th>最晚到达</th><th>实际到达</th><th>超时</th>'
     +'</tr></thead><tbody>'
@@ -1382,7 +1456,7 @@ function renderCargo(t){
     +'</tbody></table></div></div>'
     +'<div class="card"><div class="card-h">货物明细 <span class="hint" style="font-weight:400">配载明细为唯一明细来源（3.2.5），本模块只读；调整请前往配载工作台</span></div>'
     +'<div class="card-b" style="padding:0;overflow:auto"><table><thead><tr>'
-    +'<th>运输计划号</th><th>行号</th><th>OMS订单号</th><th>OMS行号</th><th>供应商</th><th>物料编码</th><th>物料名称</th><th>包装</th><th>器具编码</th><th>器具数量</th><th>件数</th><th>体积(m³)</th><th>毛重(kg)</th><th>箱标签</th>'
+    +'<th>运输计划号</th><th>行号</th><th>OMS订单号</th><th>OMS行号</th><th>供应商</th><th>物料编码</th><th>物料名称</th><th>包装</th><th>器具编码</th><th>器具数量</th><th>件数</th><th>体积(m³)</th><th>毛重(kg)</th><th>箱标签</th><th>外部单据号</th><th>外部单据行号</th>'
     +'</tr></thead><tbody>'+cargoRows+'</tbody></table></div></div>'
     +'<div class="card"><div class="card-h">箱标签 <span class="hint" style="font-weight:400">按停靠点归属 · 任务侧只读 · 追溯入口 PRD-TM-013</span>'
     +'<span style="flex:1"></span><button class="btn sm" onclick="openLabelDlg(\''+t.id+'\')">箱标签</button></div>'
@@ -1390,8 +1464,27 @@ function renderCargo(t){
     +'<th>箱标签号</th><th>箱内件数</th><th>所属停靠点</th><th>类型</th><th>运输计划/行</th><th>OMS订单/行</th><th>物料</th><th>状态</th><th>签收结果</th><th>操作</th>'
     +'</tr></thead><tbody>'+labelRows(t)+'</tbody></table></div></div>'
     +'<div class="note">汇总：'+fmtN(tQty(t))+' 件 · '+tVol(t).toFixed(3)+' m³ · '+fmtN(tWt(t))+' kg'+(tDanger(t)?' · <span style="color:var(--red)">含危险品</span>':'')+'</div>';
+  const tmp=document.createElement('div'); tmp.innerHTML=raw;
+  const cards=[...tmp.querySelectorAll('.card')];
+  const noteEl=tmp.querySelector('.note');
+  const bodies=cards.map(c=>c.querySelector('.card-b').outerHTML);
+  const stopCnt=t.stops&&t.stops.length?t.stops.length:2;
+  const labelCnt=taskLabels(t).length;
+  const sumRows=cargoSummary(t), sumHtml=cargoSummaryHtml(t);
+  $('#pane-cargo').innerHTML=
+    '<div class="card"><div class="card-h" style="padding:0 10px"><div class="subtabs">'
+    +'<button class="subtab '+(cargoTab==='summary'?'active':'')+'" onclick="showCargoTab(\'summary\')">货物汇总 <span class="cnt">('+sumRows.length+' 单)</span></button>'
+    +'<button class="subtab '+(cargoTab==='goods'?'active':'')+'" onclick="showCargoTab(\'goods\')">货物明细 <span class="cnt">('+t.cargo.length+' 行)</span></button>'
+    +'<button class="subtab '+(cargoTab==='labels'?'active':'')+'" onclick="showCargoTab(\'labels\')">箱标签 <span class="cnt">('+labelCnt+' 个)</span></button>'
+    +'<button class="subtab '+(cargoTab==='stops'?'active':'')+'" onclick="showCargoTab(\'stops\')">停靠点 <span class="cnt">('+stopCnt+' 点)</span></button>'
+    +'</div><span style="flex:1"></span><span class="hint">任务侧只读 · 配载明细为唯一明细来源</span></div>'
+    +'<div id="cargo-pane-summary" class="'+(cargoTab==='summary'?'':'hidden')+'">'+sumHtml+'</div>'
+    +'<div id="cargo-pane-goods" class="'+(cargoTab==='goods'?'':'hidden')+'">'+bodies[1]+'</div>'
+    +'<div id="cargo-pane-labels" class="'+(cargoTab==='labels'?'':'hidden')+'">'+bodies[2]+'</div>'
+    +'<div id="cargo-pane-stops" class="'+(cargoTab==='stops'?'':'hidden')+'">'+bodies[0]+'</div>'
+    +'</div>'
+    +(noteEl?noteEl.outerHTML:'');
 }
-
 /* ================= 箱标签（V1.12） ================= */
 function labelRows(t){
   const ls=taskLabels(t);
@@ -1435,7 +1528,7 @@ function renderGps(t){
     +kvRow('最新位置',t.gpsLoc?esc(t.gpsLoc):'—')
     +kvRow('起点',esc(t.from))
     +kvRow('终点',esc(t.to)+(t.destChanged?'<div class="hint">原终点：'+esc(t.destOrig)+'</div>':''))
-    +kvRow('计划到货时间','<span class="mono">'+t.arriveWin+'</span>')
+    +kvRow('要求到货时间','<span class="mono">'+t.arriveWin+'</span>')
     +(noGps?'<div class="checks" style="margin-top:8px"><div class="c-org">该车辆未绑定 GPS 设备，无法定位跟踪；任务仍可正常流转（Q07）</div></div>':'')
     +'</div></div>'
     +'</div>'
@@ -1726,7 +1819,6 @@ let d5files=[];
 function openSign(){
   const t=T();
   if(t.status!=='运输中'){toast('任务状态不是运输中，不可送达确认','err');return;}
-  if(APPT_REQ[t.id]===true){const ap=APPTS[t.id];const ok=ap&&['已预约','已到场'].includes(ap.status);if(!ok&&!APPT_EXEMPT[t.id]){toast('该目的地需入厂预约，请先预约或例外放行','err');return;}}
   $('#d5-info').innerHTML=kvRow('运输任务号','<span class="mono b">'+t.id+'</span>')
     +kvRow('提货时间','<span class="mono">'+(t.pickup||'—')+'</span>')
     +kvRow('卸货点',esc(t.to))+kvRow('车辆 / 司机',esc(t.plate)+' · '+esc(t.driver));

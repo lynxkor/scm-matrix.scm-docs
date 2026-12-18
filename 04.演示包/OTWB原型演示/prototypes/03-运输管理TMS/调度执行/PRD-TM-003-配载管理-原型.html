@@ -187,7 +187,7 @@
         <table>
           <thead><tr>
             <th style="width:34px"><input type="checkbox" id="chk-all" onclick="toggleAll(this)"></th>
-            <th>运输计划号</th><th>运输类型</th><th style="min-width:225px">发货/收货地址</th><th>计划到货时间</th>
+            <th>运输计划号</th><th>运输类型</th><th style="min-width:225px">发货/收货地址</th><th>要求到货时间</th>
             <th>紧急度</th><th>总体积</th><th>计划状态</th><th>配载进度</th><th style="width:70px">操作</th>
           </tr></thead>
           <tbody id="plan-body"></tbody>
@@ -847,7 +847,7 @@ function buildP2(){
   head.push(kv('承运商',CARRIER.code+' '+CARRIER.name+'（本承运商）'));
   const tw=isNew?unionTw(LD.planIds):{pick:LD.task.twPick,arrive:LD.task.twArrive};
   head.push(kv('计划提货时间','<span class="mono">'+tw.pick+'</span><div class="hint">取所选计划计划提货时间最早值（固定继承，不可微调、不回写计划）</div>'));
-  head.push(kv('计划到货时间','<span class="mono">'+tw.arrive+'</span>'));
+  head.push(kv('要求到货时间','<span class="mono">'+tw.arrive+'</span>'));
   $('#p2-head').innerHTML=head.map(h=>'<div class="kv"><div class="k">'+h[0]+'</div><div class="v">'+h[1]+'</div></div>').join('');
   const groups=[];
   LD.rows.forEach((r,i)=>{let g=groups.find(x=>x.oid===r.oid);
@@ -1043,7 +1043,7 @@ function openDetail(id){const t=tasks.find(x=>x.id===id);const v=vehByPlate(t.pl
     +kvb('发货/收货地址',esc(first.from)+' → '+esc(first.to))
     +kvb('关联路线',taskRouteHtml(t)+' <span class="muted" style="font-size:11px">（按计划带出）</span>')
     +kvb('关联运输计划',ps.map(p=>'<a class="link" href="javascript:void(0)" onclick="openTransportPlan(\''+p.id+'\')">'+p.id+'</a>').join('、')+'（共 '+ps.length+' 张）')
-    +kvb('计划提货时间','<span class="mono">'+t.twPick+'</span>')+kvb('计划到货时间','<span class="mono">'+t.twArrive+'</span>')
+    +kvb('计划提货时间','<span class="mono">'+t.twPick+'</span>')+kvb('要求到货时间','<span class="mono">'+t.twArrive+'</span>')
     +kvb('任务汇总',fmtN(tQty(t))+' 件 · '+tVol(t).toFixed(3)+' m³ · '+fmtN(tWt(t))+' kg')
     +kvb('载重利用率',loadRate.toFixed(1)+'%'+(loadRate>100?' <span class="tag red">超载</span>':''))
     +kvb('容积利用率',volRate==null?'<span class="muted">— 未维护跳过</span>':volRate.toFixed(1)+'%')

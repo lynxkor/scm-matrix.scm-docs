@@ -34,7 +34,7 @@
 <rect x="70" y="705" width="420" height="120" rx="12" fill="#FFF4E5" stroke="#C8A12B" stroke-width="2"/>
 <text x="82" y="725" font-size="11" fill="#7A5B00">调度/基地物流</text>
 <text x="280.0" y="755.5" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5B00">运输任务（PRD-TM-003 / 004）</text>
-<text x="280.0" y="776.5" text-anchor="middle" font-size="13" fill="#3B3E3B">任务头/卸货点：车牌·司机·承运商·供应商·工厂·货物·计划到货时间</text>
+<text x="280.0" y="776.5" text-anchor="middle" font-size="13" fill="#3B3E3B">任务头/卸货点：车牌·司机·承运商·供应商·工厂·货物·要求到货时间</text>
 <text x="280.0" y="795.5" text-anchor="middle" font-size="13" fill="#3B3E3B">需预约(R-TM155) ↔ 回写入厂预约单号 / 预约状态</text>
 <rect x="600" y="110" width="460" height="140" rx="12" fill="#FFF4E5" stroke="#C8A12B" stroke-width="2"/>
 <text x="612" y="130" font-size="11" fill="#7A5B00">调度/基地物流</text>

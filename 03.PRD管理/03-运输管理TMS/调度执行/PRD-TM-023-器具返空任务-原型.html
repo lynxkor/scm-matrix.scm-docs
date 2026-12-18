@@ -201,10 +201,16 @@
   .dcard-t { min-height: 44px; padding: 0 16px; background: var(--line-soft); border-bottom: 1px solid var(--line-soft);
              font-weight: 600; font-size: 14px; color: var(--ink); display: flex; gap: 8px; align-items: center; }
   .dcard-b { padding: 16px; }
-  .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .p2-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .p2-head .ttl { font-size: 18px; font-weight: 600; color: var(--ink); }
+  .p2-head .acts { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .detail-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .detail-field { padding: 12px; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); background: #FCFBFB; }
   .detail-field span { display: block; color: var(--muted); font-size: 12px; }
   .detail-field strong { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--ink); word-break: break-all; }
+  .detail-field.span2 { grid-column: span 2; }
+  @media(max-width:1100px){ .detail-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media(max-width:720px){ .detail-grid { grid-template-columns: repeat(1, minmax(0, 1fr)); } }
 
   /* ===== P3 规格示意 ===== */
   .spec-wrap { display: flex; gap: 16px; flex-wrap: wrap; }
@@ -463,37 +469,30 @@
       </section>
 
       <section id="screen-p2" class="hidden">
-        <div class="card">
-          <div class="card-h">
-            <span id="p2-title">返空任务详情</span>
-            <span id="p2-tags"></span>
-            <span style="flex:1"></span>
-            <button class="btn sm" id="p2-task-btn" onclick="gotoTask()">查看取货任务</button>
-            <button class="btn sm" onclick="switchScreen('p1')">返 回</button>
+        <div class="p2-head">
+          <span class="ttl" id="p2-title">返空任务详情</span>
+          <span id="p2-tags"></span>
+          <div class="acts">
+            <button class="btn" id="p2-task-btn" onclick="gotoTask()">查看取货任务</button>
+            <button class="btn" onclick="switchScreen('p1')">返 回</button>
           </div>
+        </div>
+        <div class="card">
+          <div class="card-h">基本信息</div>
+          <div class="card-b"><div class="detail-grid" id="p2-base"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-h">按供应商汇总</div>
           <div class="card-b">
-            <div class="dcard">
-              <div class="dcard-t">基本信息</div>
-              <div class="dcard-b"><div class="detail-grid" id="p2-base"></div></div>
-            </div>
-            <div class="dcard">
-              <div class="dcard-t">承运信息</div>
-              <div class="dcard-b"><div class="detail-grid" id="p2-carry"></div></div>
-            </div>
-            <div class="dcard">
-              <div class="dcard-t">按供应商汇总</div>
-              <div class="dcard-b">
-                <div class="tb-wrap"><table class="stripe"><thead><tr><th style="width:160px">所属供应商编码</th><th>所属供应商名称</th><th style="width:100px">返空件数</th><th style="width:170px">最后提交时间</th></tr></thead><tbody id="p2-group"></tbody></table></div>
-              </div>
-            </div>
-            <div class="dcard">
-              <div class="dcard-t">返空器具明细 <span class="muted" style="font-weight:400;font-size:12px" id="p2-detail-cnt"></span></div>
-              <div class="dcard-b">
-                <div class="tb-wrap"><table class="stripe"><thead>
-                  <tr><th style="width:64px">序号</th><th style="width:150px">所属供应商</th><th style="width:110px">器具编码</th><th>器具名称</th><th style="width:80px">器具类型</th><th style="width:70px">数量</th><th style="width:90px">录入方式</th><th style="width:170px">提交时间</th><th style="width:110px">提交人</th></tr>
-                </thead><tbody id="p2-details"></tbody></table></div>
-              </div>
-            </div>
+            <div class="tb-wrap"><table class="stripe"><thead><tr><th style="width:160px">所属供应商编码</th><th>所属供应商名称</th><th style="width:100px">返空件数</th><th style="width:170px">最后提交时间</th></tr></thead><tbody id="p2-group"></tbody></table></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h">返空器具明细 <span class="muted" style="font-weight:400;font-size:12px" id="p2-detail-cnt"></span></div>
+          <div class="card-b">
+            <div class="tb-wrap"><table class="stripe"><thead>
+              <tr><th style="width:64px">序号</th><th style="width:150px">所属供应商</th><th style="width:110px">器具编码</th><th>器具名称</th><th style="width:80px">器具类型</th><th style="width:70px">数量</th><th style="width:90px">录入方式</th><th style="width:170px">提交时间</th><th style="width:110px">提交人</th></tr>
+            </thead><tbody id="p2-details"></tbody></table></div>
           </div>
         </div>
       </section>
@@ -527,7 +526,7 @@
 
               <rect x="720" y="46" width="370" height="70" rx="10" fill="#E9FAEB" stroke="#009100"/>
               <text x="740" y="72" font-size="14" font-weight="800" fill="#007400">P2 返空任务详情（只读页）</text>
-              <text x="740" y="94" font-size="11" fill="#3B3E3B">基本信息 / 承运信息 / 按供应商汇总 / 返空器具明细</text>
+              <text x="740" y="94" font-size="11" fill="#3B3E3B">基本信息（含承运信息）/ 按供应商汇总 / 返空器具明细</text>
               <text x="1070" y="72" font-size="11" fill="#9D9F9D" text-anchor="end">← 详情 B04</text>
 
               <rect x="720" y="140" width="370" height="56" rx="8" fill="#FAF6EA" stroke="#E0C98F"/>
@@ -551,7 +550,7 @@
           </div>
         </div>
         <div class="note-strip">
-          <b>体验路径：</b>P1 列表支持按返空任务号/来源/状态/取货工厂/关联取货任务号/承运商/创建时间查询；工具栏仅【导出】；每行行内仅【详情】；点击【详情】或返空任务号打开 P2 只读详情，查看基本信息、承运信息、按供应商汇总与返空器具明细（含录入方式 WEB/APP，不展示录入统计）；点击【查看取货任务】模拟跳转 PRD-TM-004 运输任务详情。<br>
+          <b>体验路径：</b>P1 列表支持按返空任务号/来源/状态/取货工厂/关联取货任务号/承运商/创建时间查询；工具栏仅【导出】；每行行内仅【详情】；点击【详情】或返空任务号打开 P2 只读详情，查看基本信息（承运信息已并入基础信息，四列字段卡片）、按供应商汇总与返空器具明细（含录入方式 WEB/APP，不展示录入统计）；点击【查看取货任务】模拟跳转 PRD-TM-004 运输任务详情。<br>
           <b>规则演示数据：</b>FK-20261217-0001 已装车（基地物流 APP 录入 6 件：S-30001 蓝色周转箱A型 ×4、S-30002 围板箱 ×2，录入方式=APP，已确认装车锁定）；FK-20261217-0002 待装车（尚未录入）；FK-20261217-0003 待装车（含 1 条 Web 端录入演示明细：S-30001 蓝色周转箱B型 ×3，录入方式=WEB）；FK-20261216-0004 已取消；FK-20261216-0005 已关闭且 0 件（0 件随取货任务完成自动关闭，R-TM198）；FK-20261216-0006 已关闭（基地物流 APP 录入 5 件后随取货任务完成自动关闭）。来源「人工」为二期预留值（DICT-066）。
         </div>
       </section>
@@ -607,14 +606,14 @@ const ITEMS = {
 };
 function det(sup, code, qty, mode, time, by){ return { sup, code, qty, mode, time, by, ...ITEMS[code] }; }
 const TASKS = [
-  { code:'FK-20261217-0001', source:'自动', status:'已装车', factory:'F-001', taskId:'TT-20261217-0001', carrier:'安亭物流', plate:'沪A·12345', driver:'王建国', planPickup:'2026-12-17 08:00', createdAt:'2026-12-17 06:50:12', confirmAt:'2026-12-17 07:40:00',
+  { code:'FK-20261217-0001', source:'自动', status:'已装车', factory:'F-001', taskId:'TT-20261217-0001', carrier:'安亭物流', plate:'沪A·12345', driver:'王建国', planArrive:'2026-12-17 10:00', planPickup:'2026-12-17 08:00', createdAt:'2026-12-17 06:50:12', confirmAt:'2026-12-17 07:40:00',
     details:[ det('S-30001','G-30001',4,'APP','2026-12-17 07:20:15','基地物流 · 赵敏'), det('S-30002','G-30003',2,'APP','2026-12-17 07:32:10','基地物流 · 赵敏') ] },
-  { code:'FK-20261217-0002', source:'自动', status:'待装车', factory:'F-001', taskId:'TT-20261217-0002', carrier:'安亭物流', plate:'沪A·12345', driver:'王建国', planPickup:'2026-12-17 09:30', createdAt:'2026-12-17 07:10:33', details:[] },
-  { code:'FK-20261217-0003', source:'自动', status:'待装车', factory:'F-001', taskId:'TT-20261217-0003', carrier:'安亭物流', plate:'沪A·12345', driver:'王建国', planPickup:'2026-12-17 10:00', createdAt:'2026-12-17 07:20:00',
+  { code:'FK-20261217-0002', source:'自动', status:'待装车', factory:'F-001', taskId:'TT-20261217-0002', carrier:'安亭物流', plate:'沪A·12345', driver:'王建国', planArrive:'2026-12-17 11:30', planPickup:'2026-12-17 09:30', createdAt:'2026-12-17 07:10:33', details:[] },
+  { code:'FK-20261217-0003', source:'自动', status:'待装车', factory:'F-001', taskId:'TT-20261217-0003', carrier:'安亭物流', plate:'沪A·12345', driver:'王建国', planArrive:'2026-12-17 12:00', planPickup:'2026-12-17 10:00', createdAt:'2026-12-17 07:20:00',
     details:[ det('S-30001','G-30002',3,'WEB','2026-12-17 08:10:00','调度 · 李四') ] },
-  { code:'FK-20261216-0004', source:'自动', status:'已取消', factory:'F-001', taskId:'TT-20261216-0009', carrier:'安亭物流', plate:'沪A·12345', driver:'王建国', planPickup:'2026-12-16 16:00', createdAt:'2026-12-16 14:20:18', canceledAt:'2026-12-16 15:05:30', details:[] },
-  { code:'FK-20261216-0005', source:'自动', status:'已关闭', factory:'F-001', taskId:'TT-20261216-0011', carrier:'安亭物流', plate:'沪A·12345', driver:'王建国', planPickup:'2026-12-16 18:30', createdAt:'2026-12-16 16:30:00', closedAt:'2026-12-16 21:45:00', details:[] },
-  { code:'FK-20261216-0006', source:'自动', status:'已关闭', factory:'F-002', taskId:'TT-20261216-0005', carrier:'申通汽运', plate:'沪B·88888', driver:'陈志强', planPickup:'2026-12-16 14:00', createdAt:'2026-12-16 12:40:05', closedAt:'2026-12-16 17:25:10',
+  { code:'FK-20261216-0004', source:'自动', status:'已取消', factory:'F-001', taskId:'TT-20261216-0009', carrier:'安亭物流', plate:'沪A·12345', driver:'王建国', planArrive:'2026-12-16 18:00', planPickup:'2026-12-16 16:00', createdAt:'2026-12-16 14:20:18', canceledAt:'2026-12-16 15:05:30', details:[] },
+  { code:'FK-20261216-0005', source:'自动', status:'已关闭', factory:'F-001', taskId:'TT-20261216-0011', carrier:'安亭物流', plate:'沪A·12345', driver:'王建国', planArrive:'2026-12-16 20:30', planPickup:'2026-12-16 18:30', createdAt:'2026-12-16 16:30:00', closedAt:'2026-12-16 21:45:00', details:[] },
+  { code:'FK-20261216-0006', source:'自动', status:'已关闭', factory:'F-002', taskId:'TT-20261216-0005', carrier:'申通汽运', plate:'沪B·88888', driver:'陈志强', planArrive:'2026-12-16 16:00', planPickup:'2026-12-16 14:00', createdAt:'2026-12-16 12:40:05', closedAt:'2026-12-16 17:25:10',
     details:[ det('S-30004','G-30005',5,'APP','2026-12-16 13:25:01','基地物流 · 钱勇') ] }
 ];
 function statusTag(st){
@@ -688,17 +687,18 @@ function openDetail(code){
     ['状态', statusTag(t.status)],
     ['取货工厂', facCell(t.factory)],
     ['关联取货任务号', t.taskId ? `<span class="mono">${esc(t.taskId)}</span>` : '—'],
+    ['承运商', esc(t.carrier)],
+    ['车牌', `<span class="mono">${esc(t.plate)}</span>`],
+    ['司机', esc(t.driver)],
+    ['计划提货时间', `<span class="mono">${fmtTime(t.planPickup)}</span>`],
+    ['要求到货时间', `<span class="mono">${fmtTime(t.planArrive)}</span>`],
     ['返空件数', `<span class="mono">${qty(t)}</span>`],
-    ['创建人 / 创建时间', `系统 / <span class="mono">${esc(t.createdAt)}</span>`],
     ['确认装车时间', t.confirmAt ? `<span class="mono">${esc(t.confirmAt)}</span>` : '—'],
     ['关闭时间', t.closedAt ? `<span class="mono">${esc(t.closedAt)}</span>` : '—'],
-    ['取消时间', t.canceledAt ? `<span class="mono">${esc(t.canceledAt)}</span>` : '—']
-  ].map(([k,v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
-  $('#p2-carry').innerHTML = [
-    ['承运商', esc(t.carrier)], ['车牌', `<span class="mono">${esc(t.plate)}</span>`],
-    ['司机', esc(t.driver)], ['计划提货时间', `<span class="mono">${esc(t.planPickup)}</span>`],
-    ['备注', '—']
-  ].map(([k,v]) => `<div class="detail-field"><span>${k}</span><strong>${v}</strong></div>`).join('');
+    ['取消时间', t.canceledAt ? `<span class="mono">${esc(t.canceledAt)}</span>` : '—'],
+    ['创建人 / 创建时间', `系统 / <span class="mono">${esc(t.createdAt)}</span>`],
+    ['备注', t.remark ? esc(t.remark) : '—', 'span2']
+  ].map(([k,v,cls]) => `<div class="detail-field ${cls || ''}"><span>${k}</span><strong>${v}</strong></div>`).join('');
   const groups = {};
   t.details.forEach(d => {
     if (!groups[d.sup]) groups[d.sup] = { name:SUPPLIERS[d.sup] ? SUPPLIERS[d.sup].name : d.sup, cnt:0, last:'' };
