@@ -413,7 +413,7 @@ let tasks = [
   { code:'APPT_NO_SHOW', name:'预约爽约判定', module:'入厂协同', executor:'TmsApptNoShowJob',
     sched:'interval', interval:5, unit:'分钟', cron:'', timeout:20, retry:1, retryGap:5, concurrent:false,
     enabled:true, lastAt:'2026-12-10 10:30:00', lastResult:'成功', running:false,
-    params:[['爽约判定 TM_APPT_NO_SHOW_MIN','30 分钟','PRD-TM-007']] },
+    params:[] },
   { code:'POD_OVERDUE', name:'回单待回传超期监控', module:'回单管理', executor:'TmsPodOverdueJob',
     sched:'interval', interval:1, unit:'小时', cron:'', timeout:30, retry:2, retryGap:10, concurrent:false,
     enabled:true, lastAt:'2026-12-10 10:00:00', lastResult:'失败', running:false,

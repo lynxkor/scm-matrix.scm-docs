@@ -175,10 +175,10 @@
 <div class="demo-bar">
   <div>
     <div class="demo-title">PRD-APP-006 基地物流返空装车 · 高保真交互原型</div>
-    <div class="demo-sub">V1.3 · 复用司机端 APP · 系统账号（基地物流角色）· 赵敏 · 所属工厂：金东一厂（F-001）</div>
+    <div class="demo-sub">V1.12 · 复用司机端 APP · 系统账号（基地物流角色）· 赵敏 · 所属工厂：金东一厂（F-001）</div>
   </div>
   <div class="demo-actions">
-    <button class="btn" onclick="toast('返回工作台（模拟）：PRD-APP-002 按基地物流角色仅展示【返空装车】入口')">返回工作台</button>
+    <button class="btn" onclick="goWorkbench()">返回工作台</button>
     <button class="btn" onclick="resetDemo()">重置演示数据</button>
   </div>
 </div>
@@ -202,14 +202,14 @@
     <div class="tabs" id="tabs">
       <button class="tab active" data-st="待装车" onclick="switchTab('待装车')">待装车</button>
       <button class="tab" data-st="已装车" onclick="switchTab('已装车')">已装车</button>
-      <button class="tab" data-st="已关闭" onclick="switchTab('已关闭')">已关闭</button>
     </div>
     <div id="list"></div>
-    <div class="hint" style="margin-top:10px">提示：返空任务由取货任务下发给司机时自动生成（PRD-TM-023）；基地物流在工厂装车时选择供应商、器具并手工输入数量后提交，提交后生成返空器具明细；录入完成后点击【确认装车】，状态变为「已装车」并锁定明细不可修改；未确认装车的随取货任务完成自动关闭（0 件亦自动关闭）。</div>
+    <div class="hint" style="margin-top:10px">提示：返空任务由取货任务下发给司机时自动生成（PRD-TM-023）；基地物流在工厂装车时选择供应商、器具并手工输入数量后提交，提交后生成返空器具明细；录入完成后点击【确认装车】，状态变为「已装车」并锁定明细，同时生成司机端返空确认待办（PRD-APP-003 P4 独立页）并推送 APP 消息；司机在 PRD-APP-003 独立页「返空装车确认」确认接收后→「运输中」，关联取货任务全部取货停靠点完成提货后→「已送达」；未确认装车的随取货任务完成自动关闭（0 件亦自动关闭；运输中/已送达/已关闭/已取消任务不在列表展示，V1.8）。</div>
     <div class="warn" style="margin-top:10px;line-height:1.8"><b>演示数据（演示基准时间 2026-12-17 07:40）：</b><br>
       · 待装车：FK-20261217-0002（取货任务 TT-20261217-0002，多供应商 S-30001/S-30002/S-30004，供应商可下拉选择；已录 0 件）；FK-20261217-0003（取货任务 TT-20261217-0003，单供应商 S-30001，默认直接显示供应商）；<br>
-      · 已装车：FK-20261217-0001（取货任务 TT-20261217-0001，已确认装车并锁定，不可修改；已录 6 件：S-30001 蓝色周转箱A型 ×4、S-30002 围板箱 ×2）；<br>
-      · 已关闭：FK-20261216-0005（取货任务 TT-20261216-0011，0 件随任务完成自动关闭，只读锁定）；<br>· 待装车任务可提交明细、撤销（直接删除）明细，录入完成后点击【确认装车】锁定明细，锁定后不可再修改。</div>
+      · 已装车：FK-20261217-0001（取货任务 TT-20261217-0001，已确认装车并锁定，待司机确认；已录 6 件：S-30001 蓝色周转箱A型 ×4、S-30002 围板箱 ×2）；<br>
+      · 演示联动：在任一待装车任务录入明细后点击【确认装车】→ 写入本地演示数据，打开 PRD-APP-002 运输执行页「返空任务」分组（或消息【去返空确认页】/直接 `?task=…&view=return` 打开 PRD-APP-003）可见独立页 P4「返空装车确认」，点击【确认接收】后状态→运输中，APP-002 运输执行页返空确认行移出；打开 PRD-APP-002 消息页签可见「返空装车待确认」消息；<br>
+      · 运输中/已送达/已关闭/已取消任务不在列表展示（V1.8）；<br>· 待装车任务可提交明细、撤销（直接删除）明细，录入完成后点击【确认装车】锁定明细，锁定后不可再修改。</div>
   </div>
 
   <!-- P2 返空装车录入 -->
@@ -248,7 +248,7 @@
         <div class="card-t">返空器具明细 <span class="muted" style="font-weight:400;font-size:11px;margin-left:auto" id="p2-detail-cnt"></span></div>
         <div class="card-b" id="p2-details"></div>
       </div>
-      <div class="hint">提示：按提交时间倒序展示；仅状态=待装车且未出发时可对明细行【撤销】直接删除；已确认装车后明细锁定不可修改。</div>
+      <div class="hint">提示：按提交时间倒序展示；仅状态=待装车且关联取货任务未开始提货时可对明细行【撤销】直接删除；已确认装车后明细锁定不可修改。</div>
     </div>
   </div>
 
@@ -333,14 +333,14 @@ function mkDetail(sup, code, qty, time, by){
 }
 function seed(){
   return [
-    { code:'FK-20261217-0003', status:'待装车', factory:'F-001', taskId:'TT-20261217-0003', carrier:'安亭物流', plate:'沪A·12345', driver:'王建国', planPickup:'2026-12-17 09:00',
+    { code:'FK-20261217-0003', status:'待装车', factory:'F-001', taskId:'TT-20261217-0003', carrier:'宏图物流', plate:'沪AD12345', driver:'张建国', planPickup:'2026-12-17 09:00',
       suppliers:['S-30001'], details:[], defaultSup:'S-30001' },
-    { code:'FK-20261217-0002', status:'待装车', factory:'F-001', taskId:'TT-20261217-0002', carrier:'安亭物流', plate:'沪A·12345', driver:'王建国', planPickup:'2026-12-17 09:30',
+    { code:'FK-20261217-0002', status:'待装车', factory:'F-001', taskId:'TT-20261217-0002', carrier:'宏图物流', plate:'沪AD12345', driver:'张建国', planPickup:'2026-12-17 09:30',
       suppliers:['S-30001','S-30002','S-30004'], details:[], defaultSup:'S-30001' },
-    { code:'FK-20261217-0001', status:'已装车', factory:'F-001', taskId:'TT-20261217-0001', carrier:'安亭物流', plate:'沪A·12345', driver:'王建国', planPickup:'2026-12-17 08:00',
+    { code:'FK-20261217-0001', status:'已装车', factory:'F-001', taskId:'TT-20261217-0001', carrier:'宏图物流', plate:'沪AD12345', driver:'张建国', planPickup:'2026-12-17 08:00', confirmAt:'2026-12-17 07:40:00',
       suppliers:['S-30001','S-30002'], defaultSup:'S-30001',
       details:[ mkDetail('S-30001','G-30001',4,'2026-12-17 07:20:15','基地物流 · 赵敏'), mkDetail('S-30002','G-30003',2,'2026-12-17 07:32:10','基地物流 · 赵敏') ] },
-    { code:'FK-20261216-0005', status:'已关闭', factory:'F-001', taskId:'TT-20261216-0011', carrier:'安亭物流', plate:'沪A·12345', driver:'王建国', planPickup:'2026-12-16 18:30',
+    { code:'FK-20261216-0005', status:'已关闭', factory:'F-001', taskId:'TT-20261216-0011', carrier:'宏图物流', plate:'沪AD12345', driver:'张建国', planPickup:'2026-12-16 18:30',
       suppliers:['S-30001'], defaultSup:'S-30001', details:[], closedAt:'2026-12-16 21:45:00' },
     { code:'FK-20261216-0003', status:'已关闭', factory:'F-002', taskId:'TT-20261216-0005', carrier:'申通汽运', plate:'沪B·88888', driver:'陈志强', planPickup:'2026-12-16 14:00',
       suppliers:['S-30004'], defaultSup:'S-30004', details:[ mkDetail('S-30004','G-30005',1,'2026-12-16 13:25:01','基地物流 · 钱勇') ] },
@@ -349,6 +349,25 @@ function seed(){
   ];
 }
 let TASKS = seed();
+const RET_KEY = 'TMS_RETURN_V1';
+const MSG_KEY = 'TMS_MSG_V1';
+function readReturnStore(){ try{ return JSON.parse(localStorage.getItem(RET_KEY) || '{}') || {}; }catch(e){ return {}; } }
+function writeReturnStore(m){ try{ localStorage.setItem(RET_KEY, JSON.stringify(m)); }catch(e){} }
+function pushDriverMsg(msg){ try{ const l = JSON.parse(localStorage.getItem(MSG_KEY) || '[]') || []; l.unshift(msg); localStorage.setItem(MSG_KEY, JSON.stringify(l)); }catch(e){} }
+function applyReturnStore(){
+  const m = readReturnStore();
+  TASKS.forEach(t => {
+    const r = m[t.taskId]; if (!r) return;
+    if (r.code && r.code !== t.code) return;
+    if (r.status) t.status = r.status;
+    if (r.confirmAt) t.confirmAt = r.confirmAt;
+    if (r.driverConfirmBy) t.driverConfirmBy = r.driverConfirmBy;
+    if (r.driverConfirmAt) t.driverConfirmAt = r.driverConfirmAt;
+    if (r.deliveredAt) t.deliveredAt = r.deliveredAt;
+    if (r.driverUnconfirmed) t.driverUnconfirmed = true;
+  });
+}
+applyReturnStore();
 let tabStatus = '待装车';
 let currentCode = null;
 let sel = { sup:'', item:'' };
@@ -359,16 +378,17 @@ function isLocked(t){ return t.status !== '待装车' || !!t.lockedByDepart; }
 function lockReason(t){
   if (t.status === '已取消') return '返空任务已取消，不可录入';
   if (t.status === '已关闭') return '返空任务已关闭，不可录入';
-  if (t.status === '已装车') return '已确认装车，不可修改';
-  if (t.lockedByDepart) return '取货任务已出发，不可继续录入';
+  if (t.status === '已装车') return '已确认装车，待司机确认，不可修改';
+  if (t.status === '运输中' || t.status === '已送达') return '已确认装车，不可修改';
+  if (t.lockedByDepart) return '取货任务已开始提货，不可继续录入';
   return '';
 }
 function statusTag(st){
-  const cls = st === '待装车' ? 'gray' : st === '已装车' ? 'blue' : st === '已关闭' ? 'green' : 'red';
-  return `<span class="tag ${cls}">${esc(st)}</span>`;
+  const map = { '待装车':'gray', '已装车':'blue', '运输中':'orange', '已送达':'green', '已关闭':'green', '已取消':'red' };
+  return `<span class="tag ${map[st] || 'gray'}">${esc(st)}</span>`;
 }
 function totalQty(t){ return t.details.reduce((s, d) => s + Number(d.qty || 0), 0); }
-function scopedTasks(){ return TASKS.filter(t => t.factory === MY_FACTORY && t.status !== '已取消'); }
+function scopedTasks(){ return TASKS.filter(t => t.factory === MY_FACTORY && (t.status === '待装车' || t.status === '已装车')); }
 function renderTabs(){
   $$('#tabs .tab').forEach(b => {
     const st = b.dataset.st;
@@ -397,9 +417,12 @@ function showScreen(k){
   if (k === 'p2') $('#p2-fixed').classList.remove('hidden');
   else $('#p2-fixed').classList.add('hidden');
 }
+function goWorkbench(){
+  window.location.href = 'PRD-APP-002-司机端工作台-原型.html';
+}
 function back(){
   if (!$('#screen-p2').classList.contains('hidden')) { showScreen('p1'); $('#nav-title').textContent='返空装车'; renderList(); return; }
-  toast('返回工作台（模拟）：基地物流工作台仅展示【返空装车】入口');
+  goWorkbench();
 }
 function current(){ return TASKS.find(t => t.code === currentCode); }
 function openTask(code){
@@ -489,9 +512,9 @@ function renderDetail(){
   $('#p2-hero').innerHTML = `
     <div class="hero-top">${statusTag(t.status)}<span class="task-no">${esc(t.code)}</span></div>
     <div class="kv"><div class="k">承运商 / 车牌</div><div class="v">${esc(t.carrier)} · ${esc(t.plate)} · ${esc(t.driver)}</div></div>`;
-  $('#p2-lock').innerHTML = locked ? `<div class="lock-warn">${esc(lockReason(t))}${t.confirmAt ? '（确认装车时间 '+esc(t.confirmAt)+'）' : ''}${t.closedAt ? '（关闭时间 '+esc(t.closedAt)+'）' : ''}${totalQty(t) === 0 && t.status === '已关闭' ? '；本任务 0 件，随取货任务完成自动关闭（R-TM198）' : ''}</div>` : '';
+  $('#p2-lock').innerHTML = locked ? `<div class="lock-warn">${esc(lockReason(t))}${t.confirmAt ? '（确认装车时间 '+esc(t.confirmAt)+'）' : ''}${t.driverConfirmAt ? '（司机确认：'+esc(t.driverConfirmBy||'')+' '+esc(t.driverConfirmAt)+'）' : ''}${t.deliveredAt ? '（送达时间 '+esc(t.deliveredAt)+'）' : ''}${t.closedAt ? '（关闭时间 '+esc(t.closedAt)+'）' : ''}${totalQty(t) === 0 && t.status === '已关闭' ? '；本任务 0 件，随取货任务完成自动关闭（R-TM198）' : ''}</div>` : '';
   $('#p2-cnt').textContent = totalQty(t);
-  $('#p2-state').innerHTML = t.status === '已装车' ? '已确认装车 · 不可修改' : locked ? '只读查看' : (t.details.length ? '装车中' : '尚未录入');
+  $('#p2-state').innerHTML = t.status === '已装车' ? '已确认装车 · 待司机确认' : t.status === '运输中' ? '司机已确认 · 运输中' : t.status === '已送达' ? '已送达' : locked ? '只读查看' : (t.details.length ? '装车中' : '尚未录入');
   $('#tab-detail-cnt').textContent = t.details.length;
   if (locked) p2Tab = 'details';
   initForm();
@@ -526,7 +549,7 @@ function askConfirmLoad(){
   const t = current(); if (!t) return;
   if (isLocked(t)) { showErr(t.status === '已装车' ? '已确认装车，不可修改' : lockReason(t)); return; }
   if (!t.details.length) { showErr('请先录入返空器具明细后再确认装车'); return; }
-  $('#confirm-msg').innerHTML = `确认装车后将锁定 <b>${t.details.length}</b> 条明细（合计 <b>${totalQty(t)}</b> 件），此后不可再新增、修改或撤销。<br>确认装车？`;
+  $('#confirm-msg').innerHTML = `确认装车后将锁定 <b>${t.details.length}</b> 条明细（合计 <b>${totalQty(t)}</b> 件），并推送司机确认接收；此后不可再新增、修改或撤销。<br>确认装车？`;
   openModal('dlg-confirm');
 }
 function confirmLoading(){
@@ -535,15 +558,34 @@ function confirmLoading(){
   if (!t.details.length) { closeModal('dlg-confirm'); showErr('请先录入返空器具明细后再确认装车'); return; }
   t.status = '已装车';
   t.confirmAt = '2026-12-17 08:05:00';
+  const m = readReturnStore();
+  m[t.taskId] = {
+    code: t.code, taskId: t.taskId, status: t.status, confirmAt: t.confirmAt,
+    qty: totalQty(t),
+    details: t.details.map(d => ({ supCode:d.supCode, supName:d.supName, code:d.code, name:d.name, type:d.type, qty:d.qty, time:d.time, by:d.by })),
+    driverConfirmBy: '', driverConfirmAt: '', deliveredAt: '', driverUnconfirmed: false
+  };
+  writeReturnStore(m);
+  pushDriverMsg({
+    type:'返空装车待确认', title:'返空装车待确认 '+t.code,
+    body:'取货任务 '+t.taskId+' 已确认装车（返空器具 '+totalQty(t)+' 件），请打开返空装车确认页确认接收空器具。',
+    time:'刚刚', read:false, taskId:t.taskId
+  });
   closeModal('dlg-confirm');
   renderDetail();
-  toast('已确认装车，返空器具明细已锁定，不可修改');
+  toast('已确认装车，返空器具明细已锁定，已推送司机确认');
 }
 function resetDemo(){
+  try{ localStorage.removeItem(RET_KEY); localStorage.removeItem(MSG_KEY); }catch(e){}
   TASKS = seed(); tabStatus = '待装车'; currentCode = null; sel = { sup:'', item:'' }; submitSeq = 0; p2Tab = 'entry';
   showScreen('p1'); $('#nav-title').textContent = '返空装车';
   renderList(); toast('演示数据已重置');
 }
+window.addEventListener('focus', function(){
+  applyReturnStore();
+  if (!$('#screen-p1').classList.contains('hidden')) renderList();
+  else if (current()) renderDetail();
+});
 renderList();
 </script>
 </body>

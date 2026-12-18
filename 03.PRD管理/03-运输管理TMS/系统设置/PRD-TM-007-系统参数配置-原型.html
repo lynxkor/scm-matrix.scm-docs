@@ -133,7 +133,7 @@
     </div>
 
     <div class="stats">
-      <div class="stat"><div class="n" id="st-total">30</div><div class="l">参数总数</div><div class="d">5 个分组 · 首批 30 项</div></div>
+      <div class="stat"><div class="n" id="st-total">28</div><div class="l">参数总数</div><div class="d">5 个分组 · 首批 28 项</div></div>
       <div class="stat"><div class="n" id="st-changed">0</div><div class="l">已调整</div><div class="d">当前值≠默认值</div></div>
       <div class="stat"><div class="n" id="st-last" style="font-size:15px;line-height:1.6">—</div><div class="l">最近变更</div><div class="d" id="st-last-by">—</div></div>
     </div>
@@ -181,8 +181,8 @@
       <b>演示说明：</b>①参数由系统预置，不支持新增/删除；当前值与默认值不一致时展示「已调整」；
       ②【编辑】按数据类型渲染控件并校验取值范围，变更原因必填；策略开关停用、未命中处理切「进异常池」会二次确认；
       ③【恢复默认】仅对已调整参数开放，默认值不可编辑；【变更历史】只读；
-      ④V1.20 新增「器具返空支持的运输类型」多选参数（默认循环取货-专车/循环取货-拼车，自送不可选，R-TM194）；⑤演示数据：运力池自动刷新间隔=60 秒、GPS 信号异常阈值=3 小时为已调整项，可体验恢复默认；入厂协同「取货任务自动入厂预约」为多选工厂清单（默认空=全部工厂关闭），可在 D1 多选启用工厂；
-      ⑤右上角切换角色可演示权限：策略管理员仅可编辑「计划与策略」组，调度主管只读，调度员不可见本菜单。
+      ④V1.20 新增「器具返空支持的运输类型」多选参数（默认循环取货-专车/循环取货-拼车，自送不可选，R-TM194）；V1.22 删除已废止参数「默认时段容量」「爽约判定分钟数」（参数清单 28 项）；⑤演示数据：运力池自动刷新间隔=60 秒、GPS 信号异常阈值=3 小时为已调整项，可体验恢复默认；入厂协同「取货任务自动入厂预约」为多选工厂清单（默认空=全部工厂关闭），可在 D1 多选启用工厂；
+      ⑥右上角切换角色可演示权限：策略管理员仅可编辑「计划与策略」组，调度主管只读，调度员不可见本菜单。
     </div>
   </section>
 
@@ -321,9 +321,6 @@ const params=[
   {code:'TM_APPT_SLOT_MINUTES',name:'预约时段粒度（分钟）',summary:'预约容量看板与时段选择的切分粒度',group:'入厂协同',type:'枚举',value:'30',def:'30',
    options:['15','30','60'],effect:'即时生效',source:'PRD-TM-014 R-TM120',range:'15/30/60 分钟',unit:'分钟',
    impact:'预约时段按该粒度切分；修改后看板与新建预约按新粒度，已产生预约保留原时段。'},
-  {code:'TM_APPT_DEFAULT_CAPACITY',name:'默认时段容量（车）',summary:'（V1.14 已废止）原月台+时段未配置容量时的默认值',group:'入厂协同',type:'整数',value:'2',def:'2',
-   options:[],effect:'不再生效',source:'PRD-TM-014 R-TM121（已废止）',range:'1~99 车',unit:'车',min:1,max:99,
-   impact:'已废止：容量改按该月台下启用道口数计算（PRD-TM-018），参数保留登记不再使用。'},
   {code:'TM_APPT_OPEN_DAYS',name:'预约可提前天数',summary:'今日起可预约的未来天数',group:'入厂协同',type:'整数',value:'30',def:'30',
    options:[],effect:'即时生效',source:'PRD-TM-014 R-TM120',range:'1~365 天',unit:'天',min:1,max:365,
    impact:'超出天数的日期不可新建预约；已产生预约不受影响。'},
@@ -333,9 +330,6 @@ const params=[
   {code:'TM_APPT_ARRIVE_LATE_MIN',name:'可迟到到场分钟数',summary:'时段结束后多少分钟内仍可登记到场',group:'入厂协同',type:'整数',value:'30',def:'30',
    options:[],effect:'即时生效',source:'PRD-TM-014 R-TM124',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
    impact:'晚于可到场结束时间需调度确认。'},
-  {code:'TM_APPT_NO_SHOW_MIN',name:'爽约判定分钟数',summary:'（V1.18 已废止）原爽约判定阈值',group:'入厂协同',type:'整数',value:'30',def:'30',
-   options:[],effect:'不再生效',source:'PRD-TM-014 R-TM124（已废止）',range:'0~1440 分钟',unit:'分钟',min:0,max:1440,
-   impact:'已废止：预约不再设爽约状态（PRD-TM-014 V1.22），参数保留登记不再使用。'},
   {code:'TM_APPT_AUTO_CHECKIN',name:'自动到场开关',summary:'任务到达围栏是否自动到场',group:'入厂协同',type:'开关',value:'启用',def:'启用',
    options:['启用','停用'],effect:'即时生效',source:'PRD-TM-014 R-TM125、PRD-APP-005 R-APP43',range:'启用/停用',unit:'',
    impact:'启用时任务到达工厂围栏自动匹配预约并置已到场；关闭时仅人工登记。'},

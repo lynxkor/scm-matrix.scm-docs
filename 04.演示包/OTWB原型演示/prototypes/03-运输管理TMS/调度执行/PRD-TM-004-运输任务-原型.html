@@ -1417,7 +1417,7 @@ function renderCargo(t){
   const toAddr=addrOf(t.to)||{detail:'—',contact:'—',phone:'—'};
   const arrivePick=nodeTime(t,'到达提货点'), arriveTo=nodeTime(t,'到达卸货点');
   const evCells=(role,by,time,loc,photos,tid,key)=>{
-    if(role==='工厂起点') return '<td><span class="tag gray">出发确认</span></td><td>'+(by||'—')+'</td><td class="mono">'+(time||'—')+'</td><td>'+esc(loc||'—')+'</td><td><span class="tag gray">免拍</span></td>';
+    if(role==='工厂起点') return '<td><span class="tag gray">无需操作</span></td><td>—</td><td class="mono">—</td><td>—</td><td><span class="tag gray">不适用</span></td>';
     if(role==='供应商取货点') return '<td><span class="tag blue">提货</span></td><td>'+(by||'—')+'</td><td class="mono">'+(time||'—')+'</td><td>'+esc(loc||'—')+'</td><td>'+(photos?'<button class="act" data-pid="'+tid+'" data-pkey="'+key+'" onclick="openPhotos(this.dataset.pid,this.dataset.pkey)">'+photos+' 张 · 必拍</button>':'<span class="tag red">未上传 · 必拍</span>')+'</td>';
     return '<td><span class="tag gray">不适用</span></td><td>—</td><td>—</td><td>—</td><td>—</td>';
   };
@@ -1432,11 +1432,12 @@ function renderCargo(t){
     const a=addrOf(s.name)||{};
     const role=s.type==='卸货'?'卸货点':(s.seq===1?'工厂起点':'供应商取货点');
     const cls=s.status==='已完成'?'green':s.status==='已到达'?'blue':s.status==='已跳过'?'gray':'gray';
-    const done=s.done||'';
+    const done=(role==='工厂起点')?'':(s.done||'');
     const by=(done&&role!=='卸货点')?t.driver:'';
     const photos=(done&&role==='供应商取货点')?3:0;
     const sch=taskSchedule(t)[idx];
-    return pointRows(role,s.seq+' · '+s.type,s.name,a,s.win,s.arr,done,'<span class="tag '+cls+'">'+s.status+'</span>',by,photos,t.id,String(s.seq),sch,idx===t.stops.length-1);
+    const stHtml=(role==='工厂起点')?'<span class="tag gray">无需操作</span>':'<span class="tag '+cls+'">'+s.status+'</span>';
+    return pointRows(role,s.seq+' · '+s.type,s.name,a,s.win,s.arr,done,stHtml,by,photos,t.id,String(s.seq),sch,idx===t.stops.length-1);
   });
   const cargoRows=t.cargo.map(c=>'<tr>'
     +'<td class="mono"><a class="link" href="javascript:void(0)" onclick="toast(\'跳转运输计划详情：'+c.plan+'\',\'info\')">'+c.plan+'</a></td>'
@@ -1447,7 +1448,7 @@ function renderCargo(t){
     +'<td class="mono">'+c.vol.toFixed(3)+'</td><td class="mono">'+fmtN(c.wt)+'</td>'
     +'<td>'+((c.labels||[]).length?'<span class="mono">'+c.labels.length+'</span> 个 <button class="act" onclick="openLabelDlg(\''+t.id+'\')">查看</button>':'<span class="muted">—</span>')+'</td>'
     +'<td class="mono">'+(c.extOrder?esc(c.extOrder):'<span class="muted">—</span>')+'</td><td class="mono">'+(c.extLine==null?'<span class="muted">—</span>':esc(c.extLine))+'</td></tr>').join('');
-  const raw =     '<div class="card"><div class="card-h">停靠点 <span class="hint" style="font-weight:400">'+(t.transportType&&t.transportType.startsWith('循环取货')?'循环取货：工厂/仓库起点（出发确认，免拍） → 供应商1..n（提货，必拍） → 工厂/仓库卸货；一车多点':'自送 2 点；到货识别依赖地址电子围栏（分段/循环配送为二期预留）')+'</span></div>'
+  const raw =     '<div class="card"><div class="card-h">停靠点 <span class="hint" style="font-weight:400">'+(t.transportType&&t.transportType.startsWith('循环取货')?'循环取货：工厂/仓库起点（路线起点，无需操作，无照片） → 供应商1..n（提货，必拍） → 工厂/仓库卸货；一车多点':'自送 2 点；到货识别依赖地址电子围栏（分段/循环配送为二期预留）')+'</span></div>'
     +'<div class="card-b" style="padding:0;overflow:auto"><table><thead><tr>'
     +'<th>点类型 / 顺序</th><th>地点名称</th><th>详细地址</th><th>联系人</th><th>联系电话</th><th>计划计划时间</th><th>到达时间</th><th>完成时间</th><th>点状态</th><th>凭证类型</th><th>提货人</th><th>提货时间</th><th>提货位置</th><th>提货照片</th><th>作业时长</th><th>计划到达</th><th>最晚到达</th><th>实际到达</th><th>超时</th>'
     +'</tr></thead><tbody>'

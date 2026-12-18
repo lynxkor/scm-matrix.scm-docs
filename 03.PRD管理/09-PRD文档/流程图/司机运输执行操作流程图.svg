@@ -1,0 +1,269 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2020" height="1909" viewBox="0 0 2020 1909">
+<defs><marker id="ah" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L9,3 L0,6 z" fill="#555555"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+<text x="1010.0" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#0A0E0A">司机运输执行 · 用户操作流程图（单主线 + 异常分支 + 返空独立支线 · 2026-12-18）</text>
+<rect x="40" y="60" width="900" height="1773" rx="14" fill="#F7F9FC" stroke="#E6E6E5"/>
+<text x="56" y="86" font-size="16" font-weight="700" fill="#0A0E0A">① 主线：司机运输执行（登录 → 运输执行 → 接单 → 提货 → 预约 → 排队 → 入厂 → 送达）</text>
+<rect x="980" y="60" width="1000" height="1773" rx="14" fill="#F7F9FC" stroke="#E6E6E5"/>
+<text x="996" y="86" font-size="16" font-weight="700" fill="#0A0E0A">② 返空任务确认（独立支线，不阻断主线）</text>
+<rect x="80" y="110" width="320" height="133" rx="12" fill="#E0F7FA" stroke="#00838F" stroke-width="2"/>
+<text x="92" y="130" font-size="11" fill="#005B63">司机 APP</text>
+<text x="240.0" y="148.0" text-anchor="middle" font-size="16" font-weight="700" fill="#005B63">司机登录 APP PRD-APP-001</text>
+<text x="240.0" y="169.0" text-anchor="middle" font-size="13" fill="#3B3E3B">登录成功默认进入工作台首页（PRD-APP-002 P1</text>
+<text x="240.0" y="188.0" text-anchor="middle" font-size="13" fill="#3B3E3B">）</text>
+<text x="240.0" y="207.0" text-anchor="middle" font-size="13" fill="#3B3E3B">待运输任务卡片（执行中/未执行）；常用功能：入</text>
+<text x="240.0" y="226.0" text-anchor="middle" font-size="13" fill="#3B3E3B">厂预约 / 运输执行</text>
+<rect x="80" y="289" width="320" height="152" rx="12" fill="#E0F7FA" stroke="#00838F" stroke-width="2"/>
+<text x="92" y="309" font-size="11" fill="#005B63">司机 APP</text>
+<text x="240.0" y="327.0" text-anchor="middle" font-size="16" font-weight="700" fill="#005B63">点击【运输执行】</text>
+<text x="240.0" y="348.0" text-anchor="middle" font-size="13" fill="#3B3E3B">工作台 常用功能 → 运输执行页 P5</text>
+<text x="240.0" y="367.0" text-anchor="middle" font-size="13" fill="#3B3E3B">页面分组：执行中 / 返空任务（见右侧支线）/ 未</text>
+<text x="240.0" y="386.0" text-anchor="middle" font-size="13" fill="#3B3E3B">执行</text>
+<text x="240.0" y="405.0" text-anchor="middle" font-size="13" fill="#3B3E3B">待接单行【接单】；执行中卡 / 未执行行可进任务</text>
+<text x="240.0" y="424.0" text-anchor="middle" font-size="13" fill="#3B3E3B">详情</text>
+<rect x="80" y="487" width="320" height="114" rx="12" fill="#E0F7FA" stroke="#00838F" stroke-width="2"/>
+<text x="92" y="507" font-size="11" fill="#005B63">司机 APP</text>
+<text x="240.0" y="525.0" text-anchor="middle" font-size="16" font-weight="700" fill="#005B63">接单</text>
+<text x="240.0" y="546.0" text-anchor="middle" font-size="13" fill="#3B3E3B">工作台待接单卡片 / 运输执行待接单行【接单】</text>
+<text x="240.0" y="565.0" text-anchor="middle" font-size="13" fill="#3B3E3B">待接单 → 待提货；记录接单司机/时间</text>
+<text x="240.0" y="584.0" text-anchor="middle" font-size="13" fill="#3B3E3B">回写运输计划「已接单」；仅单条、不提供撤销</text>
+<rect x="80" y="647" width="320" height="209" rx="12" fill="#E0F7FA" stroke="#00838F" stroke-width="2"/>
+<text x="92" y="667" font-size="11" fill="#005B63">司机 APP</text>
+<text x="240.0" y="685.0" text-anchor="middle" font-size="16" font-weight="700" fill="#005B63">提货（P2 提货确认）</text>
+<text x="240.0" y="706.0" text-anchor="middle" font-size="13" fill="#3B3E3B">任务详情 待提货 →【提货】</text>
+<text x="240.0" y="725.0" text-anchor="middle" font-size="13" fill="#3B3E3B">循环取货无出发确认：工厂/仓库起点仅展示「无需</text>
+<text x="240.0" y="744.0" text-anchor="middle" font-size="13" fill="#3B3E3B">操作」，从第 1 个取货点开始</text>
+<text x="240.0" y="763.0" text-anchor="middle" font-size="13" fill="#3B3E3B">扫码 / 手输单据号 → 双重校验（单据一致 + 人车</text>
+<text x="240.0" y="782.0" text-anchor="middle" font-size="13" fill="#3B3E3B">一致）</text>
+<text x="240.0" y="801.0" text-anchor="middle" font-size="13" fill="#3B3E3B">装车照片 1~6 张必传 →【确认提货】</text>
+<text x="240.0" y="820.0" text-anchor="middle" font-size="13" fill="#3B3E3B">全部取货点完成 / 自送提货 → 任务→运输中（联动</text>
+<text x="240.0" y="839.0" text-anchor="middle" font-size="13" fill="#3B3E3B">返空已送达，见右支线）</text>
+<rect x="80" y="902" width="320" height="152" rx="12" fill="#E0F7FA" stroke="#00838F" stroke-width="2"/>
+<text x="92" y="922" font-size="11" fill="#005B63">司机 APP</text>
+<text x="240.0" y="940.0" text-anchor="middle" font-size="16" font-weight="700" fill="#005B63">预约（入厂预约 PRD-APP-005）</text>
+<text x="240.0" y="961.0" text-anchor="middle" font-size="13" fill="#3B3E3B">运输中且目的地需入厂预约：详情底部【预约】/【</text>
+<text x="240.0" y="980.0" text-anchor="middle" font-size="13" fill="#3B3E3B">重新预约】</text>
+<text x="240.0" y="999.0" text-anchor="middle" font-size="13" fill="#3B3E3B">选择时段、月台 → 保存预约（状态=已预约）</text>
+<text x="240.0" y="1018.0" text-anchor="middle" font-size="13" fill="#3B3E3B">未预约 / 原预约已取消；可改约 / 取消</text>
+<text x="240.0" y="1037.0" text-anchor="middle" font-size="13" fill="#3B3E3B">无需预约 / 例外放行 → 可直接送达</text>
+<rect x="80" y="1100" width="320" height="152" rx="12" fill="#E0F7FA" stroke="#00838F" stroke-width="2"/>
+<text x="92" y="1120" font-size="11" fill="#005B63">司机 APP</text>
+<text x="240.0" y="1138.0" text-anchor="middle" font-size="16" font-weight="700" fill="#005B63">到场登记 / 排队</text>
+<text x="240.0" y="1159.0" text-anchor="middle" font-size="13" fill="#3B3E3B">已预约 → 到场登记（电子围栏 / 人工登记）取排队</text>
+<text x="240.0" y="1178.0" text-anchor="middle" font-size="13" fill="#3B3E3B">号</text>
+<text x="240.0" y="1197.0" text-anchor="middle" font-size="13" fill="#3B3E3B">排队中 / 已叫号 / 过号</text>
+<text x="240.0" y="1216.0" text-anchor="middle" font-size="13" fill="#3B3E3B">过号保留排队号，可直接扫码入场</text>
+<text x="240.0" y="1235.0" text-anchor="middle" font-size="13" fill="#3B3E3B">非预约时段也可到场登记；早到按预约时段排序</text>
+<rect x="80" y="1298" width="320" height="133" rx="12" fill="#E0F7FA" stroke="#00838F" stroke-width="2"/>
+<text x="92" y="1318" font-size="11" fill="#005B63">司机 APP</text>
+<text x="240.0" y="1336.0" text-anchor="middle" font-size="16" font-weight="700" fill="#005B63">扫码入场（绑定实际道口）</text>
+<text x="240.0" y="1357.0" text-anchor="middle" font-size="13" fill="#3B3E3B">扫道口二维码 / 手输道口标识</text>
+<text x="240.0" y="1376.0" text-anchor="middle" font-size="13" fill="#3B3E3B">校验预约有效 · 同月台 · 道口启用未占用</text>
+<text x="240.0" y="1395.0" text-anchor="middle" font-size="13" fill="#3B3E3B">绑定成功：道口=占用、排队=已入场</text>
+<text x="240.0" y="1414.0" text-anchor="middle" font-size="13" fill="#3B3E3B">完成送达前置（可送达）</text>
+<rect x="80" y="1477" width="320" height="152" rx="12" fill="#E0F7FA" stroke="#00838F" stroke-width="2"/>
+<text x="92" y="1497" font-size="11" fill="#005B63">司机 APP</text>
+<text x="240.0" y="1515.0" text-anchor="middle" font-size="16" font-weight="700" fill="#005B63">送达（P3 送达确认）</text>
+<text x="240.0" y="1536.0" text-anchor="middle" font-size="13" fill="#3B3E3B">前置完成后底部显示【送达】→ 打开 P3</text>
+<text x="240.0" y="1555.0" text-anchor="middle" font-size="13" fill="#3B3E3B">确认送达人（默认当前）/ 送达时间（默认当前）/ </text>
+<text x="240.0" y="1574.0" text-anchor="middle" font-size="13" fill="#3B3E3B">备注选填</text>
+<text x="240.0" y="1593.0" text-anchor="middle" font-size="13" fill="#3B3E3B">不扫码、不拍照、不填签收结果；自动采集定位</text>
+<text x="240.0" y="1612.0" text-anchor="middle" font-size="13" fill="#3B3E3B">【确认送达】→ 任务→已签收、车辆→空闲</text>
+<rect x="80" y="1675" width="320" height="114" rx="12" fill="#E8F0FE" stroke="#2261DD" stroke-width="2"/>
+<text x="92" y="1695" font-size="11" fill="#1A3E8C">系统自动</text>
+<text x="240.0" y="1713.0" text-anchor="middle" font-size="16" font-weight="700" fill="#1A3E8C">已签收（运输结束）</text>
+<text x="240.0" y="1734.0" text-anchor="middle" font-size="13" fill="#3B3E3B">自动释放道口并置预约已完成；回写计划/OMS</text>
+<text x="240.0" y="1753.0" text-anchor="middle" font-size="13" fill="#3B3E3B">任务从当前任务下线</text>
+<text x="240.0" y="1772.0" text-anchor="middle" font-size="13" fill="#3B3E3B">已签收 / 已完成 / 已取消：无执行动作（仅查看）</text>
+<rect x="480" y="110" width="420" height="133" rx="12" fill="#FFEBEE" stroke="#B91919" stroke-width="2"/>
+<text x="492" y="130" font-size="11" fill="#7A0E0E">异常处理</text>
+<text x="690.0" y="167.0" text-anchor="middle" font-size="16" font-weight="700" fill="#7A0E0E">登录异常</text>
+<text x="690.0" y="188.0" text-anchor="middle" font-size="13" fill="#3B3E3B">会话过期 / 账号停用 / 密码重置 → 清空会话回登录页（PRD-APP-0</text>
+<text x="690.0" y="207.0" text-anchor="middle" font-size="13" fill="#3B3E3B">01）</text>
+<rect x="480" y="289" width="420" height="152" rx="12" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
+<text x="492" y="309" font-size="11" fill="#7A5200">参数/配置</text>
+<text x="690.0" y="346.0" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5200">入口 / 空态分支</text>
+<text x="690.0" y="367.0" text-anchor="middle" font-size="13" fill="#3B3E3B">无待运输任务 → 空态「今日暂无待运输任务」</text>
+<text x="690.0" y="386.0" text-anchor="middle" font-size="13" fill="#3B3E3B">执行中=运输中任务卡；未执行=待接单/待提货行</text>
+<text x="690.0" y="405.0" text-anchor="middle" font-size="13" fill="#3B3E3B">返空任务分组不改变运输任务行、接单与角标</text>
+<rect x="480" y="487" width="420" height="114" rx="12" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
+<text x="492" y="507" font-size="11" fill="#7A5200">参数/配置</text>
+<text x="690.0" y="525.0" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5200">接单限制</text>
+<text x="690.0" y="546.0" text-anchor="middle" font-size="13" fill="#3B3E3B">仅当前任务执行司机本人；非待接单不显示【接单】</text>
+<text x="690.0" y="565.0" text-anchor="middle" font-size="13" fill="#3B3E3B">状态冲突 → 提示任务状态已变更，请刷新</text>
+<text x="690.0" y="584.0" text-anchor="middle" font-size="13" fill="#3B3E3B">接单成功刷新工作台卡片、运输执行列表与角标</text>
+<rect x="480" y="647" width="420" height="209" rx="12" fill="#FFEBEE" stroke="#B91919" stroke-width="2"/>
+<text x="492" y="667" font-size="11" fill="#7A0E0E">异常处理</text>
+<text x="690.0" y="713.5" text-anchor="middle" font-size="16" font-weight="700" fill="#7A0E0E">提货异常分支</text>
+<text x="690.0" y="734.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• 校验失败（单据≠当前任务 / 车辆≠本次出车车辆）→ 弹 D1，可重</text>
+<text x="690.0" y="753.5" text-anchor="middle" font-size="13" fill="#3B3E3B">扫/重输</text>
+<text x="690.0" y="772.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• 照片不足/未拍 → 不可提交；弱网本地暂存重试</text>
+<text x="690.0" y="791.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• 循环取货还有下一取货点 → 仍为待提货，继续下一点</text>
+<text x="690.0" y="810.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• 循环取货无出发确认：工厂/仓库起点不扫码不拍照</text>
+<rect x="480" y="902" width="420" height="152" rx="12" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
+<text x="492" y="922" font-size="11" fill="#7A5200">参数/配置</text>
+<text x="690.0" y="949.5" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5200">预约分支</text>
+<text x="690.0" y="970.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• 未预约 / 原预约已取消 → 显示【预约】/【重新预约】</text>
+<text x="690.0" y="989.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• 已预约及之后 → 仅显示【提货】</text>
+<text x="690.0" y="1008.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• 无需预约 / 例外放行 → 不校验预约，直接可送达</text>
+<text x="690.0" y="1027.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• 预约、改约、取消均在 PRD-APP-005 操作</text>
+<rect x="480" y="1100" width="420" height="152" rx="12" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
+<text x="492" y="1120" font-size="11" fill="#7A5200">参数/配置</text>
+<text x="690.0" y="1147.5" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5200">排队分支</text>
+<text x="690.0" y="1168.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• 已预约 → 到场登记取号；已到场 → 排队中</text>
+<text x="690.0" y="1187.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• 已叫号 / 过号 → 保留排队号，可直接扫码入场</text>
+<text x="690.0" y="1206.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• 已取消 → 重新预约；改约/取消走 PRD-APP-005</text>
+<text x="690.0" y="1225.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• 取消排队仅退队列，不改变预约状态</text>
+<rect x="480" y="1298" width="420" height="133" rx="12" fill="#FFEBEE" stroke="#B91919" stroke-width="2"/>
+<text x="492" y="1318" font-size="11" fill="#7A0E0E">异常处理</text>
+<text x="690.0" y="1336.0" text-anchor="middle" font-size="16" font-weight="700" fill="#7A0E0E">入场分支</text>
+<text x="690.0" y="1357.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 道口停用 / 占用 / 非同月台 → 重扫或重输</text>
+<text x="690.0" y="1376.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 例外放行 → 免扫码入场，直接可送达</text>
+<text x="690.0" y="1395.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 未完成入场 → 底部【送达】隐藏，仅显示预约类按钮+提示</text>
+<text x="690.0" y="1414.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 扫码绑定后：预约=已到场、排队=已入场</text>
+<rect x="480" y="1477" width="420" height="152" rx="12" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
+<text x="492" y="1497" font-size="11" fill="#7A5200">参数/配置</text>
+<text x="690.0" y="1515.0" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5200">送达分支</text>
+<text x="690.0" y="1536.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 前置未完成（未预约/排队中/未入场）→ 仅显示预约类按钮+提示</text>
+<text x="690.0" y="1555.0" text-anchor="middle" font-size="13" fill="#3B3E3B">，【送达】隐藏</text>
+<text x="690.0" y="1574.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 待到场 → 【到场登记】；排队中/已叫号 → 【扫码入场】</text>
+<text x="690.0" y="1593.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 多任务共享预约：全部任务签收后释放道口/置已完成</text>
+<text x="690.0" y="1612.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 送达提交超时仅提醒，不阻断</text>
+<rect x="480" y="1675" width="420" height="114" rx="12" fill="#F5F5F5" stroke="#757575" stroke-width="2"/>
+<text x="492" y="1695" font-size="11" fill="#333333">终态</text>
+<text x="690.0" y="1713.0" text-anchor="middle" font-size="16" font-weight="700" fill="#333333">终态 / 其他</text>
+<text x="690.0" y="1734.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 已签收/已完成/已取消：无执行动作，仅查看</text>
+<text x="690.0" y="1753.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 结案、撤销提货由 Web 端 PRD-TM-004 承接</text>
+<text x="690.0" y="1772.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 回单由 WMS 收货回传生成（PRD-TM-006）</text>
+<rect x="1020" y="110" width="380" height="133" rx="12" fill="#FFF4E5" stroke="#C8A12B" stroke-width="2"/>
+<text x="1032" y="130" font-size="11" fill="#7A5B00">调度/基地物流</text>
+<text x="1210.0" y="148.0" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5B00">触发：基地物流确认装车</text>
+<text x="1210.0" y="169.0" text-anchor="middle" font-size="13" fill="#3B3E3B">基地物流在 PRD-APP-006 点击【确认装车】并确认</text>
+<text x="1210.0" y="188.0" text-anchor="middle" font-size="13" fill="#3B3E3B">返空任务 待装车→已装车（待司机确认），锁定明细</text>
+<text x="1210.0" y="207.0" text-anchor="middle" font-size="13" fill="#3B3E3B">生成司机端返空确认待办 + 推送 APP 消息「返空装车待确认</text>
+<text x="1210.0" y="226.0" text-anchor="middle" font-size="13" fill="#3B3E3B">」</text>
+<rect x="1020" y="289" width="380" height="152" rx="12" fill="#E0F7FA" stroke="#00838F" stroke-width="2"/>
+<text x="1032" y="309" font-size="11" fill="#005B63">司机 APP</text>
+<text x="1210.0" y="327.0" text-anchor="middle" font-size="16" font-weight="700" fill="#005B63">入口（二选一）</text>
+<text x="1210.0" y="348.0" text-anchor="middle" font-size="13" fill="#3B3E3B">① 运输执行页 P5「返空任务」分组</text>
+<text x="1210.0" y="367.0" text-anchor="middle" font-size="13" fill="#3B3E3B">  已装车：待确认 +【去确认】；运输中：运输中 +【查看】</text>
+<text x="1210.0" y="386.0" text-anchor="middle" font-size="13" fill="#3B3E3B">② 消息页签「返空装车待确认」→ 详情【去返空确认页】直</text>
+<text x="1210.0" y="405.0" text-anchor="middle" font-size="13" fill="#3B3E3B">跳</text>
+<text x="1210.0" y="424.0" text-anchor="middle" font-size="13" fill="#3B3E3B">待装车 / 已送达 / 已关闭 / 已取消：分组不展示</text>
+<rect x="1020" y="487" width="380" height="152" rx="12" fill="#E0F7FA" stroke="#00838F" stroke-width="2"/>
+<text x="1032" y="507" font-size="11" fill="#005B63">司机 APP</text>
+<text x="1210.0" y="525.0" text-anchor="middle" font-size="16" font-weight="700" fill="#005B63">P4 返空装车确认（独立页）</text>
+<text x="1210.0" y="546.0" text-anchor="middle" font-size="13" fill="#3B3E3B">URL ?task=&lt;取货任务号&gt;&amp;view=return</text>
+<text x="1210.0" y="565.0" text-anchor="middle" font-size="13" fill="#3B3E3B">展示：返空任务号 / 关联取货任务号 / 状态 / 返空件数 / 返空</text>
+<text x="1210.0" y="584.0" text-anchor="middle" font-size="13" fill="#3B3E3B">器具明细 / 确认装车时间 / 司机确认人及时间 / 送达时间 / 状</text>
+<text x="1210.0" y="603.0" text-anchor="middle" font-size="13" fill="#3B3E3B">态提示</text>
+<text x="1210.0" y="622.0" text-anchor="middle" font-size="13" fill="#3B3E3B">不嵌入运输任务详情；不阻断主线提货 / 送达</text>
+<rect x="1020" y="685" width="380" height="133" rx="12" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
+<text x="1032" y="705" font-size="11" fill="#7A5200">判断</text>
+<text x="1210.0" y="742.0" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5200">返空状态=已装车且取货任务未取消？</text>
+<text x="1210.0" y="763.0" text-anchor="middle" font-size="13" fill="#3B3E3B">是：底部显示【确认接收】</text>
+<text x="1210.0" y="782.0" text-anchor="middle" font-size="13" fill="#3B3E3B">否：只读查看，不显示确认按钮</text>
+<rect x="1020" y="864" width="380" height="133" rx="12" fill="#E0F7FA" stroke="#00838F" stroke-width="2"/>
+<text x="1032" y="884" font-size="11" fill="#005B63">司机 APP</text>
+<text x="1210.0" y="902.0" text-anchor="middle" font-size="16" font-weight="700" fill="#005B63">【确认接收】→ D4 确认框</text>
+<text x="1210.0" y="923.0" text-anchor="middle" font-size="13" fill="#3B3E3B">展示返空任务号 / 关联取货任务号 / 件数 / 明细摘要</text>
+<text x="1210.0" y="942.0" text-anchor="middle" font-size="13" fill="#3B3E3B">确认：记录司机确认人 / 确认时间；返空 已装车→运输中</text>
+<text x="1210.0" y="961.0" text-anchor="middle" font-size="13" fill="#3B3E3B">若此时取货任务已全部取货点完成提货 → 直接已送达</text>
+<text x="1210.0" y="980.0" text-anchor="middle" font-size="13" fill="#3B3E3B">留在 P4 刷新；取消仅关闭 D4</text>
+<rect x="1020" y="1043" width="380" height="76" rx="12" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
+<text x="1032" y="1063" font-size="11" fill="#7A5200">判断</text>
+<text x="1210.0" y="1081.0" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5200">关联取货任务全部取货点已完成提货？</text>
+<text x="1210.0" y="1102.0" text-anchor="middle" font-size="13" fill="#3B3E3B">是 → 直接已送达；否 → 运输中并留在 P4</text>
+<rect x="1020" y="1165" width="380" height="133" rx="12" fill="#E8F0FE" stroke="#2261DD" stroke-width="2"/>
+<text x="1032" y="1185" font-size="11" fill="#1A3E8C">系统自动</text>
+<text x="1210.0" y="1212.5" text-anchor="middle" font-size="16" font-weight="700" fill="#1A3E8C">返空任务→运输中</text>
+<text x="1210.0" y="1233.5" text-anchor="middle" font-size="13" fill="#3B3E3B">返回 B19 → APP-002 运输执行页（?tab=exec）并刷新分组</text>
+<text x="1210.0" y="1252.5" text-anchor="middle" font-size="13" fill="#3B3E3B">分组内该行保留：「运输中」+【查看】只读</text>
+<text x="1210.0" y="1271.5" text-anchor="middle" font-size="13" fill="#3B3E3B">后续全部取货点完成提货（取货任务→运输中）联动→已送达</text>
+<rect x="1020" y="1344" width="380" height="171" rx="12" fill="#F5F5F5" stroke="#757575" stroke-width="2"/>
+<text x="1032" y="1364" font-size="11" fill="#333333">终态</text>
+<text x="1210.0" y="1382.0" text-anchor="middle" font-size="16" font-weight="700" fill="#333333">返空任务→已送达（终态）</text>
+<text x="1210.0" y="1403.0" text-anchor="middle" font-size="13" fill="#3B3E3B">送达时间取取货任务实际提货时间</text>
+<text x="1210.0" y="1422.0" text-anchor="middle" font-size="13" fill="#3B3E3B">司机未确认：由已装车直接置已送达，司机确认人为空并标注</text>
+<text x="1210.0" y="1441.0" text-anchor="middle" font-size="13" fill="#3B3E3B">「司机未确认」</text>
+<text x="1210.0" y="1460.0" text-anchor="middle" font-size="13" fill="#3B3E3B">已送达不回退、不取消（撤销提货 / 取货任务取消 / 完成均不</text>
+<text x="1210.0" y="1479.0" text-anchor="middle" font-size="13" fill="#3B3E3B">改）</text>
+<text x="1210.0" y="1498.0" text-anchor="middle" font-size="13" fill="#3B3E3B">返回后该行移出返空任务分组</text>
+<rect x="1480" y="110" width="440" height="133" rx="12" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
+<text x="1492" y="130" font-size="11" fill="#7A5200">参数/配置</text>
+<text x="1700.0" y="157.5" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5200">口径提示</text>
+<text x="1700.0" y="178.5" text-anchor="middle" font-size="13" fill="#3B3E3B">返空任务不新增运输任务类型，不参与配载 / 容量 / 承运商匹配</text>
+<text x="1700.0" y="197.5" text-anchor="middle" font-size="13" fill="#3B3E3B">运输任务详情不展示返空信息 / 入口</text>
+<text x="1700.0" y="216.5" text-anchor="middle" font-size="13" fill="#3B3E3B">返空任务任意状态不阻断主线提货 / 送达</text>
+<rect x="1480" y="289" width="440" height="152" rx="12" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
+<text x="1492" y="309" font-size="11" fill="#7A5200">参数/配置</text>
+<text x="1700.0" y="336.5" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5200">入口与返回说明</text>
+<text x="1700.0" y="357.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• 运输执行页「返空任务」分组与消息【去返空确认页】均打开 P4</text>
+<text x="1700.0" y="376.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• 分组不改变运输任务行、接单与角标</text>
+<text x="1700.0" y="395.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• P4 返回 B19 回运输执行页 P5 并刷新分组</text>
+<text x="1700.0" y="414.5" text-anchor="middle" font-size="13" fill="#3B3E3B">• 运输任务详情不展示返空入口 / 信息</text>
+<rect x="1480" y="487" width="440" height="152" rx="12" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
+<text x="1492" y="507" font-size="11" fill="#7A5200">参数/配置</text>
+<text x="1700.0" y="525.0" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5200">状态口径（DICT-067）</text>
+<text x="1700.0" y="546.0" text-anchor="middle" font-size="13" fill="#3B3E3B">待装车 → 已装车（基地物流确认装车）</text>
+<text x="1700.0" y="565.0" text-anchor="middle" font-size="13" fill="#3B3E3B">→ 运输中（司机确认接收）→ 已送达（全部取货停靠点完成提货，终态</text>
+<text x="1700.0" y="584.0" text-anchor="middle" font-size="13" fill="#3B3E3B">）</text>
+<text x="1700.0" y="603.0" text-anchor="middle" font-size="13" fill="#3B3E3B">已关闭：未确认装车 / 0 件随取货任务完成</text>
+<text x="1700.0" y="622.0" text-anchor="middle" font-size="13" fill="#3B3E3B">已取消：待装车 / 已装车 / 运输中随取货任务取消</text>
+<rect x="1480" y="685" width="440" height="133" rx="12" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
+<text x="1492" y="705" font-size="11" fill="#7A5200">参数/配置</text>
+<text x="1700.0" y="723.0" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5200">只读 / 权限 / 幂等</text>
+<text x="1700.0" y="744.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 运输中 / 待装车 / 已送达 / 已关闭 / 已取消 → 只读</text>
+<text x="1700.0" y="763.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 取货任务已取消 → 返空任务已取消，不可确认</text>
+<text x="1700.0" y="782.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 非当前执行司机 → 提示仅当前执行司机可确认</text>
+<text x="1700.0" y="801.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 重复确认 → 提示已确认无需重复操作 / 已送达无需确认</text>
+<rect x="1480" y="864" width="440" height="133" rx="12" fill="#FFEBEE" stroke="#B91919" stroke-width="2"/>
+<text x="1492" y="884" font-size="11" fill="#7A0E0E">异常处理</text>
+<text x="1700.0" y="902.0" text-anchor="middle" font-size="16" font-weight="700" fill="#7A0E0E">确认异常分支</text>
+<text x="1700.0" y="923.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 待装车无确认入口；已关闭 / 已取消 → 不可确认</text>
+<text x="1700.0" y="942.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 关联取货任务已取消 → 不可确认</text>
+<text x="1700.0" y="961.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 已确认后再次进入不显示按钮</text>
+<text x="1700.0" y="980.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 换司机 / 改派后由新执行司机进入确认</text>
+<rect x="1480" y="1165" width="440" height="133" rx="12" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
+<text x="1492" y="1185" font-size="11" fill="#7A5200">参数/配置</text>
+<text x="1700.0" y="1203.0" text-anchor="middle" font-size="16" font-weight="700" fill="#7A5200">返回与分组表现</text>
+<text x="1700.0" y="1224.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 运输中 → 保留分组：运输中 +【查看】只读</text>
+<text x="1700.0" y="1243.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 已送达 → 移出分组</text>
+<text x="1700.0" y="1262.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 分组仅展示 已装车 / 运输中；其余状态不展示</text>
+<text x="1700.0" y="1281.0" text-anchor="middle" font-size="13" fill="#3B3E3B">• 已送达为终态：不回退、不取消</text>
+<polyline points="240.0,243 240.0,289" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="240.0,441 240.0,487" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="240.0,601 240.0,647" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="240.0,856 240.0,902" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="240.0,1054 240.0,1100" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="240.0,1252 240.0,1298" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="240.0,1431 240.0,1477" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="240.0,1629 240.0,1675" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="400,176.5 480,176.5" fill="none" stroke="#555555" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<polyline points="400,365.0 480,365.0" fill="none" stroke="#555555" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<polyline points="400,544.0 480,544.0" fill="none" stroke="#555555" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<polyline points="400,751.5 480,751.5" fill="none" stroke="#555555" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<polyline points="400,978.0 480,978.0" fill="none" stroke="#555555" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<polyline points="400,1176.0 480,1176.0" fill="none" stroke="#555555" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<polyline points="400,1364.5 480,1364.5" fill="none" stroke="#555555" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<polyline points="400,1553.0 480,1553.0" fill="none" stroke="#555555" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<polyline points="400,1732.0 480,1732.0" fill="none" stroke="#555555" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<polyline points="1210.0,243 1210.0,289" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="1210.0,441 1210.0,487" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="1210.0,639 1210.0,685" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="1210.0,818 1210.0,864" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1199.0" y="831" width="22" height="20" fill="white" opacity="0.92"/>
+<text x="1210.0" y="846" text-anchor="middle" font-size="12" fill="#3B3E3B">是</text>
+<polyline points="1210.0,997 1210.0,1043" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="1210.0,1119 1210.0,1165" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1199.0" y="1132" width="22" height="20" fill="white" opacity="0.92"/>
+<text x="1210.0" y="1147" text-anchor="middle" font-size="12" fill="#3B3E3B">否</text>
+<polyline points="1400,1081.0 1440,1081.0 1440,1429.5 1400,1429.5" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1393.0" y="1309" width="94" height="20" fill="white" opacity="0.92"/>
+<text x="1440" y="1324" text-anchor="middle" font-size="12" fill="#3B3E3B">是：直接已送达</text>
+<polyline points="1210.0,1298 1210.0,1344" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1151.0" y="1311" width="118" height="20" fill="white" opacity="0.92"/>
+<text x="1210.0" y="1326" text-anchor="middle" font-size="12" fill="#3B3E3B">全部取货点完成提货</text>
+<text x="1010.0" y="1887" text-anchor="middle" font-size="12" fill="#9D9F9D">依据：PRD-APP-002 V1.34（工作台/运输执行/消息）· PRD-APP-003 V1.51（任务详情/P4/送达确认）· PRD-APP-005（入厂预约）· PRD-TM-023 V1.12（返空任务状态）· PRD-APP-006 V1.13（基地物流返空装车）· 字典 V1.79（DICT-067）。</text>
+</g></svg>

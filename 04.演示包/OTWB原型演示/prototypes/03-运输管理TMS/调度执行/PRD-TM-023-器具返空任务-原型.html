@@ -291,7 +291,7 @@
 <div class="proto-bar">
   <div>
     <div class="pb-t">PRD-TM-023 器具返空任务 · 高保真交互原型</div>
-    <div class="pb-sub">运输管理 TMS · 调度执行-器具返空 · V1.4（草稿） · 实现 P1/P2/P9 + D1，按钮 B01~B08 与规则 R-TM194~R-TM204 以模拟数据实现，可点击体验</div>
+    <div class="pb-sub">运输管理 TMS · 调度执行-器具返空 · V1.5（草稿） · 实现 P1/P2/P9 + D1，按钮 B01~B08 与规则 R-TM194~R-TM204、R-TM209~R-TM210 以模拟数据实现，可点击体验 · 状态：待装车/已装车/运输中/已送达/已关闭/已取消</div>
   </div>
   <div class="ptabs">
     <button class="ptab active" data-k="p1">P1 返空任务列表</button>
@@ -421,7 +421,7 @@
               <div class="qitem"><div class="qlabel">来源</div>
                 <select class="sel" id="q-src"><option>全部</option><option>自动</option><option>人工</option></select></div>
               <div class="qitem"><div class="qlabel">状态</div>
-                <select class="sel" id="q-status"><option>全部</option><option>待装车</option><option>已装车</option><option>已关闭</option><option>已取消</option></select></div>
+                <select class="sel" id="q-status"><option>全部</option><option>待装车</option><option>已装车</option><option>运输中</option><option>已送达</option><option>已关闭</option><option>已取消</option></select></div>
               <div class="qitem"><div class="qlabel">取货工厂</div><input class="txt" id="q-factory" placeholder="工厂编码/名称"></div>
               <div class="qitem"><div class="qlabel">关联取货任务号</div><input class="txt" id="q-task" placeholder="支持模糊匹配"></div>
               <div class="qitem"><div class="qlabel">承运商</div><input class="txt" id="q-carrier" placeholder="编码/名称"></div>
@@ -545,13 +545,13 @@
               <rect x="30" y="414" width="1060" height="96" rx="8" fill="#F8F8F8" stroke="#E6E6E5"/>
               <text x="50" y="442" font-size="11.5" fill="#3B3E3B">虚线箭头 = 单击按钮后打开目标弹窗/页面（本原型中均可实际点击体验）；查询 B01 / 重置 B02 直接刷新列表，无弹窗</text>
               <text x="50" y="466" font-size="11.5" fill="#3B3E3B">P2【返回 B05】返回 P1；【查看取货任务 B06】跳转 PRD-TM-004 运输任务详情（人工来源无关联任务时不显示，二期预留）</text>
-              <text x="50" y="490" font-size="11.5" fill="#3B3E3B">状态机：待装车（录入中，可提交/撤销删除）→（APP 确认装车）已装车（锁定不可修改）→（取货任务完成，含 0 件）已关闭；取货任务取消 → 已取消</text>
+              <text x="50" y="490" font-size="11.5" fill="#3B3E3B">状态机：待装车（录入中，可提交/撤销删除）→（基地物流 APP 确认装车）已装车（待司机确认）→（司机在取货任务详情确认接收）运输中 →（取货任务全部取货停靠点完成提货）已送达（终态）；待装车随取货任务完成 → 已关闭；待装车/已装车/运输中随取货任务取消 → 已取消；已送达不回退不取消</text>
             </svg>
           </div>
         </div>
         <div class="note-strip">
           <b>体验路径：</b>P1 列表支持按返空任务号/来源/状态/取货工厂/关联取货任务号/承运商/创建时间查询；工具栏仅【导出】；每行行内仅【详情】；点击【详情】或返空任务号打开 P2 只读详情，查看基本信息（承运信息已并入基础信息，四列字段卡片）、按供应商汇总与返空器具明细（含录入方式 WEB/APP，不展示录入统计）；点击【查看取货任务】模拟跳转 PRD-TM-004 运输任务详情。<br>
-          <b>规则演示数据：</b>FK-20261217-0001 已装车（基地物流 APP 录入 6 件：S-30001 蓝色周转箱A型 ×4、S-30002 围板箱 ×2，录入方式=APP，已确认装车锁定）；FK-20261217-0002 待装车（尚未录入）；FK-20261217-0003 待装车（含 1 条 Web 端录入演示明细：S-30001 蓝色周转箱B型 ×3，录入方式=WEB）；FK-20261216-0004 已取消；FK-20261216-0005 已关闭且 0 件（0 件随取货任务完成自动关闭，R-TM198）；FK-20261216-0006 已关闭（基地物流 APP 录入 5 件后随取货任务完成自动关闭）。来源「人工」为二期预留值（DICT-066）。
+          <b>规则演示数据：</b>FK-20261217-0001 已装车（基地物流 APP 录入 6 件：S-30001 蓝色周转箱A型 ×4、S-30002 围板箱 ×2，录入方式=APP，已确认装车锁定，待司机确认）；FK-20261217-0004 运输中（司机已确认接收，尚未全部取货点完成提货）；FK-20261217-0002 待装车（尚未录入）；FK-20261217-0003 待装车（含 1 条 Web 端录入演示明细：S-30001 蓝色周转箱B型 ×3，录入方式=WEB）；FK-20261216-0004 已取消；FK-20261216-0005 已关闭且 0 件（0 件随取货任务完成自动关闭，R-TM198）；FK-20261216-0006 已送达（司机陈志强确认接收，取货任务全部取货停靠点完成提货置已送达，终态）。已关闭仅用于未确认装车/0 件；未确认的已送达标注「司机未确认」。来源「人工」为二期预留值（DICT-066）。
         </div>
       </section>
     </div>
@@ -606,19 +606,21 @@ const ITEMS = {
 };
 function det(sup, code, qty, mode, time, by){ return { sup, code, qty, mode, time, by, ...ITEMS[code] }; }
 const TASKS = [
-  { code:'FK-20261217-0001', source:'自动', status:'已装车', factory:'F-001', taskId:'TT-20261217-0001', carrier:'安亭物流', plate:'沪A·12345', driver:'王建国', planArrive:'2026-12-17 10:00', planPickup:'2026-12-17 08:00', createdAt:'2026-12-17 06:50:12', confirmAt:'2026-12-17 07:40:00',
+  { code:'FK-20261217-0001', source:'自动', status:'已装车', factory:'F-001', taskId:'TT-20261217-0001', carrier:'宏图物流', plate:'沪AD12345', driver:'张建国', planArrive:'2026-12-17 10:00', planPickup:'2026-12-17 08:00', createdAt:'2026-12-17 06:50:12', confirmAt:'2026-12-17 07:40:00',
     details:[ det('S-30001','G-30001',4,'APP','2026-12-17 07:20:15','基地物流 · 赵敏'), det('S-30002','G-30003',2,'APP','2026-12-17 07:32:10','基地物流 · 赵敏') ] },
-  { code:'FK-20261217-0002', source:'自动', status:'待装车', factory:'F-001', taskId:'TT-20261217-0002', carrier:'安亭物流', plate:'沪A·12345', driver:'王建国', planArrive:'2026-12-17 11:30', planPickup:'2026-12-17 09:30', createdAt:'2026-12-17 07:10:33', details:[] },
-  { code:'FK-20261217-0003', source:'自动', status:'待装车', factory:'F-001', taskId:'TT-20261217-0003', carrier:'安亭物流', plate:'沪A·12345', driver:'王建国', planArrive:'2026-12-17 12:00', planPickup:'2026-12-17 10:00', createdAt:'2026-12-17 07:20:00',
+  { code:'FK-20261217-0004', source:'自动', status:'运输中', factory:'F-001', taskId:'TT-20261217-0004', carrier:'宏图物流', plate:'沪AD12345', driver:'张建国', planArrive:'2026-12-17 15:00', planPickup:'2026-12-17 11:00', createdAt:'2026-12-17 08:30:00', confirmAt:'2026-12-17 09:10:00', driverConfirmBy:'张建国', driverConfirmAt:'2026-12-17 09:25:00',
+    details:[ det('S-30001','G-30002',3,'APP','2026-12-17 08:50:00','基地物流 · 赵敏') ] },
+  { code:'FK-20261217-0002', source:'自动', status:'待装车', factory:'F-001', taskId:'TT-20261217-0002', carrier:'宏图物流', plate:'沪AD12345', driver:'张建国', planArrive:'2026-12-17 11:30', planPickup:'2026-12-17 09:30', createdAt:'2026-12-17 07:10:33', details:[] },
+  { code:'FK-20261217-0003', source:'自动', status:'待装车', factory:'F-001', taskId:'TT-20261217-0003', carrier:'宏图物流', plate:'沪AD12345', driver:'张建国', planArrive:'2026-12-17 12:00', planPickup:'2026-12-17 10:00', createdAt:'2026-12-17 07:20:00',
     details:[ det('S-30001','G-30002',3,'WEB','2026-12-17 08:10:00','调度 · 李四') ] },
-  { code:'FK-20261216-0004', source:'自动', status:'已取消', factory:'F-001', taskId:'TT-20261216-0009', carrier:'安亭物流', plate:'沪A·12345', driver:'王建国', planArrive:'2026-12-16 18:00', planPickup:'2026-12-16 16:00', createdAt:'2026-12-16 14:20:18', canceledAt:'2026-12-16 15:05:30', details:[] },
-  { code:'FK-20261216-0005', source:'自动', status:'已关闭', factory:'F-001', taskId:'TT-20261216-0011', carrier:'安亭物流', plate:'沪A·12345', driver:'王建国', planArrive:'2026-12-16 20:30', planPickup:'2026-12-16 18:30', createdAt:'2026-12-16 16:30:00', closedAt:'2026-12-16 21:45:00', details:[] },
-  { code:'FK-20261216-0006', source:'自动', status:'已关闭', factory:'F-002', taskId:'TT-20261216-0005', carrier:'申通汽运', plate:'沪B·88888', driver:'陈志强', planArrive:'2026-12-16 16:00', planPickup:'2026-12-16 14:00', createdAt:'2026-12-16 12:40:05', closedAt:'2026-12-16 17:25:10',
+  { code:'FK-20261216-0004', source:'自动', status:'已取消', factory:'F-001', taskId:'TT-20261216-0009', carrier:'宏图物流', plate:'沪AD12345', driver:'张建国', planArrive:'2026-12-16 18:00', planPickup:'2026-12-16 16:00', createdAt:'2026-12-16 14:20:18', canceledAt:'2026-12-16 15:05:30', details:[] },
+  { code:'FK-20261216-0005', source:'自动', status:'已关闭', factory:'F-001', taskId:'TT-20261216-0011', carrier:'宏图物流', plate:'沪AD12345', driver:'张建国', planArrive:'2026-12-16 20:30', planPickup:'2026-12-16 18:30', createdAt:'2026-12-16 16:30:00', closedAt:'2026-12-16 21:45:00', details:[] },
+  { code:'FK-20261216-0006', source:'自动', status:'已送达', factory:'F-002', taskId:'TT-20261216-0005', carrier:'申通汽运', plate:'沪B·88888', driver:'陈志强', planArrive:'2026-12-16 16:00', planPickup:'2026-12-16 14:00', createdAt:'2026-12-16 12:40:05', confirmAt:'2026-12-16 13:20:00', driverConfirmBy:'陈志强', driverConfirmAt:'2026-12-16 13:38:00', deliveredAt:'2026-12-16 17:25:10',
     details:[ det('S-30004','G-30005',5,'APP','2026-12-16 13:25:01','基地物流 · 钱勇') ] }
 ];
 function statusTag(st){
-  const cls = st === '待装车' ? 'gray' : st === '已装车' ? 'blue' : st === '已关闭' ? 'green' : 'red';
-  return `<span class="status ${cls}">${esc(st)}</span>`;
+  const map = { '待装车':'gray', '已装车':'blue', '运输中':'yellow', '已送达':'green', '已关闭':'gray', '已取消':'red' };
+  return `<span class="status ${map[st] || 'gray'}">${esc(st)}</span>`;
 }
 function srcTag(src){ return `<span class="status ${src === '自动' ? 'green' : 'yellow'}">${esc(src)}</span>`; }
 function facCell(code){ const f = FACTORIES[code]; return f ? `${esc(code)} ${esc(f.name)}` : esc(code); }
@@ -694,6 +696,9 @@ function openDetail(code){
     ['要求到货时间', `<span class="mono">${fmtTime(t.planArrive)}</span>`],
     ['返空件数', `<span class="mono">${qty(t)}</span>`],
     ['确认装车时间', t.confirmAt ? `<span class="mono">${esc(t.confirmAt)}</span>` : '—'],
+    ['司机确认人', t.driverConfirmBy ? esc(t.driverConfirmBy) : (t.status === '已送达' ? '<span class="status yellow">司机未确认</span>' : '—')],
+    ['司机确认时间', t.driverConfirmAt ? `<span class="mono">${esc(t.driverConfirmAt)}</span>` : (t.status === '已送达' ? '<span class="muted">司机未确认</span>' : '—')],
+    ['送达时间', t.deliveredAt ? `<span class="mono">${esc(t.deliveredAt)}</span>` : '—'],
     ['关闭时间', t.closedAt ? `<span class="mono">${esc(t.closedAt)}</span>` : '—'],
     ['取消时间', t.canceledAt ? `<span class="mono">${esc(t.canceledAt)}</span>` : '—'],
     ['创建人 / 创建时间', `系统 / <span class="mono">${esc(t.createdAt)}</span>`],
